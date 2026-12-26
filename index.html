@@ -14,6 +14,7 @@
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#10141c;color:#eef;font:15px/1.4 system-ui,sans-serif}
 canvas{display:block;touch-action:none}
 body>canvas{position:fixed;inset:0;width:100%;height:100%}
+.incard,.incard body{background:#000}.incard body>canvas{inset:auto;top:var(--cutT);left:var(--cutL);width:calc(100% - var(--cutL) - var(--cutR));height:calc(100% - var(--cutT) - var(--cutB))}
 #menu{position:fixed;inset:0;z-index:3;overflow:auto;background:rgba(9,24,38,.62);padding:18px;box-sizing:border-box}
 #menu h1{margin:4px 0 14px;font:400 30px/1.1 "Stepcut",system-ui,sans-serif;text-shadow:0 3px #07131f}
 .st{margin:15px 3px;padding:9px 12px;--c:rgba(15,25,40,.86);background:var(--c);box-shadow:0 -3px var(--c),0 3px var(--c),3px 0 var(--c),-3px 0 var(--c)}
@@ -66,6 +67,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* controls on the screen while playing */
 #open{--glint:transparent}
 #open{position:fixed;top:max(9px,var(--cutT));left:50%;--x:-50%;margin:0;padding:8px 15px;display:none;opacity:.82;z-index:2;font-size:18px}
+.incard #open{left:calc(50% + (var(--cutL) - var(--cutR))/2)}
 #touch{display:none;position:fixed;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #touch>*{position:absolute;pointer-events:auto;touch-action:none}
 #joy{left:20px;bottom:26px;width:124px;height:124px;--c:rgba(7,19,31,.42);background:var(--c);box-shadow:0 -4px var(--c),0 4px var(--c),4px 0 var(--c),-4px 0 var(--c),inset 0 3px rgba(255,255,255,.28)}
@@ -251,12 +253,14 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <button id="open" class="alt">Menu</button>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261226215617;
+const $ = id => document.getElementById(id), BUILD = 261226221854;
 
 /* ---------- the Android app around the game ----------
    The app shows this same page and adds what a browser cannot do: it reads the motion of the controller (Android gives that to apps, not to pages), keeps a copy of its own
    of everything that is saved, and knows the phone's ways to turn the screen, save a file and share a link. In a browser "shell" is null and nothing here does anything. */
-const shell = window.cbvrApp || null, inApp = {mode:-1, cut:'', ask:0, note:'', since:0, pull:null, pressed:0, bits:0, sticks:'', seen:false, had:-1e9};
+const shell = window.cbvrApp || null, inApp = {mode:-1, cut:'', ask:0, note:'', since:0, pull:null, pressed:0, bits:0, sticks:'', seen:false, had:-1e9, hole:[0,0,0,0], turned:0};
+// Cardboard keeps clear of the camera hole, like Chrome does on the whole screen: the lenses then stand in front of the same places in the app and in the browser
+const cardRoom = () => { const [t,r,b,l] = inApp.hole; return [innerWidth-l-r, innerHeight-t-b]; };
 if(shell){
   document.documentElement.classList.add('inapp');
   try{                                                                   // Android's page storage goes to disk in its own time, sometimes minutes later. The app writes at once, so its copy is never the older one
@@ -273,8 +277,8 @@ window.cbvrBack = () => { if(bag.open) closeBag(); else if(team.open) closeTeam(
    motion: six whole numbers for every reading: 1 pull or 4 turning, time since the last one by the controller's clock and by the phone's (in millionths of a second), and x, y, z */
 function shellStep(){
   const now = performance.now(), m = !playing ? 0 : ar.on ? 3 : vr ? 2 : 1;
-  if(m!==inApp.mode){ shell.mode(inApp.mode = m); document.documentElement.classList.toggle('inplay', m>0); inApp.ask = 0; }
-  if(now>=inApp.ask){ inApp.ask = now+400; const c = shell.cut(); if(c!==inApp.cut){ inApp.cut = c; c.split(',').forEach((v,i) => document.documentElement.style.setProperty('--cut'+'TRBL'[i], (Number(v)||0)+'px')); } }
+  if(m!==inApp.mode){ shell.mode(inApp.mode = m); document.documentElement.classList.toggle('inplay', m>0); document.documentElement.classList.toggle('incard', m===2); inApp.ask = 0; inApp.turned = now; }
+  if(now>=inApp.ask){ inApp.ask = now+(now-inApp.turned<3000 ? 100 : 400); const c = shell.cut(); if(c!==inApp.cut){ inApp.cut = c; inApp.hole = c.split(',').map(v => Number(v)||0); inApp.hole.forEach((v,i) => document.documentElement.style.setProperty('--cut'+'TRBL'[i], v+'px')); if(vr) resize(); } }
   const [flags,bits,sticks,list] = shell.pad().split(';'), f = Number(flags); inApp.bits = Number(bits); inApp.sticks = sticks; inApp.seen = !!(f&8); inApp.pressed = f&4 ? inApp.pressed || now : 0;
   if(list){ const v = list.split(',').map(Number); for(let i=0;i+5<v.length;i+=6){
     if(v[i]===1) inApp.pull = [v[i+3]/9806.65, v[i+4]/9806.65, v[i+5]/9806.65];
@@ -2392,15 +2396,15 @@ const NEAR = .08, FAR = 760, EYE = .032;
 const screens = [0,1,2].map(()=>({x:0,w:0,vp:new Float32Array(16),lens:new Float32Array(4)}));   // flat, left, right
 const turn = new Float32Array(9), planes = new Float32Array(16), seen = [], seenFar = [];
 function resize(){
-  const s = Math.min(devicePixelRatio||1, 3)*(vr ? Math.max(.7, quality) : quality);
-  const w = Math.max(1,Math.round(innerWidth*s)), h = Math.max(1,Math.round(innerHeight*s));
+  const s = Math.min(devicePixelRatio||1, 3)*(vr ? Math.max(.7, quality) : quality), [wide,high] = vr ? cardRoom() : [innerWidth,innerHeight];
+  const w = Math.max(1,Math.round(wide*s)), h = Math.max(1,Math.round(high*s));
   if(canvas.width!==w || canvas.height!==h){ canvas.width = w; canvas.height = h; }
   if(!gl || lost) return;
   if(eyes) for(const k of ['fb','out']) if(eyes[k]) gl.deleteFramebuffer(eyes[k]);
   if(eyes){ gl.deleteTexture(eyes.tex); gl.deleteRenderbuffer(eyes.color); gl.deleteRenderbuffer(eyes.depth); eyes = null; }
   if(!vr) return;
   // both eyes share one target: smoothed edges (4 samples) cost phones far less than more pixels would
-  const e = Math.min(devicePixelRatio||1, 3)*quality, W = Math.round(innerWidth*e/2)*2, H2 = Math.round(innerHeight*e);
+  const e = Math.min(devicePixelRatio||1, 3)*quality, W = Math.round(wide*e/2)*2, H2 = Math.round(high*e);
   const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
   eyes = {w:W, h:H2, fb:gl.createFramebuffer(), out:gl.createFramebuffer(), tex:gl.createTexture(), color:gl.createRenderbuffer(), depth:gl.createRenderbuffer()};
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, eyes.tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H2);
