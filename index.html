@@ -150,7 +150,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <div class="st"><b>Cardboard without a controller</b><br>Tap (Cardboard button): use your current tool.<br>Look far down + tap: start or stop walking.<br>Look far up + tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand.</div>
   <div class="st"><b>Pigs</b><br>Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
   <div class="st"><b>Sheep</b><br>They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
-  <div class="st"><b>DualSense motion</b><br>You can aim by pointing the controller. <span class="forApp">Pair it with the phone by Bluetooth and press a button on it. Its motion then comes in by itself.</span><span class="notApp">On an Android phone the easiest way is the Android app of this game: it reads the motion by itself, from Android 12 on. In a browser it needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). There, pair the controller by Bluetooth, tap Connect DualSense motion at the top, allow it the first time Android asks, tap the button again, pick the controller from the list and tap Connect. From then on it comes back by itself.</span> □ changes between aiming with the controller and with your head, and Options sets it straight: point it forward first.</div>
+  <div class="st"><b>DualSense motion</b><br>You can aim by pointing the controller. <span class="forApp">Pair it with the phone by Bluetooth and press a button on it. Its motion then comes in by itself.</span><span class="notApp">On an Android phone the easiest way is the Android app of this game: it reads the motion by itself, from Android 12 on. Tap Connect DualSense motion at the top, and the way to it appears. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done. In a browser it needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). There, pair the controller by Bluetooth, tap the same button, allow it the first time Android asks, tap the button again, pick the controller from the list and tap Connect. From then on it comes back by itself.</span> □ changes between aiming with the controller and with your head, and Options sets it straight: point it forward first.</div>
   <details><summary>Controller buttons</summary>
   <table>
     <tr><td>Left stick</td><td>Walk</td></tr>
@@ -251,7 +251,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <button id="open" class="alt">Menu</button>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261226215200;
+const $ = id => document.getElementById(id), BUILD = 261226215617;
 
 /* ---------- the Android app around the game ----------
    The app shows this same page and adds what a browser cannot do: it reads the motion of the controller (Android gives that to apps, not to pages), keeps a copy of its own
@@ -288,8 +288,8 @@ const shellPress = () => inApp.pressed>0 && performance.now()-inApp.pressed>300;
 function shellPad(){                                                     // buttons and sticks as the app sees them, for the case that the page itself is told nothing
   if(!inApp.seen) return null; if(!padOn) $('sPad').innerHTML = '<b>connected</b>'; const b = [...Array(17).keys()].map(i => !!(inApp.bits>>i&1)); b[17] = shellPress(); return {buttons:b, axes:inApp.sticks.split(',').map(v => v/1000)};
 }
-// where the app can be had: next to the site that this page comes from
-function appPage(){ const m = /^([\w-]+)\.github\.io$/.exec(location.hostname), r = location.pathname.split('/')[1]; return m && r ? 'https://github.com/'+m[1]+'/'+r+'/releases/latest' : ''; }
+// where the app can be had: it lies next to this page on the site
+const appFile = () => /\.github\.io$/.test(location.hostname) ? new URL('Cardboard-Blocks-VR.apk', location.origin+location.pathname).href : '';
 
 
 /* ---------- small vector and rotation maths ---------- */
@@ -3343,7 +3343,7 @@ function feel(wx,wy,wz, ax,ay,az, dt){
    list and shows nothing, so the game says what is the matter. The Android app of the game does not need it (see app.js). */
 const DUAL = [{vendorId:0x054c,productId:0x0ce6},{vendorId:0x054c,productId:0x0df2}], isDual = d => DUAL.some(q => q.vendorId===d.vendorId && q.productId===d.productId);
 function sayHID(t, app){                                                  // app: the Android app would do it, so say where that is
-  const s = $('sGyro'), url = app && line.on && appPage(); s.textContent = t; if(!url) return; const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Get the app'; s.append(' ', a);
+  const s = $('sGyro'), url = app && line.on && appFile(); s.textContent = t; if(!url) return; const a = document.createElement('a'); a.href = url; a.download = ''; a.textContent = 'Get the app'; s.append(' ', a);
 }
 async function androidNow(){                                             // 0: no Android, or it does not say
   try{ const u = navigator.userAgentData, v = u.platform==='Android' && await u.getHighEntropyValues(['platformVersion']); return v ? parseInt(v.platformVersion)||0 : 0; }catch(e){ return 0; }
