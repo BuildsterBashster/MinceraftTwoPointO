@@ -140,6 +140,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   </div>
   <label class="tick"><input id="gyroLook" type="checkbox"> Flat screen: also look around by moving the phone</label>
   <div class="st"><b>Touch, flat screen</b><br>Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink; hold Jump to come up. Or use the Place, Break and Jump buttons on the aimed block.</div>
+  <div class="st"><b>Slabs, stairs and fences</b><br>A slab lies low or hangs high, whichever half you point at. A second one of the same kind fills the open half and makes a whole block. Stairs rise the way you look, turn corners by themselves and hang upside down under a ceiling. Fences join up with each other and with whole blocks. Nobody jumps over them, the animals neither.</div>
   <div class="st"><b>AR statues</b><br>A small canvas stands in your room, seen through the camera. Point at a table or the floor and tap to put it down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Drag to turn it, pinch to change its size. Watch where you step. The camera picture never leaves your phone.</div>
   <div class="st"><b>Small on the canvas, in Cardboard</b><br>One of you opens an AR canvas: Together, then Open my canvas. The other taps Play together in this menu, then In Cardboard next to that canvas. That player stands in a garden in front of the statue, as small as a builder in it, and the AR phone shows the little figure on the table. Both can build. This is the only place where you can fly: press ✕ twice, then ✕ goes up and ○ down, and ✕ twice again stops it. Without a controller, look down and tap twice, and you fly where you look. My statues, In Cardboard, takes you there alone.</div>
   <div class="st"><b>Cardboard without a controller</b><br>Tap (Cardboard button): use your current tool.<br>Look far down + tap: start or stop walking.<br>Look far up + tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand.</div>
@@ -610,6 +611,19 @@ function makeEngine(){
   }
   /* the garden a statue stands in: its plot of 16 x 16 in the middle, gravel around it and four ways out, flower beds, blossom trees, a hedge, and hills all around.
      The lawn is layer 0, so every place on the plot has the same numbers as on the AR canvas. */
+  /* blocks that do not fill their cell. Numbers from 128 on: ten for each material (slab below, slab above, stairs that rise to -z, +x, +z, -x, and the same four upside
+     down), then the fences. A shape is a list of boxes, measured in sixteenths of a block. near(k): what stands beside it in direction k */
+  const MATS=[OAKPLANK,18,PINEPLANK,40,DARKPLANK,STONE,COBBLE,6,SANDSTONE,ANDESITE,DIORITE], SHAPED=128, FENCES=SHAPED+MATS.length*10, LAST=FENCES+4, SIDES4=[[0,-1],[1,0],[0,1],[-1,0]];
+  const stuffOf=id=>id<SHAPED?id:MATS[id<FENCES?(id-SHAPED)/10|0:id-FENCES], coarse=id=>id<64?id:id<SHAPED||id>=FENCES?0:stuffOf(id);
+  const halfTo=(d,lo,hi)=>d===0?[0,lo,0,16,hi,8]:d===1?[8,lo,0,16,hi,16]:d===2?[0,lo,8,16,hi,16]:[0,lo,0,8,hi,16], both4=(a,b)=>a.map((v,i)=>i<3?Math.max(v,b[i]):Math.min(v,b[i]));
+  function shape(id,near){
+    if(id>=FENCES){ const out=[[6,0,6,10,16,10]]; for(let k=0;k<4;k++){ const n=near(k); if(!(n>=FENCES && n<=LAST || n && n<SHAPED && n!==WATER && n!==LAVA && n!==CACTUS && !LEAFY[n])) continue;
+      for(const [lo,hi] of [[6,9],[12,15]]) out.push(k===0?[7,lo,0,9,hi,6]:k===1?[10,lo,7,16,hi,9]:k===2?[7,lo,10,9,hi,16]:[0,lo,7,6,hi,9]); } return out; }
+    const k=(id-SHAPED)%10; if(k<2) return [k?[0,8,0,16,16,16]:[0,0,0,16,8,16]];
+    const d=(k-2)&3, up=k>5, lo=up?0:8, hi=lo+8, out=[up?[0,8,0,16,16,16]:[0,0,0,16,8,16]], facing=q=>{ const n=near(q&3); if(!(n>=SHAPED&&n<FENCES)) return -1; const j=(n-SHAPED)%10; return j>1&&j>5===up ? (j-2)&3 : -1; };
+    const a=facing(d), b=facing(d+2);                                      // corners make themselves: outside where the stairs behind turn, inside where those in front do
+    if(a>=0&&(a^d)&1&&facing(a+2)!==d) out.push(both4(halfTo(d,lo,hi),halfTo(a,lo,hi))); else { out.push(halfTo(d,lo,hi)); if(b>=0&&(b^d)&1&&facing(b)!==d) out.push(both4(halfTo(d^2,lo,hi),halfTo(b,lo,hi))); } return out;
+  }
   let half=8, wider=0;                                                       // half the width of the plot, and how much more that is than usual
   const plotFor=flat=>{ const n=flat===2?16:flat>100?flat-100:0; if(n){ half=n/2; wider=half-8; } return n>0; };
   function gardenHigh(x,z){
@@ -661,12 +675,12 @@ function makeEngine(){
   /* fill one chunk plus a 1-block border, so it can be meshed without its neighbours */
   function generate(cx,cz,flat,edits,bare){                                 // bare: without plants, for distant land
     const d=new Uint8Array(P*P*H), ox=cx*CS, oz=cz*CS, cols=[];
-    if(plotFor(flat)){ garden(d,ox,oz); for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=id<64?id:0; } return {data:d, tones:new Uint8Array(P*P), plants:bare?null:gardenPlants(d,ox,oz,edits)}; }
+    if(plotFor(flat)){ garden(d,ox,oz); for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):id<64||id>=SHAPED?id:0; } return {data:d, tones:new Uint8Array(P*P), plants:bare?null:gardenPlants(d,ox,oz,edits)}; }
     for(let z=-2;z<=CS+1;z++) for(let x=-2;x<=CS+1;x++) cols[(x+2)+20*(z+2)]=column(ox+x,oz+z,flat);
     const at=(x,z)=>cols[(x+2)+20*(z+2)], tones=new Uint8Array(P*P);
     if(gen>2 && !flat){
       const roofs=new Uint8Array(P*P), extra=[]; isleGround(d,ox,oz,at,tones); if(gen===4) isleCaves(d,ox,oz,at,roofs); isleTrees(d,ox,oz); isleWorks(d,ox,oz,extra);
-      for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=id<64?id:0; }
+      for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):id<64||id>=SHAPED?id:0; }
       return {data:d, tones, plants:bare?null:islePlants(d,ox,oz,at,edits,roofs,extra)};
     }
     for(let z=-1;z<=CS;z++) for(let x=-1;x<=CS;x++){
@@ -688,7 +702,7 @@ function makeEngine(){
     if(!flat) (gen>1?bigTrees:trees)(d,ox,oz);
     for(const [wx,y,wz,id] of edits){
       const x=wx-ox, z=wz-oz;
-      if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=id<64?id:0;
+      if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):id<64||id>=SHAPED?id:0;
     }
     return {data:d, tones, plants:bare?null:plants(d,ox,oz,at,flat,edits,tones)};
   }
@@ -959,7 +973,7 @@ function makeEngine(){
     return best || (spots[0]&&{...spots[0],yaw:0});
   }
   // what the player planted or put up: numbers from 64 on, 64 + the picture
-  function planted(out,ox,oz,edits){ for(const [wx,y,wz,id] of edits) if(id>63){ const x=wx-ox, z=wz-oz; if(x>=0&&x<CS&&z>=0&&z<CS) out.push(x,y,z,id); } return new Uint8Array(out); }
+  function planted(out,ox,oz,edits){ for(const [wx,y,wz,id] of edits) if(id>63&&id<SHAPED){ const x=wx-ox, z=wz-oz; if(x>=0&&x<CS&&z>=0&&z<CS) out.push(x,y,z,id); } return new Uint8Array(out); }
   /* grass tufts and flowers: decoration only, never on a cell the player changed or under a roof */
   function plants(d,ox,oz,at,flat,edits,tones){
     const out=[], touched=new Set(edits.map(e=>e[0]+','+e[1]+','+e[2]));
@@ -1067,6 +1081,7 @@ function makeEngine(){
   function mesh(d,tones){
     const deep=3;
     // V: 1 = solid, 16 = open but under a roof or tree. W: how deep under water. Both have a spare layer below and above.
+    let raw=d, bits=null; for(let i=0;i<d.length;i++) if(d[i]>=SHAPED) (bits||(bits=[])).push(i); if(bits){ d=d.slice(); for(const i of bits) d[i]=0; }        // slabs, stairs and fences are made apart
     V.fill(1,0,PP); V.fill(0,PP*(H+1)); W.fill(0);
     let top=0, low=H;
     for(let c=0;c<PP;c++){
@@ -1075,7 +1090,7 @@ function makeEngine(){
         const id=d[c+PP*y], i=c+PP*(y+1);
         if(id && y>=top) top=y+1;
         if(id && id!==WATER){ V[i]=1; cover=16; depth=0; if(!LEAFY[id]) rock++; }
-        else { V[i]=cover; depth=id?Math.min(7,depth+1):0; W[i]=depth|(rock>=deep*4?24:rock>=deep*2?16:rock>=deep?8:0); if(y<low) low=y; }
+        else { if(bits){ const r=raw[c+PP*y]; if(r>=SHAPED){ if(y>=top) top=y+1; V[i]=cover; W[i]=0; if(y<low) low=y; if(r<FENCES) cover=16; continue; } } V[i]=cover; depth=id?Math.min(7,depth+1):0; W[i]=depth|(rock>=deep*4?24:rock>=deep*2?16:rock>=deep?8:0); if(y<low) low=y; }
       }
     }
     const lo=[0,Math.max(0,low-1),0], hi=[CS,top,CS], stride=[1,PP,P], base=1+P+PP, count=[0,0];
@@ -1142,7 +1157,29 @@ function makeEngine(){
     }
     const verts=new Uint8Array((count[0]+count[1])*48);
     verts.set(bufs[0].subarray(0,count[0]*48)); verts.set(bufs[1].subarray(0,count[1]*48),count[0]*48);
-    return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top};
+    return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top, parts:bits?bitMesh(raw,bits):null};
+  }
+  /* slabs, stairs and fences: every box side by side, sixteen bytes per corner: the twelve from above, but the size in sixteenths, then the place within the block and a 1.
+     The lines run along real edges only: where the same surface goes on, there is none; where something rises, it is a crease. */
+  function bitMesh(d,cells){
+    let B=new Uint8Array(1<<13), n=0; const at=(x,y,z)=>y<0?STONE:y>=H||x<-1||x>CS||z<-1||z>CS?0:d[idx(x,y,z)], known=new Map(), side=(x,y,z)=>k=>at(x+SIDES4[k][0],y,z+SIDES4[k][1]);
+    const boxes=(id,x,y,z)=>{ const k=idx(x,y,z); let b=known.get(k); if(!b) known.set(k,b=shape(id,side(x,y,z))); return b; };
+    const inside=(X,Y,Z)=>{ const x=Math.floor(X/16), y=Math.floor(Y/16), z=Math.floor(Z/16), id=at(x,y,z); if(!id||id===WATER) return false; if(id<SHAPED) return true; const p=X-x*16, q=Y-y*16, r=Z-z*16; for(const b of boxes(id,x,y,z)) if(p>b[0]&&p<b[3]&&q>b[1]&&q<b[4]&&r>b[2]&&r<b[5]) return true; return false; };
+    const in3=p=>inside(p[0],p[1],p[2]), q=[0,0,0];
+    for(const i of cells){
+      const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], stuff=stuffOf(id), c0=[x*16,y*16,z*16], cover=V[i+PP]>1?252:0, tone=(W[i+PP]&8)|(W[i+PP]&16)<<2;
+      for(const b of boxes(id,x,y,z)) for(let f=0;f<6;f++){
+        const a=f>>1, s=f&1?1:-1, u=(a+1)%3, v=(a+2)%3, plane=s>0?b[3+a]:b[a], w=b[3+u]-b[u], h=b[3+v]-b[v], P0=(pu,pv,out)=>{ q[a]=c0[a]+plane+s*out; q[u]=c0[u]+pu; q[v]=c0[v]+pv; return q; };
+        if(y===0&&f===2&&!plane) continue;
+        let shut=true; for(const [g,k] of [[.5,.5],[.08,.08],[.92,.08],[.08,.92],[.92,.92]]) if(!in3(P0(b[u]+w*g,b[v]+h*k,.5))){ shut=false; break; } if(shut) continue;       // nobody can see it
+        const rim=(pu,pv)=>in3(P0(pu,pv,.5))?2:in3(P0(pu,pv,-.5))?0:1, mu=b[u]+w/2, mv=b[v]+h/2, edge=rim(b[u]-.5,mv)|rim(b[3+u]+.5,mv)<<2|rim(mu,b[v]-.5)<<4|rim(mu,b[3+v]+.5)<<6;
+        const lit=[0,1,2,3].map(k=>{ const cu=k===1||k===2, cv=k>1, pu=cu?b[3+u]:b[u], pv=cv?b[3+v]:b[v], du=cu?.7:-.7, dv=cv?.7:-.7, A=in3(P0(pu+du,pv-dv,.7))?1:0, C=in3(P0(pu-du,pv+dv,.7))?1:0, D=in3(P0(pu+du,pv+dv,.7))?1:0; return A&C?0:3-A-C-D; }), flip=lit[0]+lit[2]<lit[1]+lit[3]?1:0;
+        if((n+1)*64>B.length){ const big=new Uint8Array(B.length*2); big.set(B); B=big; } let o=n++*64; const layer=(a!==1?SIDE:s>0?TOP:BOTTOM)[stuff];
+        for(let e=0;e<4;e++,o+=16){ const k=s>0?(e+flip)&3:(4-e+flip)&3, cu=k===1||k===2?1:0, cv=k>1?1:0; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=f|cu<<3|cv<<4; B[o+4]=layer; B[o+5]=lit[k]*85; B[o+6]=cover; B[o+7]=0; B[o+8]=w; B[o+9]=h; B[o+10]=edge; B[o+11]=tone;
+          B[o+12+a]=plane; B[o+12+u]=cu?b[3+u]:b[u]; B[o+12+v]=cv?b[3+v]:b[v]; B[o+15]=1; }
+      }
+    }
+    return n?B.slice(0,n*64):null;
   }
   /* ---- distant land ----
      Tiles of 64 x 64 blocks, built from cubes of n = 1, 2 or 4 blocks. With n = 1 every block is there, only plants and fine corner
@@ -1250,7 +1287,7 @@ function makeEngine(){
   // position along x (which 0) or z (which 2) of a cell given in slice coordinates
   const x_=(a,k,u,i,v,j,lo,which)=>a===which?k:u===which?lo[u]+i:lo[v]+j;
   chart();
-  return {CS,H,P,SEA,WATER,SIDE,TOP,idx,setSeed,column,flow,generate,mesh,distant,start,TILE};
+  return {CS,H,P,SEA,WATER,SIDE,TOP,idx,setSeed,column,flow,generate,mesh,distant,start,TILE,shape,stuffOf,MATS,SHAPED,FENCES,LAST,SIDES4};
 }
 
 /* ---------- block textures, painted once at start-up ----------
@@ -1697,7 +1734,7 @@ vec3 sky(vec3 d){ return plainSky(d); }
 #endif
 float sunny(int f){ return mix(1., f==1 ? 1.62 : f==3 ? .74 : f==5 ? 1.50 : 1., uLow); }                 // a low sun shines on walls more than on the ground`;
 const BLOCK_VS = SHARED + `
-layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge;
+layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit;      // aBit: only slabs, stairs and fences have it, for the rest it is 0
 uniform vec3 uOff, uCam; uniform mat4 uShade; uniform vec2 uFine;      // uFine: half a pixel, shadow offset
 uniform highp vec2 uGrid;                                              // pictures per block, pixels per picture
 uniform vec3 uTones[8]; uniform vec2 uDrift; uniform float uFall;                          // the green of each kind of island; how far lava has crept
@@ -1710,7 +1747,7 @@ const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3
 const int RANK[3] = int[3](1,2,0);
 const vec2 LIGHT[6] = vec2[6](vec2(.86,0),vec2(.92,.74),vec2(.62,0),vec2(1,1),vec2(.80,0),vec2(.94,.62));   // sky, sun
 void main(){
-  int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz);
+  int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz) + vec3(aBit.xyz)/16.;
   vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   int a = f>>1, u = (a+1)%3, v = (a+2)%3; uint kind = aEdge.z;
   vec4 k = vec4(kind & 3u, kind>>2 & 3u, kind>>4 & 3u, kind>>6 & 3u), outward = step(abs(k-1.), vec4(.1)), crease = step(1.5, k);   // edges: -u, +u, -v, +v
@@ -1734,7 +1771,7 @@ void main(){
   gl_Position = uVP*vec4(rel + grow*dist*uFine.x, 1.);                   // half a pixel larger: no pinholes between faces
 
   // Rim light and dark borders. vEdge is the distance to each of the four edges, in blocks.
-  vec2 size = vec2(aEdge.xy), spot = c*.5 + .5;
+  vec2 size = vec2(aEdge.xy)*(aBit.w>0u ? .0625 : 1.), spot = c*.5 + .5;
   vEdge = vec4(spot.x, 1.-spot.x, spot.y, 1.-spot.y)*size.xxyy;
   vec3 look = rel/dist; float behind = max(0., dot(look.xz, uSun.xz)/length(uSun.xz)); behind *= behind;    // 1 = looking into the sun
   // on an outward edge the brighter side gets the light line, the darker one the dark line; seen from only one side it is a plain rim
@@ -1886,8 +1923,8 @@ void main(){
 }`;
 const DEPTH_VS = `
 precision highp float; precision highp int;
-layout(location=0) in uvec4 aPos; uniform mat3 uTurn; uniform vec3 uOff;
-void main(){ vec3 p = uTurn*vec3(aPos.xyz) + uOff; gl_Position = vec4(p.xy, max(p.z,-1.), 1.); }`;
+layout(location=0) in uvec4 aPos; layout(location=3) in uvec4 aBit; uniform mat3 uTurn; uniform vec3 uOff;
+void main(){ vec3 p = uTurn*(vec3(aPos.xyz) + vec3(aBit.xyz)/16.) + uOff; gl_Position = vec4(p.xy, max(p.z,-1.), 1.); }`;
 const DEPTH_FS = `precision lowp float; void main(){}`;
 const PLANT_VS = SHARED + `
 layout(location=0) in vec4 aPlant;             // place, kind + a random part
@@ -2108,7 +2145,7 @@ function initGL(){
   G.far = program(FAR_VS, FAR_FS); G.farWater = program(FAR_VS, WATER_FS, '#define WET\n');
   G.plant = program(PLANT_VS, PLANT_FS); G.cloud = program(CLOUD_VS, CLOUD_FS); G.sky = program(SKY_VS, SKY_FS);
   G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.room = program(ROOM_VS, ROOM_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
-  G.quads = quadIndex(16384, Uint16Array);
+  G.quads = quadIndex(16384, Uint16Array); gl.vertexAttribI4ui(3,0,0,0,0);
   G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS]}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
 
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); showArt(art);
@@ -2126,7 +2163,7 @@ function initGL(){
   return true;
 }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
-canvas.addEventListener('webglcontextrestored', () => { for(const c of [...chunks.values(),...tiles.values()]) c.vao = c.vbo = null; clearChunks(); eyes = shadow.tex = shadow.fb = null; G = {}; lost = false; initGL(); resize(); });
+canvas.addEventListener('webglcontextrestored', () => { for(const c of [...chunks.values(),...tiles.values()]) c.vao = c.vbo = c.bvao = c.bvbo = null; clearChunks(); eyes = shadow.tex = shadow.fb = null; G = {}; lost = false; initGL(); resize(); });
 
 /* clouds: flat white boxes, some with a smaller box on top */
 function buildClouds(){
@@ -2219,11 +2256,11 @@ function updateShadow(){
     t[0]=R.x/X; t[1]=U.x/Y; t[2]=-SUN.x/s.D; t[3]=R.y/X; t[4]=U.y/Y; t[5]=-SUN.y/s.D; t[6]=R.z/X; t[7]=U.z/Y; t[8]=-SUN.z/s.D;
     gl.uniformMatrix3fv(u.uTurn, false, t);
     for(const c of wipe ? chunks.values() : s.fresh){          // new chunks are simply added to the map
-      if(!c.vao || !c.solid) continue;
+      if(!c.vao || !c.solid && !c.bits) continue;
       const x = c.cx*CS, z = c.cz*CS, a = x*R.x+z*R.z-x0, b = x*U.x+z*U.z-y0;
       if(Math.abs(a+8*(R.x+R.z))>X+12 || Math.abs(b+8*(U.x+U.z)+28*U.y)>Y+34) continue;
       gl.uniform3f(u.uOff, a/X, b/Y, (s.d-x*SUN.x-z*SUN.z)/s.D);
-      gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.solid*6, c.type, 0);
+      if(c.solid){ gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.solid*6, c.type, 0); } if(c.bits) drawBits(c);
     }
     gl.disable(gl.SCISSOR_TEST);
   };
@@ -2381,6 +2418,7 @@ function onScreens(u, draw, grow=1){
     draw(s);
   }
 }
+const drawBits = c => { gl.bindVertexArray(c.bvao); gl.drawElements(gl.TRIANGLES, c.bits*6, c.btype, 0); stats.draws++; stats.quads += c.bits; };       // slabs, stairs and fences of a chunk
 let shapeCount = 0;
 const shapes = new Float32Array(9*4*64);
 function corner(x,y,z,u,v,c){ const o = shapeCount++*9; shapes[o]=x; shapes[o+1]=y; shapes[o+2]=z; shapes[o+3]=u; shapes[o+4]=v; shapes[o+5]=c[0]; shapes[o+6]=c[1]; shapes[o+7]=c[2]; shapes[o+8]=c[3]; }
@@ -2408,9 +2446,8 @@ function render(scene, now){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
   let u = use(blockProg());                                        // land, nearest first, so hidden pixels are never shaded
-  onScreens(u, () => { for(const c of seen) if(c.solid){
-    gl.uniform3f(u.uOff, c.x, -view.y, c.z); gl.bindVertexArray(c.vao);
-    sides(c, [c.x>-CS, c.z>-CS, c.x<0, c.z<0, c.y0<view.y, c.y1>view.y]); }
+  onScreens(u, () => { for(const c of seen) if(c.solid || c.bits){
+    gl.uniform3f(u.uOff, c.x, -view.y, c.z); if(c.solid){ gl.bindVertexArray(c.vao); sides(c, [c.x>-CS, c.z>-CS, c.x<0, c.z<0, c.y0<view.y, c.y1>view.y]); } if(c.bits) drawBits(c); }
   });
   if(seenFar.length){                                          // then distant land: per tile only the sides that can face the player
     u = use(prog('far'));
@@ -2482,7 +2519,7 @@ function drawMarkers(scene){
   shapeCount = 0; const runs = [], start = kind => runs.push([kind, shapeCount/4]), W = [1,1,1,1];
   const pins = pinList(); if(pins.length) start(1); pins.forEach(([x,z],i) => { for(const [s,c] of [[.62,[0,.05,.1,.8]],[.46,i ? [.29,.64,1,1] : [1,.83,.36,1]]]) for(const [a,b] of [[-1,1],[1,1],[1,-1],[-1,-1]]) corner(x+a*s-view.x, .06-view.y, z+b*s-view.z, a*.5+.5, b*.5+.5, c); });       // the two marked points, on the table
   const frames2 = mateAims().map(([[x,y,z],c]) => [{x,y,z},[0,0,0,1,1,1],[...c,1],.02]);        // what the others aim at, in their colours
-  if(t && (t.plant||t.hit)) frames2.push([t.plant||t.hit, t.plant ? t.plant.box : [0,0,0,1,1,1], W, 0]);      // outline of the block or plant you aim at
+  if(t && (t.plant||t.hit)) for(const box of t.plant ? [t.plant.box] : outlineOf(t.hit)) frames2.push([t.plant||t.hit, box, W, 0]);      // outline of the block or plant you aim at
   for(const [c,[bx,by,bz,ex,ey,ez],W,out] of frames2){
     const x = c.x+bx-view.x-.003-out, y = c.y+by-view.y-.003-out, z = c.z+bz-view.z-.003-out; start(3);
     for(const [a,b,c,d] of [[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]])
@@ -2533,20 +2570,26 @@ const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:
 const GOODS = [1,29,28,2,49,7,20,50,9,30,31,32,  3,33,34,35,47,27,37,51,36,6,8,53,  4,17,11,18,13,19,38,40,42,44,15,55,
   5,12,41,14,56,39,43,16,45,46,WATER,LAVA,  21,22,23,24,25,26,52,54,84,85,82,80,  65,71,77,78,72,73,74,75,76,79,83,0,  PIG,CARROT,SADDLE,STICK,  SHEEP,WHEAT,SHEARS];
 
+// slabs, stairs and fences: see shape() in the engine. In your hand they always lie the same way, how they end up in the world depends on where you point
+const SLAB = 0, STAIRS = 2, isBit = id => id>=E.SHAPED, isUse = id => id>=PIG && !isBit(id), isPlant = id => id>=PLANT && id<PIG, bitOf = id => id>=E.FENCES ? 9 : (id-E.SHAPED)%10, plainBit = id => id>=E.FENCES ? id : id-bitOf(id)+(bitOf(id)<2 ? SLAB : STAIRS);
+const BITS = ['Oak','Cherry','Spruce','Birch','Dark Oak','Stone','Cobblestone','Brick','Sandstone','Andesite','Diorite']; BITS.forEach((n,m) => { for(let k=0;k<10;k++) NAMES[E.SHAPED+m*10+k] = n+(k<2 ? ' Slab' : ' Stairs'); if(m<5) NAMES[E.FENCES+m] = n+' Fence'; });
+GOODS.splice(GOODS.indexOf(5), 0, ...BITS.map((_,m) => E.SHAPED+m*10), ...BITS.map((_,m) => E.SHAPED+m*10+STAIRS), ...[0,1,2,3,4].map(m => E.FENCES+m));
 const isBlock = id => id<PLANT || id>=128;                              // stands in the grid of blocks; the numbers between are plants, fittings and things
-const isThing = id => Number.isInteger(id) && id>=0 && id<=PLANT+RAIL+1 && !(id>56 && id<=PLANT);      // numbers that may stand in a save
+const isThing = id => Number.isInteger(id) && (id>=0 && id<=PLANT+RAIL+1 && !(id>56 && id<=PLANT) || id>=E.SHAPED && id<=E.LAST);      // numbers that may stand in a save
 
 /* little pictures of all of them, drawn from the textures in use */
 const icons = new Map(GOODS.map(id => { const c = document.createElement('canvas'); c.width = c.height = 64; return [id,c]; }));
-function drawIcons(){
-  const cut = (data, size, l, w, h=w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w,h), page = size*(data===art.plants.data ? size*2 : size);
+// one picture out of the big one
+const cut = (data, size, l, w, h=w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w,h), page = size*(data===art.plants.data ? size*2 : size);
     for(let y=0;y<h;y++) for(let x=0;x<w;x++) for(let k=0;k<4;k++) im.data[(y*w+x)*4+k] = data[((h-1-y)*size+x+l*page)*4+k];
     g.putImageData(im,0,0); return c; };
+function drawIcons(){
   const {blocks, plants, water} = art;
   for(const [id,c] of icons){
     const g = c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.globalAlpha = 1; g.clearRect(0,0,64,64);
     const line = (color,...p) => { g.strokeStyle = color; g.beginPath(); p.forEach(([x,y],n)=>n?g.lineTo(x,y):g.moveTo(x,y)); g.stroke(); };
-    if(id>=PIG){ drawThing(g,id); continue; }
+    if(isUse(id)){ drawThing(g,id); continue; }
+    if(isBit(id)){ drawBit(g,id); continue; }
     if(id>=PLANT){                                             // plants stand upright, flat ones are seen from above
       const k = id-PLANT, n = plants.size, two = plants.tall>1 && (k===7||k===19); g.imageSmoothingEnabled = n>16;
       g.drawImage(cut(plants.data, n, k, n, two?n*2:n), two?16:6, two?0:6, two?32:52, two?64:52); continue; }
@@ -2559,6 +2602,15 @@ function drawIcons(){
     g.setTransform(1,0,0,1,0,0); g.lineWidth = 1.6;
     line('rgba(4,14,30,.5)',[32,3.6],[59.4,17.3],[59.4,47.6],[32,61.3],[4.6,47.6],[4.6,17.3],[32,3.6]); line('rgba(255,248,222,.5)',[5,17.6],[32,31],[59,17.6]); line('rgba(255,248,222,.3)',[32,31],[32,60]);
   }
+}
+/* a slab, stairs or a fence, in the same slanting view: box after box, the farthest first */
+const RAILED = [[6,0,0,10,16,4],[7,5,4,9,8,12],[7,11,4,9,14,12],[6,0,12,10,16,16]];           // a fence in your hand: two posts and the rails between them
+function drawBit(g, id, boxes){
+  const {blocks} = art, n = blocks.size/blocks.grid, stuff = E.stuffOf(id), side = cut(blocks.data, blocks.size, E.SIDE[stuff], n), top = cut(blocks.data, blocks.size, E.TOP[stuff], n), k = n/16; g.imageSmoothingEnabled = n>16;
+  const all = (boxes || (id>=E.FENCES ? RAILED : E.shape(id, () => 0))).slice().sort((a,b) => (id<E.FENCES && a[1]-b[1]) || a[0]+a[2]-b[0]-b[2] || a[1]-b[1]);
+  for(const [x,y,z,X,Y,Z] of all) for(const [m,pic,sx,sy,w,h,dark] of [[[1.75,.875,-1.75,.875,32,3+(16-Y)*1.95],top,x,z,X-x,Z-z,0],[[1.75,.875,0,1.95,32-1.75*Z,3+.875*Z],side,x,16-Y,X-x,Y-y,.16],[[1.75,-.875,0,1.95,4+1.75*X,17+.875*X],side,16-Z,16-Y,Z-z,Y-y,.38]]){
+    g.setTransform(...m); g.drawImage(pic,sx*k,sy*k,w*k,h*k,sx,sy,w,h); if(dark){ g.fillStyle = `rgba(6,22,48,${dark})`; g.fillRect(sx,sy,w,h); } g.strokeStyle = dark ? 'rgba(4,14,30,.4)' : 'rgba(255,248,222,.45)'; g.lineWidth = .5; g.strokeRect(sx+.2,sy+.2,w-.4,h-.4); }
+  g.setTransform(1,0,0,1,0,0);
 }
 drawIcons();
 
@@ -2597,7 +2649,7 @@ try{
   }
 }catch(e){}
 
-function freeChunk(c){ if(c.vao && gl){ gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.vbo); } c.vao = c.vbo = null; coverStale = true; }
+function freeChunk(c){ if(c.bvao && gl){ gl.deleteVertexArray(c.bvao); gl.deleteBuffer(c.bvbo); c.bvao = c.bvbo = null; c.bits = 0; } if(c.vao && gl){ gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.vbo); } c.vao = c.vbo = null; coverStale = true; }
 function uploadTile(t, g){                                // distant land: a new version simply takes the place of the old one
   if(!t.vao){ const m = mesh(null, 0, 8, FAR_LAYOUT()); t.vao = m.vao; t.vbo = m.vbo; }
   const all = g.at[7]; t.type = all>16384 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; if(all>16384 && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array);
@@ -2616,6 +2668,9 @@ function upload(c, g){
   gl.bindVertexArray(c.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, quads>16384 ? G.manyQuads : G.quads); gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo); gl.bufferData(gl.ARRAY_BUFFER, g.verts, gl.STATIC_DRAW);
   c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
+  c.bits = g.parts ? g.parts.length/64 : 0;                // slabs, stairs and fences lie in a list of their own
+  if(c.bits){ if(!c.bvao){ const m = mesh(null, 0, 16, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int']]); c.bvao = m.vao; c.bvbo = m.vbo; }
+    const many = c.bits>16384; if(many && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array); c.btype = many ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; gl.bindVertexArray(c.bvao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, many ? G.manyQuads : G.quads); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, c.bvbo); gl.bufferData(gl.ARRAY_BUFFER, g.parts, gl.STATIC_DRAW); }
   coverStale = true;
   if(fresh) shadow.fresh.push(c); else shadow.full = true;
   plantsDirty = true;
@@ -2709,7 +2764,7 @@ function blockAt(x,y,z){
   const c = chunkAt(x,z);
   return c && c.data ? c.data[E.idx(x-c.cx*CS, y, z-c.cz*CS)] : 0;
 }
-const planted = (x,y,z) => { const m = edits.get(ck(Math.floor(x/CS),Math.floor(z/CS))), id = m ? m.get(key(x,y,z)) : 0; return id>=PLANT ? id-PLANT : -1; };      // what the player put up there
+const planted = (x,y,z) => { const m = edits.get(ck(Math.floor(x/CS),Math.floor(z/CS))), id = m ? m.get(key(x,y,z)) : 0; return isPlant(id) ? id-PLANT : -1; };      // what the player put up there
 // plants and fittings near the look: the picture and place in the list, or null
 function plantAt(x,y,z){
   const c = chunkAt(x,z), p = c && c.plants; if(!p) return null; const a = x-c.cx*CS, b = z-c.cz*CS;
@@ -2720,11 +2775,11 @@ function plantAt(x,y,z){
 function holds(kind,x,y,z){
   if(kind===PAD) return blockAt(x,y-1,z)===WATER;
   if(kind===VINE||kind===TIP){ const up = plantAt(x,y+1,z); return filled(x,y+1,z) || !!up && (up.kind===VINE||up.kind===TIP); }
-  return solid(x,y-1,z);
+  const under = blockAt(x,y-1,z); return solid(x,y-1,z) && (!isBit(under) || (under>=E.FENCES ? kind===TORCH : bitOf(under)===1 || bitOf(under)>5));      // slabs and stairs: only where they are flat and full on top; a torch also stands on a fence
 }
 function changeBlock(x,y,z,id){
   noteChange(x,y,z,id); setEdit(x,y,z,id);
-  const full = id<PLANT ? id : 0;                        // plants leave their cell open
+  const full = isBlock(id) ? id : 0;                        // plants leave their cell open
   const cx = Math.floor(x/CS), cz = Math.floor(z/CS);
   const seenFromAfar = tiles.get(ck(Math.floor(x/TILE),Math.floor(z/TILE))); if(seenFromAfar) seenFromAfar.old = true;          // rebuilt once you walk on
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
@@ -2744,7 +2799,7 @@ function changeBlock(x,y,z,id){
         }
         keep.push(p[i],at,p[i+2],k);
       }
-      if(id>=PLANT && lx>=0 && lx<CS && lz>=0 && lz<CS) keep.push(lx,y,lz,id);
+      if(isPlant(id) && lx>=0 && lx<CS && lz>=0 && lz<CS) keep.push(lx,y,lz,id);
       c.plants = new Uint8Array(keep);
     }
     upload(c, E.mesh(c.data, c.tones));
@@ -2828,32 +2883,48 @@ function drawSlots(){
 }
 
 /* ---------- player ---------- */
-const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low:0, hop:false};
+const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low:0, hop:false, rise:0};          // rise: how much of a step up your eyes still have to follow
 /* sitting down: circle in Cardboard. You sink to the ground and stay there until you press it again, jump or walk off. low: how far down you are */
-const eyeHigh = () => 1.6-.68*player.low;
+const eyeHigh = () => 1.6-.68*player.low-player.rise;
 function sitDown(on){ if(player.sit===on) return; player.sit = on; if(on){ walking = false; tell('Sitting. Press circle or walk to get up', 2600); } buzz(); }
 const filled = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && b!==WATER; }, solid = (x,y,z) => filled(x,y,z) && blockAt(x,y,z)!==LAVA;
-function overlaps(p, cell){
-  const R=.3, Hh=1.7;
-  const x0=Math.floor(p.x-R), x1=Math.floor(p.x+R), y0=Math.floor(p.y), y1=Math.floor(p.y+Hh), z0=Math.floor(p.z-R), z1=Math.floor(p.z+R);
-  if(cell) return cell.x>=x0&&cell.x<=x1&&cell.y>=y0&&cell.y<=y1&&cell.z>=z0&&cell.z<=z1;
-  for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) for(let z=z0;z<=z1;z++) if(solid(x,y,z)) return true;
-  return false;
+/* What stands in the way. A full block fills its cell; slabs, stairs and fences are boxes in it, and a fence stops you up to half a block above itself. */
+const shapeAt = (b,x,y,z) => E.shape(b, k => blockAt(x+E.SIDES4[k][0],y,z+E.SIDES4[k][1]));
+const STOREY = E.P*E.P;                                                  // so far apart are two cells on top of each other in a chunk's list
+function inTheWay(x0,y0,z0,x1,y1,z1, seen){                             // does anything solid reach into this room? seen(top) hears how high each of them is
+  let hit = false; const X = Math.floor(x1), Z = Math.floor(z1), lo = Math.floor(y0), hi = Math.min(H-1,Math.floor(y1));
+  if(lo<0){ if(!seen) return true; hit = true; seen(0); }                // the bottom of the world
+  for(let x=Math.floor(x0);x<=X;x++) for(let z=Math.floor(z0);z<=Z;z++){
+    const c = chunkAt(x,z), d = c && c.data; if(!d) continue; const at = E.idx(x-c.cx*CS, 0, z-c.cz*CS);
+    for(let y=Math.max(0,c.bits ? lo-1 : lo);y<=hi;y++){                  // a fence reaches up from the cell below
+      const b = d[at+y*STOREY]; if(!b || b===WATER || b===LAVA) continue; if(!isBit(b)){ if(y<lo) continue; if(!seen) return true; hit = true; seen(y+1); continue; }
+      const fence = b>=E.FENCES; for(const q of shapeAt(b,x,y,z)){ const top = y+(fence ? 24 : q[4])/16; if(x+q[0]/16<x1 && x+q[3]/16>x0 && z+q[2]/16<z1 && z+q[5]/16>z0 && y+q[1]/16<y1 && top>y0){ if(!seen) return true; hit = true; seen(top); } }
+    }
+  }
+  return hit;
 }
+const BODY = [.3,1.7];                                                   // half as wide as this, and this high
+function overlaps(p, cell){
+  const [R,T] = BODY; if(!cell) return inTheWay(p.x-R,p.y,p.z-R,p.x+R,p.y+T,p.z+R);
+  return cell.x>=Math.floor(p.x-R)&&cell.x<=Math.floor(p.x+R)&&cell.y>=Math.floor(p.y)&&cell.y<=Math.floor(p.y+T)&&cell.z>=Math.floor(p.z-R)&&cell.z<=Math.floor(p.z+R);
+}
+function groundFor(x0,y0,z0,x1,y1,z1, from){ let top = -1; inTheWay(x0,y0,z0,x1,y1,z1, t => { if(t<=from+.001 && t>top) top = t; }); return top; }        // the highest surface at or below `from` within this room
 function move(axis, d){
   if(!d) return;
-  const p = player.pos, old = p[axis];
+  const p = player.pos, old = p[axis], [R,T] = BODY;
   p[axis] += d;
   if(!overlaps(p)) return;
   if(axis==='y'){
-    if(d<0){ p.y = Math.floor(p.y)+1; player.ground = true; } else p.y = old;
+    if(d<0){ const g = groundFor(p.x-R,p.y,p.z-R,p.x+R,p.y+T,p.z+R,old); p.y = g<0 ? old : g; player.ground = true; } else p.y = old;
     player.vy = 0;
   } else {
+    if(player.ground){                                                   // up a slab or a stair in one go, up a whole block with a jump; a fence is too high for both
+      const y = p.y; p.y = y+.5626; if(!overlaps(p)){ const g = groundFor(p.x-R,y,p.z-R,p.x+R,y+T,p.z+R,y+.5626); p.y = g>y ? g : y; player.rise += p.y-y; return; }
+      p.y = y+1.01; const free = !overlaps(p); p.y = y; if(free) player.vy = 7;
+    }
     p[axis] = old;
-    if(player.ground) player.vy = 7;          // auto-jump up one-block steps
   }
 }
-
 /* ---------- head tracking ---------- */
 let orient = null;
 addEventListener('deviceorientation', e => {
@@ -2969,6 +3040,22 @@ function meets(o, d, c, box){                            // how far the look tra
   }
   return a;
 }
+function touchBit(o, d, c, b, max){                                      // where a look meets a slab, stairs or a fence, and on which side
+  let best = null; for(const q of shapeAt(b,c.x,c.y,c.z)){ const box = q.map(v => v/16), at = meets(o,d,c,box); if(at===null || at>max || best && at>=best.dist) continue;
+    let face = [0,1,0], near = 1e9; ['x','y','z'].forEach((k,i) => { const v = o[k]+d[k]*at-c[k], side = d[k]>0 ? box[i] : box[i+3], off = Math.abs(v-side); if(d[k] && off<near){ near = off; face = [0,0,0]; face[i] = d[k]>0 ? -1 : 1; } }); best = {dist:at, face}; }
+  return best;
+}
+const WHOLE = [[0,0,0,1,1,1]], outlineOf = c => { const b = blockAt(c.x,c.y,c.z); return isBit(b) ? shapeAt(b,c.x,c.y,c.z).map(q => q.map(v => v/16)) : WHOLE; };
+/* How a slab or stairs end up where you point: on top of something or low on a wall they lie below, under a ceiling or high on a wall above. Stairs rise the way you look. */
+function laid(id, t){
+  if(!isBit(id) || id>=E.FENCES) return id; const base = id-bitOf(id), n = t.face || [0,1,0], high = n[1]<0 || !n[1] && t.point && t.point[1]-Math.floor(t.point[1])>.5; if(bitOf(id)<2) return base+(high ? 1 : 0);
+  const f = new V3(0,0,-1).applyQuaternion(plotOnly() && ar.on ? view.q : headQ), d = Math.abs(f.x)>Math.abs(f.z) ? f.x>0 ? 1 : 3 : f.z>0 ? 2 : 0; return base+2+d+(high ? 4 : 0);
+}
+// two halves make a whole: a slab onto its other half
+function closeSlab(id, t){
+  if(!isBit(id) || id>=E.FENCES || bitOf(id)>1 || !t.hit) return null; const base = id-bitOf(id), half = c => { const b = blockAt(c.x,c.y,c.z); return b===base || b===base+1 ? b-base : -1; }, a = half(t.hit);
+  if(a===0 && t.face[1]>0 || a===1 && t.face[1]<0) return t.hit; const c = t.place, b = c ? half(c) : -1; return b>=0 && b!==laid(id,t)-base ? c : null;
+}
 function cast(o, d, max){
   const c = {x:Math.floor(o.x), y:Math.floor(o.y), z:Math.floor(o.z)}, step={}, tMax={}, tDelta={};
   for(const a of ['x','y','z']){
@@ -2979,7 +3066,10 @@ function cast(o, d, max){
   let prev = {...c}, t = 0, plant = null, wet = null;
   while(t<=max){
     const b = blockAt(c.x,c.y,c.z);
-    if(b && b!==WATER && (t>0 || b!==LAVA)) return {hit:{...c}, place:prev, dist:t, plant, wet};
+    if(b && b!==WATER && (t>0 || b!==LAVA)){
+      const on = isBit(b) ? touchBit(o,d,c,b,max) : {dist:t, face:[prev.x-c.x,prev.y-c.y,prev.z-c.z]};       // past a slab, over a fence or between its rails the look goes on
+      if(on) return {hit:{...c}, place:{x:c.x+on.face[0], y:c.y+on.face[1], z:c.z+on.face[2]}, dist:on.dist, face:on.face, point:[o.x+d.x*on.dist,o.y+d.y*on.dist,o.z+d.z*on.dist], plant:plant && plant.dist<on.dist ? plant : null, wet};
+    }
     if(b===WATER && !wet && c.y<prev.y && !blockAt(prev.x,prev.y,prev.z)) wet = prev;
     if(!plant){
       const p = plantAt(c.x,c.y,c.z);                    // wild grass lets you reach through it; everything else can be picked
@@ -2993,24 +3083,25 @@ function cast(o, d, max){
 }
 // the cell where the thing in your hand would go, or null if it cannot go there
 function spot(id){
-  if(!target || !id || id>=PIG) return null;
+  if(!target || !id || isUse(id)) return null;
   let c = id===PLANT+PAD ? target.wet : target.place;
   if(id===PLANT+TIP && target.plant && (target.plant.kind===VINE||target.plant.kind===TIP)) c = target.plant;             // a vine grows longer
   if(id===PLANT+TIP) while(c && plantAt(c.x,c.y,c.z)?.kind>=VINE && plantAt(c.x,c.y,c.z).kind<=TIP) c = {x:c.x, y:c.y-1, z:c.z};
   if(!c || c.y<0 || c.y>=H || filled(c.x,c.y,c.z) || plotOnly() && !onCanvas(c)) return null;
-  if(id>=PLANT) return holds(id-PLANT,c.x,c.y,c.z) && (id===PLANT+PAD || blockAt(c.x,c.y,c.z)!==WATER) ? c : null;
+  if(isPlant(id)) return holds(id-PLANT,c.x,c.y,c.z) && (id===PLANT+PAD || blockAt(c.x,c.y,c.z)!==WATER) ? c : null;
+  if(isBit(id)){ if(ar.on) return c; const p = player.pos, [R,T] = BODY; return pigIn(c) || mateIn(c) || shapeAt(laid(id,target),c.x,c.y,c.z).some(q => c.x+q[0]/16<p.x+R && c.x+q[3]/16>p.x-R && c.z+q[2]/16<p.z+R && c.z+q[5]/16>p.z-R && c.y+q[1]/16<p.y+T && c.y+q[4]/16>p.y+.01) ? null : c; }
   return !ar.on && id!==LAVA && id!==WATER && (overlaps(player.pos,c) || pigIn(c) || mateIn(c)) ? null : c;
 }
 const NEEDS = {[PAD]:'A lily pad floats on water', [TIP]:'A vine hangs from a block above it', [TORCH]:'A torch stands on a block', [RAIL]:'Rails lie on a block'};
 function place(){
   let id = held(); if(lookOnly()) return; if(busy()) return tell('One moment…');
-  if(plotOnly()){ if(id>=PIG) return tell('Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
-  if(!id) return;
+  if(plotOnly()){ if(isUse(id)) return tell('Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
+  if(!id) return; const joint = target && closeSlab(id,target); if(joint && (!plotOnly() || onCanvas(joint)) && (ar.on || !overlaps(player.pos,joint))){ changeBlock(joint.x,joint.y,joint.z,E.stuffOf(id)); return buzz(); }
   const c = spot(id);
-  if(!c){ if(id>=PLANT && target) tell(NEEDS[id-PLANT] || 'Plants stand on a block'); return; }
+  if(!c){ if(isPlant(id) && target) tell(NEEDS[id-PLANT] || 'Plants stand on a block'); return; }
   if(id===PLANT+RAIL && Math.abs(Math.sin(yawOf(headQ)))>.7071) id++;                                 // rails run the way you look
   if(id===PLANT+TIP && planted(c.x,c.y+1,c.z)===TIP) changeBlock(c.x,c.y+1,c.z,PLANT+VINE);
-  changeBlock(c.x,c.y,c.z,id); buzz();
+  changeBlock(c.x,c.y,c.z,laid(id,target)); buzz();
 }
 function destroy(){
   if(!target || lookOnly()) return; if(busy()) return tell('One moment…');
@@ -3078,7 +3169,7 @@ function step(dt){
   if(player.sit && (!vr || riding || jump || Math.hypot(mx,mz)>.5)){ player.hop = jump; sitDown(false); } if(player.sit) mx = mz = 0;
   if(player.hop){ if(!jump) player.hop = false; jump = false; }           // the press that got you up does not make you jump as well
   player.low += ((player.sit ? 1 : 0)-player.low)*Math.min(1,dt*7); if(Math.abs(player.low-(player.sit ? 1 : 0))<.004) player.low = player.sit ? 1 : 0;
-  const p = player.pos;
+  player.rise = player.rise>.002 ? player.rise*Math.exp(-dt*13) : 0; const p = player.pos;
   if(riding && rideAlong(jump, dt)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
   if(inGarden() && yardMove(dt, mx, mz, jump, sink)) return;
@@ -3351,8 +3442,8 @@ function take(id){                                                      // into 
 function pickAimed(){                                                   // the block you look at
   if(target && target.pig) return take(target.pig.kind==='sheep' ? SHEEP : PIG);
   const p = target && target.plant, k = p ? p.kind : 0, h = target && target.hit;
-  const id = p ? PLANT+(k===VINE ? TIP : k>RAIL ? RAIL : k<4 ? 1 : k<8 ? 7 : k) : h ? blockAt(h.x,h.y,h.z) : 0;
-  if(id && NAMES[id]) take(id);
+  const id = p ? PLANT+(k===VINE ? TIP : k>RAIL ? RAIL : k<4 ? 1 : k<8 ? 7 : k) : h ? blockAt(h.x,h.y,h.z) : 0, one = isBit(id) ? plainBit(id) : id;
+  if(one && NAMES[one]) take(one);
 }
 
 /* the inventory: a sheet of buttons on the flat screen, a board in front of you in Cardboard */
@@ -3383,13 +3474,14 @@ function bagStep(b, hit, axes, dt){
   if(!vr){ markGoods(); goods[bag.at].scrollIntoView({block:'nearest'}); }
 }
 
-/* the board in Cardboard: 12 x 7 fields, below them the nine places of the bar and, without a controller, the tool to break blocks */
-const BOARD = {w:1128, h:866, rows:7, cell:90, x:24, y:76, wide:2, away:1.5};
-function boardAt(px, py){                                              // which field: 0-83 goods, 84-92 the bar, 93 break, -1 none
+/* the board in Cardboard: rows of twelve fields, below them the nine places of the bar and, without a controller, the tool to break blocks */
+const BOARD = {w:1128, h:236+90*Math.ceil(GOODS.length/12), rows:Math.ceil(GOODS.length/12), cell:90, x:24, y:76, wide:2, away:1.5};
+const BAR0 = BOARD.rows*12, BREAKS = BAR0+9;
+function boardAt(px, py){                                              // which field: first the goods, from BAR0 on the bar, BREAKS, -1 none
   const {cell,x,y} = BOARD, i = Math.floor((px-x)/cell), j = Math.floor((py-y)/cell), low = y+cell*BOARD.rows+18;
   if(i>=0 && i<12 && j>=0 && j<BOARD.rows && i+j*12<GOODS.length) return i+j*12;
-  if(py>=low && py<low+cell && i>=0 && i<9) return 84+i;
-  return py>=low && py<low+cell && px>=x+cell*9+18 && px<x+cell*12 && !padOn ? 93 : -1;
+  if(py>=low && py<low+cell && i>=0 && i<9) return BAR0+i;
+  return py>=low && py<low+cell && px>=x+cell*9+18 && px<x+cell*12 && !padOn ? BREAKS : -1;
 }
 function boardAxes(){ const s = Math.sin(bag.yaw), c = Math.cos(bag.yaw), f = new V3(-s,0,-c); return {f, right:new V3(c,0,-s), mid:f.clone().multiplyScalar(BOARD.away).add(new V3(0,-.1,0)), high:BOARD.wide*BOARD.h/BOARD.w}; }
 function boardLook(o, d){                                              // where a look or a pointer meets the board; o is measured from the eyes
@@ -3399,8 +3491,8 @@ function boardLook(o, d){                                              // where 
 }
 function bagPress(code){
   if(code<0) return closeBag();
-  if(code===93){ breaking = true; closeBag(); tell('Break'); return; }
-  if(code>83){ slot = code-84; away = false; breaking = false; return changed(); }
+  if(code===BREAKS){ breaking = true; closeBag(); tell('Break'); return; }
+  if(code>=BAR0){ slot = code-BAR0; away = false; breaking = false; return changed(); }
   take(GOODS[code]); if(!padOn) closeBag();
 }
 function paintBoard(){
@@ -3411,11 +3503,11 @@ function paintBoard(){
   const field = (px,py,pw,on,pic) => { g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.34)'; g.fillRect(px+4,py+4,pw-8,cell-8); g.fillStyle = on ? '#79bfe6' : 'rgba(185,228,251,.16)'; g.fillRect(px+4,py+4,pw-8,3);
     if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 5; g.strokeRect(px+4,py+4,pw-8,cell-8); } if(pic) g.drawImage(pic,px+12,py+12,cell-24,cell-24); };
   GOODS.forEach((id,i) => field(x+i%12*cell, y+(i/12|0)*cell, cell, i===bag.at, icons.get(id)));
-  bar.forEach((id,i) => field(x+i*cell, low, cell, bag.at===84+i || i===slot && !away && !breaking, id ? icons.get(id) : null));
+  bar.forEach((id,i) => field(x+i*cell, low, cell, bag.at===BAR0+i || i===slot && !away && !breaking, id ? icons.get(id) : null));
   g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#ffd35c';
-  g.fillText(bag.at===93 ? 'Break blocks' : bag.at>83 ? NAMES[bar[bag.at-84]] : NAMES[GOODS[bag.at]], x+8, 42, 620);
+  g.fillText(bag.at===BREAKS ? 'Break blocks' : bag.at>=BAR0 ? NAMES[bar[bag.at-BAR0]] : NAMES[GOODS[bag.at]], x+8, 42, 620);
   g.textAlign = 'right'; g.font = '24px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; g.fillText(padOn ? 'Cross takes it, triangle closes' : 'Look at one and tap', w-x-8, 42, 450);
-  if(padOn) g.fillText('L1  R1', w-x-8, low+cell/2); else { field(x+cell*9+18, low, cell*3-18, bag.at===93||breaking); g.fillStyle = '#ffd2c2'; g.font = '36px Stepcut, sans-serif'; g.textAlign = 'center'; g.fillText('Break', x+cell*10.5+9, low+cell/2); }
+  if(padOn) g.fillText('L1  R1', w-x-8, low+cell/2); else { field(x+cell*9+18, low, cell*3-18, bag.at===BREAKS||breaking); g.fillStyle = '#ffd2c2'; g.font = '36px Stepcut, sans-serif'; g.textAlign = 'center'; g.fillText('Break', x+cell*10.5+9, low+cell/2); }
   g.textAlign = 'left';
   if(!G.bag) G.bag = gl.createTexture();
   picture(G.bag, bag.pic);
@@ -4116,7 +4208,7 @@ function keepStatue(quiet){                                            // "Save"
 }
 // what stands on the canvas is never lost when another statue takes its place
 function changeCanvas(id, n=16){                                        // n: how wide, for a new one
-  const was = isKept() ? null : keepStatue(true), s = shelf.list.find(q => q.id===id); work.of = s ? s.id : 0; work.d = s ? s.d : ''; work.n = s ? statueWide(s.d) : n; keep('cbvr-work', JSON.stringify(work)); if(plotOnly()){ if(ar.show) endBig(); else openCanvas(); ar.fresh = true; }
+  const was = isKept() ? null : keepStatue(true), s = readShelf().find(q => q.id===id); work.of = s ? s.id : 0; work.d = s ? s.d : ''; work.n = s ? statueWide(s.d) : n; keep('cbvr-work', JSON.stringify(work)); if(plotOnly()){ if(ar.show) endBig(); else openCanvas(); ar.fresh = true; }
   return was;
 }
 
@@ -4128,8 +4220,10 @@ function paintStatue(c, d){                                            // seen f
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const at = ([x,y,z]) => [(x-z)*26, (x+z)*13.4-y*29.6]; for(const q of seen){ const [a,b] = at(q); x0 = Math.min(x0,a-26); x1 = Math.max(x1,a+26); y0 = Math.min(y0,b-13.4); y1 = Math.max(y1,b+43); }
   const k = Math.min((W-8)/(x1-x0), (H2-8)/(y1-y0), .5), ox = W/2-(x0+x1)/2*k, oy = H2/2-(y0+y1)/2*k, size = Math.max(2,Math.ceil(64*k));
   if(stampsOf!==art){ stamps.clear(); stampsOf = art; }
-  const stamp = id => { const n = id===81 ? 82 : id===86 ? 85 : id, key = n+size*100; let s = stamps.get(key); if(!s){ s = document.createElement('canvas'); s.width = s.height = size; const q = s.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(icons.get(icons.has(n) ? n : 1),0,0,size,size); stamps.set(key,s); } return s; };
-  seen.sort((a,b) => a[0]+a[1]+a[2]-b[0]-b[1]-b[2]); for(const q of seen){ const [a,b] = at(q); g.drawImage(stamp(q[3]), ox+(a-32)*k, oy+(b-17.6)*k, 64*k, 64*k); }
+  const stands = new Map(all.some(q => isBit(q[3])) ? all.map(q => [at0(q[0],q[1],q[2]),q[3]]) : []), small = (key, pic) => { let s = stamps.get(key); if(!s){ s = document.createElement('canvas'); s.width = s.height = size; const q = s.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(pic(),0,0,size,size); stamps.set(key,s); } return s; };
+  const stamp = ([x,y,z,id]) => { if(isBit(id)){ const boxes = E.shape(id, k => stands.get(at0(x+E.SIDES4[k][0],y,z+E.SIDES4[k][1]))||0); return small(size+':'+id+':'+boxes.join(';'), () => { const c = document.createElement('canvas'); c.width = c.height = 64; drawBit(c.getContext('2d'),id,boxes); return c; }); }
+    const n = id===81 ? 82 : id===86 ? 85 : id; return small(n+size*100, () => icons.get(icons.has(n) ? n : 1)); };
+  seen.sort((a,b) => a[0]+a[1]+a[2]-b[0]-b[1]-b[2]); for(const q of seen){ const [a,b] = at(q); g.drawImage(stamp(q), ox+(a-32)*k, oy+(b-17.6)*k, 64*k, 64*k); }
   return all;
 }
 function drawShelf(){
@@ -4169,7 +4263,7 @@ function shelfFrom(list){ if(!Array.isArray(list)) return 0; let n = 0; readShel
    The canvas of the AR mode is a plot in a garden here, at the size of every other world, and you are as small as the people who would live in it. Together with somebody
    who has the canvas on a table in AR you are the little builder that walks and flies about on it, and the other one is a giant that looks down on you.
    Places have the same numbers as on the canvas, so both build on the same statue. This is the one place where you can fly. */
-const inGarden = () => world.type==='garden', plotOnly = () => ar.on || inGarden(), yard = {guest:false, fly:false, was:false, tap:0, look:0, vx:0, vy:0, vz:0}, SKY_TOP = 60, roam = () => 30+work.n/2;
+const inGarden = () => world.type==='garden', plotOnly = () => ar.on || inGarden(), yard = {guest:false, fly:false, was:false, tap:0, look:0, lift:0, vx:0, vy:0, vz:0}, SKY_TOP = 60, roam = () => 30+work.n/2;
 function enterGarden(guest){                                             // guest: came along with somebody, so the own world is back as soon as that is over
   if(ar.on) openMenu(); if(net.on) leaveGroup(true); leaveGarden(); stepOut('garden'); yard.guest = !!guest; openCanvas(); atGate(); describe();
 }
@@ -4178,17 +4272,18 @@ function leaveGarden(){
   if(!inGarden()) return; saveNow(); closeBag(); stepBack(); yard.guest = false; E.setSeed(world.seed, world.gen); describe(); if(net.on && net.mode==='s') leaveGroup(true);
 }
 // press jump twice to fly, and twice again to fall; coming down onto something ends it as well
-function setFlying(on){ yard.fly = on; yard.vx = yard.vz = 0; yard.vy = on ? 3 : 0; player.vy = 0; if(on){ sitDown(false); tell(padOn ? 'Flying. Cross up, circle down, cross twice to stop' : vr ? 'Flying where you look. Look down and tap twice to stop' : 'Flying. Hold Jump to go up', 4000); } buzz(); }
+function setFlying(on){ yard.fly = on; yard.vx = yard.vz = 0; yard.vy = on ? 3 : 0; yard.lift = on && vr && !padOn ? 2 : 0; player.vy = 0; if(on){ sitDown(false); tell(padOn ? 'Flying. Cross up, circle down, cross twice to stop' : vr ? 'Flying where you look. Look down and tap twice to stop' : 'Flying. Hold Jump to go up', 4000); } buzz(); }
 function yardMove(dt, mx, mz, jump, sink){                               // true: this was a moment in the air
   const now = performance.now(), y = yard, p = player.pos; if(jump && !y.was){ if(now-y.tap<340){ y.tap = 0; setFlying(!y.fly); } else y.tap = now; } y.was = jump;
   const R = roam(); p.x = Math.max(8-R,Math.min(8+R,p.x)); p.z = Math.max(8-R,Math.min(8+R,p.z)); if(!y.fly) return false;
-  fly(dt, mx, mz, jump, sink); if(player.ground && (sink || !padOn && y.vy<0)){ y.fly = false; buzz(); } return true;
+  fly(dt, mx, mz, jump, sink); if(player.ground && y.lift<=0 && (sink || !padOn && y.vy<0)){ y.fly = false; buzz(); } return true;
 }
 /* flying: the stick glides level over the ground, cross goes up and circle down. Without a controller you go where you look. There is no falling; the lawn, the
    statue and the trees are solid, and before a low edge you rise by yourself. */
 function fly(dt, mx, mz, up, down){
   const p = player.pos, yaw = yawOf(headQ), s = Math.sin(yaw), c = Math.cos(yaw), y = yard; let x = mx*c+mz*s, z = -mx*s+mz*c, h = (up ? 1 : 0)-(down ? 1 : 0);
   if(!padOn && mz){ const f = new V3(0,0,-1).applyQuaternion(headQ), lift = Math.abs(f.y)<.16 ? 0 : f.y-Math.sign(f.y)*.16; x = mx*c-mz*f.x; z = -mx*s-mz*f.z; h -= mz*lift; }
+  if(y.lift>0){ y.lift -= dt; if(new V3(0,0,-1).applyQuaternion(headQ).y>-.55) y.lift = 0; else { x = z = 0; h = .3; } }      // you looked down to take off: straight up, until you raise your head
   const k = Math.min(1,dt*9); y.vx += (x*6.2-y.vx)*k; y.vz += (z*6.2-y.vz)*k; y.vy += (Math.max(-1,Math.min(1,h))*4.6-y.vy)*k; player.vy = 0;
   const shut = overlaps(p), go = (axis, d) => { if(!d) return true; const was = p[axis]; p[axis] += d; if(shut || !overlaps(p)) return true; p[axis] = was; return false; };
   if(shut) p.y += 5*dt;                                                  // somebody has built where you are: up and out
@@ -4233,12 +4328,13 @@ function wildHerds(){
 }
 
 /* moving through the blocks */
-function bumps(x,y,z,r,h){ for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++) for(let b=Math.floor(y);b<=Math.floor(y+h);b++) for(let c=Math.floor(z-r);c<=Math.floor(z+r);c++) if(solid(a,b,c)) return true; return false; }
+const bumps = (x,y,z,r,h) => inTheWay(x-r,y,z-r,x+r,y+h,z+r);
 function shift(p, dx, dy, dz){
   const r = bodyOf(p).half*sizeOf(p)-.02, h = bodyOf(p).tall*sizeOf(p)-.02; let hit = false; const inside = bumps(p.x,p.y,p.z,r,h);       // one that got shut in may walk out
-  if(dx){ if(!inside && bumps(p.x+dx,p.y,p.z,r,h)) hit = true; else p.x += dx; } if(dz){ if(!inside && bumps(p.x,p.y,p.z+dz,r,h)) hit = true; else p.z += dz; }
+  const low = (x,z) => { if(!p.ground || bumps(x,p.y+.5626,z,r,h)) return false; const g = groundFor(x-r,p.y,z-r,x+r,p.y+h,z+r,p.y+.5626); if(g>p.y) p.y = g; return true; };          // up a slab or a stair
+  if(dx){ if(!inside && bumps(p.x+dx,p.y,p.z,r,h) && !low(p.x+dx,p.z)) hit = true; else p.x += dx; } if(dz){ if(!inside && bumps(p.x,p.y,p.z+dz,r,h) && !low(p.x,p.z+dz)) hit = true; else p.z += dz; }
   p.ground = false; const y = p.y; p.y += dy;
-  if(bumps(p.x,p.y,p.z,r,h) && !inside){ if(dy<0){ p.y = Math.floor(p.y)+1; if(p.y>y+.01) p.y = y; p.ground = true; if(p.vy<-12.5) harm(p, Math.ceil((p.vy*p.vy/40)-3)); } else p.y = y; p.vy = 0; }
+  if(bumps(p.x,p.y,p.z,r,h) && !inside){ if(dy<0){ const g = groundFor(p.x-r,p.y,p.z-r,p.x+r,p.y+h,p.z+r,y); p.y = g<0 ? y : g; p.ground = true; if(p.vy<-12.5) harm(p, Math.ceil((p.vy*p.vy/40)-3)); } else p.y = y; p.vy = 0; }
   if(p.y<0){ p.y = 0; p.vy = 0; p.ground = true; }
   return hit;
 }
@@ -4321,7 +4417,7 @@ function usePig(p){                                                      // "pla
 }
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
-  if(id<PIG) return false; const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
+  if(!isUse(id)) return false; const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
   if(blockAt(c.x,c.y,c.z)){ return true; } if(herded()){ askLead('egg',{x:c.x+.5,y:c.y+.01,z:c.z+.5},id); return true; } addPig(c.x+.5,c.y+.01,c.z+.5,{kind:EGGS[id], ...(chance(.05) ? {age:-PIGGY.grow} : {})}); buzz(); save(); return true;
 }
 function hitPig(p){ if(herded()) return askLead('hit',p,0); if(harm(p,1,player.pos)){ buzz(); save(); } }
@@ -4448,9 +4544,11 @@ function drawHerd(){                                                     // anim
   poseMates(); let u = null; gl.activeTexture(gl.TEXTURE5);
   for(const h of G.heaps.values()) if(h.n){ u = u || use(prog('pig')); const s = G.skins[h.skin]; gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h); }
 }
+// the surface below a place, at most five blocks down; -1 if there is none
+function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || k===WATER) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
 function drawSigns(){                                                    // see-through things, after everything solid
   if(!pigsSeen.length && !sparks.length && !net.mates.size) return; const h = G.square; if(room) return smallShadows(h);
-  for(const p of [...pigsSeen,...net.mates.values()]){ standsAt(p); const [px,py,pz] = SPOT, x = Math.floor(px), z = Math.floor(pz); let y = Math.floor(py+.05); for(let i=0;i<5 && y>0 && !filled(x,y-1,z);i++) y--; const lift = py-y; if(lift>4 || !filled(x,y-1,z)) continue;
+  for(const p of [...pigsSeen,...net.mates.values()]){ standsAt(p); const [px,py,pz] = SPOT, y = floorAt(px,py,pz), lift = py-y; if(y<0 || lift>4) continue;
     const r = .62*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,1-lift*.22, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
   const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
   for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.kind===2 ? FLEECE[q.look][2] : PLAIN; onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
@@ -4518,7 +4616,7 @@ function calmDown(m){ for(const g of m.doing||[]) g.end?.(m); m.doing = new Set(
    A* over the cells one can stand in: up one block, down three. Each kind of ground has its own extra cost: water and what lies beside it, or beside lava or a cactus, 8.
    Lava and cactus themselves are closed. At most 256 cells are looked at, and nothing farther than 16 blocks. */
 const CACTUS = 45, airy = (x,y,z) => !blockAt(x,y,z);
-function stand(x,y,z){ for(let h=y+1;h>=y-3;h--){ if(!airy(x,h,z)) continue; const b = blockAt(x,h-1,z); if(b===LAVA||b===CACTUS) return -1; if(b) return h; } return -1; }
+function stand(x,y,z){ for(let h=y+1;h>=y-3;h--){ if(!airy(x,h,z)) continue; const b = blockAt(x,h-1,z); if(b===LAVA||b===CACTUS||b>=E.FENCES) return -1; if(b) return h; } return -1; }
 function costOf(x,y,z){ if(blockAt(x,y-1,z)===WATER) return 8; for(let a=-1;a<2;a++) for(let b=-1;b<2;b++) if(a||b){ const k = blockAt(x+a,y,z+b), u = blockAt(x+a,y-1,z+b); if(k===LAVA||u===LAVA||k===CACTUS||u===WATER) return 8; } return 0; }
 function wayTo(p, tx, tz, most=256){
   const sx = Math.floor(p.x), sy = Math.floor(p.y+.4), sz = Math.floor(p.z), id = (x,y,z) => (x-sx+40)+(z-sz+40)*81+y*6561, open = [], got = new Map(), gap = (x,z) => Math.hypot(x+.5-tx,z+.5-tz), first = {x:sx,y:sy,z:sz,g:0,f:gap(sx,sz),d:gap(sx,sz),from:null};
@@ -4913,7 +5011,7 @@ function readAnimals(text, ox, oz){
    hundredths of a second. To find each other they need a meeting point: free public MQTT servers that pass small messages on. A game is known by its code; whoever has
    the code can read what is said there, for everybody else it is scrambled. Where no direct way opens, the servers pass on the notes as well, a little slower.
    For the rest of the game this looks just like Claude's room: peers(), presence() and onPeers(). */
-const MEET = window.cbvrMeet || ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const MEET = window.cbvrMeet || ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];          // the last one also gets through where a Wi-Fi only lets ordinary web pages pass
 const STUN = [{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}], CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const line = {on:false, code:'', topic:'', key:null, epoch:0, servers:[], peers:new Map(), mine:null, j:0, n:0, seen:new Set(), order:[], hear:null, since:0, met:false, told:0, auto:false};
 const cleanCode = t => String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6), goodCode = t => t.length===6 && [...t].every(c => CODE.includes(c));
@@ -5121,11 +5219,11 @@ const RING = 36, LONG = 240, PIECE = 1800, BIG = 48000, net = {state:'wait', me:
 let quiet = false, acting = false;                                      // while changes from elsewhere are carried out here
 
 const isInt = (v,a,b) => Number.isInteger(v) && v>=a && v<=b, isNum = (v,m=1e7) => typeof v==='number' && Number.isFinite(v) && Math.abs(v)<m;
-const goodNote = s => s.v===2 && typeof s.g==='string' && s.g.length<20 && (s.m==='w'||s.m==='s') && isInt(s.n,-1e6,1e6) && isInt(s.c,0,7) && isInt(s.e,0,1e9) && isInt(s.q,0,1e9) && isInt(s.T,0,1e13);
+const SPOKEN = 3, goodNote = s => s.v===SPOKEN && typeof s.g==='string' && s.g.length<20 && (s.m==='w'||s.m==='s') && isInt(s.n,-1e6,1e6) && isInt(s.c,0,7) && isInt(s.e,0,1e9) && isInt(s.q,0,1e9) && isInt(s.T,0,1e13);
 let othersAt = 0, othersOf = -1, othersAre = [], groupOf = null, groupIs = [];
 function others(){                                                       // asked many times for every picture, so the answer is kept until there is news
   const now = Date.now(); if(othersOf===wire.news && now>=othersAt && now-othersAt<200) return othersAre;
-  othersOf = wire.news; othersAt = now; return othersAre = wired().filter(p => goodNote(p.s)).map(p => ({...p, awake:now-p.at<(p.quick ? 15000 : 25000)}));
+  othersOf = wire.news; othersAt = now; const all = wired(); net.odd = all.some(p => isInt(p.s.v,1,99) && p.s.v!==SPOKEN && now-p.at<20000); return othersAre = all.filter(p => goodNote(p.s)).map(p => ({...p, awake:now-p.at<(p.quick ? 15000 : 25000)}));
 }
 function group(){ if(!net.on) return []; const all = others(), id = net.g+net.mode; if(groupOf!==all || groupIs.id!==id){ groupOf = all; groupIs = all.filter(p => p.s.g===net.g && p.s.m===net.mode); groupIs.id = id; } return groupIs; }
 const before2 = (a,b) => a.s.n-b.s.n || (a.id<b.id ? -1 : 1);
@@ -5237,7 +5335,7 @@ function whereAmI(){
 function markTrail(now, always){ if(!always && now-net.trailAt<78) return; const t = Math.round(now); if(net.trail.length && net.trail[net.trail.length-1][0]>=t) return; net.trailAt = now; if(stepTrail(net.trail, t, whereAmI())) net.movedAt = t; }
 const whatAim = () => { const t = playing && !busy() && (net.mode==='w' || inGarden() || ar.laid && !ar.show) ? target && (target.plant||target.hit) : null; return t ? [t.x,t.y,t.z] : 0; };
 function compose(long, most){                                            // long: how much of the way (ms), most: how many changes
-  const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:2, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
+  const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i];
   if(inGarden()) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(net.mode==='w' && !net.load){ if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(riding.yaw)]; } return s;
@@ -5356,7 +5454,7 @@ function showTeam(){
   const list = others(), here = group(), rooms = new Map(), late = p => { const ms = net.folk.get(p.id)?.ms; return !p.awake ? ' (asleep)' : ms ? ' ('+(ms<90 ? Math.max(1,Math.round(ms/10))*10+' ms' : ms<950 ? Math.round(ms/50)*50+' ms' : (ms/1000).toFixed(1)+' s')+(byServer(p.id) ? ', over a server' : '')+')' : ''; }; if(!net.on) for(const p of list) if(!p.s.w && p.awake){ const r = rooms.get(p.s.g); if(!r) rooms.set(p.s.g, {g:p.s.g, m:p.s.m, all:[p]}); else r.all.push(p); }
   for(const r of rooms.values()) r.all.sort(before2); const n = here.length+1; $('team').textContent = net.on ? 'Playing together: '+n : rooms.size ? 'Play together: someone is here' : 'Play together'; $('arTeam').textContent = net.on ? 'Together: '+n : 'Together'; document.body.classList.toggle('grouped', net.on && net.mode==='s'); $('arTeam').classList.toggle('alt', net.on || !rooms.size); if(!net.on && !team.open) say2me(net.note);
   if(line.on && line.auto && !net.on && rooms.size){ const r = [...rooms.values()][0]; line.auto = false; if(r.m==='w') return joinGroup(r.g); }                 // came along a link
-  if(!team.open) return; const l = net.load, say = net.note || (line.on ? sayLine(here.length, rooms.size) : net.state==='wait' ? 'Connecting…' : net.state==='none' ? 'This phone cannot connect. Sign in to Claude in this browser with the account that was invited, then open the game from the invitation. The public link and a downloaded copy only work for playing alone.' : net.state==='look' ? 'You were let in as a viewer, so you cannot play along yet. Ask the owner to open Share and make you an Editor, then tap Try again.' : l ? 'Fetching '+(net.mode==='s' ? 'the canvas' : 'the world')+(l.n ? ': '+Math.round(l.i/l.n*100)+' %' : '…') : net.on ? here.length ? '' : 'Open. Waiting for someone to join.' : rooms.size ? '' : 'Nobody has opened a world or a canvas yet.');
+  if(!team.open) return; const l = net.load, say = net.note || (net.odd && !here.length ? 'Somebody here has another version of the game. Reload the page on both phones.' : line.on ? sayLine(here.length, rooms.size) : net.state==='wait' ? 'Connecting…' : net.state==='none' ? 'This phone cannot connect. Sign in to Claude in this browser with the account that was invited, then open the game from the invitation. The public link and a downloaded copy only work for playing alone.' : net.state==='look' ? 'You were let in as a viewer, so you cannot play along yet. Ask the owner to open Share and make you an Editor, then tap Try again.' : l ? 'Fetching '+(net.mode==='s' ? 'the canvas' : 'the world')+(l.n ? ': '+Math.round(l.i/l.n*100)+' %' : '…') : net.on ? here.length ? '' : 'Open. Waiting for someone to join.' : rooms.size ? '' : 'Nobody has opened a world or a canvas yet.');
   const sig = JSON.stringify([say,line.code,line.met,net.on,!!net.l,net.mode,net.c,ar.on,net.state,lineWhy(),here.map(p => [p.id,p.s.c,late(p)]),[...rooms.values()].map(r => [r.g,r.all.length,r.all[0].s.c])]); if(sig===teamWas) return; teamWas = sig; $('teamMsg').textContent = say; $('teamWhy').textContent = net.state==='none' || net.state==='look' ? lineWhy() : ''; const box = $('teamList'); box.textContent = '';
   const row = (c, text, ...ways) => { const d = document.createElement('div'), dot = document.createElement('i'), b = document.createElement('b'); d.className = 'mate'; dot.style.background = TEAM[c].css; b.textContent = text; d.append(dot,b); for(const [btn,act] of ways){ const q = document.createElement('button'); q.textContent = btn; q.onclick = act; d.append(q); } d.classList.toggle('two', ways.length>1); box.append(d); };
   if(net.on){ row(net.c, TEAM[net.c].name+' (you)'); for(const p of here) row(p.s.c, TEAM[p.s.c].name+late(p)); } else for(const r of rooms.values()) row(r.all[0].s.c, TEAM[r.all[0].s.c].name+(r.m==='s' ? '’s AR canvas, ' : '’s world, ')+(r.all.length===1 ? '1 player' : r.all.length+' players'), ...(net.state!=='ok' ? [] : r.m==='s' ? [['Join in AR',() => comeIn(r.g,'s')], ['In Cardboard',() => comeIn(r.g,'s',true)]] : [['Join',() => comeIn(r.g,r.m)]]));
