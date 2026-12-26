@@ -148,6 +148,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <div class="st"><b>Cardboard without a controller</b><br>Tap (Cardboard button): use your current tool.<br>Look far down + tap: start or stop walking.<br>Look far up + tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand.</div>
   <div class="st"><b>Pigs</b><br>Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
   <div class="st"><b>Sheep</b><br>They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
+  <div class="st"><b>DualSense motion</b><br>You can aim by pointing the controller. This needs Chrome on Android 17 or later, or Chrome or Edge on a computer. Pair the controller by Bluetooth, tap Connect DualSense motion at the top, allow it the first time Android asks, tap the button again, pick the controller from the list and tap Connect. From then on it comes back by itself. □ changes between aiming with the controller and with your head, and Options sets it straight: point it forward first.</div>
   <details><summary>Controller buttons</summary>
   <table>
     <tr><td>Left stick</td><td>Walk</td></tr>
@@ -248,7 +249,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <button id="open" class="alt">Menu</button>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261226205922;
+const $ = id => document.getElementById(id), BUILD = 261226210753;
 
 /* ---------- small vector and rotation maths ---------- */
 class V3{
@@ -3292,21 +3293,34 @@ function onReport(e){
   ctrlQ.normalize();
   if(!gyroSeen){ gyroSeen = 1; $('sGyro').innerHTML = '<b>working</b>'; setTimeout(recenter, 300); }
 }
-async function connectHID(){
-  const say = t => $('sGyro').textContent = t;
-  if(!navigator.hid) return say('this browser cannot read it. Needs Chrome on Android 17+ or desktop Chrome/Edge. Buttons and sticks still work.');
-  try{
-    const [dev] = await navigator.hid.requestDevice({filters:[{vendorId:0x054c,productId:0x0ce6},{vendorId:0x054c,productId:0x0df2}]});
-    if(!dev) return say('no controller chosen');
-    if(!dev.opened) await dev.open();
-    hidDev = dev; dev.addEventListener('inputreport', onReport);
-    try{ await dev.receiveFeatureReport(0x05); }catch(e){} // switches Bluetooth to full reports with motion data
-    say('connected, waiting for data…');
-  }catch(e){ say('blocked on this page (' + e.name + '). Host the file yourself to use it.'); }
+/* The motion of the DualSense only comes through WebHID: Chrome or Edge on a computer, or Chrome on Android 17 and later, where Android itself has to allow it once.
+   Older Androids have the same function, but it always answers with an empty list and shows nothing, so the game says what is the matter. */
+const DUAL = [{vendorId:0x054c,productId:0x0ce6},{vendorId:0x054c,productId:0x0df2}], isDual = d => DUAL.some(q => q.vendorId===d.vendorId && q.productId===d.productId);
+const sayHID = t => { $('sGyro').textContent = t; };
+async function androidNow(){                                             // 0: no Android, or it does not say
+  try{ const u = navigator.userAgentData, v = u.platform==='Android' && await u.getHighEntropyValues(['platformVersion']); return v ? parseInt(v.platformVersion)||0 : 0; }catch(e){ return 0; }
 }
-if(navigator.hid) navigator.hid.addEventListener('disconnect', e => {
-  if(e.device===hidDev){ hidDev=hidButtons=hidAxes=lastStamp=null; gyroSeen=0; $('sGyro').textContent='disconnected'; }
-});
+const oldAndroid = a => 'your phone has Android '+a+'. Chrome can only read the motion from Android 17 on. Buttons and sticks work, and you aim by looking.';
+async function connectHID(){
+  if(!navigator.hid){ const a = await androidNow(); return sayHID(a && a<17 ? oldAndroid(a) : /Android/.test(navigator.userAgent) ? 'this browser cannot read it. Open the game in the Chrome app itself, up to date, on Android 17 or later.' : 'this browser cannot read it. Use Chrome or Edge on a computer, or Chrome on Android 17 or later.'); }
+  if(hidDev && gyroSeen) return sayHID('working'); sayHID('looking for the controller…');
+  try{
+    const [dev] = await navigator.hid.requestDevice({filters:DUAL}); if(dev) return await useHID(dev);
+    const a = await androidNow();
+    sayHID(a && a<17 ? oldAndroid(a) : a ? 'nothing was picked. The first time, Android asks to let Chrome use such devices: turn that on (Settings, Apps, Special app access, HID), come back and tap the button again. Then pick the DualSense from the list and tap Connect.' : 'nothing was picked. Tap the button again and pick the DualSense from the list. Not in it? Connect it by Bluetooth or cable first.');
+  }catch(e){ sayHID(line.on ? 'that did not work ('+e.name+'). Turn the controller off and on, then tap the button again.' : 'Claude does not let a page read it ('+e.name+'). It works on a site of your own.'); }
+}
+async function useHID(dev){
+  if(!dev.opened) await dev.open(); if(hidDev!==dev){ if(hidDev) hidDev.removeEventListener('inputreport', onReport); hidDev = dev; dev.addEventListener('inputreport', onReport); }
+  gyroSeen = 0; sayHID('connected, move it a little…'); try{ await dev.receiveFeatureReport(0x05); }catch(e){}         // over Bluetooth this makes it send everything, motion included
+  setTimeout(() => { if(hidDev===dev && !gyroSeen) sayHID('connected, but no motion comes in. Hold the PS button until the light goes out, turn it on again and tap the button once more.'); }, 5000);
+}
+// once allowed, it comes back by itself: at the start, and when it is switched on
+async function againHID(){ if(hidDev || !navigator.hid) return; try{ const d = (await navigator.hid.getDevices()).find(isDual); if(d) await useHID(d); }catch(e){} }
+if(navigator.hid){
+  navigator.hid.addEventListener('disconnect', e => { if(e.device===hidDev){ hidDev = hidButtons = hidAxes = lastStamp = null; gyroSeen = 0; sayHID('switched off. It comes back when you turn it on'); } });
+  navigator.hid.addEventListener('connect', e => { if(isDual(e.device)) setTimeout(againHID, 300); }); setTimeout(againHID, 600);
+}
 
 function recenter(){
   if(orient){ sensorQuat(rawQ); headOffset = -yawOf(rawQ); }
