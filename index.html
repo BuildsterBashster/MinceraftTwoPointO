@@ -152,7 +152,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <div class="st"><b>Cardboard without a controller</b><br>Tap (Cardboard button): use your current tool.<br>Look far down + tap: start or stop walking.<br>Look far up + tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand.</div>
   <div class="st"><b>Pigs</b><br>Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
   <div class="st"><b>Sheep</b><br>They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
-  <div class="st"><b>DualSense motion</b><br>You can aim by pointing the controller. <span class="forApp">Pair it with the phone by Bluetooth and press a button on it. Its motion then comes in by itself.</span><span class="notApp">On an Android phone the easiest way is the Android app of this game: it reads the motion by itself, from Android 12 on. Tap Connect DualSense motion at the top, and the way to it appears. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done. In a browser it needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). There, pair the controller by Bluetooth, tap the same button, allow it the first time Android asks, tap the button again, pick the controller from the list and tap Connect. From then on it comes back by itself.</span> □ changes between aiming with the controller and with your head, and Options sets it straight: point it forward first.</div>
+  <div class="st"><b>DualSense motion</b><br>You can aim by pointing the controller. <span class="forApp">Pair it with the phone by Bluetooth and press a button on it. Its motion then comes in by itself.</span><span class="notApp">On an Android phone the easiest way is the Android app of this game: it reads the motion by itself, from Android 12 on. Tap Connect DualSense motion at the top, and the way to it appears. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done. In a browser it needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). There, pair the controller by Bluetooth, tap the same button, allow it the first time Android asks, tap the button again, pick the controller from the list and tap Connect. From then on it comes back by itself.</span> Press the touchpad to set it straight: wherever you point at that moment, the dot jumps to the middle of the view. □ changes between aiming with the controller and with your head.</div>
   <details><summary>Controller buttons</summary>
   <table>
     <tr><td>Left stick</td><td>Walk</td></tr>
@@ -165,9 +165,9 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <tr><td>✕</td><td>Jump (hold in water to swim up)</td></tr>
     <tr><td>○</td><td>In Cardboard: sit down (press again, jump or walk to get up)</td></tr>
     <tr><td>□</td><td>Aim with head or controller</td></tr>
-    <tr><td>Options</td><td>Re-center (point the controller forward first)</td></tr>
+    <tr><td>Touchpad, pressed</td><td>Puts the controller’s dot in the middle, and holds it there until you let go (in AR: saves the statue)</td></tr>
+    <tr><td>Options</td><td>Straightens the view and the aim. Held for a second: quick save to slot 1</td></tr>
     <tr><td>Create</td><td>Back to this menu</td></tr>
-    <tr><td><span class="notApp">Touchpad click</span><span class="forApp">Touchpad, held down</span></td><td>Quick save to slot 1 (in AR: save the statue)</td></tr>
     <tr><td>Cardboard button</td><td>Place a block</td></tr>
     <tr><td>In the statue garden</td><td>✕ twice: fly, then ✕ up and ○ down. ✕ twice again: stop</td></tr>
     <tr><td>In AR</td><td>Right stick turns and sizes the statue, Options moves the canvas</td></tr>
@@ -253,7 +253,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <button id="open" class="alt">Menu</button>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261226221854;
+const $ = id => document.getElementById(id), BUILD = 261226233509;
 
 /* ---------- the Android app around the game ----------
    The app shows this same page and adds what a browser cannot do: it reads the motion of the controller (Android gives that to apps, not to pages), keeps a copy of its own
@@ -287,8 +287,8 @@ function shellStep(){
   const note = there ? gyroSeen ? '' : now-inApp.since>6000 ? 'the controller is there, but no motion comes in ('+shell.about()+')' : 'the controller is there, move it a little…' : f&1 ? 'Android finds no motion sensor in this controller ('+shell.about()+')' : 'turn the controller on';
   if(note!==inApp.note){ inApp.note = note; if(note) sayHID(note); }
 }
-// a press on the touchpad counts when it lasts: a tap in passing should not save over anything
-const shellPress = () => inApp.pressed>0 && performance.now()-inApp.pressed>300;
+// a press on the touchpad lasts a moment. Android also reports a light tap as a press, but one that is over at once: that does not count
+const shellPress = () => inApp.pressed>0 && performance.now()-inApp.pressed>55;
 function shellPad(){                                                     // buttons and sticks as the app sees them, for the case that the page itself is told nothing
   if(!inApp.seen) return null; if(!padOn) $('sPad').innerHTML = '<b>connected</b>'; const b = [...Array(17).keys()].map(i => !!(inApp.bits>>i&1)); b[17] = shellPress(); return {buttons:b, axes:inApp.sticks.split(',').map(v => v/1000)};
 }
@@ -1357,7 +1357,7 @@ function makeEngine(){
     for(let p=0;p<d.length;p++) if(d[p]===LAVA){ L[p]|=15; put(p); }
     run(0); return L;
   }
-  return {CS,H,P,SEA,WATER,SIDE,TOP,idx,setSeed,column,flow,generate,mesh,distant,start,TILE,shape,stuffOf,MATS,SHAPED,FENCES,LAST,SIDES4,light,lampOf,SWALLOW,SHUT};
+  return {CS,H,P,SEA,WATER,SIDE,TOP,BOTTOM,idx,setSeed,column,flow,generate,mesh,distant,start,TILE,shape,stuffOf,MATS,SHAPED,FENCES,LAST,SIDES4,light,lampOf,SWALLOW,SHUT};
 }
 
 /* ---------- block textures, painted once at start-up ----------
@@ -1582,10 +1582,49 @@ function boxMesh(boxes){
   return new Float32Array(out);
 }
 const BODIES = {pig:boxMesh(PIG_BOXES), saddle:boxMesh(SADDLE_BOXES), sheep:boxMesh(SHEEP_BOXES), coat:boxMesh(COAT_BOXES)};
-// other players: a stocky builder with a cardboard viewer strapped on; cap, jacket and sleeves take the colour of the team
-const MATE_BOXES = [{joint:0, name:'body', uv:[0,18], size:[8,9,4], at:[-4,8,-2]}, {joint:1, name:'head', uv:[0,0], size:[10,9,9], at:[-5,0,-4.5]}, {joint:1, name:'viewer', uv:[38,0], size:[10,5,3], at:[-5,2.4,-7.5]},
-  ...[2,3].map(joint => ({joint, name:'arm', uv:[24,18], size:[3,9,3], at:[-1.5,-8,-1.5]})), ...[4,5].map(joint => ({joint, name:'leg', uv:[36,18], size:[4,8,4], at:[-2,-8,-2]}))];
-BODIES.mate = boxMesh(MATE_BOXES); BODIES.mateCoat = boxMesh(MATE_BOXES.filter(b => b.name!=='viewer' && b.name!=='leg').map(b => ({...b, grow:.3})));
+/* Players. The body, its joints and the way a skin lies unfolded are the well-known ones of Java Edition: 64 x 64, with a second, slightly wider layer for hair, hats and
+   clothes. So the player picture of a resource pack fits. The people themselves are painted below, for this game. */
+const MATE_JOINTS = [[0,24,0],[0,24,0],[-5,22,0],[5,22,0],[-1.9,12,0],[1.9,12,0]], MATE_SIZE = .9375;             // body, head, left arm, right arm, left leg, right leg; the whole is a little less than two blocks high
+const MATE_BOXES = [[0,'body',[16,16],[16,32],.25,[8,12,4],[-4,-12,-2]],[1,'head',[0,0],[32,0],.5,[8,8,8],[-4,0,-4]],[2,'armL',[32,48],[48,48],.25,[4,12,4],[-3,-10,-2]],[3,'armR',[40,16],[40,32],.25,[4,12,4],[-1,-10,-2]],[4,'legL',[16,48],[0,48],.25,[4,12,4],[-2,-12,-2]],[5,'legR',[0,16],[0,32],.25,[4,12,4],[-2,-12,-2]]]
+  .flatMap(([joint,name,uv,over,grow,size,at]) => [{joint,name,uv,size,at}, {joint,name:name+'+',uv:over,size,at,grow}]);
+BODIES.mate = boxMesh(MATE_BOXES);
+// how the joints turn, for the drawing in both looks: arms and legs swing, and those of players also move to the side and around themselves
+const JOINTED = `
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aTex; layout(location=2) in float aPart;
+layout(location=3) in vec4 iAt;                // where it stands, measured from the eyes; its size
+layout(location=4) in vec4 iTurn;              // which way it faces, how far it has fallen over, the head to the side, the head up and down
+layout(location=5) in vec4 iLimbs;             // the swing of the four limbs
+layout(location=6) in vec4 iCoat;              // the colour of its coat; how red it is from a blow
+layout(location=7) in vec4 iMore;              // how light it is there; the size of the head; how far the head hangs down; the size of everything but the head
+layout(location=8) in vec4 iReach;             // the arms, left and right: turned around themselves, and lifted to the side
+layout(location=9) in vec4 iStance;            // the trunk turned at the waist; the legs apart: turned, and to the side
+uniform vec3 uHinge[6];
+const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
+void jointed(out vec3 rel, out vec3 n){
+  int part = int(aPart), f = part & 7, j = part >> 3; bool head = j==1, arm = j==2 || j==3; float a = head ? iTurn.w : j>1 ? iLimbs[j-2] : 0.;
+  float b = head ? iTurn.z : j==0 ? iStance.x : j==2 ? iReach.x : j==3 ? iReach.z : j==4 ? iStance.y : -iStance.y, e = j==2 ? iReach.y : j==3 ? iReach.w : j==4 ? -iStance.z : j==5 ? iStance.z : 0.;
+  float cx = cos(a), sx = sin(a), cy = cos(b), sy = sin(b), cz = cos(e), sz = sin(e), ct = cos(iStance.x), st = sin(iStance.x), c0 = cos(iTurn.x), s0 = sin(iTurn.x), c1 = cos(iTurn.y), s1 = sin(iTurn.y), size = iAt.w*(head ? iMore.y : iMore.w);
+  mat3 L = mat3(cz,sz,0., -sz,cz,0., 0.,0.,1.)*mat3(cy,0.,-sy, sy*sx,cx,cy*sx, sy*cx,-sx,cy*cx), B = mat3(c0*c1,s1,-s0*c1, -c0*s1,c1,s0*s1, s0,0.,c0);
+  vec3 h = uHinge[j]; if(arm) h = vec3(ct*h.x + st*h.z, h.y, ct*h.z - st*h.x);                // the shoulders go along with the trunk
+  rel = iAt.xyz + B*((h - vec3(0., head ? iMore.z : 0., 0.))*iAt.w/16. + L*aPos*size); n = B*(L*N[f]);
+}`;
+/* What somebody holds: a small block, or a thing seen as a flat picture, fixed to the right arm. The place and the slant are those of Java Edition. */
+function handMesh(id){
+  const flat = !isBlock(id), rod = id===STICK, [move,turn,k] = flat ? rod ? [[0,4,2.5],[0,90,55],.85] : [[0,3,1],[0,0,0],.55] : [[0,2.5,0],[75,45,0],.375], [A,B2,C] = turn.map(v => v*RAD);
+  const R = v => { let [x,y,z] = v; [x,y] = [x*Math.cos(C)-y*Math.sin(C), x*Math.sin(C)+y*Math.cos(C)]; [x,z] = [x*Math.cos(B2)+z*Math.sin(B2), z*Math.cos(B2)-x*Math.sin(B2)]; [y,z] = [y*Math.cos(A)-z*Math.sin(A), y*Math.sin(A)+z*Math.cos(A)]; return [x,y,z]; };
+  const place = p => { const v = R(p.map(q => (q/16-.5)*k)).map((q,i) => q+move[i]/16+[.0625,.125,-.625][i]); return [v[0],v[2],-v[1]]; }, out = [];
+  const face = (corners, uv, n) => { const m = R(n), d = [m[0],m[2],-m[1]], a = d.map(Math.abs), i = a.indexOf(Math.max(...a)), f = [d[0]<0 ? 0 : 1, d[1]<0 ? 2 : 3, d[2]<0 ? 4 : 5][i]; for(let q=0;q<4;q++) out.push(...place(corners[q]), ...uv[q], 3*8+f); };
+  if(flat){ const c = [[0,0,8],[16,0,8],[16,16,8],[0,16,8]], uv = [[0,64],[64,64],[64,0],[0,0]]; face(c,uv,[0,0,1]); face([0,3,2,1].map(i => c[i]), [0,3,2,1].map(i => uv[i]), [0,0,-1]); return new Float32Array(out); }
+  const whole = new Map(sidesOf({uv:[0,0], size:[16,16,16], at:[0,0,0]}).map(s => [s.face,s])), NORMAL = [[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]];
+  for(const [x,y,z,X,Y,Z] of isBit(id) ? id>=E.FENCES ? RAILED : E.shape(id, () => 0) : [[0,0,0,16,16,16]]) for(const s of sidesOf({uv:[0,0], size:[X-x,Y-y,Z-z], at:[x,y,z]})){                        // a part of a block shows its part of the picture
+    const {rect:[u,v,w,h],corners:[p,q,,r]} = whole.get(s.face), along = (c,to) => c.reduce((a,b,i) => a+(b-p[i])*(to[i]-p[i]),0)/256, uv = s.corners.map(c => [u+.02+along(c,q)*(w-.04), v+h-.02-along(c,r)*(h-.04)]), o = s.back ? [0,3,2,1] : [0,1,2,3]; face(o.map(i => s.corners[i]), o.map(i => uv[i]), NORMAL[s.face]); }
+  return new Float32Array(out);
+}
+function handSkin(id){                                                   // the picture that goes with it: six sides of a block, or the one from the inventory
+  if(!isBlock(id)){ const c = icons.get(id===81 ? 82 : id===86 ? 85 : id); return c && {w:64, h:64, px:new Uint8Array(c.getContext('2d').getImageData(0,0,64,64).data)}; }
+  const stuff = isBit(id) ? E.stuffOf(id) : id, wet = stuff===WATER, set = wet ? art.water : art.blocks, n = set.size/set.grid, k = Math.min(32,n), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 4*k; c.height = 2*k; g.imageSmoothingEnabled = n>k;
+  const pic = (list,x,y) => g.drawImage(cut(set.data, set.size, wet ? set.order[0] : list[stuff], n), x*k,y*k,k,k); for(let i=0;i<4;i++) pic(E.SIDE,i,1); pic(E.TOP,1,0); pic(E.BOTTOM,2,0); return {w:4*k, h:2*k, px:new Uint8Array(g.getImageData(0,0,4*k,2*k).data)};
+}
 
 const toRgb = h => [0,2,4].map(i => parseInt(h.slice(i,i+2),16)), shades = s => s.split(' ').map(toRgb);
 const FLEECE = [['white',.81836,[.97,.96,.93]],['light gray',.05,[.62,.62,.60]],['gray',.05,[.30,.32,.35]],['black',.05,[.13,.13,.16]],['brown',.03,[.47,.31,.20]],['pink',.00164,[.95,.62,.72]]];
@@ -1594,9 +1633,9 @@ const fleece = t => { for(let i=0;i<FLEECE.length;i++) if((t -= FLEECE[i][1])<0)
 function paintSkins(){
   let seed = 4711; const rnd = () => (seed = Math.imul(seed,48271)%2147483647, (seed&0xffff)/65536), pick = (set,t) => set[Math.max(0,Math.min(set.length-1, t*set.length|0))];
   // every pixel is asked by its place on the animal: which box, which side, where
-  const skin = (boxes, ask) => { const px = new Uint8Array(64*32*4), done = new Set(); for(const box of boxes){ if(done.has(box.name)) continue; done.add(box.name);
+  const skin = (boxes, ask, high=32) => { const px = new Uint8Array(64*high*4), done = new Set(); for(const box of boxes){ if(done.has(box.name)) continue; done.add(box.name);
     for(const {rect:[u,v,w,h],face,corners:[p,q,,r]} of sidesOf(box)) for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const s = (i+.5)/w, t = (j+.5)/h, c = ask(box.name, face, ...p.map((k,n) => k+(q[n]-k)*s+(r[n]-k)*t)); if(c) px.set([c[0],c[1],c[2],255], ((v+h-1-j)*64+u+i)*4); } }
-    return {w:64, h:32, px}; };
+    return {w:64, h:high, px}; };
   const DARK = toRgb('241a1c'), WHITE = toRgb('fbf6ee'), light = f => f===3 ? .2 : f===2 ? -.2 : 0;
   const pig = (coat, patch, nose, hoof) => { coat = shades(coat); patch = shades(patch); nose = toRgb(nose); hoof = toRgb(hoof); return skin(PIG_BOXES, (name,f,x,y,z) => {
     let set = coat; const X = Math.abs(x), t = .3+.2*rnd()+(rnd()<.07 ? (rnd()<.5 ? -.25 : .25) : 0)+light(f);
@@ -1612,13 +1651,36 @@ function paintSkins(){
   const sheep = skin(SHEEP_BOXES, (name,f,x,y,z) => { const X = Math.abs(x); if(name==='leg' && y<-10) return HOOF;
     if(name==='head' && f===4){ if(y>1 && y<2 && X>2) return DARK; if(y>1 && y<2 && X>1) return WHITE; if(y<0 && X<1) return y>-1 ? NOSE : LIP; } return pick(SKIN,.45+.25*rnd()+light(f)); });
   const coat = skin(COAT_BOXES, (name,f,x,y,z) => pick(WOOL,.55+.3*Math.sin(x*1.9+z*.7)*Math.sin(y*1.9+z*1.3+x*.3)+.2*(rnd()-.5)+light(f)*.8));              // small curls
-  return {pig0:pig('c97a80 d98a8e e4999b eda8a8','9c5464 ab606e b86c79','e98f97','6d3f43'), pig1:pig('95502a a96033 ba7140 cb8453','60331f 70402a 7f4c34','d08a63','3d2217'), pig2:pig('bba48d cbb69f d9c7b1 e6d8c5','6b5a50 7b6a5e 8a7869','d9a79a','3f3430'), saddle, sheep, coat, ...matePaint()};
-  function matePaint(){
-    const FACE = shades('b98562 c69270 d2a07e'), HAIR = toRgb('3b2a22'), CARD = shades('a87a48 b98a55 c79a64'), EDGE = toRgb('7d5831'), LENS = toRgb('1b2733'), GLINT = toRgb('7fd0ff'), TROUSERS = shades('33415a 3b4b68 445676'), BOOT = toRgb('2a2320'), CLOTH = shades('c4c4c4 d8d8d8 eaeaea');
-    const mate = skin(MATE_BOXES, (name,f,x,y,z) => { const X = Math.abs(x); if(name==='viewer') return f===4 ? (X>1.5 && X<4 && y>3.4 && y<6.4 ? (y>5.4 && X>3 ? GLINT : LENS) : X>4 || y<3.4 || y>6.4 ? EDGE : pick(CARD,.2+.6*rnd())) : pick(CARD,.1+.6*rnd());
-      if(name==='head') return y>6 && f!==2 ? HAIR : f===4 && y>1 && y<2 && X<1.5 ? toRgb('8a4a3c') : f!==4 && y>4 && y<5 ? EDGE : pick(FACE,.3+.4*rnd()); if(name==='leg') return y<-6 ? BOOT : pick(TROUSERS,.2+.6*rnd()); if(name==='arm') return pick(FACE,.3+.4*rnd()); return pick(TROUSERS,.4); });
-    const mateCoat = skin(MATE_BOXES, (name,f,x,y,z) => { const X = Math.abs(x), t = .3+.4*rnd()+(f===3 ? .2 : 0); if(name==='head') return y>7 || f===3 ? pick(CLOTH,t) : null; if(name==='arm') return y>-6 ? pick(CLOTH,t-(y<-5 ? .3 : 0)) : null; if(name==='body') return f===4 && X<.6 ? toRgb('8a8a8a') : pick(CLOTH,t-(y<9 ? .3 : 0)); return null; });
-    return {mate, mateCoat};
+  return {...crew(), pig0:pig('c97a80 d98a8e e4999b eda8a8','9c5464 ab606e b86c79','e98f97','6d3f43'), pig1:pig('95502a a96033 ba7140 cb8453','60331f 70402a 7f4c34','d08a63','3d2217'), pig2:pig('bba48d cbb69f d9c7b1 e6d8c5','6b5a50 7b6a5e 8a7869','d9a79a','3f3430'), saddle, sheep, coat};
+  /* The builders of this game, one for each colour of the team: jacket and boots in their colour, a cardboard viewer pushed up on the forehead, a parcel on the back. */
+  function crew(){
+    const CARD = shades('a87a48 b98a55 c79a64 d6ad78'), TAPE = toRgb('ead7ae'), STRAP = toRgb('6d4a2b'), LENS = toRgb('1b2733'), GLINT = toRgb('8fd8ff'), EYE = toRgb('fbfaf6'), GLOVE = shades('8a6238 9c7142 ab8050');
+    // jacket; skin; hair and its cut: 0 short, 1 to the chin, 2 long, 3 curls; eyes; trousers; boots
+    const LOOKS2 = [['d94a3c','c98f6b','33211c',3,'3f7a45','474d5c','5b3a25'],['3f8fe0','f0c9a8','ded8cc',1,'3b5fa8','57493f','2f3038'],['4cb548','70492f','1a1512',0,'3a2413','6a5a44','3a3530'],['f0b92e','b57a52','43291b',2,'24423f','3a5868','6b4a2a'],
+      ['9a63e6','f3d3bd','2f7a7c',1,'6a3f8f','393548','26232f'],['f0862e','8a5a3c','14100f',3,'4a2c16','4c5942','33261e'],['ee78b4','e7b592','f0cc74',2,'2f7f8a','655570','e6ddd2'],['e6ebf0','d9a27c','8f3f2c',0,'4d6b2f','454d59','7d342d']];
+    const step = (c, k) => c.map(v => Math.max(0,Math.min(255,k<1 ? v*k : v+(255-v)*(k-1)))|0), range = (hex, a=.74, b=1.16) => { const c = toRgb(hex); return [0,1,2,3].map(i => step(c, a+(b-a)*i/3)); };
+    return Object.fromEntries(LOOKS2.map(([coat,flesh,hair,style,eye,cloth,shoe],who) => {
+      const C = range(coat), F = range(flesh,.84,1.07), W = range(hair,.8,1.14), T = range(cloth), S = range(shoe), I = toRgb(eye), LIP = step(toRgb(flesh),.72), DARK2 = step(toRgb(coat),.56);
+      return ['mate'+who, skin(MATE_BOXES, (name,f,x,y,z) => { const X = Math.abs(x), t = .32+.36*rnd()+light(f), front = f===4, back = f===5, side = f<2, long = style===2, chin = style===1 || long;
+        if(name==='head'){
+          if(f===3 || back && y>1 || side && (y>5 || z>1 && y>(chin ? 0 : 2))) return pick(W,t); if(f===2) return pick(F,t);
+          if(front){ if(y>6 || y>5 && (X>3 || who%2 && X>2)) return pick(W,t); if(y>2 && y<4 && X>1 && X<3) return X<2 ? y>3 ? step(I,.7) : I : EYE; if(y>4 && y<5 && X>1 && X<3) return pick(W,.2); if(y>1 && y<2 && X<1) return LIP; if(y>1 && y<2 && X>2 && X<4) return pick(F,.95); }
+          if(side && y>2 && y<4 && z>-1 && z<1) return pick(F,.05); return pick(F,t); }
+        if(name==='head+'){
+          if(front && y>5) return X>1 && X<3 && y<7 ? (y>6 && x<0 ? X>2 ? GLINT : LENS : y>6 && X<2 ? GLINT : LENS) : y>7 ? CARD[3] : pick(CARD,t);          // the viewer, with its two lenses
+          if((side || back) && y>5 && y<6) return STRAP; if(side && y>6 && z<-2) return pick(CARD,t-.2); if(f===3 && z<-3) return CARD[3];
+          if(style===3) return (f===3 || back && y>2 || side && (y>6 || z>0 && y>3)) && rnd()<.72 ? pick(W,t+.1) : null;
+          if(chin && (back && y<5 || side && z>-1 && y<5)) return pick(W,t); if(style===0 && f===3 && z>-1 && rnd()<.4) return pick(W,t+.15); return null; }
+        if(name==='body'){
+          if(y>-1 && front && X<1) return pick(F,t); if(y<-11) return DARK2; if(front && X<.6) return y<-1 ? step(C[3],1.25) : C[0];                      // open at the neck, and a zip
+          if(front && y>-10 && y<-8 && X>1.6 && X<4) return y>-9 ? DARK2 : pick(C,.1); if(front && x<-1 && x>-3 && y<-3 && y>-5) return y>-4 ? TAPE : CARD[1]; return pick(C,t+(y+6)*.02); }       // pockets, and a small box as a badge
+        if(name==='body+'){
+          if(long && back && y>-3) return pick(W,t); if(y>-1 && !front || y>-2 && front && X>2) return pick(C,.85);                                         // the collar
+          if(back && X<3 && y<-3 && y>-10) return X<.6 ? TAPE : y>-4 || y<-9 ? CARD[0] : pick(CARD,t); if((front || back) && X>2.9 && X<4 && y<-1 && y>-9 || f===3 && X>2.9) return STRAP; return null; }        // the parcel and its straps
+        const arm = name.startsWith('arm'), over = name.endsWith('+');
+        if(arm) return over ? y>-8 && y<-6 ? pick(C,.9) : null : y<-8 ? pick(GLOVE,t) : y<-7 ? DARK2 : side && y>-3 && y<-1 ? step(C[3],1.3) : pick(C,t+(y+4)*.02);
+        return over ? y<-7 && y>-9 ? pick(S,.9) : null : y<-11 ? step(S[0],.7) : y<-8 ? pick(S,t) : front && y>-7 && y<-5 && X<1.2 ? pick(T,.9) : pick(T,t); }, 64)];
+    }));
   }
 }
 // small signs next to each other: a heart, and a puff of dust
@@ -3116,15 +3178,10 @@ void main(){
   if(s.y<-.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0110) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); bool dark = abs(q.x - .5)<.1 && abs(q.y - 1.5)<1.1 || abs(q.x + 1.5)<1.1 && abs(q.y + 1.5)<.1 || abs(q.x - 2.5)<.1 && abs(q.y + 2.5)<.1 || abs(q.x + 2.5)<.1 && abs(q.y - 1.)<.6; c += e<4. ? vec3(.62,.66,.73)*(dark ? .84 : 1.) : max(0., 11. - r)*vec3(.0045,.0052,.0068); }
   color = vec4(c, 1.);
 }`;
-const V_BEAST = V_ALL + `
-layout(location=0) in vec3 aPos; layout(location=1) in vec2 aTex; layout(location=2) in float aPart; layout(location=3) in vec4 iAt; layout(location=4) in vec4 iTurn; layout(location=5) in vec4 iLimbs; layout(location=6) in vec4 iCoat; layout(location=7) in vec4 iMore;
-uniform vec3 uHinge[6]; uniform vec2 uSheet; out vec2 vTex; out mediump vec4 vCoat; out mediump vec3 vLight; out vec3 vRel;
-const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
+const V_BEAST = V_ALL + JOINTED + `
+uniform vec2 uSheet; out vec2 vTex; out mediump vec4 vCoat; out mediump vec3 vLight; out vec3 vRel;
 void main(){
-  int part = int(aPart), f = part & 7, j = part >> 3; bool head = j==1; float a = head ? iTurn.w : j>1 ? iLimbs[j-2] : 0., b = head ? iTurn.z : 0.;
-  float cx = cos(a), sx = sin(a), cy = cos(b), sy = sin(b), c0 = cos(iTurn.x), s0 = sin(iTurn.x), c1 = cos(iTurn.y), s1 = sin(iTurn.y), size = iAt.w*(head ? iMore.y : iMore.w);
-  mat3 L = mat3(cy,0.,-sy, sy*sx,cx,cy*sx, sy*cx,-sx,cy*cx), B = mat3(c0*c1,s1,-s0*c1, -c0*s1,c1,s0*s1, s0,0.,c0);
-  vec3 rel = iAt.xyz + B*((uHinge[j] - vec3(0., head ? iMore.z : 0., 0.))*iAt.w/16. + L*aPos*size), n = B*(L*N[f]);
+  vec3 rel, n; jointed(rel, n);
   float way = min(1., .4 + .6*(max(0., dot(n, vec3(.1617,.8085,-.5659))) + max(0., dot(n, vec3(-.1617,.8085,.5659)))));           // two lamps high up, one on each side
   vLight = lit(vec2(mod(iMore.x, 16.), floor(iMore.x/16.)))*way; vTex = aTex/uSheet; vCoat = iCoat; vRel = rel*uReach; gl_Position = uVP*vec4(rel, 1.);
 }`;
@@ -3300,7 +3357,7 @@ const touch = {x:0, y:0, jump:false, place:false, break:false, repeat:0};
 let padOn = false, breaking = false, walking = false;
 
 /* ---------- controller ---------- */
-const ctrlQ = new Q(), ctrlBase = new Q();
+const ctrlQ = new Q(), ctrlBase = new Q(), ctrlRay = new V3(0,0,-1);      // how the controller is held, which way that is in the game, and where the ray leaves it
 let hidDev = null, hidButtons = null, hidAxes = null, lastStamp = null, gyroSeen = 0;
 let aimController = true;
 const bias = new V3();
@@ -3377,7 +3434,17 @@ if(navigator.hid){
 function recenter(){
   if(orient){ sensorQuat(rawQ); headOffset = -yawOf(rawQ); }
   updateHead();
-  ctrlBase.setFromAxisAngle(UP, yawOf(headQ) - player.yaw - yawOf(ctrlQ));
+  const f = ctrlRay.clone().applyQuaternion(ctrlQ); ctrlBase.setFromAxisAngle(UP, yawOf(headQ) - player.yaw - (Math.hypot(f.x,f.z)>.35 ? Math.atan2(-f.x,-f.z) : yawOf(ctrlQ)));
+}
+
+/* The touchpad: whatever the controller points at now becomes the middle of the view. Sideways the whole frame turns along; up and down only the angle changes at which the
+   ray leaves the controller. So from then on every movement of the hand moves the dot by the same angle, however you hold it. While the touchpad stays pressed, so does the
+   dot in the middle: the jolt of the click does not move it, and the hand can go back to where it is comfortable. */
+function aimHere(still){
+  if(!gyroSeen) return; updateHead(); const to = new V3(0,0,-1).applyQuaternion(headQ), f = new V3(0,0,-1).applyQuaternion(ctrlQ);
+  if(Math.hypot(f.x,f.z)<.35){ const up = new V3(0,1,0).applyQuaternion(ctrlQ).multiplyScalar(f.y<0 ? 1 : -1); f.set(up.x,0,up.z); }            // held almost upright: its top side says which way is ahead
+  ctrlBase.setFromAxisAngle(UP, Math.atan2(-to.x,-to.z)-player.yaw-Math.atan2(-f.x,-f.z));
+  ctrlRay.copy(to).applyQuaternion(new Q().setFromAxisAngle(UP, player.yaw).multiply(ctrlBase).multiply(ctrlQ).invert()).normalize(); if(!still) buzz();
 }
 
 function readPad(){
@@ -3487,7 +3554,7 @@ function buzz(){ if(acting) return;
     if(p && !hidDev) p.vibrationActuator.playEffect('dual-rumble',{duration:40,weakMagnitude:.6,strongMagnitude:.2}); }catch(e){}
 }
 /* ---------- main loop ---------- */
-let touchShown = false, barShown = false, prevButtons = [], turned = false, repeat = 0, last = performance.now();
+let touchShown = false, barShown = false, prevButtons = [], turned = false, repeat = 0, last = performance.now(), optHeld = 0;
 const dead = v => Math.abs(v||0) < .15 ? 0 : v;
 function step(dt){
   const pad = readPad();
@@ -3497,6 +3564,7 @@ function step(dt){
     const b = pad.buttons, hit = i => b[i] && !prevButtons[i];
     mx = dead(pad.axes[0]); mz = dead(pad.axes[1]);
     const rx = dead(pad.axes[2]), ry = dead(pad.axes[3]);
+    if(playing && b[17]) aimHere(prevButtons[17]);                       // the touchpad, for as long as it is pressed
     if(!playing){ if(hit(0)) start(vr); }
     else if(bag.open){ bagStep(b, hit, pad.axes, dt); mx = mz = 0; }
     else{
@@ -3511,12 +3579,12 @@ function step(dt){
       if(hit(5)||hit(15)) turnBar(1);
       if(hit(12)) pickAimed();
       if(hit(13)){ away = !away; changed(); }
-      if(hit(17)){ if(inGarden()) keepStatue(); else { tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } }
+      if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
       if(inGarden() && yard.fly) sink = b[1]; else if(hit(1) && vr && !riding) sitDown(!player.sit);
       if(hit(2)) aimController = !aimController;
-      if(hit(9)||hit(11)) recenter();
+      if(hit(9)||hit(11)){ recenter(); aimHere(); }
       if(hit(8)) openMenu();
       jump = b[0];
     }
@@ -3558,11 +3626,10 @@ function draw(now){
   const eye = player.pos.clone(); eye.y += eyeHigh();
   view.x = eye.x; view.y = eye.y; view.z = eye.z; view.q.copy(headQ);
   const useCtrl = aimController && gyroSeen;
-  const origin = eye.clone(); let dir = new V3(0,0,-1).applyQuaternion(headQ);
+  const origin = eye.clone(), at = eye.clone(); let dir = new V3(0,0,-1).applyQuaternion(headQ);
   if(useCtrl){
-    const body = new Q().setFromAxisAngle(UP, player.yaw).multiply(ctrlBase);
-    dir = new V3(0,0,-1).applyQuaternion(body.clone().multiply(ctrlQ));
-    origin.add(new V3(.25,-.35,-.3).applyAxisAngle(UP, yawOf(headQ)));
+    dir = ctrlRay.clone().applyQuaternion(new Q().setFromAxisAngle(UP, player.yaw).multiply(ctrlBase).multiply(ctrlQ));
+    at.add(new V3(.25,-.35,-.3).applyAxisAngle(UP, yawOf(headQ)));          // the ray is drawn from the hand, but what it means is seen from the eye: so the dot sits where you put it, near and far
   }
   let far = 4; scene.board = null;
   if(vr && bag.open){                                    // the inventory hangs in front of you: point at a field instead of a block
@@ -3573,7 +3640,7 @@ function draw(now){
   scene.target = target;
   // the dot sits on the aimed surface and keeps the same apparent size
   scene.end.copy(origin).addScaledVector(dir, far);
-  scene.bare = lookOnly(); scene.laser = useCtrl && !scene.bare ? origin : null;      // nothing to aim at where you only look
+  scene.bare = lookOnly(); scene.laser = useCtrl && !scene.bare ? at : null;      // nothing to aim at where you only look
   scene.hud = playing && vr && !bag.open && (!lookOnly() || performance.now()<flashUntil);
   if(scene.hud) drawHud();
   render(scene, now);
@@ -4831,26 +4898,16 @@ function unpackPigs(data){
   if(Array.isArray(data.pigs)) for(const q of data.pigs) if(Array.isArray(q) && q.length>8 && q.every(Number.isFinite) && q[1]>=0 && q[1]<=H+4) world.pigs.push(newPig(q[0],q[1],q[2],{kind:q[9] ? 'sheep' : 'pig', shorn:!!(q[9]&&q[10]), yaw:q[3], hp:Math.max(1,Math.min(q[9] ? 8 : 10,q[4])), age:Math.max(-PIGGY.grow,Math.min(0,q[5])), look:q[6]>=0 && q[6]<(q[9] ? FLEECE.length : 3) ? q[6]|0 : 0, saddle:!!q[7] && !q[9], rest:Math.max(0,Math.min(PIGGY.rest,q[8]))}));
 }
 /* ---------- drawing animals and other players ----------
-   Everything with the same body and the same skin goes to the graphics chip in one go, whether it is one or a thousand: 20 numbers for each say where it stands and how
+   Everything with the same body and the same skin goes to the graphics chip in one go, whether it is one or a thousand: 28 numbers for each say where it stands and how
    it holds itself, and the joints are turned over there. */
-const PIG_VS = SHARED + `
-layout(location=0) in vec3 aPos; layout(location=1) in vec2 aTex; layout(location=2) in float aPart;
-layout(location=3) in vec4 iAt;                // where it stands, measured from the eyes; its size
-layout(location=4) in vec4 iTurn;              // which way it faces, how far it has fallen over, the head to the side, the head up and down
-layout(location=5) in vec4 iLimbs;             // the swing of the four limbs
-layout(location=6) in vec4 iCoat;              // the colour of its coat; how red it is from a blow
-layout(location=7) in vec4 iMore;              // how light it is there; the size of the head; how far the head hangs down; the size of everything but the head
-uniform vec3 uHinge[6]; uniform mat4 uShade; uniform vec3 uAmbient, uSunlight; uniform highp sampler2DArrayShadow uMap; uniform vec4 uClose; uniform float uHaze; uniform vec2 uSheet;
+const PIG_VS = SHARED + JOINTED + `
+uniform mat4 uShade; uniform vec3 uAmbient, uSunlight; uniform highp sampler2DArrayShadow uMap; uniform vec4 uClose; uniform float uHaze; uniform vec2 uSheet;
 out highp vec2 vTex; out mediump vec4 vLight, vCoat; out mediump vec3 vSky;
 #ifdef BLOOM
 uniform vec3 uBeast[3], uAirs[8]; uniform vec2 uMist[8], uFar;${BLOOM_AIR}
 #endif
-const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
 void main(){
-  int part = int(aPart), f = part & 7, j = part >> 3; bool head = j==1; float a = head ? iTurn.w : j>1 ? iLimbs[j-2] : 0., b = head ? iTurn.z : 0.;
-  float cx = cos(a), sx = sin(a), cy = cos(b), sy = sin(b), c0 = cos(iTurn.x), s0 = sin(iTurn.x), c1 = cos(iTurn.y), s1 = sin(iTurn.y), size = iAt.w*(head ? iMore.y : iMore.w);
-  mat3 L = mat3(cy,0.,-sy, sy*sx,cx,cy*sx, sy*cx,-sx,cy*cx), B = mat3(c0*c1,s1,-s0*c1, -c0*s1,c1,s0*s1, s0,0.,c0);
-  vec3 rel = iAt.xyz + B*((uHinge[j] - vec3(0., head ? iMore.z : 0., 0.))*iAt.w/16. + L*aPos*size), n = B*(L*N[f]); float dim = iMore.x;
+  vec3 rel, n; jointed(rel, n); float dim = iMore.x;
   vec3 s = (uShade*vec4(rel + n*.12, 1.)).xyz; vec2 c = s.xy*uClose.xy + uClose.zw, m = abs(c - .5); bool near = max(m.x,m.y) < .49;
   float sunny = texture(uMap, vec4(near ? c : s.xy, near ? 0. : 1., s.z)), far = length(rel), q = far*uReach; q *= q;
   vLight = vec4((uAmbient*(.80 + .20*n.y) + uSunlight*sunny*max(0., dot(n,uSun))*(1.15 + .35*uLow))*dim, exp2(-q*(q*5.5 + uHaze)));
@@ -4871,10 +4928,10 @@ void main(){ vec3 rel = iAt.xyz + iA.xyz*aPos.x + iB*aPos.y; vAt = aPos; vTex = 
 const SIGN_FS = `
 precision mediump float; in highp vec2 vTex; in vec2 vAt; in vec3 vFade, vTint; uniform sampler2D uSkin; out vec4 color;
 void main(){ if(vFade.y>.02){ float r = 1. - min(1., dot(vAt,vAt)); color = vec4(0.,.03,.08, r*vFade.y*.42*vFade.x); return; } vec4 c = textureLod(uSkin,vTex,0.); if(c.a<.5) discard; color = vec4(c.rgb*vTint, vFade.z*vFade.x); }`;
-const HINGES = {pig:new Float32Array(PIG_JOINTS.flat()), sheep:new Float32Array(SHEEP_JOINTS.flat()), mate:new Float32Array([[0,0,0],[0,17,0],[-5.5,16,0],[5.5,16,0],[-2,8,0],[2,8,0]].flat()), head:new Float32Array([[0,0,0],[0,-4.5,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]].flat())};
+const HINGES = {pig:new Float32Array(PIG_JOINTS.flat()), sheep:new Float32Array(SHEEP_JOINTS.flat()), mate:new Float32Array(MATE_JOINTS.flat()), head:new Float32Array([[0,0,0],[0,-4,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]].flat())};
 function initPigs(){
   G.pig = program(PIG_VS,PIG_FS); G.sign = program(SIGN_VS,SIGN_FS); for(const u of [G.pig,G.sign]){ gl.useProgram(u.p); gl.uniform1i(u.uSkin,5); }
-  G.heaps = new Map(); G.square = heapOf(new Float32Array([-1,-1,1,-1,1,1,-1,1]), 8, [[2,gl.FLOAT,0]], [4,4,3,4,3]); G.signs = skinTexture({w:16,h:8,px:SIGNS});
+  G.heaps = new Map(); G.square = heapOf(new Float32Array([-1,-1,1,-1,1,1,-1,1]), 8, [[2,gl.FLOAT,0]], [4,4,3,4,3]); G.signs = skinTexture({w:16,h:8,px:SIGNS}); G.names = null;
 }
 // a shape, and a list with some numbers for each time it is to be drawn
 function heapOf(shape, stride, layout, each){
@@ -4888,8 +4945,8 @@ function skinTexture({w,h,px}){ const t = gl.createTexture(); gl.activeTexture(g
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,w>64 ? gl.LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE); return t; }
 function uploadSkins(skins){ for(const t of Object.values(G.skins||{})) gl.deleteTexture(t.tex); G.skins = Object.fromEntries(Object.entries(skins).map(([k,s]) => [k, {tex:skinTexture(s), high:64*s.h/s.w}])); }
 
-const POSE = new Float32Array(20), PLAIN = [1,1,1];                      // the 20 numbers, in the order of the shader above
-function layer(body, skin, hinge, tint){ const id = body+skin+hinge; let h = G.heaps.get(id); if(!h) G.heaps.set(id, h = Object.assign(heapOf(BODIES[body], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,4,4,4]), {skin, hinge:HINGES[hinge]})); POSE[12] = tint[0]; POSE[13] = tint[1]; POSE[14] = tint[2]; onHeap(h, POSE); }
+const POSE = new Float32Array(28), PLAIN = [1,1,1];                      // the 28 numbers, in the order of the shader (JOINTED in mobart.js)
+function layer(body, skin, hinge, tint){ const id = body+skin+hinge; let h = G.heaps.get(id); if(!h) G.heaps.set(id, h = Object.assign(heapOf(BODIES[body], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,4,4,4,4,4]), {skin, hinge:HINGES[hinge]})); POSE[12] = tint[0]; POSE[13] = tint[1]; POSE[14] = tint[2]; onHeap(h, POSE); }
 // far animals move 20 times a second; in between they are drawn on the way from the last place to this one
 const SPOT = [0,0,0]; function standsAt(p){ const e = p.span ? Math.max(0,1-p.due/p.span) : 0; SPOT[0] = p.x; SPOT[1] = p.y; SPOT[2] = p.z; if(e){ SPOT[0] -= (p.x-p.ox)*e; SPOT[1] -= (p.y-p.oy)*e; SPOT[2] -= (p.z-p.oz)*e; } }
 function posePig(p){
@@ -4908,7 +4965,7 @@ function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                   
   if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||b===WATER) return p.dim = .55; } return p.dim = 1;
 }
 function drawHerd(){                                                     // animals and players
-  findPigs(); pigsDrawn = pigsSeen.length;
+  findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
   poseMates(); let u = null; gl.activeTexture(gl.TEXTURE5);
   for(const h of G.heaps.values()) if(h.n){ u = u || use(prog('pig')); const s = G.skins[h.skin]; gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h); }
@@ -4916,12 +4973,19 @@ function drawHerd(){                                                     // anim
 // the surface below a place, at most five blocks down; -1 if there is none
 function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || k===WATER) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
 function drawSigns(){                                                    // see-through things, after everything solid
-  if(!pigsSeen.length && !sparks.length && !net.mates.size) return; const h = G.square; if(room) return smallShadows(h);
+  if(!pigsSeen.length && !sparks.length && !net.mates.size) return; const h = G.square; drawNames(h); if(room) return smallShadows(h);
   for(const p of [...pigsSeen,...net.mates.values()]){ standsAt(p); const [px,py,pz] = SPOT, y = floorAt(px,py,pz), lift = py-y; if(y<0 || lift>4) continue;
     const r = .62*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,1-lift*.22, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
   const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
   for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.kind===2 ? FLEECE[q.look][2] : PLAIN; onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
   if(!h.n) return; const u = use(G.sign); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.signs); drawHeap(u,h); gl.enable(gl.CULL_FACE);
+}
+/* With a pack everybody wears the player skin of that pack, so names say who is who. In the game's own skins the colour of the jacket does. */
+function drawNames(h){
+  if(!art.skins.player || lookOnly() || !net.mates.size) return; const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
+  if(!G.names){ const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 256; c.height = 256; g.font = '24px Stepcut, sans-serif'; g.textBaseline = 'middle'; G.nameWide = TEAM.map((t,i) => { const w = Math.min(250,Math.ceil(g.measureText(t.name).width)+18); g.fillStyle = '#16202e'; g.fillRect(0,i*32,w,32); g.fillStyle = t.css; g.fillText(t.name,9,i*32+17); return w; }); G.names = skinTexture({w:256, h:256, px:new Uint8Array(g.getImageData(0,0,256,256).data)}); }
+  for(const m of net.mates.values()){ if(net.mode==='s' && !m.small || Math.hypot(m.x-view.x,m.z-view.z)>48) continue; const w = G.nameWide[m.c], b = .15, a = b*w/32; onHeap(h, [m.x-view.x,m.y-m.low*.58+2.28-edgeDrop(m)-view.y,m.z-view.z,0, right.x*a,right.y*a,right.z*a,.86, up.x*b,up.y*b,up.z*b, 0,m.c/8,w/256,1/8, 1,1,1]); }
+  if(!h.n) return; const u = use(G.sign); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.names); drawHeap(u,h); gl.enable(gl.CULL_FACE);
 }
 // in AR: under the little builders on the canvas, on the statue, or on the table beside it
 function smallShadows(h){
@@ -5691,7 +5755,7 @@ function noteChange(x,y,z,id){                                           // call
 }
 function carry2([x,y,z,id,k], from){
   if(!isInt(x,-1e6,1e6) || !isInt(z,-1e6,1e6) || !isInt(y,0,H-1) || !isThing(id) || !isInt(k,0,1e12) || net.mode==='s' && !onCanvas({x,y,z})) return; net.clock = Math.max(net.clock,k); const s = net.stamps.get(key(x,y,z));
-  if(s && (s[0]>k || s[0]===k && s[1]>=from) && from!==net.me) return; net.stamps.set(key(x,y,z), [k,from]); quiet = true; try{ changeBlock(x,y,z,id); }finally{ quiet = false; } net.quietAt = performance.now(); ar.fresh = true;
+  if(s && (s[0]>k || s[0]===k && s[1]>=from) && from!==net.me) return; net.stamps.set(key(x,y,z), [k,from]); quiet = true; try{ changeBlock(x,y,z,id); }finally{ quiet = false; } net.quietAt = performance.now(); ar.fresh = true; strike(from);
 }
 function listen(){                                                       // takes in what the others did since last time
   if(!net.on || net.load || net.away) return; let gap = false; net.more = 0;
@@ -5795,34 +5859,44 @@ function carried(p, dt){                                                 // some
 function askLead(what, p, id){ if(what!=='egg' && !p.id) return; if(what==='hit') p.hurt = .3; net.acts.push([++net.actN, what, what==='egg' ? 0 : p.id, id, ...(what==='egg' ? [round(p.x),round(p.y),round(p.z)] : [])]); if(net.acts.length>8) net.acts.shift(); buzz(); soon(); }
 function runActs(){
   const riders = new Map(); for(const p of group()){ const {s} = p, at = s.p; if(Array.isArray(s.r) && isInt(s.r[0],1,1e9)) riders.set(s.r[0], p.id);
-    if(!Array.isArray(s.act)) continue; const had = net.done.get(p.id)||0; for(const a of s.act.slice(0,8)){ if(!Array.isArray(a) || !isInt(a[0],1,1e9) || a[0]<=(net.done.get(p.id)||0) || !isInt(a[3],0,200)) continue; net.done.set(p.id,a[0]); if(!Array.isArray(at)) continue; if(had===0 && a[0]>8) continue;
+    if(!Array.isArray(s.act)) continue; const had = net.done.get(p.id)||0; for(const a of s.act.slice(0,8)){ if(!Array.isArray(a) || !isInt(a[0],1,1e9) || a[0]<=(net.done.get(p.id)||0) || !isInt(a[3],0,200)) continue; net.done.set(p.id,a[0]); strike(p.id); if(!Array.isArray(at)) continue; if(had===0 && a[0]>8) continue;
       acting = true; hand = a[3]; try{ if(a[1]==='egg'){ if(EGGS[a[3]] && isNum(a[4]) && isNum(a[5],H+8) && isNum(a[6])) addPig(a[4],Math.max(0,a[5]),a[6],{kind:EGGS[a[3]]}); } else { const q = pigs().find(q => q.id===a[2]); if(q && Math.hypot(q.x-at[0],q.z-at[2])<14){ if(a[1]==='hit') harm(q,1,{x:at[0],z:at[2]}); else if(a[1]==='use') usePig(q); } } save(); }finally{ acting = false; hand = null; } } }
   for(const p of pigs()){ const r = p.id && riders.get(p.id); p.led = r && p.saddle && riding!==p ? r : null; }
 }
 // everybody an animal could follow or be near to
 const folkNear = () => { const out = playing ? [{x:player.pos.x, y:player.pos.y, z:player.pos.z, held:held()}] : []; if(net.on && net.mode==='w') for(const m of net.mates.values()) out.push(m); return out; };
 
-/* ---- what the others look like: small builders in the colour of their team, a cardboard viewer on the head ---- */
+/* ---- the others: how they walk, look around, build, sit and ride ----
+   All of it follows the players of Java Edition, which count in steps of a twentieth of a second. */
 function moveMates(dt){
-  if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5; if(!net.load) markTrail(now);
+  if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
-    const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,kind:'mate',age:0});
-    m.c = s.c; m.held = isInt(s.f,0,200) ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
-    const v = dt ? Math.min(12,Math.hypot(x-m.x,z-m.z)/dt) : 0, to = m.rides || m.air ? 0 : Math.min(1,v/4.3); m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q;
-    m.up = (m.up||0)+((m.air ? 1 : 0)-(m.up||0))*Math.min(1,dt*6); m.go = (m.go||0)+(Math.min(1,v/6)-(m.go||0))*Math.min(1,dt*6); m.low += ((m.rides || m.sits ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += (to-m.swing)*Math.min(1,dt*8); m.stride += v*dt; const off = turnTo(m.body,m.yaw); m.body += off*Math.min(1,dt*(v>.4 ? 8 : Math.abs(off)>.7 ? 4 : 0)); }
+    const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
+    m.c = s.c; m.held = isInt(s.f,0,255) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits; m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
+    m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
+    // the trunk turns to where the feet go, or to where the eyes look when building; the head runs ahead of it by at most 50 degrees
+    let to = m.body; if(!seat && v>1){ const way = Math.atan2(-dx,-dz); to = Math.abs(turnTo(m.yaw,way))>95*RAD ? way+Math.PI : way; } if(now-m.hit<300) to = m.yaw; if(m.rides) m.body = m.rideYaw; else m.body += turnTo(m.body,to)*(1-.7**ticks);
+    const off = turnTo(m.body,m.yaw), most = (m.rides ? 85 : 50)*RAD; if(Math.abs(off)>most) m.body += off-Math.sign(off)*most; }
   for(const id of net.mates.keys()) if(!here.has(id)) net.mates.delete(id);
 }
+function strike(id){ const m = net.mates.get(id), now = performance.now(); if(m && now-m.hit>150) m.hit = now; }                                        // a blow with the arm: whenever somebody builds, breaks or touches an animal
 const mateIn = c => net.on && net.mode==='w' && [...net.mates.values()].some(m => overlaps(m,c));
 /* For the drawing in mobdraw.js. In a world everybody is as big as you. Around an AR canvas the phones of the others show as heads; whoever is in the garden stands on
    the canvas as a little builder, and sees those heads as giants. */
 const edgeDrop = m => room && m.small ? Math.min(1,Math.max(0,edgeOf()-m.x,m.x-edgeOf()-work.n,edgeOf()-m.z,m.z-edgeOf()-work.n)/1.2) : 0;                  // beside the canvas the table is one block lower than the lawn of the garden
 function poseMates(){
-  if(!net.mates.size || lookOnly()) return; const plot = net.mode==='s';
+  if(!net.mates.size || lookOnly()) return; const plot = net.mode==='s', now = performance.now();
   for(const m of net.mates.values()){ const head = plot && !m.small; if(plot ? head && m.near && same2() && m.near===net.l.s : Math.hypot(m.x-view.x,m.z-view.z)>view.reach) continue;       // someone in the same room can be seen anyway
-    const step = Math.sin(m.stride*2.4)*.9*m.swing, sit = 1.35*m.low, k = 1-m.low, up = m.up||0, trail = up*(.18+.55*(m.go||0)), sway = up*.1*Math.sin(view.time*2.3); POSE[0] = m.x-view.x; POSE[1] = m.y-view.y-(m.rides ? 0 : m.low*.42)-edgeDrop(m)+up*.05*Math.sin(view.time*1.9); POSE[2] = m.z-view.z; POSE[3] = !head ? 1.08 : inGarden() ? 9 : 2.2;
-    POSE[4] = head ? m.yaw : m.body; POSE[5] = 0; POSE[6] = head ? 0 : turnTo(m.body,m.yaw); POSE[7] = m.tip; POSE[8] = -step-trail*.8+sway; POSE[9] = step+(m.aim ? .5 : -trail*.8)-sway; POSE[10] = step*k+sit-trail+sway; POSE[11] = -step*k+sit-trail*.8-sway;
-    POSE[15] = 0; POSE[16] = van.on ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1; const at = head ? 'head' : 'mate'; layer('mate','mate',at,PLAIN); layer('mateCoat','mateCoat',at,TEAM[m.c].rgb); }
+    const step = Math.cos(m.stride*.6662)*m.swing*(1-m.low), low = m.low, old = view.time*20+m.own, bob = Math.cos(old*.09)*.05+.05, lift = Math.sin(old*.067)*.05; let left = -step+.6283*low, right = step+.6283*low; if(m.held) right = right*.5+.3142;
+    const t = Math.min(1,(now-m.hit)/300), waist = t<1 ? -Math.sin(Math.sqrt(t)*2*Math.PI)*.2 : 0, blow = Math.sin(t*Math.PI); if(t<1){ right += Math.sin((1-(1-t)**4)*Math.PI)*1.2+blow*(.7+m.tip)*.75; left += waist; }
+    POSE[0] = m.x-view.x; POSE[1] = m.y-view.y-(m.rides ? 0 : low*.586)-edgeDrop(m); POSE[2] = m.z-view.z; POSE[3] = !head ? MATE_SIZE : inGarden() ? 10 : 2.45;
+    POSE[4] = head ? m.yaw : m.body; POSE[5] = 0; POSE[6] = head ? 0 : turnTo(m.body,m.yaw); POSE[7] = m.tip; POSE[8] = left+lift; POSE[9] = right-lift; POSE[10] = step*1.4+1.4137*low; POSE[11] = -step*1.4+1.4137*low;
+    POSE[15] = 0; POSE[16] = van.on ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
+    POSE[20] = waist; POSE[21] = -bob; POSE[22] = waist*3; POSE[23] = bob-(t<1 ? blow*.4 : 0); POSE[24] = head ? 0 : waist; POSE[25] = .3142*low; POSE[26] = .0785*low;
+    layer('mate', 'mate'+m.c, head ? 'head' : 'mate', PLAIN); if(m.held && !head){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); } }
 }
+function inHand(id){ const name = 'hand'+id; if(!BODIES[name]) BODIES[name] = handMesh(id); if(!G.skins[name]){ const s = handSkin(id); if(s) G.skins[name] = {tex:skinTexture(s), high:64*s.h/s.w}; } return name; }        // made when somebody holds it for the first time
 const mateAims = () => { const out = []; if(net.on && !lookOnly()) for(const m of net.mates.values()) if(m.aim && out.length<7) out.push([m.aim, TEAM[m.c].rgb]); return out; };
 
 /* ---- the panel ---- */
