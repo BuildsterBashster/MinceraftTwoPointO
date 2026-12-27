@@ -1,5 +1,14 @@
 [
  {
+  "v": "261227215404",
+  "name": "Cocoa, cakes with candles and more seagrass",
+  "how": [
+   "Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.",
+   "Put a candle in any colour on a whole cake.",
+   "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."
+  ]
+ },
+ {
   "v": "261227214826",
   "name": "Banners and heads",
   "how": [
@@ -97,17 +106,6 @@
    "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors",
    "Stand on a Piston that points up, and it lifts you",
    "An Observer gives a short push out of its back whenever something changes in front of its face"
-  ]
- },
- {
-  "v": "261227195613",
-  "name": "Redstone: dust, repeaters and comparators",
-  "how": [
-   "Open all blocks: Redstone has a page of its own now, with the red dust on it",
-   "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps",
-   "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer",
-   "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it",
-   "Repeaters and dust in a ring make lamps blink"
   ]
  }
 ]
