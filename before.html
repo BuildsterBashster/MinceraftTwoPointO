@@ -36,6 +36,7 @@ button.lit,input.lit,a.lit{outline-color:#ffd05f!important;outline-offset:4px}#m
 #lost,#msg,#msg2,#packMsg,#arMsg,#netMsg{color:#ffe08a;font-size:14px;line-height:1.38;margin:0}
 .pick{display:flex;gap:12px;margin:0 3px}#menu .pick button{flex:1;padding-left:6px;padding-right:6px}#menu .three button{flex-direction:column;gap:3px;padding:7px 2px 6px}#menu .three canvas{width:38px;height:38px;margin:0}
 .line{display:flex;gap:14px;align-items:center;margin:0 3px}.line .field{flex:1;min-width:0;width:auto;margin:0}
+#packs{display:flex;flex-direction:column;gap:12px;margin:0 3px}#packs h3{margin:4px 0 -4px;font:400 18px/1.1 "Stepcut",system-ui,sans-serif;color:#ffd35c}.packrow{display:flex;gap:10px}#menu .packrow button{justify-content:flex-start;text-align:left;padding:5px 8px;min-height:50px}#menu .packrow button:first-child{flex:1;min-width:0}#menu .packrow button.on{outline-color:#ffd05f;--face:#2b6790}#menu .packrow .x{flex:none;min-width:36px;justify-content:center;font-size:17px}.packrow img,#menu .packrow canvas{width:38px;height:38px;margin:0;flex:none;image-rendering:pixelated;background:#07131f}.packrow span{min-width:0;display:block}.packrow b,.packrow i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.packrow b{font:400 17px/1.15 "Stepcut",system-ui,sans-serif}.packrow i{font:normal 12px/1.3 system-ui,sans-serif;color:#cfe3f2}
 .slot{display:flex;align-items:center;gap:13px;margin:0 3px 13px 0}.slot p{flex:1;margin:0;font-size:13px;color:#b9d6e8;line-height:1.3}.slot b{display:block;font:400 18px/1.15 "Stepcut",system-ui,sans-serif;color:#fff}
 #closet{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:12px 11px;padding:3px}#menu #closet button{padding:6px 0 4px;min-height:0;--face:rgba(43,103,144,.42);flex-direction:column;gap:0}#menu #closet button.on{--face:#2b6790;outline-color:#ffd05f}#menu #closet canvas{width:32px;height:64px;margin:0;image-rendering:pixelated}#closet i{position:absolute;right:2px;bottom:3px;font:400 12px/1 "Stepcut",sans-serif;color:#ffd35c;text-shadow:0 1px #07131f,1px 0 #07131f,-1px 0 #07131f}
 #p-buttons table{border-collapse:collapse;font-size:14px;line-height:1.35}#topic{font-size:15px;line-height:1.45}#menu #topics button{justify-content:center}
@@ -316,10 +317,10 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     </table>
   </section>
   <section class="page" id="p-pack" data-title="Textures">
-    <p class="note">In use: <span id="sPack">the game's own look</span><br>Texture packs for Minecraft Java Edition fit, as a .zip.</p>
-    <nav><button id="packLoad" class="alt">Load a pack</button><button id="packOff" class="alt" hidden>Our own</button></nav>
-    <input id="packFile" type="file" accept=".zip,.jar,application/zip,application/x-zip-compressed,application/octet-stream" hidden>
-    <div id="packMsg" role="status"></div>
+    <p class="note">Java Edition packs fit, old and new, as a .zip. They stay on this phone: tap one to change to it.<span hidden>In use: <span id="sPack">the game's own look</span></span></p>
+    <nav><button id="packLoad" class="alt">Add packs</button><button id="packDir" class="alt" hidden>Add a folder</button></nav>
+    <input id="packFile" type="file" multiple accept=".zip,.jar,application/zip,application/x-zip-compressed,application/octet-stream" hidden>
+    <div id="packMsg" role="status"></div><div id="packs"></div>
   </section>
 
   <section class="page" id="p-help" data-title="Help"><button data-go="news" class="alt">What’s new</button><nav id="topics"></nav></section>
@@ -401,13 +402,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227141628){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227141628+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227141628) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227142647){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227142647+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227142647) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227141628;
+const $ = id => document.getElementById(id), BUILD = 261227142647;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -5851,7 +5852,7 @@ try{ if(sessionStorage.getItem('cbvr-ar')){ sessionStorage.removeItem('cbvr-ar')
 const work = {of:0, d:'', n:16}, shelf = {list:null, open:false, off:false}, WIDTHS = [8,16,24,32,48];       // n: how many blocks wide the canvas is. Statues on another than 16 say so in front: "w32;"
 const goodWide = n => WIDTHS.includes(n), statueWide = d => { const m = /^w(\d+);/.exec(String(d||'')), n = m ? Number(m[1]) : 16; return goodWide(n) ? n : 16; };
 function packStatue(list, n=work.n){
-  const lo = 8-n/2, floor = n*n, d = new Uint8Array(floor*CANVAS_TOP), out = []; for(const [x,y,z,id] of list) if(x>=lo && x<lo+n && z>=lo && z<lo+n && y>0 && y<=CANVAS_TOP) d[x-lo+(z-lo)*n+(y-1)*floor] = id;
+  const lo = 8-n/2, floor = n*n, d = new Uint16Array(floor*CANVAS_TOP), out = []; for(const [x,y,z,id] of list) if(x>=lo && x<lo+n && z>=lo && z<lo+n && y>0 && y<=CANVAS_TOP) d[x-lo+(z-lo)*n+(y-1)*floor] = id;
   let end = d.length; while(end && !d[end-1]) end--; for(let i=0;i<end;){ let k = 1; while(i+k<end && d[i+k]===d[i]) k++; out.push(d[i].toString(36)+(k>1 ? '*'+k.toString(36) : '')); i += k; } return end ? (n===16 ? '' : 'w'+n+';')+out.join() : '';
 }
 function unpackStatue(text){
@@ -7006,15 +7007,15 @@ const packSay = t => $('packMsg').textContent = t;
 async function usePack(pack){
   const a = await buildPack(pack.files, pack.format); try{ showArt(a); }catch(e){ showArt(OWN); throw e; }
   drawIcons(); markBar(); dressMenu(); title.packed = title.t; dressBeasts(a, pack).catch(e => console.warn('animals', e));
-  packHint = ''; $('sPack').textContent = pack.name; $('packOff').hidden = false;
+  packHint = ''; $('sPack').textContent = pack.name;
   return a;
 }
-async function loadPack(file){
+async function loadPack(file, id){                                         // id: its place on the shelf (packs.js)
   packSay('Opening the pack…'); await new Promise(r=>setTimeout(r,30));
   opening = true;                                        // the picture behind the menu stands still meanwhile, so opening goes faster
   try{
-    const pack = await readPack(file), a = await usePack(pack), all = PACK_MAIN.length+KINDS.pics.length, got = a.count+(a.extra||0), missing = all-got;
-    const kept = await keepPack(pack);
+    const pack = await readPack(file); pack.id = id||''; const a = await usePack(pack), all = PACK_MAIN.length+KINDS.pics.length, got = a.count+(a.extra||0), missing = all-got;
+    const kept = await keepPack(pack); packs.now = pack.id;
     packSay(!a.count ? (a.animals ? 'Loaded. This pack only changes the animals.' : 'The pictures in that pack do not fit the animals here.') : `Loaded at ${a.sharp} × ${a.sharp} pixels. ${missing ? got+' of '+all+' block textures came from the pack.'+(a.kin ? ' '+a.kin+' it does not know took the pattern of similar ones.' : '')+(missing>a.kin ? ' The rest keep the game\'s own look.' : '') : 'All '+got+' block textures came from the pack.'}${kept ? '' : ' This browser would not remember it for next time.'}`); packAnimals(a);
   }catch(e){ packSay(e.message || 'That pack could not be opened.'); }
   opening = false;
@@ -7046,25 +7047,22 @@ async function dressBeasts(a, pack){
 // The zip is copied byte by byte, because a phone may lose the way back to the file that was picked
 async function keepPack(pack){
   const put = q => packStore('readwrite', s=>s.put(q,'now')).then(()=>true, ()=>false), kept = await put({...pack, zip:null});
-  if(kept && pack.zip && pack.zip.size<4e8) try{ await put({...pack, zip:new Blob([await pack.zip.arrayBuffer()])}); }catch(e){}
+  if(kept && !pack.id && pack.zip && pack.zip.size<4e8) try{ await put({...pack, zip:new Blob([await pack.zip.arrayBuffer()])}); }catch(e){}
   return kept;
 }
 // the pack from last time. An older note is read again from the kept zip; if that fails its blocks still work, and the player is told
 let packHint = '';
 async function recallPack(){
   let pack = await packStore('readonly', s=>s.get('now')); if(!pack) return;
-  if(pack.version!==PACK_VERSION && pack.zip) try{ const again = await readPack(pack.zip); again.name = pack.name; pack = again; await keepPack(pack); }catch(e){ console.warn('pack', e); }
+  if(pack.version!==PACK_VERSION) try{ const zip = pack.zip || pack.id && await packStore('readonly', s=>s.get('zip:'+pack.id)); if(zip){ const again = await readPack(zip); again.name = pack.name; again.id = pack.id||''; pack = again; await keepPack(pack); } }catch(e){ console.warn('pack', e); }
   const a = await usePack(pack);
   if(pack.version===PACK_VERSION || PACK_ANIMALS.some(r => pack.files[r])){ packSay(''); packAnimals(a); }
   else { packHint = 'Load your texture pack again: animals need it'; packSay('Load this pack once more: this older copy has no pictures for the pigs, the sheep and the newest blocks.'); tell(packHint, 9000); }
 }
 function dropPack(){
-  showArt(OWN); drawIcons(); markBar(); dressMenu(); title.packed = title.t; $('sPack').textContent = "the game's own look"; $('packOff').hidden = true; packSay('');
+  showArt(OWN); drawIcons(); markBar(); dressMenu(); title.packed = title.t; $('sPack').textContent = "the game's own look"; packSay(''); packs.now = ''; drawPacks();
   packStore('readwrite', s=>s.delete('now')).catch(()=>{});
 }
-$('packLoad').onclick = () => $('packFile').click();
-$('packOff').onclick = dropPack;
-$('packFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) loadPack(f); };
 
 /* ---------- the same statue in the same spot, for everyone in the room ----------
    Every phone measures the room in its own way: from another place, another direction, another size. Two points on the table that all of them have marked
@@ -7257,7 +7255,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}, {"v": "261227125738", "name": "Life in the water", "how": ["Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.", "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.", "All of them are in the inventory, under Animals."]}, {"v": "261227122400", "name": "Wolves, foxes, cats and ocelots", "how": ["Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.", "Tap your pet with empty hands and it sits, tap again and it gets up.", "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.", "The food is under Tools. Your texture pack dresses them, as far as it has them."]}, {"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}, {"v": "261227112910", "name": "Cows, chickens and rabbits", "how": ["They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.", "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.", "Rabbits hop away from you, and chickens sail down from any height.", "Your texture pack dresses them."]}, {"v": "261227105858", "name": "590 new blocks", "how": ["Open all blocks: there are seven categories now, and a search.", "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.", "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.", "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."]}, {"v": "261227105257", "name": "Water and lava that flow", "how": ["Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.", "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.", "Let lava meet water: it turns to stone. And currents carry you along."]}, {"v": "261227104815", "name": "The game tells you when something is new", "how": ["While you play, a line says what is new, also in both eyes in Cardboard.", "Open the menu and press Update to get it. The game never restarts by itself while you play.", "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}, {"v": "261227125738", "name": "Life in the water", "how": ["Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.", "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.", "All of them are in the inventory, under Animals."]}, {"v": "261227122400", "name": "Wolves, foxes, cats and ocelots", "how": ["Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.", "Tap your pet with empty hands and it sits, tap again and it gets up.", "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.", "The food is under Tools. Your texture pack dresses them, as far as it has them."]}, {"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}, {"v": "261227112910", "name": "Cows, chickens and rabbits", "how": ["They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.", "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.", "Rabbits hop away from you, and chickens sail down from any height.", "Your texture pack dresses them."]}, {"v": "261227105858", "name": "590 new blocks", "how": ["Open all blocks: there are seven categories now, and a search.", "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.", "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.", "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."]}, {"v": "261227105257", "name": "Water and lava that flow", "how": ["Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.", "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.", "Let lava meet water: it turns to stone. And currents carry you along."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -8213,6 +8211,76 @@ function menuPad(b, hit, axes, dt){
   const rx = dead(axes[2]), ry = dead(axes[3]); if(rx||ry){ title.awake = performance.now(); if(title.place==='skin') title.spinTo += rx*dt*4; else { title.sway[0] = Math.max(-5,Math.min(5,title.sway[0]+rx*dt*9)); title.sway[1] = Math.max(-1.6,Math.min(2.6,title.sway[1]-ry*dt*5)); } }
   if(hit(0)){ const e = menu.lit && pickable().includes(menu.lit) ? menu.lit : shelf.open ? null : pageOf(menu.page).querySelector('.main'); if(!e) stepTo(0,1); else { e.click(); buzz(); } } if(hit(1)) shelf.open ? closeShelf() : goBack(); if((hit(9) || hit(8)) && !title.on && menu.began && !shelf.open) enter(menu.vr); if(menu.page==='skin' && (hit(4) || hit(5))){ const all = ['',...Array.from({length:9},(_,i) => 'c'+i),...wardrobe.list.map(s => s.id)]; wear(all[(all.indexOf(wardrobe.at)+(hit(5) ? 1 : all.length-1))%all.length]); buzz(); }
 }
+/* ---------- the shelf of texture packs ----------
+   Every pack that was added stays on this phone, and a tap changes to it. A whole folder can be added as well: the game then shows what lies in it, zips and unpacked packs alike. What is
+   picked there is copied to the shelf, so it still works when the folder is gone or shut. In the store: 'list' what is on the shelf, 'zip:' + id the packs themselves, 'dirs' the folders. */
+const packs = {list:[], dirs:[], now:'', busy:false, read:false}, packKey = k => packStore('readonly', s => s.get(k)), keepKey = (k, v) => packStore('readwrite', s => v===null ? s.delete(k) : s.put(v,k));
+const plainText = d => (typeof d==='string' ? d : Array.isArray(d) ? d.map(plainText).join('') : d && typeof d==='object' ? (d.text||d.fallback||'')+(d.extra ? plainText(d.extra) : '') : '').replace(/§./g,'').replace(/\s+/g,' ').trim();
+// its name, its few words and its little picture, without unpacking the rest
+async function packAbout(file){
+  const zip = await openZip(file), top = re => zip.names.filter(n => re.test(n)).sort((a,b) => a.length-b.length)[0], meta = top(/(^|\/)pack\.mcmeta$/), pic = top(/(^|\/)pack\.png$/); if(!zip.names.some(n => /textures\/(blocks?|entity)\/.+\.png$|(^|\/)(terrain|mob\/[^/]+)\.png$/.test(n))) throw new Error('There are no pictures of blocks or animals in it. Packs for Minecraft Java Edition fit.');
+  let text = ''; if(meta) try{ text = plainText(JSON.parse(new TextDecoder().decode(await zip.read(meta)).replace(/^\uFEFF/,'')).pack.description).slice(0,90); }catch(e){}
+  let icon = null; if(pic) try{ const png = await zip.read(pic), im = await createImageBitmap(new Blob([png],{type:'image/png'})), c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.imageSmoothingEnabled = im.width>64; g.drawImage(im,0,0,64,64); im.close?.(); icon = c.toDataURL('image/png'); }catch(e){}
+  return {name:shortName(file.name), text, icon};
+}
+const shortName = n => (n||'Pack').replace(/\.(zip|jar)$/i,'').replace(/§./g,'').replace(/^[!\s]+/,'').replaceAll('_',' ').slice(0,60) || 'Pack';
+// onto the shelf; the same one twice is only kept once
+async function shelve(file){
+  const old = packs.list.find(p => p.file===file.name && p.size===file.size); if(old) return old; const a = await packAbout(file), it = {id:Date.now().toString(36)+(Math.random()*1296|0).toString(36), file:file.name, size:file.size, ...a};
+  await keepKey('zip:'+it.id, new Blob([await file.arrayBuffer()])); packs.list.unshift(it); await keepKey('list', packs.list); return it;             // byte by byte: a phone may lose the way back to a file that was picked
+}
+const pause0 = () => new Promise(r => setTimeout(r,30));
+async function alone(what){ if(packs.busy) return; packs.busy = true; drawPacks(); try{ await what(); }catch(e){ if(e.name!=='AbortError') packSay(/quota|storage/i.test(e.name+e.message) ? 'There is no room left on this phone for that pack. Remove another one first.' : e.message || 'That did not work.'); } packs.busy = false; drawPacks(); }
+const usePackOf = it => alone(async () => { packSay('Opening '+it.name+'…'); await pause0(); const zip = await packKey('zip:'+it.id); if(!zip) throw new Error('This pack is not on the phone any more. Add it once more.'); await loadPack(new File([zip],it.file), it.id); });
+const addPacks = files => alone(async () => {
+  let last = null, bad = ''; for(const [i,f] of files.entries()){ packSay(files.length>1 ? 'Adding '+(i+1)+' of '+files.length+'…' : 'Opening the pack…'); await pause0(); try{ last = await shelve(f); }catch(e){ if(/quota|storage/i.test(e.name+e.message)){ if(files.length===1){ await loadPack(f); return; } bad = 'There was no room left for all of them.'; break; } bad = files.length>1 ? shortName(f.name)+': '+e.message : e.message; } }
+  if(files.length===1 && last){ const zip = await packKey('zip:'+last.id); await loadPack(new File([zip||files[0]],last.file), last.id); } else packSay(bad || files.length+' packs added. Tap one to use it.');
+});
+const dropFromShelf = it => alone(async () => { packs.list = packs.list.filter(p => p!==it); await keepKey('list', packs.list); await keepKey('zip:'+it.id, null); if(packs.now===it.id) dropPack(); });
+
+/* folders. The browser asks whether the game may look into it, and may ask again next time */
+const folderOK = typeof showDirectoryPicker==='function' && !(typeof shell==='object' && shell && !(shell.version?.()>=2));
+const addFolder = () => alone(async () => { const h = await showDirectoryPicker({id:'packs', mode:'read'}); let d = null; for(const q of packs.dirs) if(await q.handle.isSameEntry?.(h).catch(() => false)) d = q; if(!d) packs.dirs.push(d = {id:Date.now().toString(36), name:h.name, handle:h}); await keepKey('dirs', packs.dirs.map(({id,name,handle}) => ({id,name,handle}))); await lookInto(d); });
+async function lookInto(d, ask){
+  const opt = {mode:'read'}; let may = await d.handle.queryPermission?.(opt) ?? 'granted'; if(may!=='granted' && ask) may = await d.handle.requestPermission(opt); if(may!=='granted'){ d.found = null; return; }
+  const found = []; packSay('Looking into '+d.name+'…'); for await (const [name,h] of d.handle.entries()){ if(name.startsWith('.')) continue; if(h.kind==='file' ? /\.(zip|jar)$/i.test(name) : await looksUnpacked(h)) found.push({name, h, title:shortName(name)}); if(found.length>199) break; }
+  found.sort((a,b) => a.title.localeCompare(b.title)); d.found = found; packSay(found.length ? '' : 'No packs in '+d.name+'. Put the .zip files in there and look again.'); drawPacks();
+  for(const f of found) if(f.h.kind==='file' && !f.icon) try{ const file = await f.h.getFile(); f.size = file.size; Object.assign(f, await packAbout(file)); f.title = f.name2 = shortName(f.h.name); }catch(e){ f.bad = true; } drawPacks();
+}
+const looksUnpacked = async h => { for(const n of ['pack.mcmeta','assets']) try{ n==='assets' ? await h.getDirectoryHandle(n) : await h.getFileHandle(n); return true; }catch(e){} return false; };
+const useFound = f => alone(async () => { packSay('Opening '+f.title+'…'); await pause0(); const file = f.h.kind==='file' ? await f.h.getFile() : await zipUp(f.h), it = await shelve(file); await loadPack(file, it.id); });
+// an unpacked pack is put into one file, without squeezing it: only the pictures the game can use
+async function zipUp(dir){
+  const all = [], walk = async (d, path, deep) => { for await (const [name,h] of d.entries()){ const p = path+name; if(h.kind==='file'){ if(/^pack\.(mcmeta|png)$|textures\/(blocks?|entity|colormap|misc)\/.*\.png(\.mcmeta)?$/i.test(p)) all.push([p,h]); } else if(deep<9 && (!/^assets\//.test(path) || /^assets\/minecraft\/(textures\/(blocks?|entity|colormap|misc)\/.*|textures\/)?$/i.test(path+name+'/') || path==='assets/' && name==='minecraft')) await walk(h, p+'/', deep+1); } };
+  await walk(dir,'',0); const parts = [], list = [], enc = new TextEncoder(); let at = 0, n = 0;
+  for(const [p,h] of all){ const data = new Uint8Array(await (await h.getFile()).arrayBuffer()), name = enc.encode(p), head = new DataView(new ArrayBuffer(30)), row = new DataView(new ArrayBuffer(46)); head.setUint32(0,0x04034b50,true); head.setUint16(4,20,true); head.setUint32(18,data.length,true); head.setUint32(22,data.length,true); head.setUint16(26,name.length,true); parts.push(head.buffer,name,data);
+    row.setUint32(0,0x02014b50,true); row.setUint16(4,20,true); row.setUint16(6,20,true); row.setUint32(20,data.length,true); row.setUint32(24,data.length,true); row.setUint16(28,name.length,true); row.setUint32(42,at,true); list.push(row.buffer,name); at += 30+name.length+data.length; if(++n%60===0) packSay('Reading the folder: '+Math.round(n/all.length*100)+'%'); }
+  const size = list.reduce((a,b) => a+b.byteLength,0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0,0x06054b50,true); end.setUint16(8,all.length&65535,true); end.setUint16(10,all.length&65535,true); end.setUint32(12,size,true); end.setUint32(16,at,true); return new File([...parts,...list,end.buffer], dir.name+'.zip');
+}
+
+/* the page */
+function packRow(title, text, icon, on, use, gone){
+  const row = document.createElement('div'), b = document.createElement('button'), t = document.createElement('span'), im = icon ? new Image() : document.createElement('canvas'); row.className = 'packrow'; b.className = on ? 'alt on' : 'alt'; if(icon) im.src = icon; else { im.width = im.height = 24; drawPic(im,'1'); } im.alt = '';
+  t.append(Object.assign(document.createElement('b'),{textContent:title})); if(text) t.append(Object.assign(document.createElement('i'),{textContent:text})); b.append(im,t); b.disabled = packs.busy; b.onclick = use; row.append(b); if(gone){ const x = document.createElement('button'); x.className = 'alt x'; x.textContent = '×'; x.setAttribute('aria-label','Remove '+title); x.disabled = packs.busy; x.onclick = () => { if(x.dataset.armed) gone(); else { x.dataset.armed = 1; x.textContent = 'Remove?'; setTimeout(() => { delete x.dataset.armed; x.textContent = '×'; }, 3000); } }; row.append(x); } return row;
+}
+function drawPacks(){
+  const box = $('packs'); if(!box || menu.page!=='pack') return; box.textContent = ''; const head = t => box.append(Object.assign(document.createElement('h3'),{textContent:t}));
+  box.append(packRow('The game’s own look', '', null, art===OWN, () => { if(art!==OWN) dropPack(); }));
+  for(const p of packs.list) box.append(packRow(p.name, p.text, p.icon, packs.now===p.id && art!==OWN, () => usePackOf(p), () => dropFromShelf(p)));
+  for(const d of packs.dirs){ head('Folder: '+d.name); if(!d.found) box.append(packRow('Look into this folder', 'The browser may ask if the game is allowed to', null, false, () => alone(() => lookInto(d,true)), () => alone(async () => { packs.dirs = packs.dirs.filter(q => q!==d); await keepKey('dirs', packs.dirs.map(({id,name,handle}) => ({id,name,handle}))); })));
+    else { for(const f of d.found){ const have = packs.list.find(p => p.file===f.h.name && (!f.size || p.size===f.size)); box.append(packRow(f.title, f.bad ? 'This one does not fit' : have ? 'Already on your shelf' : f.text||(f.h.kind==='file' ? '' : 'Unpacked folder'), f.icon, false, () => have ? usePackOf(have) : useFound(f))); }
+      box.append(packRow('Look again', '', null, false, () => alone(() => lookInto(d,true)), () => alone(async () => { packs.dirs = packs.dirs.filter(q => q!==d); await keepKey('dirs', packs.dirs.map(({id,name,handle}) => ({id,name,handle}))); }))); } }
+  $('packDir').hidden = !folderOK;
+}
+// what is on the shelf from last time. The pack from before there was a shelf comes onto it as well
+async function readPacks(now){
+  packs.list = (await packKey('list').catch(() => null))||[]; packs.dirs = (await packKey('dirs').catch(() => null))||[]; packs.read = true;
+  now = now || await packKey('now').catch(() => null); if(now && now.id) packs.now = now.id; else if(now && now.zip) try{ const it = await shelve(new File([now.zip],(now.name||'Pack')+'.zip')); packs.now = it.id; await keepKey('now', {...now, zip:null, id:it.id}); }catch(e){ console.warn('shelf', e); }
+  drawPacks();
+}
+ENTER.pack = drawPacks;
+$('packLoad').onclick = () => $('packFile').click(); $('packDir').onclick = addFolder;
+$('packFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if(f.length) addPacks(f); };
 /* ---------- which way up ----------
    Everything is played with the phone on its side; only AR is better upright. The app turns the screen by itself. Chrome lets a page do that only on the whole screen, and
    only from a tap, so in a browser the game begins with one: "Tap to start". At the start of AR a cardboard sign asks to stand the phone up. It hangs level like a real one,
@@ -8298,7 +8366,7 @@ function drawSign(S, t, dt){
   try{ ok = initGL(); }catch(e){ console.error(e); }
   if(!ok){ document.body.classList.add('noGL'); showPage('home'); $('status').textContent = 'This browser cannot draw the game. It needs WebGL 2: update the browser, or try Chrome or Safari.'; $('vr').disabled = $('flat').disabled = true; fogDown(); return; }
   resize(); requestAnimationFrame(frame);
-  recallPack().catch(e => { console.error(e); packSay('This pack does not work with this version ('+String(e?.message||e).slice(0,90)+').'); });
+  recallPack().catch(e => { console.error(e); packSay('This pack does not work with this version ('+String(e?.message||e).slice(0,90)+').'); }).then(() => readPacks()).catch(e => console.warn('shelf', e));
   try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
   let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('gfx'); showSlider('sky');
   const mine = () => { try{ const d = JSON.parse(localStorage.getItem('cbvr2')); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };

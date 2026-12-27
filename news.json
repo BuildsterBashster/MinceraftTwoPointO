@@ -1,5 +1,13 @@
 [
  {
+  "v": "261227143518",
+  "name": "Statues keep the new blocks",
+  "how": [
+   "A mistake turned the new blocks on a canvas into other ones after saving. That is mended",
+   "Statues you built today with new blocks may show wrong ones: put those blocks in once more"
+  ]
+ },
+ {
   "v": "261227142647",
   "name": "Keep several texture packs",
   "how": [
@@ -102,15 +110,6 @@
    "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.",
    "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.",
    "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."
-  ]
- },
- {
-  "v": "261227105257",
-  "name": "Water and lava that flow",
-  "how": [
-   "Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.",
-   "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.",
-   "Let lava meet water: it turns to stone. And currents carry you along."
   ]
  }
 ]
