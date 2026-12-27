@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227164222",
+  "name": "Bees, parrots and bats",
+  "how": [
+   "Bees fly from flower to flower, fill up with pollen and bring it to a Bee Nest or Beehive",
+   "Hold any flower and they come to you; two fed bees have a little one",
+   "Parrots live in the jungle trees: wheat seeds make one yours, then it sits on your shoulder",
+   "Bats hang upside down in caves and flutter off when you come close",
+   "All of them wear your texture pack"
+  ]
+ },
+ {
   "v": "261227155851",
   "name": "Frogs, axolotls and goats move like the real ones",
   "how": [
@@ -103,15 +114,6 @@
    "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.",
    "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.",
    "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."
-  ]
- },
- {
-  "v": "261227115313",
-  "name": "AR on the iPhone",
-  "how": [
-   "Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.",
-   "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.",
-   "Missed the question about motion? A button in AR asks again."
   ]
  }
 ]
