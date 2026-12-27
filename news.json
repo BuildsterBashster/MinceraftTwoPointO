@@ -1,5 +1,14 @@
 [
  {
+  "v": "261227155851",
+  "name": "Frogs, axolotls and goats move like the real ones",
+  "how": [
+   "Frogs walk, leap, swim, and their throat swells when they croak",
+   "Axolotls float, swim, lie on the ground and crawl over land, small ones too",
+   "Goats lower their horns before they charge"
+  ]
+ },
+ {
   "v": "261227153141",
   "name": "AR in Cardboard",
   "how": [
@@ -98,15 +107,6 @@
  },
  {
   "v": "261227115313",
-  "name": "AR on the iPhone",
-  "how": [
-   "Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.",
-   "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.",
-   "Missed the question about motion? A button in AR asks again."
-  ]
- },
- {
-  "v": "261227115309",
   "name": "AR on the iPhone",
   "how": [
    "Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.",
