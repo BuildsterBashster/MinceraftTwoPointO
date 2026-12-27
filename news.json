@@ -1,5 +1,14 @@
 [
  {
+  "v": "261227223515",
+  "name": "Rails that curve and climb",
+  "how": [
+   "Lay rails next to each other: they join by themselves, make curves, and climb up a block.",
+   "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.",
+   "Where three rails meet, power turns the curve the other way."
+  ]
+ },
+ {
   "v": "261227221012",
   "name": "Your own farm",
   "how": [
@@ -97,14 +106,6 @@
   "how": [
    "Dig away what is under sand, gravel, concrete powder or an anvil: it falls",
    "Pour water beside concrete powder: it turns into hard concrete"
-  ]
- },
- {
-  "v": "261227203324",
-  "name": "Lava, fire and lanterns that move",
-  "how": [
-   "Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water",
-   "A texture pack plays its own moving pictures, at its own pace"
   ]
  }
 ]

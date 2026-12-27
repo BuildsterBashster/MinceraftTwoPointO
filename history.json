@@ -1,5 +1,14 @@
 [
 {
+"v": "261227223515",
+"name": "Rails that curve and climb",
+"how": [
+"Lay rails next to each other: they join by themselves, make curves, and climb up a block.",
+"Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.",
+"Where three rails meet, power turns the curve the other way."
+]
+},
+{
 "v": "261227221012",
 "name": "Your own farm",
 "how": [
