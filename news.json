@@ -1,5 +1,13 @@
 [
  {
+  "v": "261227113804",
+  "name": "White page mended",
+  "how": [
+   "The game starts again, also with animals or food in your block bar.",
+   "Should a version ever fail to start again, it now goes on to the next one by itself."
+  ]
+ },
+ {
   "v": "261227112910",
   "name": "Cows, chickens and rabbits",
   "how": [
