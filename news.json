@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227184548",
+  "name": "The newest blocks: poplar, sulfur, cinnabar and ice",
+  "how": [
+   "Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice",
+   "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood",
+   "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going",
+   "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light",
+   "Your texture pack is read again by itself, so it dresses all blocks of today"
+  ]
+ },
+ {
   "v": "261227183340",
   "name": "Flowers in pots, corals and dripleaves",
   "how": [
@@ -108,16 +119,6 @@
    "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in",
    "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big",
    "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"
-  ]
- },
- {
-  "v": "261227145315",
-  "name": "The whole menu in Cardboard",
-  "how": [
-   "Main menu: Cardboard mode. From there on the phone can stay in the viewer",
-   "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page",
-   "Look at a button and tap. With a controller: arrows and cross, or look and press R2",
-   "Typing works too, on keys that hang there. Only files and the camera need the flat screen"
   ]
  }
 ]
