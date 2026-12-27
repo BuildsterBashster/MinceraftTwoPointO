@@ -1,5 +1,13 @@
 [
  {
+  "v": "261227211721",
+  "name": "Cooler: the land is drawn in one go",
+  "how": [
+   "The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.",
+   "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."
+  ]
+ },
+ {
   "v": "261227210132",
   "name": "Faster and cooler",
   "how": [
@@ -108,16 +116,6 @@
    "Stand on a Big Dripleaf: it bends and lets you fall",
    "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more",
    "The shadows of plants, grids and windows have their real shape now"
-  ]
- },
- {
-  "v": "261227181712",
-  "name": "Bells, shulker boxes and more copper",
-  "how": [
-   "Open all blocks, then Useful. A bell swings when you tap it, or when a button or a lever beside it is pressed",
-   "Shulker boxes in all colours, chests of wood and of copper, ender chests",
-   "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green",
-   "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"
   ]
  }
 ]

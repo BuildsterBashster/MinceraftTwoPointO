@@ -301,8 +301,11 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div class="pick"><button id="look-artwork">Artwork</button><button id="look-vanilla" class="alt">Vanilla</button></div>
     <div class="slide"><label for="sky">Time of day</label><output id="skyOut" for="sky"></output><input id="sky" type="range" min="0" max="3" step="1" value="0"></div>
     <div class="slide"><label for="gfx">Graphics</label><output id="gfxOut" for="gfx"></output><input id="gfx" type="range" min="0" max="3" step="1" value="0"></div>
-    <div class="slide"><label for="dist">Render distance</label><output id="distOut" for="dist"></output><input id="dist" type="range" min="1" max="8" step="1" value="1"></div>
+    <div class="slide"><label for="dist">Render distance</label><output id="distOut" for="dist"></output><input id="dist" type="range" min="0" max="12" step="1" value="0"></div>
+    <div class="slide"><label for="sim">Simulation distance</label><output id="simOut" for="sim"></output><input id="sim" type="range" min="0" max="7" step="1" value="0"></div>
+    <div class="slide"><label for="cap">Frame rate</label><output id="capOut" for="cap"></output><input id="cap" type="range" min="0" max="2" step="1" value="0"></div>
     <label class="tick"><input id="fiends" type="checkbox" checked> Monsters by night and in caves (they never hurt you)</label>
+    <label class="tick"><input id="boomOn" type="checkbox" checked> TNT breaks blocks</label>
     <label class="tick"><input id="showFps" type="checkbox"> Show frame rate</label>
   </section>
   <section class="page" id="p-controls" data-title="Controls">
@@ -349,9 +352,11 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink slowly: hold Jump to come up, and swim against the edge to climb out. To dive, look down and swim. Or use the Place, Break and Jump buttons on the aimed block.</div>
     <div data-topic="Cardboard">Without a controller, a tap (the Cardboard button) uses what you hold. Look far down and tap: start or stop walking. Look far up and tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand. The menu is there as well: Menu in the top corner of the blocks, or Create on a controller. It hangs in front of you with all its pages; look at a button and tap. Tap beside it, and it comes to where you look. Cardboard mode in the main menu begins with it, so the phone can stay in the viewer.</div>
     <div data-topic="Controller">The buttons are under Settings, Buttons. You can also aim by pointing the controller, once its motion comes in: see Settings, Controls. In a browser that needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). The Android app of this game reads the motion by itself, from Android 12 on. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done.</div>
+    <div data-topic="Smooth and cool">Under Settings, Picture. Render distance says how many chunks of 16 blocks you see, as in Minecraft: 2 is close, 32 is far. The nearest chunks are there with everything, the ones behind them in plain blocks. Simulation distance says how near animals and monsters have to be to think and move; the others stand still and cost nothing. Frame rate, Unlimited, shows as many pictures a second as your screen can. All of them need power, so if the phone gets hot, choose 60, or a shorter render distance. “Show frame rate” tells you how fast the game runs.</div>
     <div data-topic="Building">A slab lies low or hangs high, whichever half you point at. A second one of the same kind fills the open half and makes a whole block. Stairs rise the way you look, turn corners by themselves and hang upside down under a ceiling. Fences join up with each other and with whole blocks. Nobody jumps over them, the animals neither.</div>
-    <div data-topic="Doors, ladders">Doors, trapdoors and gates open and close with a tap or the place button. Iron ones stay shut: there is no redstone yet. Put a ladder or vines on a wall and walk against it, or hold Jump, to climb. Trunks, chains and pillars lie down when you put them against a wall. Chests, furnaces and pumpkins look at you. Torches and lanterns hang where you point. Tap the same thing again to add candles, sea pickles or layers of snow.</div>
+    <div data-topic="Doors, ladders">Doors, trapdoors and gates open and close with a tap or the place button. Iron ones open only with a button, a lever, a pressure plate or redstone. Put a ladder or vines on a wall and walk against it, or hold Jump, to climb. Trunks, chains and pillars lie down when you put them against a wall. Chests, furnaces and pumpkins look at you. Torches and lanterns hang where you point. Tap the same thing again to add candles, sea pickles or layers of snow.</div>
     <div data-topic="Water and lava">Three buckets are under Tools: pour out water or lava, and take it up again with the empty one. Water runs 7 blocks far, lava 3 and slower. Both fall over edges and dry up when their source is gone. Where they meet, stone comes about. Currents carry you; hold Jump to come up, and swim against the edge to climb out.</div>
+    <div data-topic="Sand that falls">Sand, gravel, concrete powder, anvils and the Dragon Egg stay up only as long as there is something under them. Dig it away, and the whole column comes down. They sink through water and squash grass, but break on a torch, a flower or half a slab. Concrete powder turns into hard concrete as soon as water touches it: pour water beside it, or drop it into a lake. On your statues everything stays where you put it.</div>
     <div data-topic="Pigs">Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
     <div data-topic="Sheep">They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
     <div data-topic="More animals">Every land has its own: cows and chickens in the green, rabbits nearly everywhere, white ones in the snow and golden ones in the desert. Cows follow wheat, chickens follow seeds, rabbits follow carrots and dandelions, but run from you when your hands are empty. Feed two of a kind and a little one comes. Chickens sail down from any height without a scratch. Goats leap from ledge to ledge and sometimes ram the others. To put animals down yourself, open all blocks and choose Animals; the food is under Tools.</div>
@@ -365,6 +370,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div data-topic="Sensors, beacons, cauldrons">A Sculk Sensor feels steps: when you, a friend or an animal walks within eight blocks of it, it wakes up for a moment and works like a button, so a lamp or a door beside it answers. The calibrated one feels steps up to sixteen blocks away. A Beacon on nine blocks of iron, gold, emerald, diamond or netherite sends a beam into the sky, and stained glass in the beam gives it its color; a stone above it puts it out. A Cauldron takes water, lava and Powder Snow, and an empty bucket gets them back. Tap a Respawn Anchor with Glowstone in your hand, and its lamps light up one by one. Tap a Cake to eat a piece, an End Portal Frame to open its eye, an old egg to crack it. And a Dragon Egg jumps away when you touch it.</div>
     <div data-topic="Redstone">Redstone has a page of its own in the inventory. Redstone Dust carries the power of a lever, a button or a pressure plate along the ground, up to fifteen blocks far, and up and down steps. A line pushes on what lies at its end: a lamp, a door, or a block with a lamp behind it. A Repeater makes weak power strong again and passes it on a moment later; tap it to make that moment longer. A Redstone Torch goes out when the block it sits on gets power. A Comparator reads what stands behind it, like the pieces left of a cake; tap it, and it subtracts what comes from the side. Repeaters and dust in a ring keep blinking.</div>
     <div data-topic="Pistons and observers">Pistons are on the Redstone page of the inventory. One that you put down points at you, also up or down when you look steeply. When it gets power, from a lever beside it or from dust that runs into it, it pushes up to twelve blocks one place on. A Sticky Piston takes the last one back with it. Whoever stands there is pushed aside, and whoever stands on top goes up, so you can build lifts and secret doors. Chests, signs and obsidian cannot be pushed; plants, torches and doors break. Slime Blocks and Honey Blocks take along everything that touches them, except each other. An Observer watches the block before its face, and gives a short push out of its back whenever something changes there.</div>
+    <div data-topic="Fire and TNT">Flint and Steel is under Tools and under Redstone. Point it at the ground or at the side of wood and tap: a small fire burns for a few seconds. It never burns anything down. On Netherrack and on Magma Blocks it burns on for ever, on Soul Sand it is blue. Point it at TNT, or give the TNT power with a lever, a button or redstone: it blinks, swells up, and after four seconds it goes off, breaks what is around it and lights other TNT nearby. Obsidian holds, and under water nothing breaks. Nobody gets hurt, but if you stand too close you fly through the air. To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture.</div>
     <div data-topic="Signs">Signs of every wood are in the inventory, under Useful. One that you put on the ground looks at you, from any of sixteen sides; on a wall it lies flat. A Hanging Sign goes under a block, beside a block, or under another sign. A page opens where you write four lines, choose a color and let the letters glow. Tap a sign to change it, and go round it to write on its back. In Cardboard you write on keys that hang in front of you. Friends in your world can read it, and write as well.</div>
     <div data-topic="Garden and sea">Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand, and it goes into the pot; with empty hands you take it out again. Sea Pickles, Turtle Eggs, Pink Petals, Wildflowers and leaves can be put on top of each other up to four times. Sea Pickles glow under water, and corals and Coral Fans live only there; they hold on to the floor and to walls. Amethyst buds, Resin Clumps and Sculk Veins stick to every side of a block. Put Bamboo on a Bamboo Shoot and it grows into a stalk, higher with every piece. Stand on a Big Dripleaf and it bends and lets you fall, and a moment later it is flat again. Frogspawn floats on water. Chorus Plants join up with each other. Look for them in the inventory, under Nature.</div>
     <div data-topic="Bells and boxes">Tap a Bell and it swings; a button, a lever or a pressure plate next to it makes it swing as well. Put it on the floor, under a block, on a wall or between two walls: its beams follow. Shulker Boxes in all colors, End Rods and Lightning Rods stand on the floor, hang from the ceiling or stick out of a wall, whichever side you point at. Chests come in wood and in copper of four ages, and Ender Chests glow a little. There are lanterns, chains, bars and torches of copper too; they burn green. All of them are in the inventory, under Useful.</div>
@@ -435,13 +441,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227203324){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227203324+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227203324) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227210132){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227210132+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227210132) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227203324;
+const $ = id => document.getElementById(id), BUILD = 261227210132;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -769,6 +775,7 @@ function kindsOf(){
     const head = t => [box(0,0,0,16,16,4,{d:[p,0,0,16,4,2],u:[p,0,0,16,4],n:[t,0,0,16,16],s:['piston_top',0,0,16,16],w:[p,0,0,16,4,3],e:[p,0,0,16,4,1]}),box(6,6,4,10,10,20,{d:[p,0,0,16,4,1],u:[p,0,0,16,4,3],w:[p,16,4,0,0],e:[p,0,0,16,4],n:0,s:0})], tops = ['piston_top','piston_top_sticky'], first = [924,936]; at = 924;
     for(const k of [0,1]) for(let d=0;d<6;d++) for(const out of [0,1]) shape({name:d||out ? undefined : ['Piston','Sticky Piston'][k], item:first[k], way:'piston'}, all6(out ? base : whole2(tops[k]))[d]); for(const k of [0,1]) for(let d=0;d<6;d++) shape({item:first[k], way:'head'}, all6(head(tops[k]))[d]); shape({item:924, way:'pushed'}, [box(0,0,0,16,16,16,{a:0,v:0})]); }
   { const o = idOf.get('Observer'), f = 'observer_front', s = 'observer_side', t = 'observer_top', b = on => on ? 'observer_back_on' : 'observer_back', m = on => [box(0,0,0,16,16,16,{n:[f,0,0,16,16],s:[b(on),0,0,16,16],w:[s,0,0,16,16],e:[s,0,0,16,16],u:[t,0,0,16,16,2],d:[t,0,0,16,16]})]; at = 961; for(const on of [0,1]) for(let d=on ? 0 : 4;d<6;d++) shape({item:o, way:'watch', on}, d<4 ? turned(m(on),d) : moved(m(on), d>4 ? ([x,y,z]) => [x,z,16-y] : ([x,y,z]) => [x,16-z,y])); for(const q of list) if(q.id===o || q.item===o) q.way = 'watch'; }
+  { const t = idOf.get('TNT'); at = 969; for(let k=0;k<2;k++) shape({item:t, way:'lit', pass:1}, []); }          // TNT that has just been lit: nothing to see and nothing to feel, it is on its way (boom.js)
   for(const o of list) if(['button','lever','plate','sensor'].includes(o.way) || /^(Block of Redstone|Target|Daylight Detector|Observer)$/.test(o.name||'') || o.item===idOf.get('Observer')) o.link = 1;
 
   /* ---- plants, fittings and what else takes up no room ---- numbers from 4096 on; kind 32 is the first, and kind 20 is the old torch. They are drawn with the blocks.
@@ -823,6 +830,10 @@ function kindsOf(){
     first = plants.length+32; for(let k=0;k<4;k++) grown(k ? undefined : w+' Hanging Sign', turnedBy(under,-90*k), {item:first, lay:'hang', sign:[-90*k,2], rests:[[0,1,0]]}); for(let k=0;k<16;k++) grown(undefined, turnedBy(narrow,-22.5*k), {item:first, lay:'hang', sign:[-22.5*k,2], rests:[[0,1,0]]});
     for(let k=0;k<4;k++) grown(undefined, turnedBy(beside,-90*k), {item:first, lay:'hang', sign:[-90*k,2], rests:k&1 ? [GRIPS[0],GRIPS[2]] : [GRIPS[1],GRIPS[3]]}); } mood = 7;
   { const t = placeOf('Redstone Torch'); for(const o of plants) if(o===plants[t-32] || o.item===t) o.link = 1; plant(undefined,'redstone_torch_off','i',{item:t, link:1}); for(let d=0;d<4;d++) plant(undefined,'redstone_torch_off','w',{way:d, item:t, link:1}); }          // redstone torches whose block has power: they are out
+  /* Fire: on the ground, on the four sides of something that burns, and under it; and the blue one of soul sand. The flames are taller than their block, and lean against each other. fire: nobody holds it in the hand */
+  { const R = 1/Math.cos(Math.PI/8), lo = 8-8*R, hi = 8+14.4*R, a = 8+.8*R, b = 8-.8*R, none = {w:0,e:0,v:0,n:0,s:0}, lean = (p,q) => [box(0,lo,a,16,hi,a,{...none,s:[p,0,0,16,16]},[0,-22.5,8,8,8]),box(0,lo,b,16,hi,b,{...none,n:[q,0,0,16,16]},[0,22.5,8,8,8]),box(a,lo,0,a,hi,16,{...none,w:[q,0,0,16,16]},[2,-22.5,8,8,8]),box(b,lo,0,b,hi,16,{...none,e:[p,0,0,16,16]},[2,22.5,8,8,8])],
+      wall = (p,x,X) => [box(0,0,.01,16,22.4,.01,{...none,s:[p,x,0,X,16],n:[p,x,0,X,16]})], roof = (p,q) => [box(16-16*R,16,0,16,16,16,{...none,u:0,d:[p,0,0,16,16,3]},[2,22.5,16,16,8]),box(0,16,0,16*R,16,16,{...none,u:0,d:[q,0,0,16,16,1]},[2,-22.5,0,16,8])];
+    mood = 4; for(const [n,s,lamp] of [['Fire','fire',15],['Soul Fire','soul_fire',10]]){ const p = s+'_0', q = s+'_1', first = plants.length+32, on = {item:first, lay:'fire', fire:1, lamp}; grown(n, [...lean(p,q),...wall(q,0,16),...turned(wall(p,16,0),1),...turned(wall(q,16,0),2),...turned(wall(p,0,16),3)], {...on, grip:[0,-1,0]}); if(s==='fire'){ for(let d=0;d<4;d++) grown(undefined, turned(wall(d&1 ? p : q,0,16),d), {...on, rests:[GRIPS[d]]}); grown(undefined, roof(p,q), {...on, rests:[[0,1,0]]}); } } mood = 7; }
   /* Whole blocks carry the number of their picture in ten bits, things made of boxes in eleven: so the pictures of whole blocks come first, then those of what is seen from afar */
   const need = new Map(), wants = (l,k) => { if(l>68 && !(need.get(l-69)<=k)) need.set(l-69,k); }; for(const o of list) if(o.f || o.form===4) for(const l of o.f || (models[o.model]||[]).flatMap(b => (b[6]||[]).filter(q => q).map(q => q[0])).slice(0,3)) wants(l,o.form===4 ? 1 : 0);
   // those that move (film.js) stand before all others, in this order
@@ -831,7 +842,7 @@ function kindsOf(){
   for(const o of list){ if(o.f) o.f = o.f.map(re); if(o.side) o.side = re(o.side); if(o.edge) o.edge = re(o.edge); } for(const m of models) for(const b of m) if(b[6]) for(const q of b[6]) if(q && !seen.has(q)){ seen.add(q); q[0] = re(q[0]); } for(const o of plants){ o.pics = o.pics.map(re); if(o.end) o.end = re(o.end); }
   const named = order.map(i => pics[i]), sorted = order.map(i => sort[i]); pics.splice(0,pics.length,...named); sort.splice(0,sort.length,...sorted); pics.forEach((n,i) => layerOf.set(n,69+i));
   const whole = new Set(); for(const o of list) if(o.form===1) for(const l of o.f) if(l>68) whole.add(l-69);                           // pictures that fill a whole side; all the others may have gaps
-  return {movers:moving, list, pics, sort, models, plants, whole:[...whole], corner:CORNER, dark:[idOf.get('Tinted Glass')], shine:['campfire_fire','soul_campfire_fire','lava_still','beacon','sculk_sensor_tendril_active','lantern','soul_lantern',...AGES.map(a => java(a+'Copper Lantern'))].map(n => pic(n)), torch:pic('torch'), fine:fine.map(n => pic(n)), dust, dull:['Block of Redstone','Glowstone','Sea Lantern','TNT','Observer'].map(n => idOf.get(n)).filter(Boolean)};
+  return {movers:moving, list, pics, sort, models, plants, whole:[...whole], corner:CORNER, dark:[idOf.get('Tinted Glass')], shine:['campfire_fire','soul_campfire_fire','fire_0','fire_1','soul_fire_0','soul_fire_1','lava_still','beacon','sculk_sensor_tendril_active','lantern','soul_lantern',...AGES.map(a => java(a+'Copper Lantern'))].map(n => pic(n)), torch:pic('torch'), fine:fine.map(n => pic(n)), dust, dull:['Block of Redstone','Glowstone','Sea Lantern','TNT','Observer'].map(n => idOf.get(n)).filter(Boolean)};
 }
 const KINDS = kindsOf(), WATERS = 256, LAVAS = 264, MORE_PLANTS = 4096, MORE_THINGS = 8192;
 /* ---------- world engine: runs in the page and, as the same source, in background workers ---------- */
@@ -1814,9 +1825,9 @@ function makeEngine(T){                                                    // T:
   /* nth: how many of its kind follow above it (below it, if it hangs): the last one of a row can look different, see `end` in kinds.js */
   function sprout(k,nth=0){
     const n0=nth>3?3:nth, name=n0?k+n0*1000:k; if(sprouts[name]) return sprouts[name]; const o=k===20?{look:'i',pics:[T.torch]}:T.plants[k-32], out=sprouts[name]=[]; if(!o) return out; let [p,p2]=o.pics; if(o.end&&!n0) p=o.end; if(o.spike) p=o.spike[n0];
-    const quad=(pic,pts,uv,glow,one)=>{ const T2=FINE[pic]?32:16, c=[0,1,2,3].map(i=>[...pts[i].map(v=>Math.round((v+16)*5)),[uv[0],uv[2],uv[2],uv[0]][i],[T2-uv[3],T2-uv[3],T2-uv[1],T2-uv[1]][i]]); out.push({pic,c,glow}); if(!one) out.push({pic,c:[c[1],c[0],c[3],c[2]],glow}); }, all=[0,0,16,16];
+    const quad=(pic,pts,uv,glow,one)=>{ const T2=FINE[pic]?32:16, c=[0,1,2,3].map(i=>[...pts[i].map(v=>Math.round((v+16)*5)),[uv[0],uv[2],uv[2],uv[0]][i],[T2-uv[3],T2-uv[3],T2-uv[1],T2-uv[1]][i], 1|((i===1||i===2)===uv[2]>uv[0]?2:0)|(i>1===uv[3]>uv[1]?4:0)]); out.push({pic,c,glow}); if(!one) out.push({pic,c:[c[1],c[0],c[3],c[2]],glow}); }, all=[0,0,16,16];
     const cross=(pic,y)=>{ for(const [a,b] of [[1,15],[15,1]]) quad(pic,[[a,y,1],[b,y,15],[b,y+16,15],[a,y+16,1]],all); }, spun=(q,n)=>{ let [x,y,z]=q; for(;n>0;n--) [x,z]=[16-z,x]; return [x,y,z]; };
-    if(o.look==='m'){ for(const b of [...MODELS[o.model],...(o.crown&&o.crown[n0]!==undefined?MODELS[o.crown[n0]]:[])]) for(let f=0;f<6;f++){ const q=b[6]&&b[6][f]; if(!q||q.length<3) continue; const r=q[5]||0, at=(s,t)=>{ const c=r===0?T.corner[f](b,s,t):r===1?T.corner[f](b,1-t,s):r===2?T.corner[f](b,1-s,1-t):T.corner[f](b,t,1-s); return b[7]?leaned(b[7],c):c; }; quad(q[0],[at(0,1),at(1,1),at(1,0),at(0,0)],q.slice(1,5),0,1); out.at(-1).f=f; } }
+    if(o.look==='m'){ for(const b of [...MODELS[o.model],...(o.crown&&o.crown[n0]!==undefined?MODELS[o.crown[n0]]:[])]) for(let f=0;f<6;f++){ const q=b[6]&&b[6][f]; if(!q||q.length<3) continue; const r=q[5]||0, at=(s,t)=>{ const c=r===0?T.corner[f](b,s,t):r===1?T.corner[f](b,1-t,s):r===2?T.corner[f](b,1-s,1-t):T.corner[f](b,t,1-s); return b[7]?leaned(b[7],c):c; }; quad(q[0],[at(0,1),at(1,1),at(1,0),at(0,0)],q.slice(1,5),SHINE[q[0]],1); out.at(-1).f=f; } }
     else if(o.look==='x'||o.look==='^'){ cross(p,0); if(p2) cross(p2,16); if(o.pics[2]){ quad(o.pics[2],[[10,15,15],[10,15,1],[8,30,1],[8,30,15]],all,0,1); quad(o.pics[3],[[10,15,1],[10,15,15],[8,30,15],[8,30,1]],all,0,1); } }
     else if(o.look==='#') for(const a of [4,12]){ quad(p,[[a,-1,0],[a,-1,16],[a,15,16],[a,15,0]],all); quad(p,[[0,-1,a],[16,-1,a],[16,15,a],[0,15,a]],all); }
     else if(o.look==='_') quad(p,[[0,.3,16],[16,.3,16],[16,.3,0],[0,.3,0]],all);
@@ -1855,7 +1866,7 @@ function makeEngine(T){                                                    // T:
     const enders=k=>k>31&&T.plants[k-32]&&(T.plants[k-32].end||T.plants[k-32].crown||T.plants[k-32].spike);
     if(leafs) for(let i=0;i<leafs.length;i+=4){ const x=leafs[i], y=leafs[i+1], z=leafs[i+2], p=idx(x,y,z), cover=V[p+PP]>1?252:0, tone=(W[p+PP]&8)|(W[p+PP]&16)<<2;
       const kind=leafs[i+3]; let nth=0; if(enders(kind)){ const d=T.plants[kind-32].look==='^'?-1:1; while(nth<2&&kindIn(x,y+(nth+1)*d,z)===kind) nth++; if(nth===2&&T.plants[kind-32].spike&&kindIn(x,y-d,z)!==kind) nth=3; }
-      for(const q of sprout(kind,nth)){ let o=room(0); const B=heaps[0].a; for(let e=0;e<4;e++,o+=20){ const c=q.c[e]; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=(q.f===undefined?3:q.f)|(e===1||e===2?8:0)|(e>1?16:0); B[o+4]=q.pic&255; B[o+5]=255; B[o+6]=cover; B[o+7]=0; B[o+8]=B[o+9]=16; B[o+10]=0; B[o+11]=tone|(q.pic>>8&3)<<4|q.pic>>10|(q.glow?128:0); B[o+12]=c[0]; B[o+13]=c[1]; B[o+14]=c[2]; B[o+15]=3; B[o+16]=c[3]; B[o+17]=c[4]; B[o+18]=FINE[q.pic]?3:1; B[o+19]=0; } } }
+      for(const q of sprout(kind,nth)){ let o=room(0); const B=heaps[0].a; for(let e=0;e<4;e++,o+=20){ const c=q.c[e]; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=(q.f===undefined?3:q.f)|(e===1||e===2?8:0)|(e>1?16:0); B[o+4]=q.pic&255; B[o+5]=255; B[o+6]=cover; B[o+7]=0; B[o+8]=B[o+9]=16; B[o+10]=0; B[o+11]=tone|(q.pic>>8&3)<<4|q.pic>>10|(q.glow?128:0); B[o+12]=c[0]; B[o+13]=c[1]; B[o+14]=c[2]; B[o+15]=3; B[o+16]=c[3]; B[o+17]=c[4]; B[o+18]=FINE[q.pic]?3:1; B[o+19]=c[5]; } } }
     for(const [f,list,k0] of [[2,seas,1],[3,molten,0]]) if(list) for(const i of list){
       const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], own=highOf(d,f,i), tone=(W[i+PP]&8)|(W[i+PP]&16)<<2, high=(a,b)=>highOf(d,f,i+a+b*P);
       const mean=(h1,h2,a,b)=>{ if(own>=1||h1>=1||h2>=1) return 1; let t=0, n=0; const add=h=>{ if(h>=.8){ t+=h*10; n+=10; } else if(h>=0){ t+=h; n++; } }; if(h1>0||h2>0){ const h=high(a,b); if(h>=1) return 1; add(h); } add(own); add(h1); add(h2); return t/n; };
@@ -2419,6 +2430,9 @@ function paintMore(names){
   how(/^enchanting_table_(side|top|bottom)$/, k => { again('obsidian'); span = 16; if(k==='bottom') return; if(k==='top') bits('1,1,14,14,a3202b 1,1,14,1,c93a3f 1,14,14,1,6d1119 4,4,8,8,8a1822 5,7,6,2,e9d9ae 7,5,2,6,e9d9ae 0,0,2,2,4edbe2 14,0,2,2,4edbe2 0,14,2,2,4edbe2 14,14,2,2,4edbe2'); else bits('0,4,16,4,a3202b 0,4,16,1,c93a3f 1,8,3,2,a3202b 6,8,4,2,a3202b 12,8,3,2,a3202b 0,4,2,3,4edbe2 14,4,2,3,4edbe2'); });
   how(/^brewing_stand(_base)?$/, b => { if(b){ cobbles(COBBLED,'3b4049',4); return; } open2('9a9a9a'); bits('7,2,2,14,c9a24a 7,2,1,14,f0d27c 9,4,4,1,6b7078 12,5,1,3,6b7078 3,4,4,1,6b7078 3,5,1,3,6b7078 11,8,4,1,8f959d 10,9,1,4,8f959d 15,9,1,4,8f959d 11,13,4,1,8f959d 11,11,4,2,c14fb7 1,8,4,1,8f959d 0,9,1,4,8f959d 5,9,1,4,8f959d 1,13,4,1,8f959d 1,11,4,2,46b4df'); });
   const fire = (r, soul) => { open2(soul ? '1fa3a8' : 'f07a14'); for(const [cx,h,w] of [[3,9,2.6],[8,15,3.6],[12.5,10,2.8]]) for(let j=0;j<h;j++){ const y = 15-j, t = j/(h-1.6+1.6*Math.cos(6.2832*when*(cx>8 ? 2 : 1)+(cx>8 ? cx : 0))), wide = w*(1-t)**.7*(1+.25*Math.sin(j*1.3+cx-12.566*when)), mx = cx+Math.sin(j*.8+cx-6.2832*when)*1.3*t; for(let x=0;x<16;x++){ const d = Math.abs(x-mx); if(d<=wide) dot(x,y,r[d<wide*.35&&t<.6 ? 3 : d<wide*.65&&t<.8 ? 2 : t>.75 ? 0 : 1]); } } };
+  // fire: tongues that rise, wide and pale below, torn and dark above. Two of them, so that not all burn alike
+  how(/^(soul_)?fire_([01])$/, (s,k) => { const r = s ? ramp('0f7f98 1fa8b8 3fd2d2 8ff6ee e4fffc') : ramp('d2440c f0701a ff9a28 ffc94a fff3b4'), a = soft(4,4), b = soft(2,4), c = soft(8,8), up = Number(k)*2.1; open2(s ? '128fa6' : 'e05a10');
+    fill((x,y) => { const e = Math.abs(x-7.5)/7.5, v = a(x,(y+16*when)%16)*.5+b(x,(y+32*when)%16)*.34+c((x+up*3)%16,(y+16*when)%16)*.3, h = (y+1)/16, i = v+h*1.02-.93-e*e*.10+.05*Math.sin(x*1.7+up+6.2832*when); return i<.03 ? null : r[Math.min(4,Math.floor(i*5.4+(h>.86 ? .5 : 0)))]; }); });
   how(/^(soul_)?campfire_fire$/, s => fire(s ? ramp('0f7f8a 23b9bd 6cf0ea dcfffb') : ramp('d8480c f3791a ffb52e fff0a0'),s)); how(/^(soul_|)campfire_log(_lit)?$/, (s,on) => { bark(tones('5d4022',1.1)); span = 16; const a = s ? ramp('0f7f8a 23b9bd 6cf0ea') : ramp('d8480c f3791a ffd25a'); rect(0,4,4,4,hex('b08a4e')); rect(1,5,2,2,hex('8a6232')); if(on){ for(let i=0;i<11;i++) dot(int(16),int(8)+(i>6 ? 8 : 0),a[int(3)]); for(let y=8;y<16;y++) for(let x=0;x<16;x++) if(rnd()<.35) dot(x,y,rnd()<.5 ? a[int(3)] : hex('2a2622')); } else for(let y=8;y<16;y++) for(let x=0;x<16;x++) dot(x,y,hex(rnd()<.5 ? '4a4541' : '35312e')); });
   how(/^flower_pot$/, () => { const r = ramp('7d3f28 96502f ae613c c4774f d9936b'), n = patch(1); fill((x,y) => pick(r,.45+(n(x,y)-.5)*.3)); bits('5,10,6,1,d9936b 5,11,6,1,7d3f28 5,15,6,1,7d3f28 5,5,6,1,d9936b'); });
   how(/^cake_(side|top|bottom)$/, k => { const n = patch(1); if(k==='bottom') return fill((x,y) => pick(ramp('8a4f24 a5632f bd7a40'),n(x,y))); if(k==='top') fill((x,y) => pick(ramp('eae2dc f7f2ee ffffff'),n(x,y))); else fill((x,y) => y<8 ? [255,255,255] : y<11 ? pick(ramp('eae2dc f7f2ee ffffff'),n(x,y)) : pick(ramp('a5632f bd7a40 d3955a'),n(x,y))); if(k==='side') bits('1,11,2,2,f7f2ee 6,11,2,1,f7f2ee 11,11,3,2,f7f2ee 1,13,14,1,d1453a'); else bits('3,3,2,2,d1453a 10,4,2,2,d1453a 6,7,2,2,d1453a 3,11,2,2,d1453a 11,10,2,2,d1453a 6,12,2,2,d1453a 3,3,1,1,f08a70 10,4,1,1,f08a70 6,7,1,1,f08a70 3,11,1,1,f08a70 11,10,1,1,f08a70 6,12,1,1,f08a70'); });
@@ -2603,7 +2617,7 @@ const MOMENTS = (() => {
     sea_lantern:{n:10, t:4, f:(x,y,w,q) => { const c = q(x,y), a = x&15, b = y&15; return a*b && a<15 && b<15 ? times(c,.95+.065*Math.sin(TURN*(w+(a+b)/16+odd(a>>1,b>>1)*.3))) : c; }},
     prismarine:{n:24, t:14, f:(x,y,w,q) => { const c = q(x,y), s = Math.sin(TURN*(w+odd(x>>2,y>>2)*.22)), k = Math.abs(s)*.3, to = s>0 ? [106,112,186] : [96,190,140]; return [0,1,2].map(i => c[i]+(to[i]*lum(c)/176-c[i])*k).concat(c[3]); }},
     lantern:lamp, soul_lantern:lamp, copper_lantern:lamp, exposed_copper_lantern:lamp, weathered_copper_lantern:lamp, oxidized_copper_lantern:lamp,
-    campfire_fire:painted(8,2), soul_campfire_fire:painted(8,2), campfire_log_lit:glow(8,5,175,.3), soul_campfire_log_lit:glow(8,5,150,.3), respawn_anchor_top:painted(16,2), sculk_shrieker_inner_top:painted(10,4), stonecutter_saw:painted(4,1),
+    campfire_fire:painted(8,2), soul_campfire_fire:painted(8,2), campfire_log_lit:glow(8,5,175,.3), soul_campfire_log_lit:glow(8,5,150,.3), respawn_anchor_top:painted(16,2), sculk_shrieker_inner_top:painted(10,4), fire_0:painted(16,2), fire_1:painted(16,2), soul_fire_0:painted(16,2), soul_fire_1:painted(16,2), stonecutter_saw:painted(4,1),
     kelp:sway(20,2,1.5), kelp_plant:sway(20,2,1.5), seagrass:sway(18,2,1.7,true), tall_seagrass_top:sway(18,2,1.7), tall_seagrass_bottom:sway(18,2,1.7,true), sculk_sensor_tendril_active:sway(12,1,2.6,true), sculk_sensor_tendril_inactive:sway(16,3,2.3,true),
     firefly_bush:{n:12, t:4, f:(x,y,w,q) => { const c = q(x,y); if(!(c[3] && c[0]>200 && c[1]>200 && c[2]<190)) return c; const k = Math.sin(TURN*(w+odd(x,y))); return k<-.35 ? [70,92,46,255] : times(c,.8+.28*k); }}
   };
@@ -2804,9 +2818,10 @@ function drawThing(g, id){
     [FISH]:['............','.........c..','........cCc.','.c.....cCCc.','cCc..ccCCCCc','cCCccCCCCeCc','.cCCCCCCCCCc','.cCCllllCCc.','cCCcclllcc..','cCc...cc....','.c..........','............'], [BERRIES]:['......g.....','.....gGg....','..g.gGGg....','.gGgGGg.....','..gGGg.mm...','...gg.mMpm..','..mm..mMMm..','.mMpm..mm...','.mMMm.mm....','..mm.mMpm...','.....mMMm...','......mm....'], [WEED]:['..g.....g...','..gG...gG...','...G...G....','.g.gG.gG.g..','.gG.G.G.gG..','..G.gGG.G...','..gG.G.gG...','...G.GgG....','...gGGG.....','....GGG.g...','....gGgG....','.....GG.....'], [BAMBOO]:['.........gG.','..gg....gGw.','..GGg..gGw..','...gGggGw...','.....gGwg...','....gGwgGGg.','...gGw..ggg.','..gGw.......','.gGwgg......','gGw.gGGg....','Gw...ggg....','w...........'], [SPIDEREYE]:['............','....rrrr....','..rrmMMmrr..','.rmMMpMMMmr.','.rMMwwpMMMr.','rmMweewpMMmr','rmMweewMMMmr','.rMMwwMMMMr.','.rmMMMMMMmr.','..rrmMMmrr..','....rrrr..r.','.........rr.'], [SLIMEBALL]:['............','....gggg....','..ggGGGGgg..','..gGGwGGGg..','.gGGwwGGGGg.','.gGGGGGGGGg.','.gGGGGGGgGg.','.gGGGGGGgGg.','..gGGGggGg..','..ggGGGGgg..','....gggg....','............']};
   const rows = MORSELS[id] || (id===SEEDS ? ['............','............','.....g......','....gYg.....','.....g..g...','..g....gYg..','.gYg....g...','..g..g......','....gYg..g..','.....g..gYg.','.........g..','............'] : id===WHEAT ? ['....y..y..y.','...yY.yY.yY.','...Yy.Yy.Yy.','....yYyY.y..','...y.YyYyY..','....yYyYy...','.....yYy....','....hHHh....','.....yY.....','....y.Yy....','...y..Y.y...','......y.....'] :
     id===SHEARS ? ['..t......t..','..tt....tt..','..st....ts..','...tt..tt...','...st..ts...','....tttt....','.....ss.....','....ttts....','..hhh..hhh..','..h.h..h.h..','..hhh..hhh..','............'] : id===CARROT || id===GOLDROOT ? ['.........gG.','........gG.g','.......GgGg.','......oogG..','.....oOOog..','....oOOOo...','...oOdOo....','..oOOOo.....','.oOdOo......','.oOOo.......','oOOo........','.oo.........'] :
+    id===FLINT ? ['............','.sssss......','.stttts.....','.st..sts....','.st...ss....','.sts........','..sts..hh...','...ss.hHHh..','.....hHHoHh.','.....hHHHh..','......hhh...','............'] :
     id===SADDLE ? ['............','.hhh....hhh.','.hHHhhhhHHh.','.hHHHHHHHHh.','..hHHHHHHh..','..hhhhhhhh..','..h......h..','..h......h..','.sss....sss.','.s.s....s.s.','.sss....sss.','............'] :
     ['..........ww','.........w.t','........w..t','.......w...t','......w....t','.....w.....t','....w......t','...w......g.','..w......gog','.w........oO','w.........oO','...........o']);
-  const C = {g:'#4f9a2a',G:'#79c43f',o:'#d9681c',O:'#f58a2e',d:'#c25510',h:'#e0b04e',H:'#a03a31',s:'#b9c1c9',w:'#8f6234',y:'#c99a2e',Y:'#efd068',t:'#eef3f6',b:'#b9b29c',B:'#f1ecdc',r:'#8f2a24',R:'#c9443a',f:'#f0b7a8',c:'#7d683f',C:'#bba476',l:'#e8dfc6',e:'#17131a',m:'#8e1622',M:'#d4303c',p:'#ffa7a0'}; if(id===BEEF) C.w = '#fbeee6'; if(id===WEED) Object.assign(C,{g:'#1f5f3a',G:'#3a9456'}); if(id===BAMBOO) Object.assign(C,{g:'#3f7d24',G:'#6fb03a',w:'#a6d85e'}); if(id===SPIDEREYE) Object.assign(C,{r:'#5a0f1c',w:'#f2d9d9',p:'#ff8f96'}); if(id===SLIMEBALL) Object.assign(C,{g:'#3f8f35',G:'#7ccf6b',w:'#d9f7cf'}); if(id===GOLDROOT) Object.assign(C,{o:'#d99a1c',O:'#ffd75a',d:'#b97a12'}); rows.forEach((r,y) => [...r].forEach((k,x) => { if(C[k]){ g.fillStyle = C[k]; g.fillRect(2+x*5,2+y*5,5,5); } }));
+  const C = {g:'#4f9a2a',G:'#79c43f',o:'#d9681c',O:'#f58a2e',d:'#c25510',h:'#e0b04e',H:'#a03a31',s:'#b9c1c9',w:'#8f6234',y:'#c99a2e',Y:'#efd068',t:'#eef3f6',b:'#b9b29c',B:'#f1ecdc',r:'#8f2a24',R:'#c9443a',f:'#f0b7a8',c:'#7d683f',C:'#bba476',l:'#e8dfc6',e:'#17131a',m:'#8e1622',M:'#d4303c',p:'#ffa7a0'}; if(id===BEEF) C.w = '#fbeee6'; if(id===FLINT) Object.assign(C,{s:'#858f9a',h:'#1d2027',H:'#434a56',o:'#7d8794'}); if(id===WEED) Object.assign(C,{g:'#1f5f3a',G:'#3a9456'}); if(id===BAMBOO) Object.assign(C,{g:'#3f7d24',G:'#6fb03a',w:'#a6d85e'}); if(id===SPIDEREYE) Object.assign(C,{r:'#5a0f1c',w:'#f2d9d9',p:'#ff8f96'}); if(id===SLIMEBALL) Object.assign(C,{g:'#3f8f35',G:'#7ccf6b',w:'#d9f7cf'}); if(id===GOLDROOT) Object.assign(C,{o:'#d99a1c',O:'#ffd75a',d:'#b97a12'}); rows.forEach((r,y) => [...r].forEach((k,x) => { if(C[k]){ g.fillStyle = C[k]; g.fillRect(2+x*5,2+y*5,5,5); } }));
 }
 /* Every kind of animal and monster, with its name. The place in this list is its number in saves and for the other phones, so new ones only go at the end. OUT: the ones that are in the game */
 const BEASTS = {pig:'Pig', sheep:'Sheep', cow:'Cow', chicken:'Chicken', rabbit:'Rabbit', horse:'Horse', donkey:'Donkey', mule:'Mule', llama:'Llama', goat:'Goat', camel:'Camel', wolf:'Wolf', fox:'Fox', cat:'Cat', ocelot:'Ocelot', cod:'Cod', salmon:'Salmon',
@@ -4183,7 +4198,7 @@ function drawMarkers(scene){
    Blocks, plants and fittings, and things you use. Plants take up no room, so they are kept beside the blocks and not among them. Several numbers can stand for one thing: a
    trunk that lies is still the same trunk in your hand (KIN). 0 is an empty hand. */
 const E = makeEngine(KINDS), {CS,H,SEA,WATER,TILE} = E;
-const LAVA = 48, PLANT = 64, PAD = 16, VINE = 17, TIP = 18, TORCH = 20, RAIL = 21, PIG = 120, CARROT = 121, SADDLE = 122, STICK = 123, SHEEP = 124, WHEAT = 125, SHEARS = 126, BUCKET = 8192, FULL_WATER = 8193, FULL_LAVA = 8194, SEEDS = 8195, GOLDROOT = 8196, BONE = 8197, BEEF = 8198, FISH = 8199, BERRIES = 8200, WEED = 8201, SLIMEBALL = 8202, BAMBOO = 8203, SPIDEREYE = 8204;       // from 120 on: things you use, not blocks
+const LAVA = 48, PLANT = 64, PAD = 16, VINE = 17, TIP = 18, TORCH = 20, RAIL = 21, PIG = 120, CARROT = 121, SADDLE = 122, STICK = 123, SHEEP = 124, WHEAT = 125, SHEARS = 126, BUCKET = 8192, FULL_WATER = 8193, FULL_LAVA = 8194, SEEDS = 8195, GOLDROOT = 8196, BONE = 8197, BEEF = 8198, FISH = 8199, BERRIES = 8200, WEED = 8201, SLIMEBALL = 8202, BAMBOO = 8203, SPIDEREYE = 8204, FLINT = 8205;       // from 120 on: things you use, not blocks
 // the names Minecraft Java Edition uses
 const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:'Oak Leaves',6:'Bricks',7:'Sand',8:'Block of Gold',9:'Snow Block',10:'Water',
   11:'Cherry Log',12:'Cherry Leaves',13:'Spruce Log',14:'Spruce Leaves',15:'Jungle Log',16:'Jungle Leaves',17:'Oak Planks',18:'Cherry Planks',19:'Spruce Planks',
@@ -4192,7 +4207,7 @@ const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:
   38:'Birch Log',39:'Birch Leaves',40:'Birch Planks',41:'Flowering Azalea Leaves',42:'Dark Oak Log',43:'Dark Oak Leaves',44:'Dark Oak Planks',45:'Cactus',46:'Pumpkin',
   47:'Calcite',48:'Lava',49:'Rooted Dirt',50:'Gravel',51:'Mossy Cobblestone',52:'White Wool',53:'Block of Copper',54:'Oxidized Copper',55:'Hay Bale',56:'Snowy Spruce Leaves',
   65:'Short Grass',71:'Tall Grass',72:'Dandelion',73:'Oxeye Daisy',74:'Poppy',75:'Allium',76:'Pink Tulip',77:'Fern',78:'Dead Bush',79:'Cornflower',80:'Lily Pad',82:'Cave Vines',83:'Lilac',84:'Torch',85:'Rail',
-  120:'Pig',121:'Carrot',122:'Saddle',123:'Carrot on a Stick',124:'Sheep',125:'Wheat',126:'Shears', 8192:'Bucket',8193:'Water Bucket',8194:'Lava Bucket',8195:'Wheat Seeds',8196:'Golden Carrot',8197:'Bone',8198:'Raw Beef',8199:'Raw Cod',8200:'Sweet Berries',8201:'Seagrass',8202:'Slimeball',8203:'Bamboo',8204:'Spider Eye'};
+  120:'Pig',121:'Carrot',122:'Saddle',123:'Carrot on a Stick',124:'Sheep',125:'Wheat',126:'Shears', 8192:'Bucket',8193:'Water Bucket',8194:'Lava Bucket',8195:'Wheat Seeds',8196:'Golden Carrot',8197:'Bone',8198:'Raw Beef',8199:'Raw Cod',8200:'Sweet Berries',8201:'Seagrass',8202:'Slimeball',8203:'Bamboo',8204:'Spider Eye',8205:'Flint and Steel'};
 for(const k of OUT) NAMES[eggOf(k)] = BEASTS[k];
 // slabs, stairs, fences and all else that is made of boxes: see shape() in the engine. In your hand they always lie the same way, how they end up in the world depends on where you point
 const STAIRS = 2, SPROUTS = KINDS.plants, isBit = id => E.FORM[id]===4, isUse = id => id>=PIG && id<128 || id>=MORE_THINGS, isPlant = id => id>=PLANT && id<PIG || id>=MORE_PLANTS && id<MORE_THINGS, bitOf = id => E.VAR[id];
@@ -4218,10 +4233,10 @@ const shelves = (() => {
     [...COLOURS.map(c => c+' Wool'),...COLOURS.flatMap(c => [c+' Wool Stairs',c+' Wool Slab']),...COLOURS.map(c => c+' Carpet'),...COLOURS.map(c => c+' Bed'),'Shulker Box',...COLOURS.map(c => c+' Shulker Box'),'Terracotta',...COLOURS.map(c => c+' Terracotta'),...COLOURS.map(c => c+' Concrete'),...COLOURS.flatMap(c => [c+' Concrete Stairs',c+' Concrete Slab']),...COLOURS.map(c => c+' Concrete Powder'),...COLOURS.map(c => c+' Glazed Terracotta'),'Glass','Tinted Glass',...COLOURS.map(c => c+' Stained Glass'),'Glass Pane',...COLOURS.map(c => c+' Stained Glass Pane'),'Candle',...COLOURS.map(c => c+' Candle')],
     list("Grass Block, Snowy Grass Block, Podzol, Mycelium, Dirt Path, Dirt, Coarse Dirt, Rooted Dirt, Farmland, Moist Farmland, Mud, Clay, Gravel, Suspicious Gravel, Sand, Suspicious Sand, Red Sand, Ice, Packed Ice, Blue Ice, Brittle Ice, Icicle, Ice Crystal, Snow Block, Snow, Powder Snow, Moss Block, Moss Carpet, Pale Moss Block, Pale Moss Carpet, Water, Lava, Coal Ore, Iron Ore, Copper Ore, Gold Ore, Redstone Ore, Emerald Ore, Lapis Lazuli Ore, Diamond Ore, Deepslate Coal Ore, Deepslate Iron Ore, Deepslate Copper Ore, Deepslate Gold Ore, Deepslate Redstone Ore, Deepslate Emerald Ore, Deepslate Lapis Lazuli Ore, Deepslate Diamond Ore, Nether Gold Ore, Nether Quartz Ore, Ancient Debris, Dripstone Block, Pointed Dripstone, Sulfur, Potent Sulfur, Sulfur Spike, Cinnabar, Obsidian, Crying Obsidian, Bedrock, Netherrack, Crimson Nylium, Warped Nylium, Soul Sand, Soul Soil, Magma Block, Bone Block, Mangrove Roots, Muddy Mangrove Roots, Oak Leaves, Spruce Leaves, Snowy Spruce Leaves, Birch Leaves, Jungle Leaves, Acacia Leaves, Dark Oak Leaves, Mangrove Leaves, Cherry Leaves, Pale Oak Leaves, Orange Poplar Leaves, Red Poplar Leaves, Yellow Poplar Leaves, Azalea Leaves, Flowering Azalea Leaves, Brown Mushroom Block, Red Mushroom Block, Mushroom Stem, Nether Wart Block, Warped Wart Block, Shroomlight, Oak Sapling, Spruce Sapling, Birch Sapling, Jungle Sapling, Acacia Sapling, Dark Oak Sapling, Mangrove Propagule, Cherry Sapling, Pale Oak Sapling, Poplar Sapling, Azalea, Flowering Azalea, Brown Mushroom, Red Mushroom, Shelf Mushroom, Crimson Fungus, Warped Fungus, Short Grass, Fern, Short Dry Grass, Tall Dry Grass, Bush, Firefly Bush, Red Shrub, Dead Bush, Dandelion, Golden Dandelion, Poppy, Blue Orchid, Allium, Azure Bluet, Red Tulip, Orange Tulip, White Tulip, Pink Tulip, Oxeye Daisy, Cornflower, Lily of the Valley, Torchflower, Wither Rose, Cactus Flower, Closed Eyeblossom, Open Eyeblossom, Pink Petals, Wildflowers, Leaf Litter, Spore Blossom, Big Dripleaf, Small Dripleaf, Bamboo Shoot, Bamboo Stalk, Sugar Cane, Cactus, Crimson Roots, Warped Roots, Nether Sprouts, Weeping Vines, Twisting Vines, Vines, Tall Grass, Large Fern, Sunflower, Lilac, Rose Bush, Peony, Cave Vines, Hanging Roots, Pale Hanging Moss, Glow Lichen, Resin Clump, Lily Pad, Frogspawn, Turtle Egg, Sniffer Egg, Seagrass, Sea Pickle, Kelp, Dried Kelp Block, Tube Coral Block, Brain Coral Block, Bubble Coral Block, Fire Coral Block, Horn Coral Block, Dead Tube Coral Block, Dead Brain Coral Block, Dead Bubble Coral Block, Dead Fire Coral Block, Dead Horn Coral Block, Tube Coral, Brain Coral, Bubble Coral, Fire Coral, Horn Coral, Dead Tube Coral, Dead Brain Coral, Dead Bubble Coral, Dead Fire Coral, Dead Horn Coral, Tube Coral Fan, Brain Coral Fan, Bubble Coral Fan, Fire Coral Fan, Horn Coral Fan, Dead Tube Coral Fan, Dead Brain Coral Fan, Dead Bubble Coral Fan, Dead Fire Coral Fan, Dead Horn Coral Fan, Sponge, Wet Sponge, Melon, Pumpkin, Carved Pumpkin, Jack o'Lantern, Hay Bale, Wheat Crops, Carrots, Potatoes, Beetroots, Nether Wart, Sweet Berry Bush, Bee Nest, Honeycomb Block, Slime Block, Honey Block, Ochre Froglight, Verdant Froglight, Pearlescent Froglight, Budding Amethyst, Small Amethyst Bud, Medium Amethyst Bud, Large Amethyst Bud, Amethyst Cluster, Chorus Plant, Chorus Flower, Sculk, Sculk Vein, Sculk Catalyst, Sculk Shrieker, Sculk Sensor, Calibrated Sculk Sensor, Creaking Heart, Cobweb"),
     list(('Torch, Soul Torch, Copper Torch, Redstone Torch, Lantern, Soul Lantern, OLDCopper Lantern, End Rod, Sea Lantern, Redstone Lamp, Glowstone, Crafting Table, Stonecutter, Cartography Table, Fletching Table, Smithing Table, Grindstone, Loom, Furnace, Lit Furnace, Smoker, Blast Furnace, Campfire, Soul Campfire, Anvil, Composter, Note Block, Jukebox, Enchanting Table, Brewing Stand, Cauldron, Lodestone, Respawn Anchor, Beacon, Conduit, Ladder, Scaffolding, Beehive, OLDLightning Rod, Bell, Flower Pot, Decorated Pot, Bookshelf, Chiseled Bookshelf, Lectern, SIGNS, Chest, Trapped Chest, Ender Chest, OLDCopper Chest, Barrel, Shulker Box, BOXES, BEDS, Straw Bed, Lever, Stone Button, Oak Button, Stone Pressure Plate, Oak Pressure Plate, Light Weighted Pressure Plate, Heavy Weighted Pressure Plate, Iron Door, Iron Trapdoor, Block of Redstone, Target, TNT, Dispenser, Dropper, Observer, Crafter, Hopper, Sculk Sensor, Calibrated Sculk Sensor, Sculk Shrieker, Daylight Detector, Cake, Rail, Powered Rail, Detector Rail, Activator Rail, Spawner, Trial Spawner, Vault, Heavy Core, End Portal Frame, Dragon Egg, Sniffer Egg').replace('SIGNS',['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak','Mangrove','Cherry','Pale Oak','Poplar','Bamboo','Crimson','Warped'].flatMap(w => [w+' Sign',w+' Hanging Sign']).join(', ')).replace('BEDS',COLOURS.map(c => c+' Bed').join(', ')).replace('BOXES',COLOURS.map(c => c+' Shulker Box').join(', ')).replace(/OLD([^,]+)/g,(_,n) => ['','Exposed ','Weathered ','Oxidized '].map(a => a+n).join(', '))),
-    list('Redstone Dust, Redstone Torch, Block of Redstone, Redstone Repeater, Redstone Comparator, Piston, Sticky Piston, Observer, Target, Lever, Oak Button, Stone Button, Oak Pressure Plate, Stone Pressure Plate, Light Weighted Pressure Plate, Heavy Weighted Pressure Plate, Sculk Sensor, Calibrated Sculk Sensor, Redstone Lamp, Copper Bulb, Bell, Iron Door, Iron Trapdoor, Oak Door, Oak Trapdoor, Oak Fence Gate, Crafter, Dispenser, Dropper, Hopper, Daylight Detector, TNT, Cauldron, Cake, Respawn Anchor, Rail, Powered Rail, Detector Rail, Activator Rail'),
-    list('Bucket, Water Bucket, Lava Bucket, Shears, Saddle, Carrot on a Stick, Carrot, Golden Carrot, Wheat, Wheat Seeds, Bone, Raw Beef, Raw Cod, Sweet Berries, Seagrass, Slimeball, Bamboo, Spider Eye'), OUT.map(k => BEASTS[k])].map(l => l.map(number).filter(id => id!==undefined));
+    list('Flint and Steel, TNT, Redstone Dust, Redstone Torch, Block of Redstone, Redstone Repeater, Redstone Comparator, Piston, Sticky Piston, Observer, Target, Lever, Oak Button, Stone Button, Oak Pressure Plate, Stone Pressure Plate, Light Weighted Pressure Plate, Heavy Weighted Pressure Plate, Sculk Sensor, Calibrated Sculk Sensor, Redstone Lamp, Copper Bulb, Bell, Iron Door, Iron Trapdoor, Oak Door, Oak Trapdoor, Oak Fence Gate, Crafter, Dispenser, Dropper, Hopper, Daylight Detector, Cauldron, Cake, Respawn Anchor, Rail, Powered Rail, Detector Rail, Activator Rail'),
+    list('Bucket, Water Bucket, Lava Bucket, Flint and Steel, Shears, Saddle, Carrot on a Stick, Carrot, Golden Carrot, Wheat, Wheat Seeds, Bone, Raw Beef, Raw Cod, Sweet Berries, Seagrass, Slimeball, Bamboo, Spider Eye'), OUT.map(k => BEASTS[k])].map(l => l.map(number).filter(id => id!==undefined));
   const seen = new Set(), out = order.map((l,k) => l.filter(id => k===3 || k===4 ? seen.add(id) : !seen.has(id) && seen.add(id)));          // what is useful may stand on another shelf as well
-  for(const id of [...NUMBER.values()].sort((a,b) => a-b)) if(id && !seen.has(id)) out[isUse(id) ? 5 : isPlant(id) ? 2 : isBit(id) ? 0 : 3].push(id);          // whatever is not named above still has a place
+  for(const id of [...NUMBER.values()].sort((a,b) => a-b)) if(id && !seen.has(id) && !(isPlant(id) && sproutOf(kindOf(id))?.fire)) out[isUse(id) ? 5 : isPlant(id) ? 2 : isBit(id) ? 0 : 3].push(id);          // whatever is not named above still has a place
   return out;
 })();
 const GOODS = [...new Set(shelves.flat()), 0], CATS = SHELVES.map(([name,icon],k) => ({name, icon, list:k===SHELVES.length-1 ? GOODS : [...shelves[k], 0]}));
@@ -4293,8 +4308,9 @@ const ck = (cx,cz) => (cx+32768)*65536+(cz+32768);       // one number per chunk
 function setEdit(x,y,z,id){
   const k = ck(Math.floor(x/CS), Math.floor(z/CS));
   if(!edits.has(k)) edits.set(k, new Map());
-  edits.get(k).set(key(x,y,z), id);
+  edits.get(k).set(key(x,y,z), id); if(journal.of===edits) journal.list.push([x,y,z,id]);
 }
+const journal = {of:null, list:[], from:0, at:0, whole:false};            // what has been built since the whole world was saved last (saves.js)
 function editsFor(cx,cz){
   const list = [];
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
@@ -4490,12 +4506,13 @@ function putBlock(x,y,z,id){                                             // into
   }
   if(van.on) relight(x,y,z);
 }
-function reshape(all){                                                   // draws anew what has changed; after a flood only as much at a time as fits
+let inBulk = 0;                                                          // while many things change at once, they are drawn anew only at the end
+function reshape(all){ if(inBulk) return;                                                  // draws anew what has changed; after a flood only as much at a time as fits
   const t0 = performance.now(); for(const c of chunks.values()) if(c.stale && c.data){ c.stale = false; upload(c, E.mesh(c.data, c.tones, c.plants)); if(!all && performance.now()-t0>5) return; }
 }
 function changeBlock(x,y,z,id){
   const was = quiet ? 0 : whatIs(x,y,z); noteChange(x,y,z,id); setEdit(x,y,z,id); tides.dry.delete(key(x,y,z)); putBlock(x,y,z,id); wake(x,y,z);
-  if(!quiet && !steady) dropOff(x,y,z); if(quiet){ if(wires.fed.size && PART9[id]===5) wires.fed.delete(wireKey(x,y,z)); } else if(was!==id){ watched(x,y,z); if(!wires.busy && nearWires(x,y,z)) stirWires([[x,y,z]]); }
+  if(!quiet && !steady) dropOff(x,y,z); if(quiet){ if(wires.fed.size && PART9[id]===5) wires.fed.delete(wireKey(x,y,z)); } else if(was!==id){ watched(x,y,z); shaken(x,y,z); if(!wires.busy && nearWires(x,y,z)) stirWires([[x,y,z]]); }
   reshape(true); save();
 }
 /* ---------- water and lava that flow ----------
@@ -4516,7 +4533,7 @@ function wake(x, y, z, now){                                             // some
 function soon2(x, y, z, ticks){ const k = key(x,y,z); if(!tides.due.has(k)) tides.due.set(k, [x,y,z,tides.at+ticks]); }
 function flood(x, y, z, id){                                             // one cell becomes id, now
   const k = key(x,y,z), m = ck(Math.floor(x/CS),Math.floor(z/CS)), had = edits.get(m)?.get(k); if(id && had===undefined && !blockAt(x,y,z)) tides.dry.add(k);
-  noteChange(x,y,z,id); if(!id && !net.on && tides.dry.has(k)){ edits.get(m)?.delete(k); tides.dry.delete(k); } else setEdit(x,y,z,id); putBlock(x,y,z,id); wake(x,y,z); dropOff(x,y,z);
+  noteChange(x,y,z,id); if(!id && !net.on && tides.dry.has(k)){ edits.get(m)?.delete(k); tides.dry.delete(k); if(journal.of===edits) journal.list.push([x,y,z,-1]); } else setEdit(x,y,z,id); putBlock(x,y,z,id); wake(x,y,z); dropOff(x,y,z); shaken(x,y,z);
 }
 // lava that touches water: a source becomes obsidian, what flows cobblestone; over soul soil and beside blue ice it becomes basalt
 function harden(x, y, z, id){
@@ -4640,21 +4657,21 @@ function relight(x, y, z){                                               // a bl
 const lumAt = (x, y, z) => { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); if(y>=H) return 240; const c = chunkAt(x,z); return c && c.lum && y>=0 ? c.lum[E.idx(x-c.cx*CS,y,z-c.cz*CS)] : 240; };
 
 /* ---- and on the graphics chip: one box of numbers around the player, whose ends meet, so walking on only fills in what is new ---- */
-const box = {wide:0, tex:null, room:new Uint8Array(CS*CS*H)};
+const box = {wide:0, tex:null, room:new Uint16Array(CS*CS*H), empty:null}, PACKED = Uint16Array.from({length:256}, (_,v) => v===255 ? 15 : v ? (v&15)<<12|(v>>4)<<8|240 : 0);          // lamplight, daylight, 1 if there is any, 1 for a whole block: four bits each
 const inBox = v => ((v*CS)%box.wide+box.wide)%box.wide;
-function putLevels(c, list){ gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_3D, box.tex); gl.texSubImage3D(gl.TEXTURE_3D, 0, inBox(c.cx), 0, inBox(c.cz), CS, H, CS, gl.RED_INTEGER, gl.UNSIGNED_BYTE, list); }
-function darkChunk(c){ c.lum = null; if(gl && box.tex && !lost) putLevels(c, box.room.fill(240)); }      // gone: open sky for what stands next to it
+function putLevels(c, list){ gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_3D, box.tex); gl.texSubImage3D(gl.TEXTURE_3D, 0, inBox(c.cx), 0, inBox(c.cz), CS, H, CS, gl.RGBA, gl.UNSIGNED_SHORT_4_4_4_4, list); }
+function darkChunk(c){ c.lum = null; if(gl && box.tex && !lost) putLevels(c, box.room.fill(PACKED[240])); }      // gone: open sky for what stands next to it
 function lightStep(){                                                    // once for every picture
   const wide = CS*(2*Math.max(radius,3)+3);
   if(box.tex!==G.levels || !G.levels || box.wide!==wide){
     if(G.levels) gl.deleteTexture(G.levels); box.wide = wide; box.tex = G.levels = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_3D, box.tex);
-    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_3D, k, v);
-    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8UI, wide, H, wide, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, new Uint8Array(wide*wide*H).fill(240)); for(const c of chunks.values()) c.dull = true;
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_R,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D, k, v);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,2); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA4, wide, H, wide, 0, gl.RGBA, gl.UNSIGNED_SHORT_4_4_4_4, new Uint16Array(wide*wide*H).fill(PACKED[240])); for(const c of chunks.values()) c.dull = true;
   }
   const t0 = performance.now(); for(const c of chunks.values()) if(c.data && !c.lum){ lightChunk(c); if(!room && performance.now()-t0>7) break; }      // after a change of looks the land is already there
   for(const c of chunks.values()) if(c.dull && c.lum){
     c.dull = false; const d = c.data, L = c.lum, out = box.room; let o = 0;
-    for(let z=0;z<CS;z++) for(let y=0;y<H;y++){ let p = E.idx(0,y,z); for(let x=0;x<CS;x++,p++) out[o++] = LUMP[d[p]] ? 255 : Math.min(254,L[p]); }      // 255: a whole block
+    for(let z=0;z<CS;z++) for(let y=0;y<H;y++){ let p = E.idx(0,y,z); for(let x=0;x<CS;x++,p++) out[o++] = LUMP[d[p]] ? 15 : PACKED[L[p]===255 ? 254 : L[p]]; }
     putLevels(c, out);
   }
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_3D, box.tex);
@@ -4687,18 +4704,18 @@ function shineUp(){
 
 /* ---- the programs ---- */
 const V_ALL = `
-precision highp float; precision highp int; precision highp usampler3D;
+precision highp float; precision highp int; precision highp sampler3D;
 uniform mat4 uVP; uniform float uReach; uniform mediump vec3 uMist2, uHigh, uRoomy; uniform vec2 uVeil2;            // the colour of the haze and of the sky above, the light of the room in AR, and where the haze begins and how fast it closes
-uniform mediump sampler2D uShine; uniform usampler3D uLevels; uniform ivec2 uWrap;
+uniform mediump sampler2D uShine; uniform sampler3D uLevels; uniform ivec2 uWrap;
 const float SIDE2[6] = float[6](.6,.6,.5,1.,.8,.8);
 const ivec3 AXIS[3] = ivec3[3](ivec3(1,0,0),ivec3(0,1,0),ivec3(0,0,1));
-uint levelAt(ivec3 c){ if(c.y>63) return 240u; if(c.y<0) return 255u; c.xz += uWrap*(ivec2(lessThan(c.xz, ivec2(0))) - ivec2(greaterThanEqual(c.xz, uWrap))); return texelFetch(uLevels, c, 0).r; }
+uint levelAt(ivec3 c){ if(c.y>63) return 240u; if(c.y<0) return 255u; c.xz += uWrap*(ivec2(lessThan(c.xz, ivec2(0))) - ivec2(greaterThanEqual(c.xz, uWrap))); vec4 v = texelFetch(uLevels, c, 0); return v.a > .5 ? 255u : uint(v.r*15. + .5) | uint(v.g*15. + .5)<<4; }
 vec2 parts(uint v){ return vec2(float(v & 15u), float(v>>4)); }           // lamplight, daylight
 vec3 lit(vec2 v){ return textureLod(uShine, (v + .5)/16., 0.).rgb*uRoomy; }`;
 const V_LAND = REEL + `
 layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit; layout(location=4) in uvec4 aUv;
 uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift, uBase; uniform float uFall;        // uBase: where the chunk lies in the box of levels
-out vec3 vTex, vSpot, vRel; out vec4 vEdge; out mediump vec3 vTone; flat out ivec3 vN; flat out ivec3 vU; flat out ivec3 vV; flat out mediump vec2 vSide;
+out vec3 vTex, vSpot, vRel; out mediump vec3 vTone; out mediump float vCorner; flat out mediump vec2 vSide;
 const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
 void main(){
   int f = int(aPos.w & 7u), a = f>>1, u = (a+1)%3, v = (a+2)%3; vec3 p = vec3(aPos.xyz) + (aBit.w==3u ? vec3(aBit.xyz)*.0125 - 1. : vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.)); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
@@ -4707,29 +4724,19 @@ void main(){
   switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; } if(aUv.z==1u || aUv.z==3u){ uv = vec2(aUv.xy)/(aUv.z==3u ? 32.*uGrid2.x : 16.); if(aUv.w>0u) uv -= vec2(int(aUv.w & 2u) - 1, int(aUv.w>>1 & 2u) - 1)*.0095; } if(aUv.z==2u){ float w = float(aUv.x - 1u)*.0251327; vec2 d = vec2(cos(w), sin(w)); uv = vec2(p.x*d.y - p.z*d.x, p.x*d.x + p.z*d.y); }
   if(layer==1. || layer==36. || layer==68.) uv.y -= (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);
   vTex = vec3(uv*grid.x, shown); vTone = layer<1.5 || layer==6. || layer==22. || layer==52. ? uTones[int(aEdge.w & 7u)] : vec3(1);
-  vSpot = p + vec3(uBase.x, 0., uBase.y); vRel = rel*uReach; vN = ivec3(N[f]); vU = AXIS[u]; vV = AXIS[v]; vSide = vec2(SIDE2[f], aEdge.w>127u ? 1. : 0.);
-  vec2 size = vec2(aEdge.xy)*(aBit.w>0u ? .0625 : 1.), spot = c*.5 + .5; vEdge = vec4(spot.x, 1.-spot.x, spot.y, 1.-spot.y)*size.xxyy;
+  vSpot = p + vec3(uBase.x, 0., uBase.y); vRel = rel*uReach; vSide = vec2(SIDE2[f], aEdge.w>127u ? 1. : 0.); vCorner = .4 + .6*aData.y;
+  vSpot[a] = floor(vSpot[a] + N[f][a]*.02) + .5; if(vSpot.y > 64.) vSpot.y = 1e3; vSpot /= vec3(uWrap.x, 64., uWrap.y);                                  // the light is that of the cells in front of the face
 #ifdef WET
   if(f<2 || f>3) vTex.y += uFall*uGrid.x; else if(aUv.z==2u) vTex.y -= uFall*uGrid.x*.5;
 #endif
   if(layer==59.) vTex.xy += f<2 || f>3 ? vec2(0, uFall*grid.x*.125) : aUv.z==2u ? vec2(0, -uFall*grid.x*.125) : shown<0. ? vec2(0) : uDrift;
   gl_Position = uVP*vec4(rel + grow*dist*uFine.x, 1.);
 }`;
-/* The light of one spot on a face. Around each of its four corners lie four cells: the one in front and three beside it. The corner gets the mean of their light,
-   and loses a fifth for every one that is a block; between the corners it runs evenly. */
+/* The light of one spot on a face. In the box of levels lies the light of every cell, and beside it a one where there is any: so one look, which the chip itself evens out between the four cells around
+   the spot, gives their mean without the blocks among them. How open the corners are the mesh knows already: a fifth less for every block that stands there */
 const V_SPOT = `
-in vec3 vSpot; in vec4 vEdge; flat in ivec3 vN; flat in ivec3 vU; flat in ivec3 vV; flat in mediump vec2 vSide;
-vec3 corner(uint a, uint b, uint d, vec2 mid){
-  bool x = a==255u, y = b==255u; if(x && y) d = 255u; bool z = d==255u;
-  return vec3((mid + (x || a==0u ? mid : parts(a)) + (y || b==0u ? mid : parts(b)) + (z || d==0u ? mid : parts(d)))*.25, 1. - .2*(float(x) + float(y) + float(z)));
-}
-vec3 spotLight(){                              // lamplight, daylight, how open the corner is
-  vec4 rim = step(vEdge, vec4(.002))*.002; vec3 s = vSpot + vec3(vU)*(rim.x - rim.y) + vec3(vV)*(rim.z - rim.w); ivec3 c = ivec3(floor(s + vec3(vN)*.02));
-  uint m = levelAt(c); if(m==255u) m = 0u; vec2 mid = parts(m);
-  vec3 q = fract(s); vec2 w = vec2(dot(q, vec3(vU)), dot(q, vec3(vV)));
-  uint a0 = levelAt(c-vU), a1 = levelAt(c+vU), b0 = levelAt(c-vV), b1 = levelAt(c+vV);
-  return mix(mix(corner(a0, b0, levelAt(c-vU-vV), mid), corner(a1, b0, levelAt(c+vU-vV), mid), w.x), mix(corner(a0, b1, levelAt(c-vU+vV), mid), corner(a1, b1, levelAt(c+vU+vV), mid), w.x), w.y);
-}`;
+in vec3 vSpot; in mediump float vCorner; flat in mediump vec2 vSide;
+vec3 spotLight(){ if(vSpot.y > 2.) return vec3(0., 15., vCorner); vec3 v = textureLod(uLevels, vSpot, 0.).rgb; return vec3(v.rg*(15./max(v.b, .03)), vCorner); }                                              // lamplight, daylight, how open the corner is`;
 const V_FOG = `
 float veiled(vec3 rel){ return clamp((length(rel) - uVeil2.x)*uVeil2.y, 0., 1.); }`;
 const V_LAND_FS = V_ALL + V_FOG + `
@@ -4820,7 +4827,7 @@ void main(){
 }`;
 const V_BEAST_FS = V_ALL + V_FOG + `
 in vec2 vTex; in mediump vec4 vCoat; in mediump vec3 vLight; in vec3 vRel; uniform sampler2D uSkin; uniform float uSee; out mediump vec4 color;
-void main(){ vec4 c = texture(uSkin, vTex); if(c.a<.5-uSee*.46) discard; color = vec4(mix(mix(c.rgb*vCoat.rgb*vLight, vec3(.86,.12,.10), vCoat.a), uMist2, veiled(vRel)), mix(1., c.a, uSee)); }`;
+void main(){ vec4 c = texture(uSkin, vTex); if(c.a<.5-uSee*.46) discard; color = vec4(mix(mix(c.rgb*vCoat.rgb*vLight, vCoat.a<0. ? vec3(1.) : vec3(.86,.12,.10), abs(vCoat.a)), uMist2, veiled(vRel)), mix(1., c.a, uSee)); }`;
 const V_RECIPES = () => ({fine:[V_ALL+V_LAND, V_LAND_FS, '#define FINE\n'], plain:[V_ALL+V_LAND, V_LAND_FS], holes:[V_ALL+V_LAND, V_LAND_FS, '#define HOLES\n'], holesFine:[V_ALL+V_LAND, V_LAND_FS, '#define HOLES\n#define FINE\n'], glass:[V_ALL+V_LAND, V_LAND_FS, '#define GLASS\n#define FINE\n'], water:[V_ALL+V_LAND, V_SEA_FS, '#define WET\n'], far:[V_FAR, V_FAR_FS], farWater:[V_FAR, V_SEA_FS, '#define WET\n#define WIDE\n'], plant:[V_PLANT, V_PLANT_FS], cloud:[V_CLOUD, V_CLOUD_FS], sky:[SKY_VS, V_SKY_FS], pig:[V_BEAST, V_BEAST_FS], cube:[V_BEAST.replace(JOINTED,TUMBLED), V_BEAST_FS], word:[V_BEAST.replace(JOINTED,WRITTEN), V_BEAST_FS], beast:[V_BEAST.replace(JOINTED,BONED), V_BEAST_FS]});
 
 /* ---- choosing ---- */
@@ -4837,7 +4844,8 @@ function chooseLook(name, quiet2){
 function vanInto(u){                                                     // what every one of these programs shares
   const w = view.under, k = w ? parts2(lumAt(view.x,view.y,view.z)) : null, mist = w===2 ? [.95,.36,.05] : w ? [.10*k,.33*k,.66*k] : van.fog;
   gl.uniform3fv(u.uMist2, mist); if(u.uHigh) gl.uniform3fv(u.uHigh, w ? mist : van.top); if(u.uRoomy) gl.uniform3fv(u.uRoomy, room ? room.light : [1,1,1]); if(u.uWrap) gl.uniform2i(u.uWrap, box.wide, box.wide);
-  if(u.uVeil2) gl.uniform2f(u.uVeil2, w ? 0 : .65, w ? 1 : 1/.35); if(u.uSunny) gl.uniform3f(u.uSunny, van.sun.x, van.sun.y, van.sun.z); if(u.uAside) gl.uniform3f(u.uAside, van.side.x, van.side.y, van.side.z);
+  if(u.uVeil2){ const band = title.on ? .35 : Math.min(64,Math.max(4,view.reach*.1))/view.reach; gl.uniform2f(u.uVeil2, w ? 0 : 1-band, w ? 1 : 1/band); }          // the haze begins shortly before the end, as in Java Edition
+  if(u.uSunny) gl.uniform3f(u.uSunny, van.sun.x, van.sun.y, van.sun.z); if(u.uAside) gl.uniform3f(u.uAside, van.side.x, van.side.y, van.side.z);
   if(u.uStars) gl.uniform1f(u.uStars, w ? 0 : van.stars); if(u.uPuff) gl.uniform3fv(u.uPuff, van.cloud);
 }
 const parts2 = v => Math.max(.12, DAYLIGHT[v>>4]*(van.sky*.8+.2), DAYLIGHT[v&15]*.6);        // how light it is under water
@@ -4853,8 +4861,17 @@ function saveSlot(n){
   drawSlots(); return true;
 }
 let saveTimer = 0;
-function saveNow(){ clearTimeout(saveTimer); saveTimer = 0; if(world.type==='statue' || inGarden()) return saveStatue(); if(lookOnly() || world.shared || world.type==='title') return; try{ localStorage.setItem('cbvr2', JSON.stringify(snapshot())); }catch(e){} }
-function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); }
+function saveNow(){ clearTimeout(saveTimer); saveTimer = 0; if(world.type==='statue' || inGarden()) return saveStatue(); if(lookOnly() || world.shared || world.type==='title') return; try{ const s = snapshot(); localStorage.setItem('cbvr2', JSON.stringify(s)); Object.assign(journal, {of:edits, from:s.saved, at:performance.now(), whole:false}); journal.list.length = 0; localStorage.removeItem('cbvr2+'); }catch(e){} }
+/* Writing down a large world takes a moment, and the picture would stand still for it. So while you play only what is new goes into a small note beside the last whole save, and the whole world follows
+   when you open the menu, put the phone away, or after some minutes */
+function saveNew(){
+  saveTimer = 0; if(!playing || journal.of!==edits || journal.whole || journal.list.length>2500 || performance.now()-journal.at>150e3 || world.type==='statue' || inGarden() || lookOnly() || world.shared) return saveNow();
+  try{ localStorage.setItem('cbvr2+', JSON.stringify({from:journal.from, seed:world.seed, list:journal.list, pos:player.pos.toArray(), yaw:player.yaw})); }catch(e){ saveNow(); }
+}
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNew, 600); }
+function newest(d){                                                      // a saved world, with the note beside it
+  try{ const j = JSON.parse(localStorage.getItem('cbvr2+')); if(!j || !d || j.from!==d.saved || j.seed!==d.seed || !Array.isArray(j.list)) return d; const m = new Map(d.edits); for(const [x,y,z,id] of j.list) if([x,y,z,id].every(Number.isInteger)) id<0 ? m.delete(key(x,y,z)) : m.set(key(x,y,z),id); return {...d, edits:[...m], pos:j.pos, yaw:j.yaw}; }catch(e){ return d; }
+}
 addEventListener('pagehide', saveNow);
 document.addEventListener('touchstart', ()=>{}, {passive:true});        // lets iPhones show buttons as pushed in
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) saveNow(); });
@@ -5232,7 +5249,7 @@ function potIt(c, id){ const b = blockAt(c.x,c.y,c.z); if(itemOf(b)!==POT || plo
 function hangBelow(id, s){ const o = isPlant(id) && sproutOf(kindOf(id)); if(!o || o.lay!=='hang' || sproutOf(s.kind).lay!=='hang') return false; const c = {x:s.x, y:s.y-1, z:s.z}; if(c.y<1 || blockAt(c.x,c.y,c.z) || planted(c.x,c.y,c.z)>=0 || plotOnly() && !onCanvas(c)) return false; changeBlock(c.x,c.y,c.z,hangs(KIN.get(id),c,-1)); if(!ar.on) writeOn(c); return true; }
 function place(){
   let id = held(); if(lookOnly()) return; if(busy()) return tell('One moment…'); { const s = target && !target.pig && target.plant && sproutOf(target.plant.kind)?.sign ? target.plant : null; if(s && (!plotOnly() || onCanvas(s))) return hangBelow(id,s) || writeOn(s) ? buzz() : undefined; } if(target && target.hit && !target.pig && (potIt(target.hit,id) || pourIt(target.hit,id))) return buzz();
-  if(plotOnly()){ if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(isUse(id)) return tell('Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
+  if(plotOnly()){ if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT) return strikeFire(); if(isUse(id)) return tell('Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
   if(target && target.hit && !target.pig && turnOver(target.hit,!id)) return buzz();
   if(!id || rowOn(id)) return; const joint = target && closeSlab(id,target); if(joint && (!plotOnly() || onCanvas(joint)) && (bodiless() || isBit(joint.id) || isPlant(joint.id) || !overlaps(player.pos,joint))){ changeBlock(joint.x,joint.y,joint.z,joint.id); return buzz(); }
   const c = spot(id);
@@ -5321,6 +5338,7 @@ function step(dt){
   move('x', tx*sp);
   move('z', tz*sp);
   const drift = carry(player, p, wet, hot, dt); if(drift){ move('x', drift[0]*dt); move('z', drift[1]*dt); }                 // rivers and currents take you along
+  if(player.flung){ const f = player.flung, k = Math.exp(-dt*(swimming ? 5 : player.ground ? 11 : 1.9)); move('x', f.x*dt); move('z', f.z*dt); f.x *= k; f.z *= k; if(Math.abs(f.x)+Math.abs(f.z)<.25) player.flung = null; }          // thrown by an explosion
   if(swimming) swim(dt, tx, tz, jump, sink, hot>.4); else { player.vy = Math.max(-30, player.vy - 20*dt); if(jump && player.ground) player.vy = STICKY.has(on) ? 5 : 7; if(web) player.vy = Math.max(-1,Math.min(1.2,player.vy)); else if(climb) player.vy = jump || player.edge && Math.hypot(tx,tz)>.1 ? 2.35 : Math.max(player.vy,-3); }
   if(drift && drift[2]) player.vy += drift[2]*dt*4.46;                       // falling water presses you down
   player.ground = false;
@@ -5361,18 +5379,20 @@ function draw(now){
 const STEPS = [[1,7,2048,64,240,576],[1,6,2048,56,208,512],[1,5,2048,50,176,480],[.85,5,2048,46,160,448],[.75,4,2048,42,128,384],[.65,4,1024,36,96,320],[.55,3,1024,30,64,256],[.45,3,1024,24,0,192],[.38,2,1024,18,0,0],[.33,2,0,0,0,0]];
 const GFX = ['', '6', '3', '1'], ROWS = {6:7, 3:4, 1:1};      // the Graphics slider: Auto, Low, Medium, High, and their rows in the list above
 const PHONE = matchMedia('(pointer:coarse)').matches;
-let level = PHONE ? 3 : 2, best = 0, calm = 0, slow = 0, settle = 2, full = 60, retry = 0;
+let level = PHONE ? 3 : 2, best = 0, calm = 0, slow = 0, settle = 2, full = 60, retry = 0;          // full: the pictures a second it aims for
+/* The render distance in chunks, as in Java Edition: so far one sees, and there the haze closes. 0: as far as the phone can. The nearest chunks are there with everything, those behind them in plain blocks */
+const FAR_STEPS = [0,2,3,4,5,6,8,10,12,16,20,24,32], SIM_STEPS = [0,1,2,3,4,5,6,8], RATES = [0,60,30], hz = {now:60, gaps:[]}, farWish = () => FAR_STEPS[$('dist').value]||0;
 let fps = 60, frames = 0, since = performance.now();
 /* How long the graphics chip works on one picture, asked now and then. With time to spare the game goes straight to the
    sharpest step that still fits, instead of feeling its way up. */
 let load = 0, asked = 0, asking = false; const ping = new MessageChannel(), cost = l => STEPS[l][0]**2*(1+.05*STEPS[l][1])+STEPS[l][4]/900;
 function askLoad(now){
-  if(asking || now-asked<300) return;
+  if(asking || now-asked<(slow || calm<3 && level>best ? 500 : 2500)) return;
   const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(), l = level; if(!mark) return;
   gl.flush(); asking = true; asked = now;
   ping.port1.onmessage = () => {
     const ms = performance.now()-t;
-    if(!lost && ms<80 && gl.getSyncParameter(mark, gl.SYNC_STATUS)!==gl.SIGNALED) return ping.port2.postMessage(0);
+    if(!lost && ms<80 && gl.getSyncParameter(mark, gl.SYNC_STATUS)!==gl.SIGNALED) return void setTimeout(() => ping.port2.postMessage(0), 1);
     asking = false; if(!lost) gl.deleteSync(mark);
     if(l===level) load = load ? load*.75+ms*.25 : ms;
   };
@@ -5383,26 +5403,26 @@ const lively = now => titleShows() && (now-title.awake<40000 || title.fly || tit
 function tune(now){
   if(!playing && !lens.on && !lively(now)){ frames = 0; since = now; return; } frames++;
   if(now-since < 2000) return;
-  fps = Math.round(frames*1000/(now-since)); frames = 0; since = now; $('rate').textContent = $('showFps').checked ? fps+' fps' : '';
+  fps = Math.round(frames*1000/(now-since)); const each = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; $('rate').textContent = $('showFps').checked ? fps+' fps · '+each.toFixed(1)+' ms · '+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'%' : '';
+  const top = RATES[$('cap').value]||999, aim = Math.min(top, hz.now); if(full!==30 || aim>=60 && fps>45) full = level<5 ? aim : Math.min(60,aim);          // on a fast screen the picture gets a little softer for more pictures a second, but only a little
   if(GFX[$('gfx').value] || !playing && !title.on && !lens.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
   if(fps < full*.82){
     calm = 0;
     // some phones hold every page at 30 to save power. The graphics chip then has time to spare, and lowering the picture would not help
-    if(slow>=2 && fps>=28 && fps<=31 && load<14){ full = 30; level -= slow; best = slow = 0; settle = 1; return; }
+    if(slow>=2 && fps>=28 && fps<=31 && load<14 && top>30){ full = 30; level -= slow; best = slow = 0; settle = 1; return; }
     if(level<STEPS.length-1){ level++; slow++; best = level; retry = now+60000; settle = 1; load = 0; }
   } else {
     slow = 0;
-    if(fps>45) full = 60;
     if(now>retry) best = 0;
-    if(full!==60 || fps<57 || level<=best) return;
-    if(load>.8){ let l = best; while(l<level && load*cost(l)/cost(level)>9) l++; if(l<level){ level = l; calm = load = 0; settle = 1; } }
+    if(full<60 && top>30 || fps<full*.95 || level<=best) return;
+    if(load>.8){ let l = best; while(l<level && load*cost(l)/cost(level)>540/full) l++; if(l<level){ level = l; calm = load = 0; settle = 1; } }
     else if(++calm>=3){ level--; calm = 0; settle = 1; }
   }
 }
 function applyQuality(){
-  const s = STEPS[ROWS[GFX[$('gfx').value]]||level], far = title.on ? 7 : Number($('dist').value);
-  radius = far>1 ? far : s[1]; if(bigNow()) radius = Math.max(radius, Math.ceil(work.n*.085+1.6));                       // the first step of the slider means Auto. A plate on the table is always there as a whole
-  const eyes2 = vr ? .75 : 1, wide = Math.round((far>1 ? Math.min(576, radius*88) : s[5])*eyes2), full = Math.round((far>1 ? Math.min(s[4]||48, radius*36) : s[4])*eyes2);     // distant land; Cardboard draws everything twice, so a little less
+  const s = STEPS[ROWS[GFX[$('gfx').value]]||level], far = title.on ? 0 : farWish(), all = far ? far*CS : s[5]*(vr ? .75 : 1);
+  radius = title.on ? 7 : far ? Math.min(far,s[1]) : s[1]; if(bigNow()) radius = Math.max(radius, Math.ceil(work.n*.085+1.6));                       // the first step of the slider means Auto. A plate on the table is always there as a whole
+  const wide = all>radius*CS+8 && workers.length ? Math.round(all) : 0, full = Math.round(Math.min(all, Math.max(s[4],far ? 96 : 0)*(vr ? .75 : 1)));     // distant land; Cardboard draws everything twice, so a little less of it is there block by block
   if(title.on ? vista || fine : vista!==wide || fine!==full){ vista = title.on ? 0 : wide; fine = title.on ? 0 : full; plan.stale = true; }
   if(quality!==s[0]){ quality = s[0]; resize(); }
   const cast = van.on && !room ? 0 : s[2]; if(shadow.size!==cast) setShadowSize(cast);          // Vanilla has no cast shadows, only the one of a statue on the real table
@@ -5426,20 +5446,21 @@ function trouble(e){
 function frame(now){ requestAnimationFrame(frame); try{ oneFrame(now); }catch(e){ trouble(e); } }
 function oneFrame(now){
   if(document.hidden || lost || opening) return;
-  refresh += (Math.min(50, now-lastRaf)-refresh)*.05; lastRaf = now;
+  const gap = now-lastRaf; refresh += (Math.min(50, gap)-refresh)*.05; lastRaf = now; if(gap>3 && gap<50 && hz.gaps.push(gap)>=90){ const g = hz.gaps.sort((a,b) => a-b)[22]; hz.now = [60,72,80,90,96,120,144,165].reduce((a,b) => Math.abs(1000/g-b)<Math.abs(1000/g-a) ? b : a); hz.gaps.length = 0; }          // how fast this screen is
   if(ar.on){ moveMates(Math.min(.1,(now-last)/1000)); if(net.mates.size && now-ar.drawn>30) ar.fresh = true; last = now; return arFrame(now); }
-  // 60 pictures a second are enough: fast screens skip every other one, and the menu needs far fewer. Phones stay cool.
-  if(refresh<10 && now-last<12.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 0 : 30)) return;
+  // as many as the screen can show, unless somebody wants fewer. The menu needs far fewer: there the phone can cool down
+  const most = RATES[$('cap').value]; if(most && now-last<1000/most-2.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 14 : 30)) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  tick(now, dt);
+  tick(now, dt); work2.sum += performance.now()-now;
 }
+const work2 = {sum:0};                                                 // how long the pictures take to work out
 function tick(now, dt){
   tune(now); applyQuality(); passTime(dt); passBloom(dt);
   stream($('fog').classList.contains('on') ? 40 : playing || lens.on ? 2 : 6);                    // behind the white nobody sees it stutter
-  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepTides(dt); reshape();
+  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); reshape();
   const inside = bigNow() ? 0 : blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
-  const open = Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));
+  const open = Math.min(farWish() && !title.on ? farWish()*CS : 1e9, Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0)); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));
   view.reach = title.on ? 190 : view.under===2 ? 1.6 : view.under ? (van.on ? 44 : 22) : haze;
   if(allWhite()){ if(title.on){ title.t += dt; stepIsles(dt); } return; }                                 // nothing to see: all the time goes into getting the land ready
   draw(now/1000);
@@ -5474,17 +5495,19 @@ $('flat').onclick = () => { enter(false); if(packHint) setTimeout(() => tell(pac
 $('hid').onclick = connectHID;
 $('open').onclick = () => lens.on ? lensOff() : openMenu(true);           // a finger on the button means that the phone is out of the viewer
 $('reset').onclick = () => twice($('reset'), true, () => { atHome(() => { edits = new Map(); unpackPigs({}); clearChunks(); spawn(); save(); }); $('reset').textContent = 'Start over'; say('The same land again, with nothing built on it'); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); });
+const KEPT_AS = {dist:'cbvr-chunks', sim:'cbvr-sim', cap:'cbvr-cap', gfx:'cbvr-gfx', sky:'cbvr-sky'};
 function showSlider(id){
-  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : v>1 ? v+' chunks' : 'Auto';
+  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
   e.style.setProperty('--p', (v-e.min)/(e.max-e.min)); e.style.setProperty('--n', e.max-e.min);
   e.setAttribute('aria-valuetext', text); $(id+'Out').textContent = text;
 }
+$('boomOn').onchange = () => { try{ localStorage.setItem('cbvr-boom', $('boomOn').checked ? '1' : '0'); }catch(e){} };
 $('fiends').onchange = () => { try{ localStorage.setItem('cbvr-fiends', $('fiends').checked ? '1' : '0'); }catch(e){} };
 $('autoJump').onchange = () => { try{ localStorage.setItem('cbvr-autojump', $('autoJump').checked ? '1' : '0'); }catch(e){} };
 for(const l of LOOKS) $('look-'+l).onclick = () => chooseLook(l);
-for(const id of ['dist','gfx','sky']){
+for(const id of ['dist','sim','cap','gfx','sky']){
   $(id).oninput = () => showSlider(id);
-  $(id).onchange = () => { try{ localStorage.setItem('cbvr-'+id, id==='gfx' ? GFX[$(id).value] : $(id).value); }catch(e){} };
+  $(id).onchange = () => { try{ localStorage.setItem(KEPT_AS[id], id==='gfx' ? GFX[$(id).value] : id==='dist' ? farWish() : id==='sim' ? SIM_STEPS[$(id).value] : $(id).value); }catch(e){} };
 }
 $('export').onclick = async () => {
   const data = JSON.stringify({...atHome(snapshot), statues:shelfBackup(), skins:skinBackup()}), filename = 'cardboard-blocks-save.json';
@@ -6546,7 +6569,9 @@ function deskPress(i){
 /* ---------- pigs: what they do ----------
    They live in the world itself (world.pigs), so they are saved with it and wait while you are in AR or in a statue. From the most to the least urgent:
    stay afloat, run when hurt, find a mate, follow food, stay with a parent, wander and look about. How they decide is in brain.js, shared by all animals. */
-const PIGGY = {ride:2.42, grow:1200, rest:300, near:44};
+const PIGGY = {ride:2.42, grow:1200, rest:300};
+/* The simulation distance, in chunks: within it animals think and move, behind it they stand as they are and cost nothing. Auto: two chunks, three when the phone has time to spare */
+const simFar = () => (SIM_STEPS[$('sim').value] || (level<3 && fps>=full*.9 ? 3 : 2))*CS+4;
 const sparks = [];
 const pigs = () => world.pigs || (world.pigs = []), herds = () => world.herds || (world.herds = new Set());
 const dice = (a,b=0) => a+Math.random()*(b-a), turnTo = (a,b) => { const d = (b-a)%(Math.PI*2); return d>Math.PI ? d-Math.PI*2 : d<-Math.PI ? d+Math.PI*2 : d; };
@@ -6563,7 +6588,7 @@ function pigLook(c){                                                     // whic
   if(!c || !c.data) return 0; let cold = 0, warm = 0; for(let i=0;i<c.data.length;i+=3){ const b = c.data[i]; if(b===9||b===29||b>=30&&b<=32||b===13||b===14||b===56) cold++; else if(b===15||b===16||b>=20&&b<=26) warm++; }
   return Math.max(cold,warm)<40 ? 0 : cold>warm ? 2 : 1;
 }
-function addPig(x,y,z,o){ const p = newPig(x,y,z,{look:lookFor(o && o.kind || 'pig',chunkAt(x,z),Math.random()), gift:giftOf(o && o.kind), ...o}); pigs().push(p); if(close.of===world.pigs) close.list.push(p); return p; }
+function addPig(x,y,z,o){ close.wait = 0; const p = newPig(x,y,z,{look:lookFor(o && o.kind || 'pig',chunkAt(x,z),Math.random()), gift:giftOf(o && o.kind), ...o}); pigs().push(p); if(close.of===world.pigs) close.list.push(p); return p; }
 
 /* wild herds: a few chunks have one, always the same ones in the same world; each appears once */
 let herdWait = 0, petWait = 0;
@@ -6695,7 +6720,7 @@ function sow(id){
 }
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
-  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id);
+  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT){ strikeFire(); return true; }
   if(!isUse(id)) return false; if(GROWS[id]){ sow(id); return true; } const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
   if(blockAt(c.x,c.y,c.z)){ return true; } if(herded()){ askLead('egg',{x:c.x+.5,y:c.y+.01,z:c.z+.5},id); return true; } addPig(c.x+.5,c.y+.01,c.z+.5,{kind:EGGS[id], ...(chance(.05) && ANIMALS[EGGS[id]].kid!==0 ? {age:-PIGGY.grow} : {})}); buzz(); save(); return true;
 }
@@ -6705,7 +6730,7 @@ const pigIn = c => nearby().some(p => { if(p.perch>0 || Math.abs(p.x-c.x)>3 || M
 /* all of them, however many there are.
    Only those within 80 blocks of a player are looked at, a list made anew four times a second. Close to you they move in every picture, farther away 20 times a second,
    and the drawing fills in between. Should even that take too long, then the rest wait for the next picture: they live a little slower, the game does not. */
-const close = {list:[], of:null, wait:0, turn:0}, nearby = () => close.of===world.pigs ? close.list : pigs();
+const close = {list:[], of:null, wait:0, turn:0, live:0, all:[]}, nearby = () => close.of===world.pigs ? close.list : pigs();
 function lookNear(folk, dt){
   if((close.wait -= dt)>0 && close.of===world.pigs) return close.list; close.wait = .25; close.of = pigs();
   return close.list = pigs().length<40 ? pigs().slice() : pigs().filter(p => folk.some(f => Math.abs(p.x-f.x)<80 && Math.abs(p.z-f.z)<80));
@@ -6715,13 +6740,13 @@ function stepPigs(dt){
   if((herdWait -= dt)<=0){ herdWait = 1; wildHerds(); wildWaters(); wildCaves(); }
   nightfall(dt, folk);
   if((petWait -= dt)<=0){ petWait = 1; for(const p of pigs()) if(p.tame && !p.sit && p!==riding && bodyOf(p).pet && !p.dying){ const f = masterOf(p); if(f && Math.hypot(f.x-p.x,f.z-p.z)>26) beside(p,f); } }        // a pet that was left far behind, where nothing moves any more, is with you again
-  const all = lookNear(folk, dt).filter(p => { if(p.gone || !folk.some(me => Math.abs(p.x-me.x)<=PIGGY.near && Math.abs(p.z-me.z)<=PIGGY.near)) return false; const c = chunkAt(p.x,p.z); return c && c.data; });
-  const t0 = performance.now(), n = all.length; let k = 0; const late = () => (++k&7)===0 && performance.now()-t0>4;
+  const had = close.wait>dt && close.of===world.pigs, far = simFar(), all = had ? close.all : close.all = lookNear(folk, dt).filter(p => { if(p.gone) return false; let d = 1e9; for(const me of folk) d = Math.min(d,(p.x-me.x)**2+(p.z-me.z)**2); p.far = d; if(d>far*far && p!==riding) return false; const c = chunkAt(p.x,p.z); return c && c.data; }); if(had) close.wait -= dt; close.live = all.length;
+  const t0 = performance.now(), n = all.length; let k = 0; const late = () => (++k&3)===0 && performance.now()-t0>2.5;
   for(let i=0;i<n;i++){ const p = all[i]; p.due = Math.min(.066,(p.due||0)+dt); if(p.led){ p.due = 0; if(!carried(p,dt)) p.led = null; } }
   const alive = (p, d) => { p.ox = p.x; p.oy = p.y; p.oz = p.z; p.span = d; p.due = 0; live(p,d,all); };
-  for(const p of all) if(p.due && (p===riding || Math.abs(p.x-player.pos.x)<12 && Math.abs(p.z-player.pos.z)<12)){ if(late()) break; alive(p,p.due); p.span = 0; }
-  for(let i=0;i<n;i++){ const p = all[(i+close.turn)%n]; if(p.due<TICK) continue; if(late()){ close.turn = (i+close.turn)%n; break; } alive(p,p.due); }
-  keepApart(all, dt); if(all.some(p => p.gone)){ world.pigs = pigs().filter(p => !p.gone); close.list = close.list.filter(p => !p.gone); close.of = world.pigs; save(); }
+  for(const p of all) if(p===riding ? p.due>0 : p.far<196 && p.due>=.0155){ if(late()) break; alive(p,p.due); p.span = 0; }                   // close to you 60 times a second, a little farther off 30 times, then 20
+  for(let i=0;i<n;i++){ const p = all[(i+close.turn)%n]; if(p.due<(p.far<400 ? .032 : TICK)) continue; if(late()){ close.turn = (i+close.turn)%n; break; } alive(p,p.due); }
+  keepApart(all, dt); if(all.some(p => p.gone)){ world.pigs = pigs().filter(p => !p.gone); close.list = close.list.filter(p => !p.gone); close.all = all.filter(p => !p.gone); close.of = world.pigs; save(); }
   sparkle(dt);
 }
 function sparkle(dt){ for(let i=sparks.length-1;i>=0;i--){ const s = sparks[i]; s.y += s.up*dt; s.t -= dt; if(s.t<=0) sparks.splice(i,1); } }
@@ -6766,7 +6791,7 @@ void main(){
 }`;
 const PIG_FS = `
 precision mediump float; in highp vec2 vTex; in vec4 vLight, vCoat; in vec3 vSky; uniform sampler2D uSkin; uniform float uSee; out vec4 color;              // uSee: 1 for what one can see through
-void main(){ vec4 c = texture(uSkin,vTex); if(c.a<.5-uSee*.46) discard; c.rgb *= vCoat.rgb; color = vec4(mix(vSky, mix(c.rgb*vLight.rgb, vec3(.86,.12,.10), vCoat.a), vLight.a), mix(1.,c.a,uSee)); }`;
+void main(){ vec4 c = texture(uSkin,vTex); if(c.a<.5-uSee*.46) discard; c.rgb *= vCoat.rgb; color = vec4(mix(vSky, mix(c.rgb*vLight.rgb, vCoat.a<0. ? vec3(1.) : vec3(.86,.12,.10), abs(vCoat.a)), vLight.a), mix(1.,c.a,uSee)); }`;
 // flat pictures: the soft shadow under an animal, hearts and dust. Also all in one go
 const SIGN_VS = SHARED + `
 layout(location=0) in vec2 aPos; layout(location=1) in vec4 iAt; layout(location=2) in vec4 iA; layout(location=3) in vec3 iB; layout(location=4) in vec4 iCut; layout(location=5) in vec3 iTint;
@@ -6815,7 +6840,7 @@ function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                   
 function drawHerd(){                                                     // animals and players
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; if(!wool && p.kind!=='pig' || small(p) && ownBody(p)){ drawBeast(p); continue; } posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
-  poseMates(); poseBells(); poseSlides(); poseBeams(); titleFolk(); let u = null; gl.activeTexture(gl.TEXTURE5);
+  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseBeams(); titleFolk(); let u = null; gl.activeTexture(gl.TEXTURE5);
   const all = clear => { for(const h of G.heaps.values()) if(h.n && !!h.clear===clear){ u = u || use(prog('pig')); gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h); } }; all(false);
   if(beaming.length){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(u.uSee,0); }
   drawBeasts();
@@ -6824,10 +6849,10 @@ function drawHerd(){                                                     // anim
 function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || isWet(k)) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
 function drawSigns(){                                                    // see-through things, after everything solid
   if(!pigsSeen.length && !sparks.length && !net.mates.size && !title.on) return; const h = G.square; drawNames(h); if(room) return smallShadows(h);
-  for(const p of [...pigsSeen,...net.mates.values(),...titleFeet()]){ standsAt(p); const [px,py,pz] = SPOT, y = floorAt(px,py,pz), lift = py-y; if(y<0 || lift>4 || ['swim','jet','fly'].includes(ANIMALS[p.kind]?.move) && p.wet) continue;
+  for(const p of [...pigsSeen,...net.mates.values(),...titleFeet()]){ standsAt(p); const [px,py,pz] = SPOT; if(p.fx!==px || p.fy!==py || p.fz!==pz || view.time>p.ft){ p.fg = floorAt(px,py,pz); p.fx = px; p.fy = py; p.fz = pz; p.ft = view.time+.6; } const y = p.fg, lift = py-y; if(y<0 || lift>4 || ['swim','jet','fly'].includes(ANIMALS[p.kind]?.move) && p.wet) continue;
     const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,1-lift*.22, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
   const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
-  for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.kind===2 ? FLEECE[q.look][2] : PLAIN; onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
+  for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.tint || (q.kind===2 ? FLEECE[q.look][2] : PLAIN); onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
   if(!h.n) return; const u = use(G.sign); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.signs); drawHeap(u,h); gl.enable(gl.CULL_FACE);
 }
 /* Whoever wears a skin of his own cannot be told by the colour of the jacket any more. Then names say who is who. */
@@ -7556,7 +7581,7 @@ function nightfall(dt, folk){
   if(!on || mine2.length>=6+4*folk.length || !chance(.4)) return; for(let k=0;k<12;k++) if(comeOut(folk, night)) return;
 }
 function comeOut(folk, night){                                           // one place is tried; true when somebody came out there
-  const f = folk[Math.random()*folk.length|0], a = dice(0,6.283), r = dice(20,44), x = Math.floor(f.x+Math.sin(a)*r), z = Math.floor(f.z+Math.cos(a)*r); if(!chunkAt(x,z)?.data || folk.some(q => Math.hypot(q.x-x,q.z-z)<18)) return false;
+  const f = folk[Math.random()*folk.length|0], a = dice(0,6.283), reach = Math.min(44,simFar()-4), r = dice(Math.min(20,reach*.75),reach), x = Math.floor(f.x+Math.sin(a)*r), z = Math.floor(f.z+Math.cos(a)*r); if(!chunkAt(x,z)?.data || folk.some(q => Math.hypot(q.x-x,q.z-z)<Math.min(18,reach*.7))) return false;
   let top = H-2; while(top>0 && !blockAt(x,top,z)) top--; if(top<2) return false; let y = top+1, list = null, above = false; const b = blockAt(x,top,z), land = landAt(x,z), wet = isWet(b);
   if(night && (wet ? chance(.3) : chance(.8))){ above = true; if(wet){ if(blockAt(x,top-2,z)!==WATER && !isWet(blockAt(x,top-2,z))) return false; y = top-1.5; list = ['drowned']; } else { if(isFluid(b) || /Leaves/.test(NAMES[itemOf(b)]||'')) return false; list = SURFACE(land); } }
   else { if(top<9) return false; y = 3+(Math.random()*(top-8)|0); if(blockAt(x,y,z)) return false; while(y>1 && !blockAt(x,y-1,z)) y--; let roof = y; while(roof<top && !blockAt(x,roof,z)) roof++; if(roof>=top-2 || roof-y<2 || isFluid(blockAt(x,y-1,z)) || !blockAt(x,roof+1,z)) return false; list = BELOW; }
@@ -7594,9 +7619,9 @@ function nightShade(dt){                                                 // how 
    Buttons, levers, pressure plates, redstone torches and blocks of redstone give power (how it spreads: redstone.js). Doors, hatches and gates open, the iron ones too, lamps light up, copper bulbs change
    over. When the power goes, doors shut and lamps go out again, unless something else still holds them. */
 { const torch = SPROUTS.findIndex(o => o.name==='Redstone Torch'); SPROUTS.forEach((o,k) => { if(k===torch || o.item===torch+32) POWER[MORE_PLANTS+k] = 1; }); POWER[number('Block of Redstone')] = 1; }
-const whatIs = (x,y,z) => { const k = planted(x,y,z); return k>=0 ? plantId(k) : blockAt(x,y,z); }, SIX = [[0,-1,0],[0,1,0],[-1,0,0],[1,0,0],[0,0,-1],[0,0,1]], holdOf = id => GRIP[id] || (WAY[id]==='plate' ? SIX[0] : null), BULB = id => /Bulb$/.test(NAMES[itemOf(id)]), MOVED = id => !!OPENS[id] || WAY[id]==='switch' || WAY[id]==='bell';
+const whatIs = (x,y,z) => { const k = planted(x,y,z); return k>=0 ? plantId(k) : blockAt(x,y,z); }, SIX = [[0,-1,0],[0,1,0],[-1,0,0],[1,0,0],[0,0,-1],[0,0,1]], holdOf = id => GRIP[id] || (WAY[id]==='plate' ? SIX[0] : null), BULB = id => /Bulb$/.test(NAMES[itemOf(id)]), MOVED = id => !!OPENS[id] || WAY[id]==='switch' || WAY[id]==='bell' || NAMES[id]==='TNT';
 function drive(x, y, z, on){
-  const b = blockAt(x,y,z), l = KIN.get(itemOf(b)), i = l.indexOf(b), o = OPENS[b]; if(WAY[b]==='bell') return on && ring({x,y,z}); if(o){ if(!!o.open===on) return; const two = twin(b,x,y,z); if(!on && (powered(x,y,z) || two && powered(two.x,two.y,two.z))) return; if(two){ steady = true; changeBlock(two.x,two.y,two.z,l[i^5]); steady = false; } return changeBlock(x,y,z,l[i^1]); }
+  const b = blockAt(x,y,z), l = KIN.get(itemOf(b)), i = l.indexOf(b), o = OPENS[b]; if(WAY[b]==='bell') return on && ring({x,y,z}); if(b===TNT9) return on && lightTnt(x,y,z,80); if(o){ if(!!o.open===on) return; const two = twin(b,x,y,z); if(!on && (powered(x,y,z) || two && powered(two.x,two.y,two.z))) return; if(two){ steady = true; changeBlock(two.x,two.y,two.z,l[i^5]); steady = false; } return changeBlock(x,y,z,l[i^1]); }
   if(BULB(b)){ if(on) changeBlock(x,y,z,l[i^1]); return; } if((i===1)!==on && (on || !powered(x,y,z))) changeBlock(x,y,z,l[on ? 1 : 0]);
 }
 const SLOW = new Set(KINDS.list.filter(o => o.slow).map(o => o.id));       // wooden buttons stay down half a second longer than those of stone
@@ -7721,7 +7746,7 @@ function dustNet(p, open){
   for(let v=15;v>1;v--) for(const o of by[v]) if(o.v===v) for(const n of o.next){ const q = cells.get(n); if(q && q.v<v-1){ q.v = v-1; by[v-1].push(q); } }
   return [...cells.values()].filter(o => o.v!==o.was);
 }
-function changeMany(list){ wires.auto = true; try{ for(const [x,y,z,id] of list){ noteChange(x,y,z,id); setEdit(x,y,z,id); putBlock(x,y,z,id); } } finally { wires.auto = false; } reshape(true); if(!saveTimer) save(); for(const [x,y,z] of list) watched(x,y,z); }
+function changeMany(list){ wires.auto = true; try{ for(const [x,y,z,id] of list){ noteChange(x,y,z,id); setEdit(x,y,z,id); tides.dry.delete(key(x,y,z)); putBlock(x,y,z,id); } } finally { wires.auto = false; } reshape(true); if(!saveTimer) save(); for(const [x,y,z] of list){ watched(x,y,z); shaken(x,y,z); } }
 
 /* ---- what follows from a change ---- */
 function stirWires(seeds){
@@ -7796,7 +7821,7 @@ function workPiston(x, y, z){
 function slideOn(){                                                      // things arrive, and what follows from it follows then
   if(!sliding.length) return; const now = performance.now();
   for(let i=0;i<sliding.length;i++){ const s = sliding[i]; if(s.of!==edits){ sliding.splice(i--,1); continue; } const t = Math.min(1,(now-s.t0)/SLIDE); if(!lookOnly() && !bodiless()) for(const g of s.go) nudge(g, s.dir, t);
-    if(t<1) continue; sliding.splice(i--,1); for(const k of s.cells) if(blockAt(k.x,k.y,k.z)===k.look && k.look!==k.to) putBlock(k.x,k.y,k.z,k.to); reshape(true); const at = s.cells.map(k => [k.x,k.y,k.z]); for(const p of at){ if(!steady) dropOff(...p); wake(...p); } stirWires(at); for(const p of at) watched(...p); }
+    if(t<1) continue; sliding.splice(i--,1); for(const k of s.cells) if(blockAt(k.x,k.y,k.z)===k.look && k.look!==k.to) putBlock(k.x,k.y,k.z,k.to); reshape(true); const at = s.cells.map(k => [k.x,k.y,k.z]); for(const p of at){ if(!steady) dropOff(...p); wake(...p); } stirWires(at); for(const p of at){ watched(...p); shaken(...p); } }
 }
 // whoever stands in the way of what moves is pushed along; who stands on top of something that rises goes up with it, and the eyes follow softly
 function nudge(g, dir, t){
@@ -7810,13 +7835,122 @@ function stepAside(x, y, z){
   for(const w of ways){ p[w.k] = w.v; if(!overlaps(p)){ if(w.k==='y'){ player.rise += Math.max(0,w.v-was.y); player.vy = 0; } return; } p.copy(was); }
 }
 function poseSlides(){
-  if(!sliding.length || lookOnly()) return; const now = performance.now(); for(const s of sliding){ const t = Math.min(1,(now-s.t0)/SLIDE); for(const g of s.go){ const name = 'mv'+g.id; if(!BODIES[name]) BODIES[name] = looseMesh(g.id, E.shape(g.id, () => 0), [8,8,8]); if(!skinned(name,g.id)) continue; const x = g.x+s.dir[0]*t*g.s, y = g.y+s.dir[1]*t*g.s, z = g.z+s.dir[2]*t*g.s, near2 = [[0,0,0],...SIX].map(([a,b,c]) => lumAt9(g.x+a,g.y+b,g.z+c));
-    POSE.fill(0); POSE[0] = x+.5-view.x; POSE[1] = y+.5-view.y; POSE[2] = z+.5-view.z; POSE[3] = 1; POSE[16] = van.on ? near2.reduce((a,v) => Math.max(a>>4,v>>4)*16+Math.max(a&15,v&15), 0) : 1; POSE[17] = POSE[19] = 1; layer(name,name,'head',PLAIN); } }
+  if(!sliding.length || lookOnly()) return; const now = performance.now(); for(const s of sliding){ const t = Math.min(1,(now-s.t0)/SLIDE); for(const g of s.go) poseLoose(g.id, g.x+s.dir[0]*t*g.s, g.y+s.dir[1]*t*g.s, g.z+s.dir[2]*t*g.s, brightAt(g.x,g.y,g.z)); }
 }
 const lumAt9 = (x,y,z) => van.on ? lumAt(x+.5,y+.5,z+.5) : 240;
 
 /* ---------- observers ---------- they look at one place; when something changes there, they give a short push out of their back */
 function watched(x, y, z){ for(const [a,b,c] of DIR6){ const i = x-a, j = y-b, k = z-c, id = blockAt(i,j,k); if(PART9[id]!==7) continue; const d = DIR6[watchOf(id)]; if(d[0]===a && d[1]===b && d[2]===c && !KIND9[id]) later(i,j,k,TICK9); } }
+/* ---------- what falls ----------
+   Sand, gravel, concrete powder, anvils and the dragon's egg stay up only as long as there is something under them. A moment after something has changed beside them they come loose and fall, faster and
+   faster, through air, water and grass, and become a block again where they land. If there is no room for one there, on a torch or half a slab, it breaks. Powder that touches water turns hard.
+   The rules are those of Java Edition. The phone on which something was changed works it out; on the others one sees it fall, too, and the outcome comes over the line */
+const FALLS9 = new Uint8Array(E.N), POWDER9 = new Map(), falling = [], falls = {due:new Map(), last:0, of:null};           // falling: x, z, y (its lower edge), was (a moment ago), v; own: this phone puts it down again
+for(const n of ['Sand','Red Sand','Gravel','Suspicious Sand','Suspicious Gravel','Anvil','Chipped Anvil','Damaged Anvil','Dragon Egg']) for(const id of kinOf(n)) FALLS9[id] = 1;
+for(const c of ['White','Light Gray','Gray','Black','Brown','Red','Orange','Yellow','Lime','Green','Cyan','Light Blue','Blue','Purple','Magenta','Pink']){ const id = number(c+' Concrete Powder'); FALLS9[id] = 1; POWDER9.set(id,number(c+' Concrete')); }
+const SOFT9 = new Set(['Short Grass','Tall Grass','Fern','Large Fern','Dead Bush','Vines','Glow Lichen','Hanging Roots','Crimson Roots','Warped Roots','Nether Sprouts','Seagrass','Tall Seagrass','Leaf Litter','Short Dry Grass','Tall Dry Grass','Bush'].flatMap(kinOf)), SNOW9 = new Set(kinOf('Snow'));
+const heavyHere = () => !still && !steady && (world.type==='hills' || world.type==='flat') && !plotOnly() && !lookOnly();
+function freeFor(x, y, z){ if(y<0) return true; const p = planted(x,y,z); if(p>=0) return SOFT9.has(plantId(p)); const b = blockAt(x,y,z); return !b || isFluid(b) || SNOW9.has(b); }          // may something fall into this cell?
+const wetted = (x,y,z) => [[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => isWet(blockAt(x+a,y+b,z+c)));
+function shaken(x, y, z){                                                // something has changed here: what is heavy beside it asks whether it still has a hold
+  if(!heavyHere()) return; touched(x,y,z); if(falls.of!==edits){ falls.of = edits; falls.due.clear(); }
+  for(const [a,b,c] of [[0,0,0],...SIX]){ const i = x+a, j = y+b, k = z+c, id = blockAt(i,j,k); if(!FALLS9[id]) continue; const hard = POWDER9.has(id) && wetted(i,j,k); if(hard || freeFor(i,j-1,k)){ const n = wireKey(i,j,k); if(!falls.due.has(n)) falls.due.set(n, {x:i, y:j, z:k, at:performance.now()+(hard ? 0 : 100)}); } }
+}
+// blocks that change by themselves, and all that follows from it
+function settle9(list, soft){ inBulk++; try{ changeMany(list); const was = wires.auto; wires.auto = true; try{ for(const [x,y,z] of list){ dropOff(x,y,z); wake(x,y,z); } } finally { wires.auto = was; } stirWires(list.map(p => p.slice(0,3))); } finally { inBulk--; } if(!soft) reshape(true); }          // soft: the new pictures may take a few moments
+const fallOf = (id, x, y, z, own) => { const f = {id, x, z, y, was:y, v:0, own, of:edits}; falling.push(f); return f; };
+function ghost(x, y, z, id){ if(FALLS9[id] && (world.type==='hills' || world.type==='flat') && !plotOnly() && freeFor(x,y-1,z) && falling.length<200) fallOf(id,x,y,z,false); }                          // somebody else's sand has come loose
+function dropNow(f){                                                     // one twentieth of a second. True: it is over
+  f.was = f.y; f.v -= .04; const to = f.y+f.v; f.v *= .98; const powder = POWDER9.has(f.id);
+  for(let j=Math.ceil(f.y-1e-6)-1;j>=Math.floor(to);j--){
+    if(j<0) return true; if(freeFor(f.x,j,f.z) && !(powder && isWet(blockAt(f.x,j,f.z)))) continue; if(!f.own) return true;
+    let at = j+1, id = f.id; if(powder && isWet(blockAt(f.x,j,f.z))){ at = j; id = POWDER9.get(id); } else { const b = blockAt(f.x,j,f.z); if(!b || planted(f.x,j,f.z)>=0 || isBit(b) && !shapeAt(b,f.x,j,f.z).some(q => q[4]>=16) || at>=H || !freeFor(f.x,at,f.z)){ for(let i=0;i<4 && sparks.length<60;i++) sparks.push({kind:1, look:0, x:f.x+dice(.1,.9), y:j+dice(.4,1), z:f.z+dice(.1,.9), up:dice(.3,.7), t:dice(.3,.7), s:dice(.14,.24)}); return true; } if(powder && wetted(f.x,at,f.z)) id = POWDER9.get(id); }
+    settle9([[f.x,at,f.z,id]]); stepAside(f.x,at,f.z); return true;
+  }
+  f.y = to; return false;
+}
+function stepFalls(dt){
+  if(falls.of && falls.of!==edits){ falls.of = null; falls.due.clear(); } if(!falls.due.size && !falling.length) return; const now = performance.now();
+  if(falls.due.size && !lookOnly() && !busy()){ let n = 0; for(const [k,q] of falls.due){ if(q.at>now) continue; if(++n>40) break; falls.due.delete(k); const id = blockAt(q.x,q.y,q.z); if(!FALLS9[id]) continue; if(POWDER9.has(id) && wetted(q.x,q.y,q.z)){ settle9([[q.x,q.y,q.z,POWDER9.get(id)]]); continue; }
+    if(!freeFor(q.x,q.y-1,q.z)) continue; settle9([[q.x,q.y,q.z,0]]); fallOf(id,q.x,q.y,q.z,true); } }
+  falls.last += Math.min(dt,.25); while(falls.last>=.05){ falls.last -= .05; for(let i=0;i<falling.length;i++) if(falling[i].of!==edits || dropNow(falling[i])) falling.splice(i--,1); }
+}
+/* One block that is not in the grid just now: on a piston's way, or falling. x, y, z: its lower corner; grown: how large; white: how much it glares */
+function poseLoose(id, x, y, z, light, grown=1, white=0){
+  const name = 'mv'+id; if(!BODIES[name]) BODIES[name] = looseMesh(id, E.shape(id, () => 0), [8,8,8]); if(!skinned(name,id)) return;
+  POSE.fill(0); POSE[0] = x+.5-view.x; POSE[1] = y+.5-view.y; POSE[2] = z+.5-view.z; POSE[3] = grown; POSE[15] = -white; POSE[16] = van.on ? light : 1; POSE[17] = POSE[19] = 1; layer(name,name,'head',PLAIN);
+}
+function poseFalls(){ if(!falling.length || lookOnly()) return; const e = falls.last/.05; for(const f of falling){ const y = f.was+(f.y-f.was)*e, c = Math.floor(y+.5); poseLoose(f.id, f.x, y, f.z, brightAt(f.x,c,f.z)); } }
+const brightAt = (x, y, z) => van.on ? [[0,0,0],...SIX].map(([a,b,c]) => lumAt9(x+a,y+b,z+c)).reduce((a,v) => Math.max(a>>4,v>>4)*16+Math.max(a&15,v&15), 0) : 1;
+/* ---------- fire and TNT ----------
+   Flint and Steel sets a small fire on the ground, or on the side of wood and other things that burn. It never burns anything down, and goes out after a while; on netherrack and magma it burns for ever,
+   on soul sand and soul soil in blue. TNT that is lit, by hand, by fire, by power or by another explosion, falls and rolls for four seconds, swells up and goes off. What it breaks follows from 1352 rays
+   that go out from its middle, each losing strength in every block it goes through, as in Java Edition: water swallows them all, obsidian holds. Nobody gets hurt, but who stands near flies through the air.
+   The one who lit it works out what breaks; the others see it blink and burst as well */
+const TNT9 = number('TNT'), LIT9 = [969,970], FIRES = kinOf('Fire'), SOULFIRE = number('Soul Fire'), isFire = id => id===SOULFIRE || FIRES.includes(id), primed = [], embers = new Map(), hot = {last:0, at:0, of:null};          // LIT9: what stands in the list of changes when it is lit, with a long and with a short fuse; primed: x, y, z (the middle below), v (blocks a twentieth), left (twentieths)
+const SOUL9 = new Set([...kinOf('Soul Sand'),...kinOf('Soul Soil')]), EVER9 = new Set([...SOUL9,...kinOf('Netherrack'),...kinOf('Magma Block')]), BURN9 = new Map(); for(const id of [...FIRES,SOULFIRE]) SOFT9.add(id); PART9[TNT9] = 5;
+const WOODY = /^(Stripped )?(Oak|Spruce|Birch|Jungle|Acacia|Dark Oak|Mangrove|Cherry|Pale Oak|Poplar|Bamboo)\b(?!.*(Leaves|Sapling|Button|Sign|Door|Trapdoor|Pressure))|^Block of (Stripped )?Bamboo/;
+const burnsWell = id => { let v = BURN9.get(id); if(v===undefined){ const n = NAMES[itemOf(id)]||''; v = !!id && isBlock(id) && (WOODY.test(n) || /Leaves$|Wool$|Carpet$|Bookshelf$|^Hay|^TNT$|^Lectern|^Composter|^Beehive|^Bee Nest|^Target|^Scaffolding|Coal/.test(n) && !/Moss/.test(n)); BURN9.set(id,v); } return v; };
+function fireFor(x, y, z){                                               // which fire can burn here: 0 none
+  if(SOUL9.has(blockAt(x,y-1,z))) return SOULFIRE; if(holds(kindOf(FIRES[0]),x,y,z)) return FIRES[0]; const k = E.SIDES4.findIndex(([a,c]) => burnsWell(blockAt(x+a,y,z+c))); return k>=0 ? FIRES[1+k] : burnsWell(blockAt(x,y+1,z)) ? FIRES[5] : 0;
+}
+function strikeFire(){                                                   // Flint and Steel in the hand
+  if(plotOnly()){ tell('Fire and TNT belong into your worlds, not onto the canvas', 2200); return; } const h = target && target.hit, c = target && target.place; if(!h) return; if(blockAt(h.x,h.y,h.z)===TNT9){ lightTnt(h.x,h.y,h.z,80); return buzz(); }
+  if(!c || c.y<1 || c.y>=H || blockAt(c.x,c.y,c.z)) return; const p = planted(c.x,c.y,c.z); if(p>=0 && !SOFT9.has(plantId(p))) return; const id = fireFor(c.x,c.y,c.z); if(!id) return tell('Fire burns on firm ground, or on wood beside it', 2200); changeBlock(c.x,c.y,c.z,id); buzz();
+}
+function kindle(x, y, z, loaded){                                        // a fire has come up here: when does it go out, and does it light anything?
+  const n = wireKey(x,y,z), now = performance.now(); if(!EVER9.has(blockAt(x,y-1,z)) || blockAt(x,y,z)) embers.set(n, {x,y,z, until:now+([...SIX].some(([a,b,c]) => burnsWell(blockAt(x+a,y+b,z+c))) ? 12e3 : 4500)*dice(.7,1.4)}); if(loaded) return;
+  for(const [a,b,c] of SIX) if(blockAt(x+a,y+b,z+c)===TNT9){ const w = world; setTimeout(() => { if(world===w && isFire(whatIs(x,y,z))) lightTnt(x+a,y+b,z+c,80); }, dice(500,1100)); }
+}
+function touched(x, y, z){ const id = whatIs(x,y,z); if(isFire(id)) kindle(x,y,z); else if(id===TNT9){ const f = SIX.find(([a,b,c]) => isFire(whatIs(x+a,y+b,z+c))); if(f) kindle(x+f[0],y+f[1],z+f[2]); } }
+
+/* ---- TNT that is lit ---- */
+function lightTnt(x, y, z, left, short){
+  if(blockAt(x,y,z)!==TNT9 || plotOnly() || lookOnly()) return; const id = LIT9[short ? 1 : 0], was = wires.auto; wires.auto = true; try{ noteChange(x,y,z,id); setEdit(x,y,z,id); } finally { wires.auto = was; }          // the others read it from the list of changes
+  settle9([[x,y,z,0]]); prime(x,y,z,left,true);
+}
+function prime(x, y, z, left, own){ const a = Math.sin(x*12.9898+y*4.1414+z*78.233)*43758.5453*TURN; if(primed.length<600) primed.push({x:x+.5, y, z:z+.5, ox:x+.5, oy:y, oz:z+.5, vx:-Math.sin(a)*.02, vy:.2, vz:-Math.cos(a)*.02, left, own, of:edits}); }
+function roll(t){                                                        // one twentieth of a second
+  const R = .485, T = .97; t.ox = t.x; t.oy = t.y; t.oz = t.z; t.vy -= .04; let ground = false; const n = Math.max(1,Math.ceil(Math.max(Math.abs(t.vx),Math.abs(t.vy),Math.abs(t.vz))/.4)), inside = bumps(t.x,t.y+.01,t.z,R,T);
+  for(let i=0;i<n;i++){
+    let y = t.y+t.vy/n; if(!inside && bumps(t.x,y,t.z,R,T)){ if(t.vy<0){ let lo = y, hi = t.y; for(let k=0;k<7;k++){ const m = (lo+hi)/2; if(bumps(t.x,m,t.z,R,T)) lo = m; else hi = m; } y = hi; ground = true; } else y = t.y; t.vy = 0; } t.y = y;
+    if(t.vx){ const x = t.x+t.vx/n; if(!inside && bumps(x,t.y+.01,t.z,R,T)) t.vx = 0; else t.x = x; } if(t.vz){ const z = t.z+t.vz/n; if(!inside && bumps(t.x,t.y+.01,z,R,T)) t.vz = 0; else t.z = z; }
+  }
+  t.vx *= .98; t.vy *= .98; t.vz *= .98; if(ground){ t.vx *= .7; t.vz *= .7; } const f = currentAt(t.x,t.y+.1,t.z); if(f){ t.vx += f[0]*.014; t.vz += f[1]*.014; } if(t.y<-8) t.left = 0;
+}
+/* How much a ray loses in a block: the well-known order, from grass that is nothing to obsidian that holds everything */
+const TOUGH = new Map(), TOUGH_BY = [[/^Bedrock|^End Portal Frame/,1e6],[/Obsidian|Anvil|Netherite|^Ancient Debris|^Respawn Anchor|^Enchanting Table|^Reinforced|^Heavy Core/,1200],[/^Ender Chest/,600],[/^End Stone|^Dragon Egg/,9],[/^TNT/,0],[/Glazed Terracotta/,1.4],[/Concrete Powder/,.5],[/Concrete/,1.8],[/Terracotta/,4.2],[/Leaves$|Bed$|Snow|Mushroom Block|Mushroom Stem/,.2],[/Glass|Glowstone|Sea Lantern|Froglight|Lamp$/,.3],[/Netherrack|Nylium|Cactus|Ladder/,.4],
+  [/Wool|Quartz|Sandstone|Carpet/,.8],[/^(Dirt|Coarse Dirt|Rooted Dirt|Sand|Red Sand|Suspicious|Soul|Mud$|Hay|Ice|Packed Ice|Magma|Farmland|Moist|Dirt Path|Powder)/,.5],[/^(Grass Block|Snowy Grass|Podzol|Mycelium|Gravel|Clay|Moss|Pale Moss|Sponge|Wet Sponge|Honey)/,.6],[/Bookshelf/,1.5],[/ (Log|Wood|Stem|Hyphae)$|^Block of (Stripped )?Bamboo|^Bone|^Blue Ice/,2],[/Chest$|Crafting Table|Barrel|Lectern|Loom|Fletching|Cartography|Smithing/,2.5],[/Furnace|Smoker|Dispenser|Dropper|Observer|Lodestone|Stonecutter|Lantern$/,3.5],[/Piston/,1.5],[/Rail|Torch|Button|Lever|Redstone (Dust|Repeater|Comparator)|Candle|Cake|Slime/,0]];
+function tough(id){ let v = TOUGH.get(id); if(v===undefined){ if(isPlant(id)) v = 0; else if(isFluid(id)) v = 100; else { const n = NAMES[itemOf(id)]||'', q = TOUGH_BY.find(([re]) => re.test(n)); v = q ? q[1] : WOODY.test(n) || /^(Crimson|Warped)/.test(n) ? 3 : 6; } TOUGH.set(id,v); } return v; }
+function blown(X, Y, Z, power){                                          // the cells it breaks
+  const out = new Map(); for(let i=0;i<16;i++) for(let j=0;j<16;j++) for(let k=0;k<16;k++){ if(i%15 && j%15 && k%15) continue; let a = i/7.5-1, b = j/7.5-1, c = k/7.5-1; const l = Math.hypot(a,b,c); a *= .3/l; b *= .3/l; c *= .3/l; let x = X, y = Y, z = Z;
+    for(let h=power*dice(.7,1.3);h>0;h-=.225){ const p = Math.floor(x), q = Math.floor(y), r = Math.floor(z), id = q<0 || q>=H ? 0 : whatIs(p,q,r); if(id){ h -= (tough(id)+.3)*.3; if(h>0 && q>0){ const n = p+','+q+','+r; if(!out.has(n)) out.set(n,[p,q,r,id]); } } x += a; y += b; z += c; } } return [...out.values()];
+}
+function openWay(X, Y, Z, x, y, z){ const n = Math.max(1,Math.ceil(Math.hypot(x-X,y-Y,z-Z)/.3)); for(let i=1;i<n;i++){ const t = i/n; if(solid(Math.floor(X+(x-X)*t),Math.floor(Y+(y-Y)*t),Math.floor(Z+(z-Z)*t))) return false; } return true; }
+function thrown(X, Y, Z, p, eye, r, tall){                               // the push somebody gets, in blocks a twentieth
+  const d = Math.hypot(p.x-X,p.y-Y,p.z-Z)/8; if(d>1) return null; let a = p.x-X, b = p.y+eye-Y, c = p.z-Z; const l = Math.hypot(a,b,c)||1; let seen = 0, all = 0; for(const h of [.1,.5,.95]) for(const [u,v] of [[0,0],[r,r],[-r,r],[r,-r],[-r,-r]]){ all++; if(openWay(X,Y,Z,p.x+u,p.y+tall*h,p.z+v)) seen++; } const k = (1-d)*seen/all; return k>.01 ? [a/l*k,b/l*k,c/l*k] : null;
+}
+function knock(X, Y, Z){
+  const p = player.pos; if(playing && !lookOnly() && !bodiless() && !player.bed && !riding){ const q = thrown(X,Y,Z,p,1.62,BODY[0],BODY[1]); if(q){ const k = vr ? 4 : 15; player.vy += q[1]*k; player.flung = {x:(player.flung ? player.flung.x : 0)+q[0]*k, z:(player.flung ? player.flung.z : 0)+q[2]*k}; player.ground = false; if(player.sit) sitDown(false); } }          // in Cardboard only a nudge: nobody should get dizzy
+  if(!herded()) for(const m of nearby()){ if(m.dying || m.gone || m.perch>0 || m.taken) continue; const r = bodyOf(m).half*sizeOf(m), t = bodyOf(m).tall*sizeOf(m), q = thrown(X,Y,Z,m,t*.85,r,t); if(!q) continue; m.vx += q[0]*13; m.vy += q[1]*13; m.vz += q[2]*13; m.ground = false; }
+  for(const t of primed){ const q = thrown(X,Y,Z,t,0,.485,.97); if(q){ t.vx += q[0]; t.vy += q[1]; t.vz += q[2]; } }
+}
+function burstAt(x, y, z){                                               // what one sees of it
+  const n = primed.length>12 ? 7 : 20; for(let i=0;i<n && sparks.length<190;i++){ const a = dice(0,TURN), r = Math.random()**.5*2.9, u = dice(-1,1), k = Math.sqrt(1-u*u), g = dice(.62,1); sparks.push({kind:1, look:0, tint:[g,g,g*1.02], x:x+Math.cos(a)*k*r, y:y+u*r*.8+.4, z:z+Math.sin(a)*k*r, up:dice(.3,1.5), t:dice(.35,1.1), s:dice(.7,2)}); }
+  for(let i=0;i<4 && sparks.length<200;i++) sparks.push({kind:1, look:0, tint:[1,.93,.6], x:x+dice(-.8,.8), y:y+dice(-.4,.9), z:z+dice(-.8,.8), up:.2, t:dice(.12,.24), s:dice(3,4.6)});
+}
+function goOff(list){                                                    // everything that goes off in the same twentieth of a second is worked out in one go
+  const gone = new Map(), more = []; for(const t of list){ const y = t.y+.06; burstAt(t.x,y,t.z); knock(t.x,y,t.z); if(!t.own || t.of!==edits) continue;
+    if($('boomOn').checked) for(const q of blown(t.x,y,t.z,4)) if(!gone.has(q[0]+','+q[1]+','+q[2])) gone.set(q[0]+','+q[1]+','+q[2],q); }
+  const cells = []; for(const [n,[x,y,z,id]] of gone){ if(id===TNT9){ more.push([x,y,z]); continue; } if(plotOnly() && !onCanvas({x,y,z})) continue; cells.push([x,y,z,isPlant(id) && sproutOf(kindOf(id))?.wet ? WATER : 0]); const two = twin(id,x,y,z); if(two && !gone.has(two.x+','+two.y+','+two.z)) cells.push([two.x,two.y,two.z,0]); }
+  if(cells.length) settle9(cells,true); for(const [x,y,z] of more) lightTnt(x,y,z,10+Math.floor(Math.random()*20),true);
+}
+function stepBoom(dt){
+  if(hot.of!==edits){ hot.of = edits; primed.length = 0; embers.clear(); } if(!primed.length && !embers.size) return; hot.last += Math.min(dt,.25);
+  while(hot.last>=.05){ hot.last -= .05; hot.at++; const off = []; for(let i=0;i<primed.length;i++){ const t = primed[i]; roll(t); if(--t.left<=0 && off.length<6){ off.push(t); primed.splice(i--,1); } else if((t.left&3)===0 && sparks.length<60) sparks.push({kind:1, look:0, tint:[.42,.42,.44], x:t.x, y:t.y+1.08, z:t.z, up:.7, t:.5, s:.17}); } if(off.length) goOff(off);
+    if(hot.at%5===0 && embers.size && !lookOnly() && !busy()){ const now = performance.now(), out = []; for(const [k,f] of embers){ if(!isFire(whatIs(f.x,f.y,f.z))) embers.delete(k); else if(now>f.until){ embers.delete(k); out.push([f.x,f.y,f.z,0]); } } if(out.length) settle9(out,true); } }
+}
+function posePrimed(){ const e = hot.last/.05; for(const t of primed){ const left = t.left-e, x = t.ox+(t.x-t.ox)*e, y = t.oy+(t.y-t.oy)*e, z = t.oz+(t.z-t.oz)*e, h = left<10 ? Math.min(1,Math.max(0,1-left/10))**4 : 0; poseLoose(TNT9, x-.5, y, z-.5, brightAt(Math.floor(x),Math.floor(y+.5),Math.floor(z)), 1+h*.3, Math.floor(left/5)%2===0 ? .72 : 0); } }
 /* ---------- signs ----------
    What is written on them is kept beside the blocks: for every sign what its front says, what its back says, the number of its colour, and whether it glows. All this belongs to the list of
    changes of a world (edits), so whoever puts another list in its place takes the words along. A sign is written on in the menu, so it works with fingers, with a controller and in Cardboard. */
@@ -7829,7 +7963,7 @@ function unpackWords(l, down=0){ const m = new Map(); if(Array.isArray(l)) for(c
 // in the text a statue is kept as, the words come last, behind a "!"
 const wordTail = l => l && l.length ? ',!'+encodeURIComponent(JSON.stringify(l)) : '', statueWords = (d, down) => { const m = /,!(.+)$/.exec(String(d||'')); try{ return unpackWords(m ? JSON.parse(decodeURIComponent(m[1])) : null, down); }catch(e){ return new Map(); } };
 function keepWords(x, y, z, id){ const m = edits.words; if(m && m.size && m.has(x+','+y+','+z) && !(isPlant(id) && sproutOf(kindOf(id))?.sign)){ m.delete(x+','+y+','+z); written.due = 0; } }        // something else stands there now
-function setWords(x, y, z, w){ w = goodWords(w); if(!w) return; const m = wordsOf(edits), k = x+','+y+','+z; if(noWords(w)) m.delete(k); else m.set(k,w); written.due = 0; }
+function setWords(x, y, z, w){ w = goodWords(w); if(!w) return; journal.whole = true; const m = wordsOf(edits), k = x+','+y+','+z; if(noWords(w)) m.delete(k); else m.set(k,w); written.due = 0; }
 
 /* ---- writing ---- */
 const sheet = {c:null, of:null, side:0, was:null}, lineBoxes = () => [...$('signLines').children];
@@ -7926,7 +8060,7 @@ function olderName(n){
   if(is('(cracked|mossy|chiseled)_stone_bricks')) return 'stonebrick_'+(m[1]==='chiseled' ? 'carved' : m[1]); if(is('polished_(granite|diorite|andesite)')) return 'stone_'+m[1]+'_smooth'; if(is('(cut|chiseled)_(red_)?sandstone')) return (m[2]||'')+'sandstone_'+(m[1]==='cut' ? 'smooth' : 'carved'); if(is('(podzol)_(top|side)')) return 'dirt_podzol_'+m[2]; if(is('dirt_path_(top|side)')) return 'grass_path_'+m[1];
   if(is('(red|orange|white)_tulip')) return 'flower_tulip_'+m[1]; if(is('(sunflower|rose_bush|peony|large_fern)_(\\w+)')) return 'double_plant_'+{sunflower:'sunflower',rose_bush:'rose',peony:'paeonia',large_fern:'fern'}[m[1]]+'_'+m[2]; if(is('(brown|red)_mushroom(_block)?')) return m[2] ? 'mushroom_block_skin_'+m[1] : 'mushroom_'+m[1]; if(is('(wheat|carrots|potatoes|beetroots|nether_wart)_stage(\\d)')) return m[1]+'_stage_'+m[2]; if(is('(dispenser|dropper)_front')) return n+'_horizontal';
   return {stone_bricks:'stonebrick',smooth_stone:'stone_slab_top',smooth_stone_slab_side:'stone_slab_side',nether_bricks:'nether_brick',red_nether_bricks:'red_nether_brick',nether_quartz_ore:'quartz_ore',chiseled_quartz_block:'quartz_block_chiseled',chiseled_quartz_block_top:'quartz_block_chiseled_top',quartz_pillar:'quartz_block_lines',quartz_pillar_top:'quartz_block_lines_top',end_stone_bricks:'end_bricks',prismarine:'prismarine_rough',dark_prismarine:'prismarine_dark',red_sandstone:'red_sandstone_normal',
-    farmland:'farmland_dry',farmland_moist:'farmland_wet',carved_pumpkin:'pumpkin_face_off',jack_o_lantern:'pumpkin_face_on',mushroom_stem:'mushroom_block_skin_stem',wet_sponge:'sponge_wet',slime_block:'slime',furnace_front:'furnace_front_off',redstone_lamp:'redstone_lamp_off',note_block:'noteblock',spawner:'mob_spawner',cobweb:'web',blue_orchid:'flower_blue_orchid',azure_bluet:'flower_houstonia',sugar_cane:'reeds',torch:'torch_on',redstone_torch:'redstone_torch_on',powered_rail:'rail_golden',detector_rail:'rail_detector',activator_rail:'rail_activator',anvil:'anvil_base',anvil_top:'anvil_top_damaged_0',oak_trapdoor:'trapdoor'}[n] || '';
+    farmland:'farmland_dry',farmland_moist:'farmland_wet',carved_pumpkin:'pumpkin_face_off',jack_o_lantern:'pumpkin_face_on',mushroom_stem:'mushroom_block_skin_stem',wet_sponge:'sponge_wet',slime_block:'slime',furnace_front:'furnace_front_off',redstone_lamp:'redstone_lamp_off',note_block:'noteblock',spawner:'mob_spawner',cobweb:'web',blue_orchid:'flower_blue_orchid',azure_bluet:'flower_houstonia',sugar_cane:'reeds',torch:'torch_on',redstone_torch:'redstone_torch_on',powered_rail:'rail_golden',detector_rail:'rail_detector',activator_rail:'rail_activator',anvil:'anvil_base',anvil_top:'anvil_top_damaged_0',oak_trapdoor:'trapdoor',fire_0:'fire_layer_0',fire_1:'fire_layer_1'}[n] || '';
 }
 const NEWER = {quartz_pillar:'quartz_pillar_side', purpur_pillar:'purpur_pillar_side', chain:'iron_chain'};                    // names that changed since
 for(const n of KINDS.pics) if(!/chest_(front|side|top)$/.test(n)){ const o = olderName(n); PACK_FILES['+'+n] = [...(NEWER[n] ? ['block/'+NEWER[n]] : []), ...(o ? ['block/'+n,'blocks/'+o,'block/'+o,'blocks/'+n] : ['block/'+n])]; }
@@ -7970,7 +8104,7 @@ const HIDE_FILES = (() => {
   return out;
 })(), HIDE_NAMES = new Set(Object.values(HIDE_FILES).flat());
 // the things you use, with the names of today and of long ago
-const THING_FILES = Object.fromEntries(Object.entries({[BUCKET]:'bucket bucket_empty', [FULL_WATER]:'water_bucket bucket_water', [FULL_LAVA]:'lava_bucket bucket_lava', [SHEARS]:'shears', [SADDLE]:'saddle', [STICK]:'carrot_on_a_stick', [CARROT]:'carrot', [GOLDROOT]:'golden_carrot carrot_golden', [WHEAT]:'wheat', [SEEDS]:'wheat_seeds seeds_wheat', [BONE]:'bone', [BEEF]:'beef beef_raw', [FISH]:'cod fish_cod_raw', [BERRIES]:'sweet_berries', [WEED]:'seagrass', [SLIMEBALL]:'slime_ball slimeball', [BAMBOO]:'bamboo', [SPIDEREYE]:'spider_eye'}).map(([id,l]) => [id,l.split(' ').flatMap(n => ['item/'+n,'items/'+n])])), THING_NAMES = new Set(Object.values(THING_FILES).flat());
+const THING_FILES = Object.fromEntries(Object.entries({[BUCKET]:'bucket bucket_empty', [FULL_WATER]:'water_bucket bucket_water', [FULL_LAVA]:'lava_bucket bucket_lava', [SHEARS]:'shears', [SADDLE]:'saddle', [STICK]:'carrot_on_a_stick', [CARROT]:'carrot', [GOLDROOT]:'golden_carrot carrot_golden', [WHEAT]:'wheat', [SEEDS]:'wheat_seeds seeds_wheat', [BONE]:'bone', [BEEF]:'beef beef_raw', [FISH]:'cod fish_cod_raw', [BERRIES]:'sweet_berries', [WEED]:'seagrass', [SLIMEBALL]:'slime_ball slimeball', [BAMBOO]:'bamboo', [SPIDEREYE]:'spider_eye', [FLINT]:'flint_and_steel'}).map(([id,l]) => [id,l.split(' ').flatMap(n => ['item/'+n,'items/'+n])])), THING_NAMES = new Set(Object.values(THING_FILES).flat());
 
 // what a pack on the phone was read for: raised by hand when the reading changes, and by itself when the game knows more pictures than before. Then the kept pack is read once more
 let packStamp = 0; const packVersion = () => { if(!packStamp){ let h = 13; for(const n of Object.values({...PACK_FILES,...HIDE_FILES,...THING_FILES}).flat().join()) h = Math.imul(h,31)+n.charCodeAt(0)|0; packStamp = 13e6+(h>>>0)%1e6; } return packStamp; };
@@ -8445,7 +8579,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227203324", "name": "Lava, fire and lanterns that move", "how": ["Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water", "A texture pack plays its own moving pictures, at its own pace"]}, {"v": "261227201126", "name": "Slime and honey pull along", "how": ["Put a Slime Block or a Honey Block in front of a Piston: it takes along everything that touches it, up to twelve blocks", "Slime and honey do not stick to each other: so two things can slide past each other", "With a Sticky Piston it all comes back as well. Good for big doors, lifts and moving machines"]}, {"v": "261227200558", "name": "Pistons and observers", "how": ["Open all blocks, then Redstone: Piston, Sticky Piston and Observer", "Put a Piston down: it points at you, or up and down when you look steeply. Give it power with a lever beside it, or with dust that runs into it", "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors", "Stand on a Piston that points up, and it lifts you", "An Observer gives a short push out of its back whenever something changes in front of its face"]}, {"v": "261227195613", "name": "Redstone: dust, repeaters and comparators", "how": ["Open all blocks: Redstone has a page of its own now, with the red dust on it", "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps", "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer", "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it", "Repeaters and dust in a ring make lamps blink"]}, {"v": "261227193544", "name": "Signs you can write on", "how": ["Open all blocks, then Useful: a Sign and a Hanging Sign of every wood", "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done", "Tap a sign to change it. Go round it to write on its back", "Hanging Signs go under a block, beside a block, or under each other", "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"]}, {"v": "261227185701", "name": "Sensors, beacons, cauldrons and a dragon egg", "how": ["Open all blocks, then Useful. A Sculk Sensor feels steps: put a lamp or a door beside it and walk by", "A Beacon on nine blocks of iron or gold sends a beam into the sky. Stained glass in the beam gives it a color", "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece", "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it", "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"]}, {"v": "261227184548", "name": "The newest blocks: poplar, sulfur, cinnabar and ice", "how": ["Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice", "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood", "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going", "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light", "Your texture pack is read again by itself, so it dresses all blocks of today"]}, {"v": "261227183340", "name": "Flowers in pots, corals and dripleaves", "how": ["Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand", "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats", "Stand on a Big Dripleaf: it bends and lets you fall", "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more", "The shadows of plants, grids and windows have their real shape now"]}, {"v": "261227181712", "name": "Bells, shulker boxes and more copper", "how": ["Open all blocks, then Useful. A bell swings when you tap it, or when a button or a lever beside it is pressed", "Shulker boxes in all colours, chests of wood and of copper, ender chests", "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green", "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"]}, {"v": "261227180747", "name": "Buttons, levers and pressure plates", "how": ["Open all blocks, then Useful. Put a button, a lever or a pressure plate next to a door, a trapdoor, a gate or a lamp, or on the block beside it", "Tap a lever or a button (L2 on the controller). A lever stays on, a button lets go by itself, and a plate works as long as somebody stands on it: you, a friend, a cow, a zombie", "Iron doors and iron trapdoors open this way now", "Put them on the floor, on walls or on the ceiling"]}, {"v": "261227175837", "name": "Beds to sleep in", "how": ["Open all blocks, then Useful: beds in 16 colours. Put one down and tap it when it gets dark (L2 on the controller). You lie down, the picture fades, and it is morning", "With friends in the world the night passes when everybody is in bed, and you see each other lying there", "The time of day has to be set to Changes: Settings, Picture. Beds are also good for jumping on", "Wheat seeds, carrots, sweet berries, seagrass and bamboo can be planted now"]}, {"v": "261227173028", "name": "Your texture pack on tools and food", "how": ["Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them", "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227210132", "name": "Faster and cooler", "how": ["Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing", "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther", "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot", "The light of the Vanilla picture costs the graphics chip much less, and looks the same", "Building no longer makes the picture stand still for a moment"]}, {"v": "261227210128", "name": "Fire and TNT", "how": ["Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down", "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off", "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"]}, {"v": "261227210124", "name": "Sand and gravel that fall", "how": ["Dig away what is under sand, gravel, concrete powder or an anvil: it falls", "Pour water beside concrete powder: it turns into hard concrete"]}, {"v": "261227203324", "name": "Lava, fire and lanterns that move", "how": ["Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water", "A texture pack plays its own moving pictures, at its own pace"]}, {"v": "261227201126", "name": "Slime and honey pull along", "how": ["Put a Slime Block or a Honey Block in front of a Piston: it takes along everything that touches it, up to twelve blocks", "Slime and honey do not stick to each other: so two things can slide past each other", "With a Sticky Piston it all comes back as well. Good for big doors, lifts and moving machines"]}, {"v": "261227200558", "name": "Pistons and observers", "how": ["Open all blocks, then Redstone: Piston, Sticky Piston and Observer", "Put a Piston down: it points at you, or up and down when you look steeply. Give it power with a lever beside it, or with dust that runs into it", "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors", "Stand on a Piston that points up, and it lifts you", "An Observer gives a short push out of its back whenever something changes in front of its face"]}, {"v": "261227195613", "name": "Redstone: dust, repeaters and comparators", "how": ["Open all blocks: Redstone has a page of its own now, with the red dust on it", "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps", "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer", "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it", "Repeaters and dust in a ring make lamps blink"]}, {"v": "261227193544", "name": "Signs you can write on", "how": ["Open all blocks, then Useful: a Sign and a Hanging Sign of every wood", "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done", "Tap a sign to change it. Go round it to write on its back", "Hanging Signs go under a block, beside a block, or under each other", "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"]}, {"v": "261227185701", "name": "Sensors, beacons, cauldrons and a dragon egg", "how": ["Open all blocks, then Useful. A Sculk Sensor feels steps: put a lamp or a door beside it and walk by", "A Beacon on nine blocks of iron or gold sends a beam into the sky. Stained glass in the beam gives it a color", "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece", "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it", "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"]}, {"v": "261227184548", "name": "The newest blocks: poplar, sulfur, cinnabar and ice", "how": ["Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice", "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood", "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going", "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light", "Your texture pack is read again by itself, so it dresses all blocks of today"]}, {"v": "261227183340", "name": "Flowers in pots, corals and dripleaves", "how": ["Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand", "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats", "Stand on a Big Dripleaf: it bends and lets you fall", "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more", "The shadows of plants, grids and windows have their real shape now"]}, {"v": "261227181712", "name": "Bells, shulker boxes and more copper", "how": ["Open all blocks, then Useful. A bell swings when you tap it, or when a button or a lever beside it is pressed", "Shulker boxes in all colours, chests of wood and of copper, ender chests", "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green", "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -8672,7 +8806,7 @@ function noteChange(x,y,z,id,w){                                           // ca
 }
 function carry2([x,y,z,id,k,w], from){
   if(!isInt(x,-1e6,1e6) || !isInt(z,-1e6,1e6) || !isInt(y,0,H-1) || !isThing(id) || !isInt(k,0,1e12) || net.mode==='s' && !onCanvas({x,y,z})) return; net.clock = Math.max(net.clock,k); const s = net.stamps.get(key(x,y,z));
-  if(s && (s[0]>k || s[0]===k && s[1]>from) && from!==net.me) return; net.stamps.set(key(x,y,z), [k,from]); quiet = true; try{ changeBlock(x,y,z,id); if(w) setWords(x,y,z,w); }finally{ quiet = false; } stepAside(x,y,z); net.quietAt = performance.now(); ar.fresh = true; strike(from);
+  if(s && (s[0]>k || s[0]===k && s[1]>from) && from!==net.me) return; net.stamps.set(key(x,y,z), [k,from]); const was9 = id ? 0 : blockAt(x,y,z); quiet = true; try{ changeBlock(x,y,z,id); if(w) setWords(x,y,z,w); }finally{ quiet = false; } if(FALLS9[was9]) ghost(x,y,z,was9); if(id===LIT9[0] || id===LIT9[1]) prime(x,y,z,id===LIT9[0] ? 80 : 19,false); stepAside(x,y,z); net.quietAt = performance.now(); ar.fresh = true; strike(from);
 }
 function listen(){                                                       // takes in what the others did since last time
   if(!net.on || net.load || net.away) return; let gap = false; net.more = 0;
@@ -9697,9 +9831,9 @@ function drawSign(S, t, dt){
   if(!ok){ document.body.classList.add('noGL'); showPage('home'); $('status').textContent = 'This browser cannot draw the game. It needs WebGL 2: update the browser, or try Chrome or Safari.'; $('vr').disabled = $('flat').disabled = true; fogDown(); return; }
   resize(); requestAnimationFrame(frame);
   recallPack().catch(e => { console.error(e); packSay('This pack does not work with this version ('+String(e?.message||e).slice(0,90)+').'); }).then(() => readPacks()).catch(e => console.warn('shelf', e));
-  try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('fiends').checked = localStorage.getItem('cbvr-fiends')!=='0'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
-  let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('gfx'); showSlider('sky');
-  const mine = () => { try{ const d = JSON.parse(localStorage.getItem('cbvr2')); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
+  try{ const kept = (id, list) => Math.max(0, list.indexOf(Number(localStorage.getItem(KEPT_AS[id])||0))); $('dist').value = kept('dist',FAR_STEPS); $('sim').value = kept('sim',SIM_STEPS); $('cap').value = kept('cap',[0,1,2]); $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('fiends').checked = localStorage.getItem('cbvr-fiends')!=='0'; $('boomOn').checked = localStorage.getItem('cbvr-boom')!=='0'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
+  let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('sim'); showSlider('cap'); showSlider('gfx'); showSlider('sky');
+  const mine = () => { try{ const d = newest(JSON.parse(localStorage.getItem('cbvr2'))); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
   if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; window.cbvrUp = true; try{ shell?.alive?.(); }catch(e){} try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
 })();
 startTogether();
