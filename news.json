@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227183340",
+  "name": "Flowers in pots, corals and dripleaves",
+  "how": [
+   "Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand",
+   "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats",
+   "Stand on a Big Dripleaf: it bends and lets you fall",
+   "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more",
+   "The shadows of plants, grids and windows have their real shape now"
+  ]
+ },
+ {
   "v": "261227181712",
   "name": "Bells, shulker boxes and more copper",
   "how": [
@@ -107,14 +118,6 @@
    "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page",
    "Look at a button and tap. With a controller: arrows and cross, or look and press R2",
    "Typing works too, on keys that hang there. Only files and the camera need the flat screen"
-  ]
- },
- {
-  "v": "261227143518",
-  "name": "Statues keep the new blocks",
-  "how": [
-   "A mistake turned the new blocks on a canvas into other ones after saving. That is mended",
-   "Statues you built today with new blocks may show wrong ones: put those blocks in once more"
   ]
  }
 ]
