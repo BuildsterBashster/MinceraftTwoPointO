@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227165630",
+  "name": "Polar bears, pandas and armadillos",
+  "how": [
+   "Polar bears in the snow: one with a cub rises on its hind legs when you come close",
+   "Pandas in the jungle: give one bamboo and it sits down and eats; lazy ones lie on their back, playful ones tumble, weak ones sneeze",
+   "Armadillos in the red and sandy lands curl up when you rush at them, peep out and open again",
+   "New in Tools: Bamboo and Spider Eye",
+   "All of them wear your texture pack, cubs too"
+  ]
+ },
+ {
   "v": "261227164222",
   "name": "Bees, parrots and bats",
   "how": [
@@ -104,16 +115,6 @@
    "Tap your pet with empty hands and it sits, tap again and it gets up.",
    "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.",
    "The food is under Tools. Your texture pack dresses them, as far as it has them."
-  ]
- },
- {
-  "v": "261227121210",
-  "name": "Horses, donkeys, llamas, goats and camels",
-  "how": [
-   "Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.",
-   "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.",
-   "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.",
-   "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."
   ]
  }
 ]
