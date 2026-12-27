@@ -1,5 +1,14 @@
 [
  {
+  "v": "261227201126",
+  "name": "Slime and honey pull along",
+  "how": [
+   "Put a Slime Block or a Honey Block in front of a Piston: it takes along everything that touches it, up to twelve blocks",
+   "Slime and honey do not stick to each other: so two things can slide past each other",
+   "With a Sticky Piston it all comes back as well. Good for big doors, lifts and moving machines"
+  ]
+ },
+ {
   "v": "261227200558",
   "name": "Pistons and observers",
   "how": [
@@ -112,17 +121,6 @@
    "Spiders climb walls, slimes hop and fall apart into smaller ones",
    "All of them are in the inventory too, under Animals, and wear your texture pack",
    "You want none? Settings, Picture, Monsters"
-  ]
- },
- {
-  "v": "261227165630",
-  "name": "Polar bears, pandas and armadillos",
-  "how": [
-   "Polar bears in the snow: one with a cub rises on its hind legs when you come close",
-   "Pandas in the jungle: give one bamboo and it sits down and eats; lazy ones lie on their back, playful ones tumble, weak ones sneeze",
-   "Armadillos in the red and sandy lands curl up when you rush at them, peep out and open again",
-   "New in Tools: Bamboo and Spider Eye",
-   "All of them wear your texture pack, cubs too"
   ]
  }
 ]
