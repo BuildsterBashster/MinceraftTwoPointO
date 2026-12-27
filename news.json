@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227171620",
+  "name": "Monsters by night",
+  "how": [
+   "With the Vanilla picture they come out when it gets dark, and in caves at any time: zombies, skeletons, spiders, husks, strays, drowned, slimes, silverfish",
+   "They walk up to you, strike at the air or take aim, but nobody can hurt you",
+   "Spiders climb walls, slimes hop and fall apart into smaller ones",
+   "All of them are in the inventory too, under Animals, and wear your texture pack",
+   "You want none? Settings, Picture, Monsters"
+  ]
+ },
+ {
   "v": "261227165630",
   "name": "Polar bears, pandas and armadillos",
   "how": [
@@ -105,16 +116,6 @@
    "Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.",
    "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.",
    "All of them are in the inventory, under Animals."
-  ]
- },
- {
-  "v": "261227122400",
-  "name": "Wolves, foxes, cats and ocelots",
-  "how": [
-   "Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.",
-   "Tap your pet with empty hands and it sits, tap again and it gets up.",
-   "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.",
-   "The food is under Tools. Your texture pack dresses them, as far as it has them."
   ]
  }
 ]
