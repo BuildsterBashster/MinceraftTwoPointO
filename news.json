@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227153141",
+  "name": "AR in Cardboard",
+  "how": [
+   "Statues, AR in Cardboard: both eyes see your own room through the camera, and your plate stands on your real table",
+   "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools",
+   "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back",
+   "Your viewer has to leave the phone's camera free"
+  ]
+ },
+ {
   "v": "261227151617",
   "name": "Your own plate in Cardboard",
   "how": [
@@ -102,14 +112,6 @@
    "Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.",
    "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.",
    "Missed the question about motion? A button in AR asks again."
-  ]
- },
- {
-  "v": "261227113804",
-  "name": "White page mended",
-  "how": [
-   "The game starts again, also with animals or food in your block bar.",
-   "Should a version ever fail to start again, it now goes on to the next one by itself."
   ]
  }
 ]

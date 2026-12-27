@@ -149,6 +149,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #goods canvas{width:36px;height:36px;margin:0 auto;pointer-events:none}
 @media (orientation:portrait){#bagTop{flex-wrap:wrap}#tabs{order:4;width:100%;margin:0 0 9px 3px}#find{width:42vw}#bar{--w:clamp(27px,calc((100vw - 14px)/10 - 5px),36px);bottom:196px}#tip{bottom:248px}.bagging #bar{bottom:18px}#bag{bottom:72px}}
 /* AR */
+.areyes #arUI,.areyes #hold,.areyes #touch{display:none!important}
 #arMsg{margin:0 3px;color:#ffd35c}#arMsg:empty{display:none}
 #arUI{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}.ar #arUI{display:block}.bagging #arUI{display:none}
 #arUI button{position:absolute;margin:0;pointer-events:auto;font-size:18px;padding:8px 13px 8px 15px;--glint:transparent;opacity:.88}
@@ -254,12 +255,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-statues" data-title="Statues">
     <button id="ar" class="main unlens">Build in AR</button>
     <button id="desk" class="main alt">Build in Cardboard</button>
+    <button id="deskAR" class="alt">AR in Cardboard</button>
     <nav>
       <button id="shelfOpen" class="alt">My statues</button>
       <button id="small" class="alt">Walk on it</button>
     </nav>
     <div id="arMsg" role="status"></div>
-    <p class="note"><span class="unlens">In AR a small plate stands in your room, seen through the camera. </span>In Cardboard it stands on a table before you, in a garden in small. Walk on it makes you as small as a builder on the plate, and there you can fly.</p>
+    <p class="note"><span class="unlens">In AR a small plate stands in your room, seen through the camera. </span>In Cardboard it stands on a table before you, in a garden in small. AR in Cardboard shows your own room through the camera, for viewers that leave it free. Walk on it makes you as small as a builder on the plate.</p>
   </section>
 
   <section class="page" id="p-team" data-title="Together"></section>
@@ -351,7 +353,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div data-topic="Pets">Hold a bone and use it on a wolf: every third time it becomes yours and gets a red collar. For a cat it is raw cod. Your pets come along wherever you go, and suddenly stand beside you when they were left behind. Tap one with empty hands and it sits, tap again and it gets up. Raw beef for two wolves or cod for two cats, and a little one comes. Wild cats, ocelots and foxes run from people, so hold out some food. Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.</div>
     <div data-topic="In the water">Cod, salmon and squid swim in most seas, tropical fish and pufferfish in the warm ones, glow squid deep down. Fish keep together and dart away from you; a pufferfish blows itself up. Dolphins come along when you swim, and leap out of the water. Turtles sit on beaches and follow seagrass, axolotls live in ponds in the green lands and like it as well. Frogs hop and croak in the swamps and follow slimeballs. Feed two of a kind and a little one comes. To keep some at home, make a pool with a bucket and take them from the inventory, under Animals.</div>
     <div data-topic="AR statues">Stand the phone up for this; everything else is played with the phone on its side. Point at a table or the floor and tap to put the canvas down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Watch where you step. The camera picture never leaves your phone.</div>
-    <div data-topic="Plate in Cardboard">Statues, then Build in Cardboard: your plate stands on a table before you, in a garden in small. Look at a place on it and tap to build. The sign on the left has your nine blocks, the one on the right the tools: turn the plate, change its size, break, save. Walk in makes you as small as a builder on it. To come back, look far up, tap and choose Table. With a controller the left stick moves you, the right one turns and sizes, ✕ goes up and ○ down, and pressing the left stick makes you small or big. To build with a friend, open the menu there, then Together: the friend can join in AR or in Cardboard.</div>
+    <div data-topic="Plate in Cardboard">Statues, then Build in Cardboard: your plate stands on a table before you, in a garden in small. Look at a place on it and tap to build. The sign on the left has your nine blocks, the one on the right the tools: turn the plate, change its size, break, save. My room takes the garden away and shows your own table through the camera, if your viewer leaves it free: look at the table, tap, and the plate stands there. Walk in makes you as small as a builder on it. To come back, look far up, tap and choose Table. With a controller the left stick moves you, the right one turns and sizes, ✕ goes up and ○ down, and pressing the left stick makes you small or big. To build with a friend, open the menu there, then Together: the friend can join in AR or in Cardboard.</div>
     <div data-topic="Playing together">One player opens a world or an AR canvas and shares the link. The other opens it, or types the code under Together. The phones then talk straight to each other, quickest on the same Wi-Fi. To find each other they use free public servers, and if there is no straight way, those pass everything on. What is sent is scrambled with the code, so only give it to people you want to play with. In AR, in the same room: everyone taps the table once, then Line up. The first player marks two points on the table, like two corners of a book, and the others mark the same two in the same order. Then the statue stands in one spot for all of you. If it drifts, tap Line up and mark again.</div>
     <div data-topic="Tiny builder">One of you opens an AR canvas: Together, then Open my canvas. The other taps Together in this menu, then In Cardboard next to that canvas. That player stands in a garden in front of the statue, as small as a builder in it, and the AR phone shows the little figure on the table. Both can build. This is the only place where you can fly: press ✕ twice, then ✕ goes up and ○ down, and ✕ twice again stops it. Without a controller, look down and tap twice, and you fly where you look.</div>
     <div data-topic="Skins">Under Skin you pick who you are for your friends. Paint opens the editor: one finger on the figure paints, beside it turns the figure, two fingers come closer. Body is the skin itself, On top is a second layer for hair, hats and jackets. Apart pulls the arms and legs away, so you reach every side. Upload takes the usual skin picture of a player, 64 × 64 points. Your skins stay on your phone; only who plays with you gets the one you wear.</div>
@@ -414,13 +416,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227151617){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227151617+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227151617) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227153141){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227153141+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227153141) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227151617;
+const $ = id => document.getElementById(id), BUILD = 261227153141;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -444,7 +446,7 @@ window.cbvrBack = () => { if(bag.open) closeBag(); else if(team.open) closeTeam(
    flags: 1 a controller is there, 2 with a motion sensor, 4 its touchpad is pressed, 8 the app itself saw buttons or sticks move.
    motion: six whole numbers for every reading: 1 pull or 4 turning, time since the last one by the controller's clock and by the phone's (in millionths of a second), and x, y, z */
 function shellStep(){
-  const now = performance.now(), m = !playing ? lens.on ? 2 : 0 : ar.on ? 3 : vr ? 2 : 1, w = m===3 ? (stance.free || ar.way==='plain' ? 2 : 3) : m || now-title.awake<180000 ? 2 : 0;        // for the app 2 is "on its side", 3 "as the phone is held", and 0 lets the screen go dark in a menu that was left alone
+  const now = performance.now(), m = !playing ? lens.on ? 2 : 0 : ar.on && !ar.eyes ? 3 : vr ? 2 : 1, w = m===3 ? (stance.free || ar.way==='plain' ? 2 : 3) : m || now-title.awake<180000 ? 2 : 0;        // for the app 2 is "on its side", 3 "as the phone is held", and 0 lets the screen go dark in a menu that was left alone
   if(m!==inApp.mode || w!==inApp.way){ if(w!==inApp.way) shell.mode(inApp.way = w); inApp.mode = m; document.documentElement.classList.toggle('inplay', m>0); document.documentElement.classList.toggle('incard', m===2); inApp.ask = 0; inApp.turned = now; }
   if(now>=inApp.ask){ inApp.ask = now+(now-inApp.turned<3000 ? 100 : 400); const c = shell.cut(); if(c!==inApp.cut){ inApp.cut = c; inApp.hole = c.split(',').map(v => Number(v)||0); inApp.hole.forEach((v,i) => document.documentElement.style.setProperty('--cut'+'TRBL'[i], v+'px')); if(vr) resize(); } }
   const [flags,bits,sticks,list] = shell.pad().split(';'), f = Number(flags); inApp.bits = Number(bits); inApp.sticks = sticks; inApp.seen = !!(f&8); inApp.pressed = f&4 ? inApp.pressed || now : 0;
@@ -3193,6 +3195,11 @@ void main(){                                   // 0 plain, 1 round, 2 picture, 3
 /* AR: the camera picture behind everything, and the table on which only shadows show */
 const ROOM_VS = `precision highp float; layout(location=0) in vec2 aPos; uniform vec2 uCut; out highp vec2 vTex; void main(){ vTex = vec2(.5) + aPos*uCut*vec2(.5,-.5); gl_Position = vec4(aPos, 1., 1.); }`;
 const ROOM_FS = `precision mediump float; in highp vec2 vTex; uniform sampler2D uPic; out vec4 color; void main(){ color = vec4(texture(uPic, vTex).rgb, 1.); }`;
+/* In Cardboard the camera sees less than the lenses show. Its picture hangs in front of both eyes at its true size, moved so that the table seems as far away as it is, and beyond
+   its edges there is only a dim glow of it. uView: how far the lenses see and where this eye is; uCam: how far the camera sees. */
+const ROOM2_VS = `precision highp float; layout(location=0) in vec2 aPos; uniform vec3 uView; out highp vec2 vAt; void main(){ vAt = aPos*uView.xy - vec2(uView.z, 0.); gl_Position = vec4(aPos, 1., 1.); }`;
+const ROOM2_FS = `precision highp float; in highp vec2 vAt; uniform vec2 uCam; uniform sampler2D uPic; out vec4 color; void main(){ vec2 p = vAt/uCam, q = clamp(p, -.985, .985), o = abs(p) - 1.; float far = length(max(o*uCam, 0.)), in2 = smoothstep(.0, -.035, max(o.x, o.y));
+  vec3 c = texture(uPic, vec2(.5) + q*vec2(.5,-.5)).rgb, dim = c*.30*exp(-far*3.2); color = vec4(mix(dim, c, in2), 1.); }`;
 const TABLE_VS = SHARED + `
 uniform vec3 uOff; uniform mat4 uShade; uniform vec2 uFine; out highp vec2 vAt; out highp vec3 vShade; out mediump vec3 vSky; out highp vec3 vRel;
 void main(){ vec2 c = vec2(gl_VertexID==1||gl_VertexID==2 ? 1. : 0., gl_VertexID>1 ? 1. : 0.); vAt = (c*2. - 1.)*UNSEEN; vec3 rel = vec3(vAt.y + 8., 0., vAt.x + 8.) + uOff; vAt = vAt.yx;
@@ -3310,7 +3317,7 @@ function initGL(){
   G.fine = program(BLOCK_VS, BLOCK_FS, fine); G.plain = program(BLOCK_VS, BLOCK_FS); G.block = G.fine; G.water = program(BLOCK_VS, WATER_FS, '#define WET\n'); G.depth = program(DEPTH_VS, DEPTH_FS);
   G.far = program(FAR_VS, FAR_FS); G.farWater = program(FAR_VS, WATER_FS, '#define WET\n');
   G.plant = program(PLANT_VS, PLANT_FS); G.cloud = program(CLOUD_VS, CLOUD_FS); G.sky = program(SKY_VS, SKY_FS);
-  G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.room = program(ROOM_VS, ROOM_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
+  G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.room = program(ROOM_VS, ROOM_FS); G.room2 = program(ROOM2_VS, ROOM2_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
   for(const [n,d] of [['holes','#define HOLES\n'],['holesFine','#define HOLES\n#define FINE\n'],['glass','#define GLASS\n#define FINE\n']]) G[n] = program(BLOCK_VS, BLOCK_FS, d);
   G.quads = quadIndex(16384, Uint16Array); gl.vertexAttribI4ui(3,0,0,0,0); gl.vertexAttribI4ui(4,0,0,0,0);
   G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], holes:[BLOCK_VS, BLOCK_FS, '#define HOLES\n'], holesFine:[BLOCK_VS, BLOCK_FS, '#define HOLES\n#define FINE\n'], glass:[BLOCK_VS, BLOCK_FS, '#define GLASS\n#define FINE\n'], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS], beast:[BEAST_VS, PIG_FS]}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
@@ -3645,7 +3652,9 @@ function render(scene, now){
   const both2 = () => { clouds(); if(title.on) clouds(-13); };                    // the islands float over clouds as well
   if(!van.on) both2();
   gl.depthMask(false);                                         // the sky goes last, only where nothing else was drawn
-  if(room && room.cut){                                        // or what the camera sees
+  if(room && room.cam && vr){
+    u = G.room2; gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.camera); gl.uniform2f(u.uCam, ...room.cam); gl.bindVertexArray(G.full.vao); onScreens(u, e => { gl.uniform3f(u.uView, e.lens[0], e.lens[1], (e===screens[1] ? 1 : -1)*room.near); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+  } else if(room && room.cut){                                        // or what the camera sees
     u = G.room; gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.camera); gl.uniform2f(u.uCut, ...room.cut); gl.bindVertexArray(G.full.vao); onScreens(u, () => gl.drawArrays(gl.TRIANGLES, 0, 3));
   } else if(!room || room.floor){
     u = use(prog('sky')); gl.uniformMatrix3fv(u.uTurn, true, turn); gl.bindVertexArray(G.full.vao);
@@ -4971,7 +4980,7 @@ addEventListener('resize', resize);
 /* ---------- menu and input ---------- */
 function openMenu(flat){
   if(playing && inGarden()){ const eyes2 = vr; closeShelf(); shutTeam(); closeBag(); saveNow(); playing = walking = false; releaseTouch(); touchShown = false; $('touch').style.display = 'none'; $('menu').style.display = ''; $('open').style.display = 'none'; menu.vr = vr; vr = false; letSleep(); resize(); title.place = 'home'; showPage('pause', true); if(eyes2 && flat!==true) lensOn(); return; }          // a pause in the garden: you stay in it
-  const canvas2 = ar.on || inGarden(), eyes2 = vr && playing && !ar.on && flat!==true; leaveAR(); leaveGarden(); closeShelf(); shutTeam(); closeBag(); playing = false; letSleep(); walking = false; releaseTouch(); touchShown = false; $('touch').style.display='none'; $('menu').style.display=''; $('open').style.display='none'; menu.vr = vr; vr = false; resize(); if(canvas2 && !net.on){ enterTitle('work'); menu.trail = ['home']; showPage('statues', true); } else { title.place = 'home'; showPage('pause', true); } if(eyes2) lensOn(); else if(title.on) newerPage(); }
+  const canvas2 = ar.on || inGarden(), eyes2 = vr && playing && flat!==true; leaveAR(); leaveGarden(); closeShelf(); shutTeam(); closeBag(); playing = false; letSleep(); walking = false; releaseTouch(); touchShown = false; $('touch').style.display='none'; $('menu').style.display=''; $('open').style.display='none'; menu.vr = vr; vr = false; resize(); if(canvas2 && !net.on){ enterTitle('work'); menu.trail = ['home']; showPage('statues', true); } else { title.place = 'home'; showPage('pause', true); } if(eyes2) lensOn(); else if(title.on) newerPage(); }
 async function start(useVR, stay){                                       // stay: straight on out of the menu in Cardboard, so nothing turns and nothing needs saying
   lensShut();
   leaveTitle(); shutTeam(); menu.began = true; document.body.classList.remove('leaving','titled');
@@ -5140,7 +5149,8 @@ function markGoods(){ goods.forEach((b,i) => { b.classList.toggle('on', padOn &&
 function openBag(){
   if(lookOnly()) return; releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true;
   const id = held(), here = CATS[bag.cat].list.includes(id) ? bag.cat : CATS.findIndex(c => c.list.includes(id)); openCat(id ? here : bag.cat, id);          // opens where the thing in your hand belongs
-  if(vr){ bag.yaw = yawOf(headQ); bag.paint = ''; return; }
+  if(vr){ bag.yaw = yawOf(headQ); bag.low = bigNow() || ar.eyes ? -.4 : -.1;             // before a plate one looks down anyway
+    bag.paint = ''; return; }
   paintTabs(); document.body.classList.add('bagging'); $('tip').classList.remove('on'); markGoods();
 }
 function closeBag(){ if(!bag.open) return; bag.open = false; document.body.classList.remove('bagging'); if(document.activeElement===$('find')) $('find').blur(); }
@@ -5173,7 +5183,7 @@ function boardAt(px, py){                                              // which 
   if(py>=low && py<low+cell && i>=0 && i<9) return BAR0+i;
   return py>=low && py<low+cell && px>=x+cell*9+18 && px<x+cell*12 && !padOn ? BREAKS : -1;
 }
-function boardAxes(){ const s = Math.sin(bag.yaw), c = Math.cos(bag.yaw), f = new V3(-s,0,-c); return {f, right:new V3(c,0,-s), mid:f.clone().multiplyScalar(BOARD.away).add(new V3(0,-.1,0)), high:BOARD.wide*BOARD.h/BOARD.w}; }
+function boardAxes(){ const s = Math.sin(bag.yaw), c = Math.cos(bag.yaw), f = new V3(-s,0,-c); return {f, right:new V3(c,0,-s), mid:f.clone().multiplyScalar(BOARD.away).add(new V3(0,bag.low||-.1,0)), high:BOARD.wide*BOARD.h/BOARD.w}; }
 function boardLook(o, d){                                              // where a look or a pointer meets the board; o is measured from the eyes
   const {f,right,mid,high} = boardAxes(), along = d.dot(f); if(along<.05) return {code:-1, dist:BOARD.away};
   const t = mid.clone().sub(o).dot(f)/along, p = o.clone().addScaledVector(d,t).sub(mid);
@@ -5218,10 +5228,10 @@ function picture(tex, from){                                           // a draw
 
 /* what you hold, shown low in the view in Cardboard */
 const hudCanvas = document.createElement('canvas'); hudCanvas.width = 640; hudCanvas.height = 144;
-let hudText = '';
+let hudText = ''; const inTwo = t => { if(t.length<30) return t; const w = t.split(' '); let a = ''; while(w.length && (a+w[0]).length<t.length/2) a += (a ? ' ' : '')+w.shift(); return a+'\n'+w.join(' '); };
 document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).catch(()=>{});
 function drawHud(){
-  const text = performance.now()<flashUntil ? flashText : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar,lens.on].join();
+  const text = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar,lens.on].join();
   if(key===hudText) return; hudText = key;
   const g = hudCanvas.getContext('2d'), news = text.split('\n'); g.clearRect(0,0,640,144);
   g.fillStyle = 'rgba(8,22,34,.62)'; g.beginPath(); g.roundRect ? g.roundRect(0,0,640,144,20) : g.rect(0,0,640,144); g.fill();
@@ -5558,7 +5568,7 @@ function makeTracker(W, H, lens){
    There are three ways to know where the phone is. "phone": Chrome's own AR tells, where a page may ask for it. "camera": the game works it
    out from the camera picture (see makeTracker). "plain": no camera, only a backdrop, and the canvas turns under your finger.
    Places are measured in units (metres, or the height of the phone above the table), statues in blocks: the canvas is 8 to 48 blocks wide, with its middle at 8,8. */
-const ar = {on:false, way:'', laid:false, at:[0,0,0], turn:0, big:.72, size:.72, pose:{R:[1,0,0,0,1,0,0,0,1],t:[0,1,0]}, mode:'', tilt:.62, far:2.1, light:[1,1,1], drawn:0, fresh:false, busy:false, own:false, hint:'', since:0};
+const ar = {on:false, way:'', laid:false, at:[0,0,0], turn:0, big:.72, size:.72, pose:{R:[1,0,0,0,1,0,0,0,1],t:[0,1,0]}, mode:'', eyes:false, tilt:.62, far:2.1, light:[1,1,1], drawn:0, fresh:false, busy:false, own:false, hint:'', since:0};
 const CANVAS_TOP = 40, edgeOf = () => 8-work.n/2, across = () => ar.show ? 16 : work.n, onCanvas = c => { const a = edgeOf(), b = a+work.n; return c.x>=a && c.x<b && c.z>=a && c.z<b && c.y>0 && c.y<=CANVAS_TOP; };       // across: how many blocks ar.size stands for
 try{ navigator.xr?.isSessionSupported?.('immersive-ar').then(v => { ar.own = v; }, () => {}); }catch(e){}
 
@@ -5592,10 +5602,10 @@ async function startAR(){                                              // the qu
     catch(e){ stopCamera(); note(e.name==='NotFoundError' ? 'No camera found. Here is a plain backdrop instead.' : 'The camera is not available here, so this is a plain backdrop. Allow the camera for this page to see your room.'); beginAR('plain'); }
   } finally { ar.busy = false; if(!ar.on || ar.way==='plain') holdPhone('side'); }
 }
-async function openCamera(){
+async function openCamera(high){                                         // high: all the camera sees from top to bottom, for Cardboard
   const v = ar.video = document.createElement('video'); v.muted = v.playsInline = v.autoplay = true; v.setAttribute('playsinline','');
   v.style.cssText = 'position:fixed;left:0;top:0;width:'+(apple ? 24 : 2)+'px;height:'+(apple ? 24 : 2)+'px;opacity:.01;pointer-events:none'; document.body.append(v);       // some browsers pause a video that is not on the page
-  const ask = which => navigator.mediaDevices.getUserMedia({audio:false, video:{...which, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}}}), back = {facingMode:{ideal:'environment'}};
+  const ask = which => navigator.mediaDevices.getUserMedia({audio:false, video:{...which, width:{ideal:1280}, height:{ideal:high ? 960 : 720}, frameRate:{ideal:30}}}), back = {facingMode:{ideal:'environment'}};
   ar.stream = await ask(back);
   try{                                                                 // some phones hand out the very wide camera first. The main one carries the lowest number
     if(apple && /ultra|téléobjectif|tele/i.test(ar.stream.getVideoTracks()[0].label)){ const d = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind==='videoinput' && /back|rück|arri|trasera|achter|post/i.test(d.label) && !/ultra|dual|tri|tele|téléobjectif/i.test(d.label)); if(d){ for(const t of ar.stream.getTracks()) t.stop(); ar.stream = await ask({deviceId:{exact:d.deviceId}}).catch(() => ask(back)); } }          // an iPhone: the plain one of its cameras
@@ -5611,29 +5621,29 @@ async function openCamera(){
 // a phone that was locked or put away takes the camera back, or stops its picture
 document.addEventListener('visibilitychange', async () => {
   if(document.hidden || !ar.on || ar.way!=='camera' || !ar.video) return; const t = ar.stream?.getVideoTracks()[0]; if(t && t.readyState==='live'){ if(ar.video.paused) ar.video.play().catch(()=>{}); return; }
-  const old = ar.video; try{ await openCamera(); old.remove(); if(ar.on && ar.video.requestVideoFrameCallback) ar.video.requestVideoFrameCallback(cameraFrame); }catch(e){ say2('The camera is gone. Open the menu and start AR again'); }
+  const old = ar.video; try{ await openCamera(ar.eyes); old.remove(); if(ar.on && ar.video.requestVideoFrameCallback) ar.video.requestVideoFrameCallback(cameraFrame); }catch(e){ say2('The camera is gone. Open the menu and start AR again'); }
 });
 const lampOf = () => { const t = ar.stream?.getVideoTracks()[0]; try{ return t && t.getCapabilities?.().torch ? t : null; }catch(e){ return null; } };
 function setLamp(on){ lampOf()?.applyConstraints({advanced:[{torch:on}]}).then(() => { ar.lamp = on; $('arLamp').classList.toggle('on',on); }, () => {}); }
 function stopCamera(){ for(const t of ar.stream?.getTracks()||[]) t.stop(); if(ar.video){ ar.video.srcObject = null; ar.video.remove(); } ar.stream = ar.video = ar.track = null; }
-function beginAR(way){
+function beginAR(way, eyes){                                              // eyes: with the phone in the viewer, see toRoom()
   leaveTitle(); stepOut('statue');
   Object.assign(ar, {on:true, way, laid:way==='plain', at:[0,0,0], turn:0, size:.72, big:.72, mode:'', fresh:true, hint:'', since:performance.now(), light:[.8,.8,.8], hit:null, anchor:null, off:null, pin:false, setting:null, cost:0, thin:false, fed:0, twist:0, seen:false, lamp:false, shine:90, unsure:0, tilt:.62, far:1.95});
-  vr = false; playing = true; walking = breaking = false; openCanvas(); const wish = shelf.list.find(s => s.id===ar.wish); ar.wish = 0; if(wish) showBig(wish); const g = ar.join; ar.join = ''; if(g) setTimeout(() => ar.on && joinGroup(g), 0);
-  document.body.classList.add('ar'); document.body.classList.toggle('xr', way==='phone'); document.body.classList.toggle('plain', way==='plain'); $('menu').style.display = 'none'; $('open').style.display = 'block'; resize(); arButtons();
+  ar.eyes = vr = !!eyes; playing = true; walking = breaking = false; if(eyes){ lensShut(); fogDown(); } openCanvas(); const wish = shelf.list.find(s => s.id===ar.wish); ar.wish = 0; if(wish) showBig(wish); const g = ar.join; ar.join = ''; if(g) setTimeout(() => ar.on && joinGroup(g), 0);
+  document.body.classList.add('ar'); document.body.classList.toggle('areyes', ar.eyes); document.body.classList.toggle('xr', way==='phone'); document.body.classList.toggle('plain', way==='plain'); $('menu').style.display = 'none'; $('open').style.display = 'block'; resize(); arButtons();
   if(way==='camera') ar.video.requestVideoFrameCallback ? ar.video.requestVideoFrameCallback(cameraFrame) : 0;
-  ar.beat = true; if(way!=='phone' && !onWhole()) takeScreen(); if(way!=='plain') askTurn('up');
+  ar.beat = true; if(way!=='phone' && !onWhole()) takeScreen(); if(way!=='plain' && !eyes) askTurn('up');
   try{ navigator.wakeLock?.request('screen').then(l => { ar.awake = l; }, ()=>{}); }catch(e){}
   if(way==='plain') tell(ar.show ? 'Walking in needs the camera. Here it is in small' : 'Drag to turn, pinch for size', 5000);
 }
 function leaveAR(){
-  if(!ar.on) return; stopMarks(); closeBag(); closeShelf(); saveNow(); if(net.on) leaveGroup(true); ar.on = false; ar.show = null; room = null; stopCamera(); ar.awake?.release?.().catch(()=>{}); ar.awake = null;
+  if(!ar.on) return; stopMarks(); closeBag(); closeShelf(); saveNow(); if(net.on) leaveGroup(true); ar.on = ar.eyes = false; ar.show = null; room = null; scene.desk = scene.board = null; yard.at = -1; stopCamera(); ar.awake?.release?.().catch(()=>{}); ar.awake = null;
   const s = ar.session; ar.session = null; if(s) s.end().catch(()=>{}); fingers.clear(); stepBack();
-  document.body.classList.remove('ar','xr','plain','laid','walkin'); for(const id of ['touch','hold']) $(id).style.display = 'none'; touchShown = barShown = false; afterAR(); resize();
+  document.body.classList.remove('ar','areyes','xr','plain','laid','walkin'); for(const id of ['touch','hold']) $(id).style.display = 'none'; touchShown = barShown = false; afterAR(); resize();
 }
 function arButtons(){                                                  // which of them make sense right now
-  document.body.classList.toggle('laid', ar.laid); document.body.classList.toggle('walkin', !!ar.show); const use = ar.laid && !ar.show && !ar.marking, t = use && isTouch && !padOn; if(t!==touchShown){ touchShown = t; $('touch').style.display = t ? 'block' : 'none'; }
-  if(use!==barShown){ barShown = use; $('hold').style.display = use || ar.show ? 'block' : 'none'; }
+  document.body.classList.toggle('laid', ar.laid); document.body.classList.toggle('walkin', !!ar.show); const use = ar.laid && !ar.show && !ar.marking, t = use && isTouch && !padOn && !ar.eyes; if(t!==touchShown){ touchShown = t; $('touch').style.display = t ? 'block' : 'none'; }
+  const row = use && !ar.eyes; if(row!==barShown){ barShown = row; $('hold').style.display = (use || ar.show) && !ar.eyes ? 'block' : 'none'; }
 }
 function say2(text){ if(text!==ar.hint){ ar.hint = text; $('arHint').textContent = text; } }
 
@@ -5711,7 +5721,7 @@ function cameraFrame(now, meta){
   // the statue is lit like the room: darker in the evening, warmer by a lamp
   const n = px.length/404, mean = (r+g+b)/3/n, bright = Math.max(.42,Math.min(.92,.36+mean/250)); ar.shine += (mean-ar.shine)*.05; ar.light = ar.light.map((l,i) => l+(bright*(1+.35*Math.max(-.4,Math.min(.4,[r,g,b][i]/n/Math.max(8,mean)-1)))-l)*.06);
   const cw = innerWidth, ch = innerHeight, k = Math.max(cw/vw, ch/vh), cut = [cw/(vw*k), ch/(vh*k)], long = out.focal*Math.max(vw,vh);
-  room = {target:null, w:canvas.width, h:canvas.height, shape:null, lens:[vw/2/long*cut[0], vh/2/long*cut[1]], cut, floor:null, light:ar.light, table:true, marks:ar.laid};
+  room = {target:null, w:canvas.width, h:canvas.height, shape:null, lens:[vw/2/long*cut[0], vh/2/long*cut[1]], cut, floor:null, light:ar.light, table:true, marks:ar.laid, cam:ar.eyes ? [vw/2/long,vh/2/long] : null, near:0};
   ar.fresh = true;
 }
 function plainFrame(){
@@ -5733,7 +5743,7 @@ function arStep(now){
   if(!ar.laid) aimCanvas(R,t);
   if(ar.laid && touchShown){ touch.repeat -= dt; if(touch.repeat<=0 && (touch.place||touch.break)){ touch.place ? place() : destroy(); touch.repeat = .28; } }
   if(ar.marking) whereOnTable(); if(ar.grow) growUp(); else meetYou(); arHints(); arView(R,t);
-  scene.per = 1; scene.desk = null; view.under = 0; view.reach = 1e5; headQ.copy(view.q); target = null; scene.target = scene.board = scene.laser = null; scene.hud = scene.bare = false;
+  scene.per = 1; scene.desk = null; view.under = 0; view.reach = 1e5; headQ.copy(view.q); target = null; scene.target = scene.board = scene.laser = null; scene.hud = scene.bare = false; if(ar.eyes) return eyesStep(now);
   if(ar.laid && !bag.open && !ar.show && !ar.marking){
     const dir = new V3(0,0,-1).applyQuaternion(view.q); target = scene.target = arTarget(dir);
     scene.end.set(view.x,view.y,view.z).addScaledVector(dir, target ? target.plant ? target.plant.dist : target.dist : 40);
@@ -5756,11 +5766,11 @@ function layDown(){
   ar.pin = ar.way==='phone'; stands();
 }
 function setDown(){ ar.at = ar.track.start(ar.setting.look); ar.size = ar.big; ar.setting = null; stands(); }       // from here on every place is measured from this picture
-function stands(){ ar.laid = true; ar.twist = 0; ar.unsure = 0; arButtons(); buzz(); navigator.vibrate?.(20); if(ar.show){ standAt(ar.at, ar.size); ar.grow = performance.now(); ar.small = ar.size; comeNear(); } else tell('Tap to build, hold to break', 3000); }
+function stands(){ ar.laid = true; ar.twist = 0; ar.unsure = 0; arButtons(); buzz(); navigator.vibrate?.(20); if(ar.show){ standAt(ar.at, ar.size); ar.grow = performance.now(); ar.small = ar.size; comeNear(); } else ar.eyes ? tell('Look at the plate and tap\nBlocks left, tools right', 6000) : tell('Tap to build, hold to break', 3000); }
 function pickUp(){ if(ar.way==='plain') return; ar.laid = false; ar.setting = null; ar.big = ar.way==='phone' ? .72 : Math.max(.12,Math.min(3,ar.size/Math.max(.05,ar.pose.t[1]-ar.at[1]))); ar.grow = 0; ar.pins = null; ar.skipped = ''; stopMarks(); if(ar.show) ar.big = .5; ar.anchor?.delete?.(); ar.anchor = ar.off = null; closeBag(); arButtons(); }
 function arHints(){
   const now = performance.now(), long = now-ar.since; if(ar.way==='plain') return say2(long<5000 ? 'No camera here, so this is a plain backdrop' : ''); if(ar.mode!=='lost') ar.lostAt = 0; else if(!ar.lostAt) ar.lostAt = now;
-  if(ar.way==='camera' && now-(ar.looked||0)>900){ ar.looked = now; const lamp = !!lampOf(); $('arLamp').style.display = lamp && (ar.lamp || ar.shine<62) ? '' : 'none'; ar.dim = ar.shine<34 && !ar.lamp ? lamp ? 'It is dark here: tap Light, or switch on a lamp' : 'It is dark here: switch on a lamp' : ''; }
+  if(ar.way==='camera' && now-(ar.looked||0)>900){ ar.looked = now; const lamp = !!lampOf(); $('arLamp').style.display = lamp && (ar.lamp || ar.shine<62) ? '' : 'none'; ar.dim = ar.shine<34 && ar.eyes ? 'It is dark. Does the camera look out of the viewer?' : ar.shine<34 && !ar.lamp ? lamp ? 'It is dark here: tap Light, or switch on a lamp' : 'It is dark here: switch on a lamp' : ''; }
   const feel2 = ar.way==='camera' && ar.blind && mustAsk() && motion.said!=='denied' && long>1200; $('arFeel').style.display = feel2 ? '' : 'none'; if(feel2) return say2('Tap the button, then Allow: the game has to feel how you hold the phone');
   if(ar.way==='camera' && ar.blind && motion.said==='denied') return say2('Motion is not allowed. Close this tab, open the game again and tap Allow');
   if(ar.marking) return say2(ar.lostAt && now-ar.lostAt>900 ? 'Look back at the table' : ar.marking.text);
@@ -5790,7 +5800,7 @@ const fingers = new Map(); let two = null;
 const lookAt = (px,py) => { const l = screens[0].lens; return new V3((px/innerWidth*2-1+l[2])*l[0], (1-py/innerHeight*2+l[3])*l[1], -1).applyQuaternion(view.q).normalize(); };
 function arAct(x,y,isBreak){ if(!ar.laid || ar.show || ar.marking) return; const aimed = target; target = arTarget(lookAt(x,y)); isBreak ? destroy() : place(); target = aimed; }
 canvas.addEventListener('pointerdown', e => {
-  if(!ar.on) return; if(bag.open) return closeBag(); if(shelf.open || team.open) return; const f = {x:e.clientX, y:e.clientY, moved:0, button:e.button, held:false}; for(const o of fingers.values()){ clearTimeout(o.timer); o.held = f.held = true; }
+  if(!ar.on) return; if(ar.eyes) return eyesTap(); if(bag.open) return closeBag(); if(shelf.open || team.open) return; const f = {x:e.clientX, y:e.clientY, moved:0, button:e.button, held:false}; for(const o of fingers.values()){ clearTimeout(o.timer); o.held = f.held = true; }
   if(e.pointerType==='touch' && !f.held) f.timer = setTimeout(() => { if(f.moved<12 && ar.laid){ f.held = true; arAct(f.x,f.y,true); navigator.vibrate?.(12); } }, 420); fingers.set(e.pointerId, f); two = null; });
 addEventListener('pointermove', e => {
   const f = ar.on && !ar.marking && fingers.get(e.pointerId); if(!f) return; const dx = e.clientX-f.x, dy = e.clientY-f.y; f.x = e.clientX; f.y = e.clientY; f.moved += Math.abs(dx)+Math.abs(dy);
@@ -5808,7 +5818,7 @@ canvas.addEventListener('wheel', e => { if(ar.on){ resizeCanvas(Math.exp(-e.delt
 
 function arPad(dt){                                                    // the controller: triggers build and break, right stick turns and sizes
   const pad = readPad(), was = padOn; padOn = !!pad; if(was!==padOn) arButtons(); if(!pad){ prevButtons = []; return; } const b = pad.buttons, hit = i => b[i] && !prevButtons[i]; if(stance.sign){ prevButtons = b; return; }
-  if(bag.open) bagStep(b, hit, pad.axes, dt);
+  if(bag.open) bagStep(b, hit, pad.axes, dt); else if(ar.eyes && ar.laid && yard.at>=0 && (hit(6) || hit(7))) deskPress(yard.at);
   else if(!ar.laid){ if(hit(0)||hit(6)||hit(7)) layDown(); }
   else if(ar.marking){ if(hit(0)||hit(6)||hit(7)) markHere(); }
   else if(ar.show){ const rx = dead(pad.axes[2]), ry = dead(pad.axes[3]); if(rx) swing(rx*400*dt); if(ry) resizeCanvas(Math.exp(-ry*1.3*dt)); if(hit(9)) pickUp(); }
@@ -5867,6 +5877,29 @@ $('ar').onclick = () => { ar.wish = 0; ar.join = ''; startAR(); };
 $('arMove').onclick = pickUp; $('arLay').onclick = layDown; $('arLamp').onclick = () => setLamp(!ar.lamp);
 document.addEventListener('visibilitychange', () => { if(document.hidden && ar.on && ar.way==='camera') openMenu(); });       // the camera never stays on behind your back
 try{ if(sessionStorage.getItem('cbvr-ar')){ sessionStorage.removeItem('cbvr-ar'); $('arMsg').textContent = 'Allowed. Tap it once more.'; } }catch(e){}
+
+/* ---- AR in Cardboard ---- the phone sits in the viewer and its camera looks out. Both eyes get the camera's picture, and the plate stands in it, each eye from its own side. The game's own
+   tracking says where the phone is, because Chrome's keeps its picture to itself. How long a metre is it cannot know: the height of your eyes over the table counts as half a metre. */
+const EYE_HIGH = .5, roomScale = () => across()/ar.size/EYE_HIGH;
+async function toRoom(){                                                 // into your own room: from the garden, or from the menu
+  if(yard.busy || ar.busy || ar.on || lens.going) return; const from = playing && inGarden(), g = from && net.on && group().length ? net.g : '', asked = askMotion(); yard.busy = ar.busy = true; let shut = false; $('arMsg').textContent = ''; if(vr) tell('Starting the camera\nIf the phone asks, allow it', 15000);
+  try{ if(!shell && !vr){ try{ if(!onWhole()) await document.documentElement.requestFullscreen({navigationUI:'hide'}); }catch(e){} try{ await screen.orientation.lock('landscape'); }catch(e){} } if(asked) await Promise.race([asked, new Promise(r => setTimeout(r,30000))]); await openCamera(true); }catch(e){ stopCamera(); shut = true; }
+  yard.busy = ar.busy = false; flashUntil = 0; if(shut || from!==(playing && inGarden())){ if(!shut) return stopCamera(); $('arMsg').textContent = 'No camera to look through. Allow it for this page, and choose a viewer that leaves the camera free.'; return vr ? tell('No camera to look through\nAllow it for this page', 6000) : 0; }
+  if(from) leaveGarden(); ar.wish = 0; ar.join = g; beginAR('camera', true); tell(from || menu.vr ? 'Look at your table\nand '+(padOn ? 'press cross' : 'tap') : 'Phone into the viewer.\nLook at your table and '+(padOn ? 'press cross' : 'tap'), 9000);
+}
+$('deskAR').onclick = toRoom;
+function toGarden(small){ const g = net.on && group().length ? net.g : ''; leaveAR(); fogUp(); enterGarden(false, !small); start(true); if(g) joinGroup(g); fogUntilThere(); }
+function eyesTap(){
+  if(bag.open) return bagPress(padOn ? bag.at : bag.point); if(!ar.laid) return layDown(); if(yard.at>=0) return deskPress(yard.at); if(ar.lostAt) return; if(!padOn && new V3(0,0,-1).applyQuaternion(view.q).y>.82) return openBag(); breaking ? destroy() : place();
+}
+function eyesStep(now){                                                  // what arStep() does for one picture, for two
+  const m = scene.per = roomScale(), eye = new V3(view.x,view.y,view.z), dir = new V3(0,0,-1).applyQuaternion(view.q), lost = eye.y>2000; let far = 4*m; yard.at = -1;
+  if(bag.open){ const p = boardLook(new V3(), dir); far = p.dist*m; if(p.code!==bag.point){ bag.point = p.code; if(p.code>=0) bag.at = p.code; } paintBoard(); scene.board = boardAxes(); }
+  else if(ar.laid && !lost){ scene.desk = deskLook(eye, dir); if(yard.at>=0) far = yard.dist; else { target = scene.target = arTarget(dir); if(target) far = target.plant ? target.plant.dist : target.dist; } paintDesk(); }
+  else if(!ar.laid && dir.y<-.1) far = -eye.y/dir.y;
+  // the table is as far away as the middle of the plate, and there both eyes have to meet
+  room.near = EYE*m/Math.max(.2*m, Math.hypot(eye.x-8,eye.y,eye.z-8)*(lost ? 0 : 1)||.6*m); room.marks = true; scene.end.copy(eye).addScaledVector(dir, far); scene.hud = performance.now()<flashUntil || !!ar.hint; if(scene.hud) drawHud(); room.big = false; render(scene, now/1000);
+}
 
 /* ---------- statues: kept on this phone, shown on a shelf, and in life size to walk in ----------
    One canvas is in use at a time and always saves itself. Save puts what stands on it on the shelf; from then on it belongs to that statue.
@@ -6019,23 +6052,23 @@ function aimBig(o, d){                                                   // only
 
 /* Two signs stand left and right of the plate: your nine blocks, and the tools. So nobody needs a controller, and nobody has to look at his feet. They keep their place beside the
    line from you to the plate, wherever you go. yard.at: which field the look rests on, 0 to 8 the blocks, 9 to 17 the tools, -1 none */
-const DESK = [['turnL','Turn','undo'],['turnR','Turn','redo'],['pick','Break','hack'],['less','Smaller','less'],['more','Bigger','more'],['bag','Blocks','grid'],['keep','Save','tick'],['me','Walk in','face'],['menu','Menu','bars']], SIGN = {cell:128, head:50, far:.64, wide:.205, aside:44*RAD, low:-20*RAD};
+const DESK = [['turnL','Turn','undo'],['turnR','Turn','redo'],['pick','Break','hack'],['less','Smaller','less'],['more','Bigger','more'],['bag','Blocks','grid'],['room','My room','eye'],['me','Walk in','face'],['menu','Menu','bars']], SIGN = {cell:128, head:50, far:.64, wide:.205, aside:44*RAD, low:-20*RAD};
 function signsAt(eye){                                                   // both boards: their middle, where right and up are on them, and their size
-  const b = yard.big, {cell,head,far,wide,aside,low} = SIGN, to = Math.atan2(-(8-eye.x),-(8-eye.z)); return [1,-1].map(side => { const q = new Q().setYXZ(low, to+side*aside, 0), n = new V3(0,0,1).applyQuaternion(q); return {n, mid:eye.clone().addScaledVector(n,-far*b), right:new V3(1,0,0).applyQuaternion(q), up:new V3(0,1,0).applyQuaternion(q), wide:wide*b, high:wide*b*(cell*3+head)/(cell*3), u:side<0 ? .5 : 0}; }); }
+  const b = scene.per, {cell,head,far,wide,aside,low} = SIGN, to = Math.atan2(-(8-eye.x),-(8-eye.z)); return [1,-1].map(side => { const q = new Q().setYXZ(low, to+side*aside, 0), n = new V3(0,0,1).applyQuaternion(q); return {n, mid:eye.clone().addScaledVector(n,-far*b), right:new V3(1,0,0).applyQuaternion(q), up:new V3(0,1,0).applyQuaternion(q), wide:wide*b, high:wide*b*(cell*3+head)/(cell*3), u:side<0 ? .5 : 0}; }); }
 function deskLook(eye, dir){
   const both = signsAt(eye); yard.at = -1; both.forEach((q,k) => { const along = dir.dot(q.n); if(along>-.05) return; const t = q.mid.clone().sub(eye).dot(q.n)/along, p = eye.clone().addScaledVector(dir,t).sub(q.mid), high = SIGN.cell*3+SIGN.head, x = (p.dot(q.right)/q.wide+.5)*3, y = ((.5-p.dot(q.up)/q.high)*high-SIGN.head)/SIGN.cell; if(t>0 && x>=0 && x<3 && y>=0 && y<3){ yard.at = k*9+Math.floor(y)*3+Math.floor(x); yard.dist = t; } }); return both;
 }
 function paintDesk(){
-  const key = [yard.at,breaking,isKept(),slot,away,bar,padOn,art.blocks.size,menu.fresh].join(); if(G.desk && key===yard.paint) return; yard.paint = key; const {cell:C,head} = SIGN, W = C*3, c = yard.pic || (yard.pic = document.createElement('canvas')); if(c.width!==W*2){ c.width = W*2; c.height = C*3+head; } const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const key = [yard.at,breaking,ar.eyes,slot,away,bar,padOn,art.blocks.size,menu.fresh].join(); if(G.desk && key===yard.paint) return; yard.paint = key; const {cell:C,head} = SIGN, W = C*3, c = yard.pic || (yard.pic = document.createElement('canvas')); if(c.width!==W*2){ c.width = W*2; c.height = C*3+head; } const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); g.textAlign = 'center'; g.textBaseline = 'middle';
   for(const k of [0,1]){ const X = k*W, at = yard.at>=k*9 && yard.at<k*9+9 ? yard.at-k*9 : -1, id = k ? 0 : at>=0 ? bar[at] : held(); g.fillStyle = 'rgba(9,24,38,.9)'; g.fillRect(X+4,0,W-8,c.height); g.fillStyle = '#ffd35c'; g.font = '30px Stepcut, sans-serif'; g.fillText(k ? at>=0 ? deskName(at) : 'Tools' : at<0 && breaking ? 'Break' : NAMES[id], X+W/2, head/2+3, W-28);
     for(let i=0;i<9;i++){ const x = X+(i%3)*C, y = head+(i/3|0)*C, on = i===at, own = k ? DESK[i][0]==='pick' && breaking : i===slot && !away && !breaking; g.fillStyle = own ? k ? '#cf4526' : '#2b6790' : on ? '#2b6790' : 'rgba(43,103,144,.38)'; g.fillRect(x+7,y+5,C-14,C-12); g.fillStyle = on || own ? '#79bfe6' : 'rgba(185,228,251,.18)'; g.fillRect(x+7,y+5,C-14,4); if(on || own){ g.strokeStyle = on ? '#fff3c4' : '#ffd05f'; g.lineWidth = 6; g.strokeRect(x+7,y+5,C-14,C-12); }
       if(k){ const pic = document.createElement('canvas'); drawPic(pic, DESK[i][2]); g.imageSmoothingEnabled = DESK[i][2]==='face'; g.drawImage(pic,x+C/2-26,y+16,52,52); g.imageSmoothingEnabled = true; g.fillStyle = '#f1faff'; g.font = '23px Stepcut, sans-serif'; g.fillText(deskName(i), x+C/2, y+94, C-22); } else if(bar[i]) g.drawImage(iconOf(bar[i]), x+C/2-44, y+C/2-46, 88, 88); } }
   if(!G.desk) G.desk = gl.createTexture(); picture(G.desk, c);
 }
-const deskName = i => DESK[i][0]==='keep' && isKept() && work.d ? 'Saved' : DESK[i][0]==='pick' && breaking ? 'Build' : DESK[i][1];
+const deskName = i => DESK[i][0]==='pick' && breaking ? 'Build' : ar.eyes && DESK[i][0]==='room' ? 'Garden' : ar.eyes && DESK[i][0]==='me' ? 'Move' : DESK[i][1];
 function deskPress(i){
-  if(i<9){ slot = i; away = breaking = false; changed(); return buzz(); } const id = DESK[i-9][0]; if(id==='turnL') aroundTable(-30*RAD); else if(id==='turnR') aroundTable(30*RAD); else if(id==='less' || id==='more'){ sizeTable(id==='less' ? 1/1.25 : 1.25); buzz(); } else if(id==='pick'){ breaking = !breaking; tell(breaking ? 'Look at a block and tap: it breaks' : 'Build', 1800); buzz(); }
-  else if(id==='bag') openBag(); else if(id==='keep') keepStatue(); else if(id==='me') changeStature(); else openMenu();
+  if(i<9){ slot = i; away = breaking = false; changed(); return buzz(); } const id = DESK[i-9][0]; if(id==='turnL' || id==='turnR'){ const a = (id==='turnL' ? -30 : 30)*RAD; if(ar.eyes){ ar.turn -= a; buzz(); } else aroundTable(a); } else if(id==='less' || id==='more'){ const k = id==='less' ? 1/1.25 : 1.25; ar.eyes ? resizeCanvas(k) : sizeTable(k); buzz(); } else if(id==='pick'){ breaking = !breaking; tell(breaking ? 'Look at a block and tap: it breaks' : 'Build', 1800); buzz(); }
+  else if(id==='bag') openBag(); else if(id==='room') ar.eyes ? toGarden() : toRoom(); else if(id==='me') ar.eyes ? pickUp() : changeStature(); else openMenu();
 }
 
 
@@ -7319,7 +7352,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227151617", "name": "Your own plate in Cardboard", "how": ["Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody", "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in", "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big", "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"]}, {"v": "261227145315", "name": "The whole menu in Cardboard", "how": ["Main menu: Cardboard mode. From there on the phone can stay in the viewer", "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page", "Look at a button and tap. With a controller: arrows and cross, or look and press R2", "Typing works too, on keys that hang there. Only files and the camera need the flat screen"]}, {"v": "261227143518", "name": "Statues keep the new blocks", "how": ["A mistake turned the new blocks on a canvas into other ones after saving. That is mended", "Statues you built today with new blocks may show wrong ones: put those blocks in once more"]}, {"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}, {"v": "261227125738", "name": "Life in the water", "how": ["Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.", "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.", "All of them are in the inventory, under Animals."]}, {"v": "261227122400", "name": "Wolves, foxes, cats and ocelots", "how": ["Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.", "Tap your pet with empty hands and it sits, tap again and it gets up.", "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.", "The food is under Tools. Your texture pack dresses them, as far as it has them."]}, {"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227153141", "name": "AR in Cardboard", "how": ["Statues, AR in Cardboard: both eyes see your own room through the camera, and your plate stands on your real table", "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools", "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back", "Your viewer has to leave the phone's camera free"]}, {"v": "261227151617", "name": "Your own plate in Cardboard", "how": ["Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody", "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in", "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big", "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"]}, {"v": "261227145315", "name": "The whole menu in Cardboard", "how": ["Main menu: Cardboard mode. From there on the phone can stay in the viewer", "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page", "Look at a button and tap. With a controller: arrows and cross, or look and press R2", "Typing works too, on keys that hang there. Only files and the camera need the flat screen"]}, {"v": "261227143518", "name": "Statues keep the new blocks", "how": ["A mistake turned the new blocks on a canvas into other ones after saving. That is mended", "Statues you built today with new blocks may show wrong ones: put those blocks in once more"]}, {"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}, {"v": "261227125738", "name": "Life in the water", "how": ["Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.", "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.", "All of them are in the inventory, under Animals."]}, {"v": "261227122400", "name": "Wolves, foxes, cats and ocelots", "how": ["Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.", "Tap your pet with empty hands and it sits, tap again and it gets up.", "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.", "The food is under Tools. Your texture pack dresses them, as far as it has them."]}, {"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -8148,6 +8181,7 @@ const PICS = {
   gear:['....www....','.ww.www.ww.','.wwwwwwwww.','..www.www..','wwww...wwww','www.....www','wwww...wwww','..www.www..','.wwwwwwwww.','.ww.www.ww.','....www....'], ask:['...wwwww...','..www.www..','..ww...ww..','.......ww..','......www..','.....www...','....www....','....ww.....','...........','....ww.....','....ww.....'],
   less:['...........','...........','...........','...........','.wwwwwwwww.','.wwwwwwwww.','.wwwwwwwww.','...........','...........','...........','...........'], more:['...........','....www....','....www....','....www....','.wwwwwwwww.','.wwwwwwwww.','.wwwwwwwww.','....www....','....www....','....www....','...........'],
   hack:['...wwwww...','..wwwwwww..','.www...www.','.ww..w..ww.','.w..www..w.','...www.....','..www......','.www.......','www........','ww.........','...........'], grid:['www.www.www','www.www.www','www.www.www','...........','www.www.www','www.www.www','www.www.www','...........','www.www.www','www.www.www','www.www.www'],
+  eye:['...........','...........','....www....','..wwwwwww..','.www...www.','www.www.www','.www...www.','..wwwwwww..','....www....','...........','...........'],
   tick:['...........','.........ww','........www','.......www.','......www..','ww...www...','www.www....','.wwwww.....','..www......','...w.......','...........'], bars:['...........','.wwwwwwwww.','.wwwwwwwww.','...........','.wwwwwwwww.','.wwwwwwwww.','...........','.wwwwwwwww.','.wwwwwwwww.','...........','...........'],
   card:['...........','...........','wwwwwwwwwww','w.........w','w.www.www.w','w.www.www.w','w.www.www.w','w.........w','w...www...w','wwww...wwww','...........'], flat:['...........','...........','wwwwwwwwwww','w.........w','w.........w','w.........w','w.........w','w.........w','w.........w','wwwwwwwwwww','...........'],
   pad:['...........','..ww...ww..','.wwwwwwwww.','ww.wwwww.ww','w...www.w.w','ww.wwwww.ww','wwwwwwwwwww','www.www.www','ww.......ww','w.........w','...........'], pen:['........ww.','.......wwww','......wwwww','.....wwwww.','....wwwww..','...wwwww...','..wwwww....','.w.www.....','.w..w......','www........','...........'],
