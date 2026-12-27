@@ -127,7 +127,9 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #bar canvas{width:calc(var(--w) - 2px);height:calc(var(--w) - 2px);margin:0 auto;pointer-events:none}
 #bar #more{--dot:linear-gradient(#f1faff,#f1faff);background:var(--dot) calc(50% - 8px) 50%/4px 4px no-repeat,var(--dot) 50% 50%/4px 4px no-repeat,var(--dot) calc(50% + 8px) 50%/4px 4px no-repeat,#2b6790;box-shadow:inset 0 2px #79bfe6,0 -2px var(--ink),0 2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
 #tip{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:max-content;max-width:92vw;box-sizing:border-box;padding:5px 12px 6px;font:400 18px/1.2 "Stepcut",system-ui,sans-serif;color:#fff;background:rgba(7,19,31,.6);opacity:0;transition:opacity .25s;text-align:center}
-#tip.on{opacity:1;transition:none}#tip:empty{display:none}
+#tip.on{opacity:1;transition:none}#tip{white-space:pre-line}#news{display:flex;flex-direction:column;gap:14px}#news h3{margin:0 0 3px;font:400 20px/1.1 "Stepcut",system-ui,sans-serif;color:#fff}#news p{margin:0 0 3px;color:#cfe3f2;font-size:14px;line-height:1.38}
+#menu #pNew{margin:0 3px 13px;font-size:19px;line-height:1.05}#menu #pNew[hidden]{display:none}
+#fault{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,88vw);box-sizing:border-box;padding:14px 16px 18px;background:rgba(9,24,40,.96);color:#cfe3f2;font:400 14px/1.4 system-ui,sans-serif}#fault[hidden]{display:none}#fault b{font:400 24px/1.1 "Stepcut",system-ui,sans-serif;color:#ffd35c}#fault p{margin:8px 0}#fault code{display:block;margin:0 0 14px;color:#fff;font-size:13px;word-break:break-word}#fault div{display:flex;gap:12px;flex-wrap:wrap}#tip:empty{display:none}
 #rate{position:absolute;left:12px;top:10px;font:400 18px/1 "Stepcut",system-ui,sans-serif;color:#fff;text-shadow:0 2px #07131f}
 #bag{display:none;position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:max(11px,var(--cutT));bottom:62px;width:min(860px,calc(100vw - 24px));box-sizing:border-box;padding:4px 8px 8px 12px;flex-direction:column;--c:rgba(12,24,40,.93);background:var(--c);box-shadow:0 -3px var(--c),0 3px var(--c),3px 0 var(--c),-3px 0 var(--c)}
 .bagging #bag{display:flex}.bagging #touch,.bagging #open{display:none!important}
@@ -191,6 +193,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-pause">
     <h1>Cardboard Blocks VR</h1>
     <p class="note" id="sHere"></p>
+    <button id="pNew" class="main" hidden></button>
     <nav>
       <button id="resume" class="main">Resume</button>
       <button data-go="slots" class="alt"><canvas data-pic="8"></canvas><span>Save</span></button>
@@ -319,7 +322,8 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div id="packMsg" role="status"></div>
   </section>
 
-  <section class="page" id="p-help" data-title="Help"><nav id="topics"></nav></section>
+  <section class="page" id="p-help" data-title="Help"><button data-go="news" class="alt">What’s new</button><nav id="topics"></nav></section>
+  <section class="page" id="p-news" data-title="What’s new"><div id="news"></div><button data-go="play" id="newsPlay" class="main">Play</button><button id="goBefore" class="alt" hidden>Play the version before</button></section>
   <section class="page" id="p-topic" data-title="Help"><div id="topic"></div></section>
   <div id="texts" hidden>
     <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink slowly: hold Jump to come up, and swim against the edge to climb out. To dive, look down and swim. Or use the Place, Break and Jump buttons on the aimed block.</div>
@@ -383,10 +387,11 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <div id="goods"></div>
 </div>
 <button id="open" class="alt">Menu</button>
+<div id="fault" role="alertdialog" hidden><b>The picture stopped</b><p>That is a mistake in this version of the game. Your world is safe. Send Claude a picture of this:</p><code id="faultText"></code><div><button id="faultAgain">Try again</button><button id="faultBefore" class="alt">Play the version before</button></div></div>
 <div id="sign" role="alertdialog" aria-labelledby="signHead" aria-describedby="signText"><div id="signCard"><canvas id="signPic"></canvas><b id="signHead"></b><p id="signText"></p><button id="signNo" class="alt"></button></div></div>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227103814;
+const $ = id => document.getElementById(id), BUILD = 261227104815;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -2877,7 +2882,7 @@ function drawMarkers(scene){
     for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]) corner(m.x+r.x*a*i, m.y+b*j, m.z+r.z*a*i, i*.5+.5, j*.5+.5, W);
   }
   start(1); const size = Math.max(.3, end.length()*.6)*.026; if(!scene.bare) card(end, size*1.5, size*1.5, [0,.05,.1,.35]); if(!scene.bare) card(end, size, size, W);
-  if(scene.hud){ start(2); card(new V3(0,-.56,-1.4).applyQuaternion(view.q), 1, .225, W); }
+  if(scene.hud){ const big = hudText.includes('\n') ? 1.5 : 1; start(2); card(new V3(0,big>1 ? -.47 : -.56,-1.4).applyQuaternion(view.q), big, .225*big, W); }        // news is written larger
   runs.push([0, shapeCount/4]);
 
   const u = G.shape; gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.hud);
@@ -3926,8 +3931,15 @@ function applyQuality(){
   if(plantReach!==s[3]){ plantReach = s[3]; plantsDirty = true; }
 }
 let lastRaf = 0, refresh = 16.7, haze = 60;
-function frame(now){
-  requestAnimationFrame(frame);
+/* If drawing goes wrong, the game says so instead of staying black. A texture pack that does not work is put aside first */
+const faults = {n:0, at:0, bare:false};
+function trouble(e){
+  console.error(e); const now = performance.now(); if(now-faults.at>3000) faults.n = 0; faults.at = now; faults.n++; if(lost) return;
+  if(art!==OWN && !faults.bare){ faults.bare = true; try{ showArt(OWN); drawIcons(); markBar(); $('packMsg').textContent = 'This pack does not work with this version ('+String(e?.message||e).slice(0,90)+'). The game shows its own look for now.'; tell('Your texture pack does not work with this version yet', 9000); return; }catch(x){ e = x; } }
+  if(faults.n>=12 && $('fault').hidden){ $('faultText').textContent = 'Version '+BUILD+': '+String(e?.message||e).slice(0,200)+' '+(String(e?.stack||'').match(/at [^\n]{1,60}/g)||[]).slice(0,3).join(' ').replace(/https?:\S*?(\d+:\d+)/g,'$1'); $('fault').hidden = false; }
+}
+function frame(now){ requestAnimationFrame(frame); try{ oneFrame(now); }catch(e){ trouble(e); } }
+function oneFrame(now){
   if(document.hidden || lost || opening) return;
   refresh += (Math.min(50, now-lastRaf)-refresh)*.05; lastRaf = now;
   if(ar.on){ moveMates(Math.min(.1,(now-last)/1000)); if(net.mates.size && now-ar.drawn>30) ar.fresh = true; last = now; return arFrame(now); }
@@ -4198,10 +4210,10 @@ document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).cat
 function drawHud(){
   const text = performance.now()<flashUntil ? flashText : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar].join();
   if(key===hudText) return; hudText = key;
-  const g = hudCanvas.getContext('2d'); g.clearRect(0,0,640,144);
+  const g = hudCanvas.getContext('2d'), news = text.split('\n'); g.clearRect(0,0,640,144);
   g.fillStyle = 'rgba(8,22,34,.62)'; g.beginPath(); g.roundRect ? g.roundRect(0,0,640,144,20) : g.rect(0,0,640,144); g.fill();
-  g.fillStyle = '#fff'; g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(text,320,32,600);
-  if(!lookOnly()) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(icons.get(id),x+7,73,52,52); });
+  g.fillStyle = '#fff'; g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; if(news[1]){ g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; g.font = '46px Stepcut, sans-serif'; g.fillText(news[0],320,46,604); } else g.fillText(text,320,32,600);
+  if(!lookOnly() && !news[1]) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(icons.get(id),x+7,73,52,52); });
   picture(G.hud, hudCanvas);
 }
 markBar();
@@ -5564,8 +5576,8 @@ function packStore(mode, act){
 let opening = false;
 const packSay = t => $('packMsg').textContent = t;
 async function usePack(pack){
-  const a = await buildPack(pack.files);
-  showArt(a); drawIcons(); markBar(); dressMenu(); title.packed = title.t;
+  const a = await buildPack(pack.files); try{ showArt(a); }catch(e){ showArt(OWN); throw e; }
+  drawIcons(); markBar(); dressMenu(); title.packed = title.t;
   packHint = ''; $('sPack').textContent = pack.name; $('packOff').hidden = false;
   return a;
 }
@@ -5798,17 +5810,24 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9;
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227104815", "name": "The game tells you when something is new", "how": ["While you play, a line says what is new, also in both eyes in Cardboard.", "Open the menu and press Update to get it. The game never restarts by itself while you play.", "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
-  if(!line.on || performance.now()-newAsked<45000) return; newAsked = performance.now();
+  if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
   try{
-    const r = await fetch('version.txt?'+Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if(!/^\d{12}$/.test(v) || Number(v)<=BUILD || sessionStorage.getItem('cbvr-went')===v) return;
-    if(playing || net.on || ar.on || paint.on){ newAsked = -1e9; return; }
-    saveNow(); sessionStorage.setItem('cbvr-went', v); location.replace(location.pathname+'?v='+v+location.hash);
+    const r = await fetch('version.txt?'+Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if(!/^\d{12}$/.test(v) || Number(v)<=BUILD || BEFORE && v===kept('cbvr-left')) return;
+    if(coming.v!==v){ coming.v = v; coming.said = 0; coming.news = []; try{ const n = await fetch('news.json?'+Date.now(), {cache:'no-store'}); if(n.ok) coming.news = newsOf(await n.json(), BUILD, Number(v)); }catch(e){} }
+    if(playing || net.on || ar.on || paint.on || !title.on || menu.page!=='home' && menu.page!=='tap'){ if(playing && coming.said<2){ coming.said++; newAsked += coming.said>1 ? 0 : 240000; tell('New: '+freshName()+'\nOpen the menu to get it', 11000); buzz(); } showFresh(); return; }
+    if(sessionStorage.getItem('cbvr-went')!==v) renew();
   }catch(e){}
 }
+const freshName = () => (coming.news.length ? coming.news.map(n => n.name).slice(0,2).join(', ')+(coming.news.length>2 ? ' and more' : '') : 'an update').slice(0,60);
+function showFresh(){ const b = $('pNew'); b.hidden = !coming.v; b.textContent = 'Update: '+freshName(); }
+function renew(){ saveNow(); try{ sessionStorage.setItem('cbvr-went', coming.v); }catch(e){} location.replace(location.pathname.replace(/before\.html$/,'')+'?v='+coming.v+location.hash); }
+function goBefore(){ saveNow(); kept('cbvr-left', String(BUILD)); location.replace(location.pathname.replace(/[^/]*$/,'')+'before.html?v='+BUILD+location.hash); }
+$('pNew').onclick = () => { if(net.on) leaveGroup(true); renew(); }; $('goBefore').onclick = $('faultBefore').onclick = goBefore; $('faultAgain').onclick = () => location.reload();
 function openDirect(){
-  line.on = true; wire.asked = true; document.body.classList.add('own'); newerPage(); openRoom(lineRoom); setInterval(lineTick, 1000); const q = cleanCode(location.hash.slice(1)); if(goodCode(q)){ line.auto = true; meet(q); openTeam(); }
+  line.on = true; wire.asked = true; document.body.classList.add('own'); newerPage(); setInterval(newerPage, 60000); openRoom(lineRoom); setInterval(lineTick, 1000); const q = cleanCode(location.hash.slice(1)); if(goodCode(q)){ line.auto = true; meet(q); openTeam(); }
   addEventListener('pagehide', () => { for(const p of line.peers.values()) if(p.open) try{ p.ch.send('{"k":"bye"}'); }catch(e){} });
   addEventListener('hashchange', () => { const c = cleanCode(location.hash.slice(1)); if(goodCode(c) && c!==line.code){ if(net.on) leaveGroup(true); line.auto = true; meet(c); openTeam(); } });
 }
@@ -6608,7 +6627,7 @@ function looseThings(){
 /* ---------- the menu ----------
    A handful of small pages, one at a time. Each belongs to a place on the islands (title.js), where the camera flies when it opens. While you play, the menu lies over
    your own world instead. Fingers, mouse, keys and the controller all move through it. */
-const SIGHTS = {tap:'home', home:'home', play:'gate', worlds:'map', make:'map', slots:'map', backup:'map', statues:'work', team:'fire', skin:'skin', paint:'skin', settings:'gear', picture:'all', controls:'pad', buttons:'pad', pack:'pack', help:'ask', topic:'ask', pause:'home'};
+const SIGHTS = {tap:'home', home:'home', play:'gate', worlds:'map', make:'map', slots:'map', backup:'map', statues:'work', team:'fire', skin:'skin', paint:'skin', settings:'gear', picture:'all', controls:'pad', buttons:'pad', pack:'pack', help:'ask', topic:'ask', news:'ask', pause:'home'};
 const menu = {page:'', trail:[], began:false, vr:false, lit:null, byPad:false, hold:0, held:'', room:[0,0,0,0], drag:null, kind:'isles', seed:0, topic:''}, basePage = () => title.on ? 'home' : 'pause', pageOf = n => $('p-'+n);
 for(const p of document.querySelectorAll('.page[data-title]')){
   const box = document.createElement('div'), head = document.createElement('header'), back = document.createElement('button'), h = document.createElement('h2'), body = document.createElement('div'); box.className = 'box'; body.className = 'body'; back.className = 'back alt'; back.textContent = 'Back'; h.textContent = p.dataset.title;
@@ -6645,11 +6664,17 @@ addEventListener('resize', () => { setTimeout(measure,30); setTimeout(measure,35
 // a phone on its side has little room beside its keyboard: what you type in stays in view
 const showField = () => { const a = document.activeElement; if(a?.classList?.contains('field')) a.scrollIntoView({block:'center'}); }; addEventListener('resize', () => setTimeout(showField,90)); document.addEventListener('focusin', () => setTimeout(showField,380));
 const ENTER = {
-  home(){ $('status').textContent = [padOn && 'Controller connected', gyroSeen && 'its motion works'].filter(Boolean).join(', '); }, pause(){ $('sHere').textContent = placeName(); $('resume').textContent = menu.began ? 'Resume' : 'Play'; }, play(){ describe(); },
+  news(){ drawNews(); kept('cbvr-news', String(BUILD)); menu.told = true; },
+  home(){ if(!menu.told && title.on){ menu.told = true; if(newsOf(NEWS, menu.knew, BUILD).length) setTimeout(() => { if(menu.page==='home') go('news'); }, 1100); } $('status').textContent = [padOn && 'Controller connected', gyroSeen && 'its motion works'].filter(Boolean).join(', '); }, pause(){ showFresh(); $('sHere').textContent = placeName(); $('resume').textContent = menu.began ? 'Resume' : 'Play'; }, play(){ describe(); },
   worlds(){ describe(); $('resetMsg').textContent = ''; if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); }, slots(){ drawSlots(); say(''); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); }, backup(){ say(''); }, make(){ rollWorld(true); }, statues(){ $('arMsg').textContent = ''; },
   team(){ pageOf('team').querySelector('.body').append($('mates')); if(!team.open) openTeam(); }, skin(){ drawWardrobe(); $('skinMsg').textContent = ''; }, paint(){ startPaint(); }, help(){ if(!$('topics').firstChild) for(const d of document.querySelectorAll('[data-topic]')){ const b = document.createElement('button'); b.className = 'alt'; b.textContent = d.dataset.topic; b.onclick = () => { menu.topic = d.dataset.topic; go('topic'); }; $('topics').append(b); } },
   topic(){ const d = [...document.querySelectorAll('[data-topic]')].find(d => d.dataset.topic===menu.topic); if(!d) return; $('topic').textContent = d.textContent; pageOf('topic').querySelector('h2').textContent = menu.topic; }
 };
+menu.knew = Number(kept('cbvr-news')) || (kept('cbvr2') ? BUILD-1 : BUILD);                // somebody new has no need of a list of changes
+function drawNews(){
+  const box = $('news'); box.textContent = ''; for(const n of newsOf(NEWS, 0, BUILD).slice(0,6)){ const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = n.name; d.append(h); for(const l of Array.isArray(n.how) ? n.how.slice(0,8) : []) d.append(Object.assign(document.createElement('p'),{textContent:l})); box.append(d); }
+  if(!box.firstChild) box.append(Object.assign(document.createElement('p'),{textContent:'Nothing yet.'})); $('goBefore').hidden = !line.on || BEFORE;
+}
 const placeName = () => net.on && world.shared ? 'You are in '+(net.lead ? TEAM[net.lead.s.c].name+'’s' : 'a friend’s')+' world' : 'Your world: '+worldName(ownWorld());
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-go]'); if(b) return go(b.dataset.go); if(e.target.closest?.('.back')) goBack(); });
 addEventListener('keydown', e => { if(e.key==='Escape' && !playing && !shelf.open) goBack(); });
@@ -6825,7 +6850,7 @@ function drawSign(S, t, dt){
   try{ ok = initGL(); }catch(e){ console.error(e); }
   if(!ok){ document.body.classList.add('noGL'); showPage('home'); $('status').textContent = 'This browser cannot draw the game. It needs WebGL 2: update the browser, or try Chrome or Safari.'; $('vr').disabled = $('flat').disabled = true; fogDown(); return; }
   resize(); requestAnimationFrame(frame);
-  recallPack().catch(()=>{});
+  recallPack().catch(e => { console.error(e); packSay('This pack does not work with this version ('+String(e?.message||e).slice(0,90)+').'); });
   try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
   let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('gfx'); showSlider('sky');
   const mine = () => { try{ const d = JSON.parse(localStorage.getItem('cbvr2')); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };

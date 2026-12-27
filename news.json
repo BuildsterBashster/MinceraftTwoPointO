@@ -1,0 +1,11 @@
+[
+ {
+  "v": "261227104815",
+  "name": "The game tells you when something is new",
+  "how": [
+   "While you play, a line says what is new, also in both eyes in Cardboard.",
+   "Open the menu and press Update to get it. The game never restarts by itself while you play.",
+   "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."
+  ]
+ }
+]
