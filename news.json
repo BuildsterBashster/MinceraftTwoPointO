@@ -1,5 +1,14 @@
 [
  {
+  "v": "261227214826",
+  "name": "Banners and heads",
+  "how": [
+   "Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.",
+   "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.",
+   "With a texture pack they look like in the pack."
+  ]
+ },
+ {
   "v": "261227213936",
   "name": "Animals cost a third less",
   "how": [
@@ -99,17 +108,6 @@
    "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer",
    "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it",
    "Repeaters and dust in a ring make lamps blink"
-  ]
- },
- {
-  "v": "261227193544",
-  "name": "Signs you can write on",
-  "how": [
-   "Open all blocks, then Useful: a Sign and a Hanging Sign of every wood",
-   "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done",
-   "Tap a sign to change it. Go round it to write on its back",
-   "Hanging Signs go under a block, beside a block, or under each other",
-   "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"
   ]
  }
 ]
