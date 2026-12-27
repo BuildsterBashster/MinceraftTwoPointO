@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227200558",
+  "name": "Pistons and observers",
+  "how": [
+   "Open all blocks, then Redstone: Piston, Sticky Piston and Observer",
+   "Put a Piston down: it points at you, or up and down when you look steeply. Give it power with a lever beside it, or with dust that runs into it",
+   "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors",
+   "Stand on a Piston that points up, and it lifts you",
+   "An Observer gives a short push out of its back whenever something changes in front of its face"
+  ]
+ },
+ {
   "v": "261227195613",
   "name": "Redstone: dust, repeaters and comparators",
   "how": [
@@ -112,17 +123,6 @@
    "Armadillos in the red and sandy lands curl up when you rush at them, peep out and open again",
    "New in Tools: Bamboo and Spider Eye",
    "All of them wear your texture pack, cubs too"
-  ]
- },
- {
-  "v": "261227164222",
-  "name": "Bees, parrots and bats",
-  "how": [
-   "Bees fly from flower to flower, fill up with pollen and bring it to a Bee Nest or Beehive",
-   "Hold any flower and they come to you; two fed bees have a little one",
-   "Parrots live in the jungle trees: wheat seeds make one yours, then it sits on your shoulder",
-   "Bats hang upside down in caves and flutter off when you come close",
-   "All of them wear your texture pack"
   ]
  }
 ]
