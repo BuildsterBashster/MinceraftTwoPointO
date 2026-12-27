@@ -138,7 +138,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #tip.on{opacity:1;transition:none}#tip{white-space:pre-line}#news{display:flex;flex-direction:column;gap:14px}#news h3{margin:0 0 3px;font:400 20px/1.1 "Stepcut",system-ui,sans-serif;color:#fff}#news p{margin:0 0 3px;color:#cfe3f2;font-size:14px;line-height:1.38}
 #menu #pNew{margin:0 3px 13px;font-size:19px;line-height:1.05}#menu #pNew[hidden]{display:none}
 #fault{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,88vw);box-sizing:border-box;padding:14px 16px 18px;background:rgba(9,24,40,.96);color:#cfe3f2;font:400 14px/1.4 system-ui,sans-serif}#fault[hidden]{display:none}#fault b{font:400 24px/1.1 "Stepcut",system-ui,sans-serif;color:#ffd35c}#fault p{margin:8px 0}#fault code{display:block;margin:0 0 14px;color:#fff;font-size:13px;word-break:break-word}#fault div{display:flex;gap:12px;flex-wrap:wrap}#tip:empty{display:none}
-#rate{position:absolute;left:12px;top:10px;font:400 18px/1 "Stepcut",system-ui,sans-serif;color:#fff;text-shadow:0 2px #07131f}
+#rate{position:absolute;left:12px;top:10px;white-space:pre;font:400 16px/1.25 "Stepcut",system-ui,sans-serif;color:#fff;text-shadow:0 2px #07131f}
 #bag{display:none;position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:max(11px,var(--cutT));bottom:62px;width:min(860px,calc(100vw - 24px));box-sizing:border-box;padding:4px 8px 8px 12px;flex-direction:column;--c:rgba(12,24,40,.93);background:var(--c);box-shadow:0 -3px var(--c),0 3px var(--c),3px 0 var(--c),-3px 0 var(--c)}
 .bagging #bag{display:flex}.bagging #touch,.bagging #open{display:none!important}
 #bagTop{display:flex;align-items:center;gap:10px}#bagName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tabs{display:flex;gap:7px;margin:3px 0 9px 3px}#bagTop #tabs button{--face:rgba(43,103,144,.42);--rim:rgba(121,191,230,.5);--low:rgba(31,82,117,.6);--deep:3px;width:42px;height:39px;margin:0;padding:0}#bagTop #tabs button.on{--face:#2b6790;--rim:#79bfe6;outline-color:#ffd05f}#tabs canvas{width:32px;height:32px;margin:0 auto;pointer-events:none}#find{width:min(150px,26vw);margin:0 0 6px;padding:8px 10px}#find[hidden]{display:none}
@@ -441,13 +441,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227210132){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227210132+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227210132) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227211721){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227211721+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227211721) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227210132;
+const $ = id => document.getElementById(id), BUILD = 261227211721;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -3329,9 +3329,17 @@ vec4 pick(highp vec2 at, highp float layer){
 const REEL = `
 uniform highp vec4 uReel[12]; uniform highp vec2 uFilm;
 float moment(float l){ float m = l==59. ? uFilm.y - 1. : l - 69.; if(m < -.5 || l > 68.5 && m > uFilm.x - .5) return l; int i = int(m + .5); return uReel[i>>2][i&3]; }`;
-const BLOCK_VS = SHARED + REEL + `
+/* Where a piece of land lies: x and z measured from the eyes, and two more numbers. Many pieces are drawn with one order, and gl_DrawID says which of them it is */
+const PIECES = 96, WHERE = `
+uniform highp vec4 uAt[${PIECES}]; uniform highp float uDown;
+#ifdef MANY
+#define PIECE uAt[gl_DrawID]
+#else
+#define PIECE uAt[0]
+#endif`;
+const BLOCK_VS = SHARED + REEL + WHERE + `
 layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit; layout(location=4) in uvec4 aUv;      // aBit, aUv: only what is no full block has them, for the rest they are 0
-uniform vec3 uOff, uCam; uniform mat4 uShade; uniform vec2 uFine;      // uFine: half a pixel, shadow offset
+uniform vec3 uCam; uniform mat4 uShade; uniform vec2 uFine;      // uFine: half a pixel, shadow offset
 uniform highp vec2 uGrid, uGrid2;                                      // pictures per block, pixels per picture; and the same for the second set (PICK)
 uniform vec3 uTones[8]; uniform vec2 uDrift; uniform float uFall;                          // the green of each kind of island; how far lava has crept
 out highp vec4 vTex, vShade, vEdge; out mediump vec4 vLine; out mediump vec3 vRel, vTint, vSky, vTone;
@@ -3343,7 +3351,7 @@ const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3
 const int RANK[3] = int[3](1,2,0);
 const vec2 LIGHT[6] = vec2[6](vec2(.86,0),vec2(.92,.74),vec2(.62,0),vec2(1,1),vec2(.80,0),vec2(.94,.62));   // sky, sun
 void main(){
-  int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz) + (aBit.w==3u ? vec3(aBit.xyz)*.0125 - 1. : vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.));
+  vec3 uOff = vec3(PIECE.x, uDown, PIECE.y); int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz) + (aBit.w==3u ? vec3(aBit.xyz)*.0125 - 1. : vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.));
   vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   int a = f>>1, u = (a+1)%3, v = (a+2)%3; uint kind = aEdge.z;
   vec4 k = vec4(kind & 3u, kind>>2 & 3u, kind>>4 & 3u, kind>>6 & 3u), outward = step(abs(k-1.), vec4(.1)), crease = step(1.5, k);   // edges: -u, +u, -v, +v
@@ -3442,9 +3450,9 @@ void main(){
 #endif
 }`;
 /* Distant land: light is already worked out per face, there are no lines and no shadow map to read, so it costs far less per pixel. */
-const FAR_VS = SHARED + `
+const FAR_VS = SHARED + WHERE + `
 layout(location=0) in uvec4 aPos; layout(location=1) in uvec4 aData;
-uniform vec3 uOff, uCam, uTones[8]; uniform mediump vec3 uAmbient, uSunlight; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall, uStep; uniform uint uHide;    // uStep: size of the cubes; uHide: sixteenths covered by full chunks
+uniform vec3 uCam, uTones[8]; uniform mediump vec3 uAmbient, uSunlight; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall;
 out highp vec4 vTex; out mediump vec3 vLight, vRel, vTint, vSky, vTone;
 #ifdef BLOOM
 out mediump vec4 vAir; out mediump float vThin;${BLOOM_VS}${BLOOM_AIR}
@@ -3452,7 +3460,7 @@ out mediump vec4 vAir; out mediump float vThin;${BLOOM_VS}${BLOOM_AIR}
 const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
 const vec2 LIGHT[6] = vec2[6](vec2(.86,0),vec2(.92,.74),vec2(.62,0),vec2(1,1),vec2(.80,0),vec2(.94,.62));
 void main(){
-  if((uHide>>(aData.z & 15u) & 1u) == 1u){ gl_Position = vec4(2,2,2,1); return; }
+  vec4 here = PIECE; if((uint(here.w)>>(aData.z & 15u) & 1u) == 1u){ gl_Position = vec4(2,2,2,1); return; } vec3 uOff = vec3(here.x, uDown, here.y); float uStep = here.z;    // uStep: size of the cubes; here.w: sixteenths covered by full chunks
   int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u); float dist = length(rel), layer = float(aData.x) + 256.*float(aData.z>>5 & 3u); bool glow = aData.z>127u; vec2 grid = layer>68.5 ? uGrid2 : uGrid;
   vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y); switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; }
@@ -3674,7 +3682,7 @@ function startProgram(vs, fs, defs, now){                  // now: say at once w
   const p = gl.createProgram();
   for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
     const s = gl.createShader(type);
-    gl.shaderSource(s, '#version 300 es\n'+defs+src.replaceAll('CELL.',CELL+'.')); gl.compileShader(s); gl.attachShader(p, s);
+    gl.shaderSource(s, '#version 300 es\n'+(type===gl.VERTEX_SHADER && G.multi && src.includes('uAt[') ? '#extension GL_ANGLE_multi_draw : require\n#define MANY\n' : '')+defs+src.replaceAll('CELL.',CELL+'.')); gl.compileShader(s); gl.attachShader(p, s);
     if(now && !gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
   }
   gl.linkProgram(p); return p;
@@ -3709,6 +3717,23 @@ function mesh(data, usage, stride, layout, index=G.quads){
   });
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bindVertexArray(null);
   return m;
+}
+/* ---- one large store for the land ----
+   All chunks lie side by side in one buffer, everything made of boxes in a second, all distant tiles in a third. A piece of it (slot) belongs to one of them: at which quad it begins, how many there is
+   room for, and how many are in it. New land first goes into a buffer of its own and is copied over by the graphics chip, so that nobody waits for anybody */
+function storeOf(bytes, layout, size){ const s = {bytes, layout, size, free:[[0,size]]}; openLand(s); return s; }
+function openLand(s){
+  if(!G.longQuads || G.longest<s.size){ G.longest = s.size; G.longQuads = quadIndex(s.size, Uint32Array); for(const o of [G.land,G.bits,G.tiles]) if(o && o.vao){ gl.bindVertexArray(o.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.longQuads); gl.bindVertexArray(null); } }
+  const m = mesh(null, 0, s.bytes/4, s.layout, G.longQuads); s.vao = m.vao; s.vbo = m.vbo; gl.bindBuffer(gl.ARRAY_BUFFER, s.vbo); gl.bufferData(gl.ARRAY_BUFFER, s.size*s.bytes, gl.STATIC_DRAW);
+}
+function growStore(s, n){
+  const old = s.vbo, was = s.size; gl.deleteVertexArray(s.vao); s.vao = null; s.size = was+Math.max(n,was>>1); openLand(s); gl.bindBuffer(gl.COPY_READ_BUFFER, old); gl.bindBuffer(gl.COPY_WRITE_BUFFER, s.vbo); gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, was*s.bytes); gl.deleteBuffer(old); giveBack(s, {at:was, n:s.size-was});
+}
+function giveBack(s, slot){ const f = s.free; let i = 0; while(i<f.length && f[i][0]<slot.at) i++; f.splice(i,0,[slot.at,slot.n]); if(i+1<f.length && f[i][0]+f[i][1]===f[i+1][0]){ f[i][1] += f[i+1][1]; f.splice(i+1,1); } if(i && f[i-1][0]+f[i-1][1]===f[i][0]){ f[i-1][1] += f[i][1]; f.splice(i,1); } }
+function store(s, slot, data, n){                                          // puts n quads there; back comes where they lie now, or null for none
+  if(slot && (slot.n<n || slot.n>n*2+400)){ giveBack(s,slot); slot = null; } if(!n){ if(slot) giveBack(s,slot); return null; }
+  if(!slot){ const room = n+(n>>4)+4; let k = s.free.findIndex(f => f[1]>=room); if(k<0){ growStore(s,room); k = s.free.findIndex(f => f[1]>=room); } const f = s.free[k]; slot = {at:f[0], n:room, used:0}; f[0] += room; f[1] -= room; if(!f[1]) s.free.splice(k,1); }
+  slot.used = n; if(!G.ferry) G.ferry = gl.createBuffer(); gl.bindBuffer(gl.COPY_READ_BUFFER, G.ferry); gl.bufferData(gl.COPY_READ_BUFFER, data, gl.STREAM_DRAW, 0, n*s.bytes); gl.bindBuffer(gl.COPY_WRITE_BUFFER, s.vbo); gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, slot.at*s.bytes, n*s.bytes); return slot;
 }
 
 const FAR_LAYOUT = () => [[4,gl.UNSIGNED_BYTE,0,'int'],[4,gl.UNSIGNED_BYTE,4,'int']];
@@ -3761,14 +3786,14 @@ function waterMoment(now){
 function initGL(){
   gl = gl || canvas.getContext('webgl2', {alpha:false, antialias:true, stencil:false, powerPreference:'high-performance'});
   if(!gl) return false;
-  G = {};
+  G = {}; G.multi = gl.getExtension('WEBGL_multi_draw');
   const fine = '#define FINE\n';
   G.fine = program(BLOCK_VS, BLOCK_FS, fine); G.plain = program(BLOCK_VS, BLOCK_FS); G.block = G.fine; G.water = program(BLOCK_VS, WATER_FS, '#define WET\n'); G.depth = program(DEPTH_VS, DEPTH_FS); G.cutout = program(CUT_VS, CUT_FS);
   G.far = program(FAR_VS, FAR_FS); G.farWater = program(FAR_VS, WATER_FS, '#define WET\n');
   G.plant = program(PLANT_VS, PLANT_FS); G.cloud = program(CLOUD_VS, CLOUD_FS); G.sky = program(SKY_VS, SKY_FS);
   G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.room = program(ROOM_VS, ROOM_FS); G.room2 = program(ROOM2_VS, ROOM2_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
   for(const [n,d] of [['holes','#define HOLES\n'],['holesFine','#define HOLES\n#define FINE\n'],['glass','#define GLASS\n#define FINE\n']]) G[n] = program(BLOCK_VS, BLOCK_FS, d);
-  G.quads = quadIndex(16384, Uint16Array); gl.vertexAttribI4ui(3,0,0,0,0); gl.vertexAttribI4ui(4,0,0,0,0);
+  G.quads = quadIndex(16384, Uint16Array); G.land = storeOf(48, BLOCK_LAYOUT(), 60000); G.bits = storeOf(80, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int'],[4,gl.UNSIGNED_BYTE,16,'int']], 24000); G.tiles = storeOf(32, FAR_LAYOUT(), 200000); gl.vertexAttribI4ui(3,0,0,0,0); gl.vertexAttribI4ui(4,0,0,0,0);
   G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], holes:[BLOCK_VS, BLOCK_FS, '#define HOLES\n'], holesFine:[BLOCK_VS, BLOCK_FS, '#define HOLES\n#define FINE\n'], glass:[BLOCK_VS, BLOCK_FS, '#define GLASS\n#define FINE\n'], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS], beast:[BEAST_VS, PIG_FS]}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
 
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); showArt(art);
@@ -3786,7 +3811,7 @@ function initGL(){
   return true;
 }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
-canvas.addEventListener('webglcontextrestored', () => { for(const c of [...chunks.values(),...tiles.values()]) c.vao = c.vbo = null, c.part = null; clearChunks(); eyes = shadow.tex = shadow.fb = null; G = {}; lost = false; initGL(); van.on = false; box.tex = null; chooseLook(van.want, true); resize(); });
+canvas.addEventListener('webglcontextrestored', () => { for(const c of [...chunks.values(),...tiles.values()]) c.vao = c.slot = null, c.part = null; clearChunks(); eyes = shadow.tex = shadow.fb = null; G = {}; lost = false; initGL(); van.on = false; box.tex = null; chooseLook(van.want, true); resize(); });
 
 /* clouds: flat white boxes, some with a smaller box on top */
 function buildClouds(){
@@ -3884,9 +3909,9 @@ function updateShadow(){
       const x = c.cx*CS, z = c.cz*CS, a = x*R.x+z*R.z-x0, b = x*U.x+z*U.z-y0;
       if(Math.abs(a+8*(R.x+R.z))>X+12 || Math.abs(b+8*(U.x+U.z)+28*U.y)>Y+34) continue;
       gl.uniform3f(u.uOff, a/X, b/Y, (s.d-x*SUN.x-z*SUN.z)/s.D);
-      if(c.solid){ gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.solid*6, c.type, 0); } if(c.bits) cut.push([c,a/X,b/Y,(s.d-x*SUN.x-z*SUN.z)/s.D]);
+      if(c.solid){ gl.bindVertexArray(G.land.vao); gl.drawElements(gl.TRIANGLES, c.solid*6, gl.UNSIGNED_INT, c.slot.at*24); } if(c.bits) cut.push([c,a/X,b/Y,(s.d-x*SUN.x-z*SUN.z)/s.D]);
     }
-    if(cut.length){ const q = G.cutout; gl.useProgram(q.p); gl.uniformMatrix3fv(q.uTurn, false, t); gl.uniform2f(q.uGrid2, 1/art.more.grid, art.more.size); for(const [c,...o] of cut){ gl.uniform3f(q.uOff, ...o); drawBits(c); } }
+    if(cut.length){ const q = G.cutout; gl.useProgram(q.p); gl.uniformMatrix3fv(q.uTurn, false, t); gl.uniform2f(q.uGrid2, 1/art.more.grid, art.more.size); gl.bindVertexArray(G.bits.vao); for(const [c,...o] of cut){ const s = c.part[0]; gl.uniform3f(q.uOff, ...o); gl.drawElements(gl.TRIANGLES, s.used*6, gl.UNSIGNED_INT, s.at*24); } }
     gl.disable(gl.SCISSOR_TEST);
   };
   if(s.full || s.fresh.length) pass(1, s.turn, s.X, s.Y, s.x, s.y, s.full);
@@ -4045,15 +4070,25 @@ function onScreens(u, draw, grow=1){
     draw(s);
   }
 }
-const drawPart = (c, n) => { const q = c.part[n]; if(!q || !q.n) return; gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.n*6, q.type, 0); stats.draws++; stats.quads += q.n; }, drawBits = c => drawPart(c,0);       // 0: what is no full block, 1: sloping water, 2: glass
 let shapeCount = 0;
 const shapes = new Float32Array(9*4*64);
 function corner(x,y,z,u,v,c){ const o = shapeCount++*9; shapes[o]=x; shapes[o+1]=y; shapes[o+2]=z; shapes[o+3]=u; shapes[o+4]=v; shapes[o+5]=c[0]; shapes[o+6]=c[1]; shapes[o+7]=c[2]; shapes[o+8]=c[3]; }
 
+/* The pieces to draw are written down first, and then go to the graphics chip in one order, or in two in Cardboard: one for each eye. Every order costs the phone work, hundreds of them a lot */
+const bunch = {n:0, count:new Int32Array(4096), from:new Int32Array(4096), at:new Float32Array(4096*4)};
+function piece(first, quads, x, z, a, b){ let i = bunch.n; if(!quads || i>=4096) return; bunch.count[i] = quads*6; bunch.from[i] = first*24; i *= 4; bunch.at[i] = x; bunch.at[i+1] = z; bunch.at[i+2] = a; bunch.at[i+3] = b; bunch.n++; stats.quads += quads; }
 // faces are stored by direction: -x, -z, +x, +z, top, bottom. Only those that can face the player are drawn, neighbours in one go
-function sides(m, on){
-  const a = m.at, size = m.type===gl.UNSIGNED_INT ? 24 : 12;
-  for(let i=0;i<6;){ if(!on[i]){ i++; continue; } let e = i+1; while(e<6 && on[e]) e++; const n = a[e]-a[i]; if(n){ gl.drawElements(gl.TRIANGLES, n*6, m.type, a[i]*size); stats.draws++; stats.quads += n; } i = e; }
+function sides(m, size, a, b){
+  const at = m.at, s = m.slot.at, on = SEEN6; on[0] = m.x>-size; on[1] = m.z>-size; on[2] = m.x<0; on[3] = m.z<0; on[4] = m.y0<view.y; on[5] = m.y1>view.y;
+  for(let i=0;i<6;){ if(!on[i]){ i++; continue; } let e = i+1; while(e<6 && on[e]) e++; piece(s+at[i], at[e]-at[i], m.x, m.z, a, b); i = e; }
+}
+const SEEN6 = [];
+function drawBunch(u, store, grow){
+  const b = bunch, at = u['uAt[0]']; if(!b.n) return; gl.bindVertexArray(store.vao); gl.uniform1f(u.uDown, -view.y);
+  onScreens(u, () => {
+    if(G.multi) for(let i=0;i<b.n;i+=PIECES){ const n = Math.min(PIECES,b.n-i); gl.uniform4fv(at, b.at, i*4, n*4); G.multi.multiDrawElementsWEBGL(gl.TRIANGLES, b.count, i, gl.UNSIGNED_INT, b.from, i, n); stats.draws++; }
+    else for(let i=0;i<b.n;i++){ gl.uniform4fv(at, b.at, i*4, 4); gl.drawElements(gl.TRIANGLES, b.count[i], gl.UNSIGNED_INT, b.from[i]); stats.draws++; } }, grow);
+  b.n = 0;
 }
 function render(scene, now){
   if(lost || !gl) return;
@@ -4074,16 +4109,11 @@ function render(scene, now){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
   let u = use(blockProg());                                        // land, nearest first, so hidden pixels are never shaded
-  onScreens(u, () => { for(const c of seen) if(c.solid){
-    gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); gl.bindVertexArray(c.vao); sides(c, [c.x>-CS, c.z>-CS, c.x<0, c.z<0, c.y0<view.y, c.y1>view.y]); }
-  });
-  if(seen.some(c => c.bits)){ u = use(prog(G.block===G.plain ? 'holes' : 'holesFine')); onScreens(u, () => { for(const c of seen) if(c.bits){ gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); drawBits(c); } }); }
+  const partsOf = (c, k) => { const q = c.part[k]; if(q) piece(q.at, q.used, c.x, c.z, inBox(c.cx), inBox(c.cz)); };          // 0: what is no full block, 1: sloping water, 2: glass
+  for(const c of seen) if(c.solid) sides(c, CS, inBox(c.cx), inBox(c.cz)); drawBunch(u, G.land);
+  if(seen.some(c => c.bits)){ u = use(prog(G.block===G.plain ? 'holes' : 'holesFine')); for(const c of seen) if(c.bits) partsOf(c,0); drawBunch(u, G.bits); }
   if(seenFar.length){                                          // then distant land: per tile only the sides that can face the player
-    u = use(prog('far'));
-    onScreens(u, () => { for(const t of seenFar){
-      gl.uniform1f(u.uStep, t.n); gl.uniform1ui(u.uHide, t.hide); gl.uniform3f(u.uOff, t.x, -view.y, t.z); gl.bindVertexArray(t.vao);
-      sides(t, [t.x>-TILE, t.z>-TILE, t.x<0, t.z<0, t.y0<view.y, t.y1>view.y]);
-    } });
+    u = use(prog('far')); for(const t of seenFar) sides(t, TILE, t.n, t.hide); drawBunch(u, G.tiles);
   }
 
   drawHerd(); drawLoose();
@@ -4124,16 +4154,14 @@ function render(scene, now){
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   if(view.under) gl.disable(gl.CULL_FACE);
   if(seenFar.length){                                          // farthest first
-    u = use(prog('farWater')); gl.uniform3f(u.uFlow, ...waterMoment(now)); gl.uniform2f(u.uGrid, 1/art.water.grid, art.water.size); gl.uniform1f(u.uStep, 1);
-    onScreens(u, () => { for(let i=seenFar.length-1;i>=0;i--){ const t = seenFar[i]; if(!t.water) continue;
-      gl.uniform1ui(u.uHide, t.hide); gl.uniform3f(u.uOff, t.x, -view.y, t.z); gl.bindVertexArray(t.vao); gl.drawElements(gl.TRIANGLES, t.water*6, t.type, t.solid*(t.type===gl.UNSIGNED_INT ? 24 : 12)); stats.draws++; stats.quads += t.water; } }, 0);
+    u = use(prog('farWater')); gl.uniform3f(u.uFlow, ...waterMoment(now)); gl.uniform2f(u.uGrid, 1/art.water.grid, art.water.size);
+    for(let i=seenFar.length-1;i>=0;i--){ const t = seenFar[i]; if(t.water) piece(t.slot.at+t.solid, t.water, t.x, t.z, 1, t.hide); } drawBunch(u, G.tiles, 0);
   }
   u = use(prog('water')); gl.uniform3f(u.uFlow, ...waterMoment(now)); gl.uniform2f(u.uGrid, 1/art.water.grid, art.water.size);
-  onScreens(u, () => { for(let i=seen.length-1;i>=0;i--){ const c = seen[i]; if(!c.water && !c.sea) continue;
-    gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); if(c.water){ gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.water*6, c.type, c.solid*6*(c.type===gl.UNSIGNED_INT?4:2)); stats.draws++; stats.quads += c.water; } if(c.sea) drawPart(c,1); } }, 0);
+  for(let i=seen.length-1;i>=0;i--){ const c = seen[i]; if(c.water) piece(c.slot.at+c.solid, c.water, c.x, c.z, inBox(c.cx), inBox(c.cz)); } drawBunch(u, G.land, 0); for(let i=seen.length-1;i>=0;i--) if(seen[i].sea) partsOf(seen[i],1); drawBunch(u, G.bits, 0);
   gl.enable(gl.CULL_FACE);
   if(seen.some(c => c.glass)){                                 // glass, farthest first; it is written into the depth, so that panes behind it are not drawn over it
-    u = use(prog('glass')); gl.depthMask(true); onScreens(u, () => { for(let i=seen.length-1;i>=0;i--){ const c = seen[i]; if(!c.glass) continue; gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); drawPart(c,2); } }, 0); gl.depthMask(false);
+    u = use(prog('glass')); gl.depthMask(true); for(let i=seen.length-1;i>=0;i--) if(seen[i].glass) partsOf(seen[i],2); drawBunch(u, G.bits, 0); gl.depthMask(false);
   }
   if(!room && !van.on){ drawFoam(); drawPetals(); } drawWords(performance.now()); drawSigns();
   if(!room || room.marks) drawMarkers(scene);
@@ -4333,28 +4361,16 @@ try{
   }
 }catch(e){}
 
-function freeChunk(c){ if(c.lum) darkChunk(c); if(c.part && gl){ for(const q of c.part) if(q){ gl.deleteVertexArray(q.vao); gl.deleteBuffer(q.vbo); } c.part = null; c.bits = c.sea = c.glass = 0; } if(c.vao && gl){ gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.vbo); } c.vao = c.vbo = null; coverStale = true; }
+function freeChunk(c){ if(c.lum) darkChunk(c); if(c.part && gl && G.bits) for(const q of c.part) if(q) giveBack(G.bits,q); c.part = null; c.bits = c.sea = c.glass = 0; if(c.slot && gl && G.land) giveBack(c.hide===undefined ? G.land : G.tiles, c.slot); c.vao = c.slot = null; coverStale = true; }
 function uploadTile(t, g){                                // distant land: a new version simply takes the place of the old one
-  if(!t.vao){ const m = mesh(null, 0, 8, FAR_LAYOUT()); t.vao = m.vao; t.vbo = m.vbo; }
-  const all = g.at[7]; t.type = all>16384 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; if(all>16384 && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array);
-  gl.bindVertexArray(t.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, all>16384 ? G.manyQuads : G.quads); gl.bindVertexArray(null);
-  gl.bindBuffer(gl.ARRAY_BUFFER, t.vbo); gl.bufferData(gl.ARRAY_BUFFER, g.verts, gl.STATIC_DRAW);
+  const all = g.at[7]; t.slot = store(G.tiles, t.slot, g.verts, all); t.vao = true;          // vao: it is there
   t.at = g.at; t.solid = g.at[6]; t.water = all-g.at[6]; t.y0 = g.y0; t.y1 = g.y1; coverStale = true;
 }
 function upload(c, g){
-  const quads = g.solid+g.water, fresh = !c.vao;
-  if(fresh){ const m = mesh(null, 0, 12, BLOCK_LAYOUT()); c.vao = m.vao; c.vbo = m.vbo; }
-  c.type = gl.UNSIGNED_SHORT;
-  if(quads>16384){                                       // only for very intricate builds
-    if(!G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array);
-    c.type = gl.UNSIGNED_INT;
-  }
-  gl.bindVertexArray(c.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, quads>16384 ? G.manyQuads : G.quads); gl.bindVertexArray(null);
-  gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo); gl.bufferData(gl.ARRAY_BUFFER, g.verts, gl.STATIC_DRAW);
+  const fresh = !c.vao; c.slot = store(G.land, c.slot, g.verts, g.solid+g.water); c.vao = true;
   c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
   const part = c.part || (c.part = []); [c.bits,c.sea,c.glass] = [g.parts,g.sea,g.glass].map((v,k) => {              // what is no full block, sloping water, and glass lie in lists of their own
-    const n = v ? v.length/80 : 0; let q = part[k]; if(q) q.n = n; if(!n) return 0; if(!q){ q = part[k] = mesh(null, 0, 20, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int'],[4,gl.UNSIGNED_BYTE,16,'int']]); q.n = n; }
-    const many = n>16384; if(many && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array); q.type = many ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; gl.bindVertexArray(q.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, many ? G.manyQuads : G.quads); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, q.vbo); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); return n; });
+    const n = v ? v.length/80 : 0; part[k] = store(G.bits, part[k], v, n); return n; });
   coverStale = true;
   if(fresh) shadow.fresh.push(c); else shadow.full = true;
   plantsDirty = true;
@@ -4712,12 +4728,13 @@ const ivec3 AXIS[3] = ivec3[3](ivec3(1,0,0),ivec3(0,1,0),ivec3(0,0,1));
 uint levelAt(ivec3 c){ if(c.y>63) return 240u; if(c.y<0) return 255u; c.xz += uWrap*(ivec2(lessThan(c.xz, ivec2(0))) - ivec2(greaterThanEqual(c.xz, uWrap))); vec4 v = texelFetch(uLevels, c, 0); return v.a > .5 ? 255u : uint(v.r*15. + .5) | uint(v.g*15. + .5)<<4; }
 vec2 parts(uint v){ return vec2(float(v & 15u), float(v>>4)); }           // lamplight, daylight
 vec3 lit(vec2 v){ return textureLod(uShine, (v + .5)/16., 0.).rgb*uRoomy; }`;
-const V_LAND = REEL + `
+const V_LAND = REEL + WHERE + `
 layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit; layout(location=4) in uvec4 aUv;
-uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift, uBase; uniform float uFall;        // uBase: where the chunk lies in the box of levels
+uniform vec3 uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall;
 out vec3 vTex, vSpot, vRel; out mediump vec3 vTone; out mediump float vCorner; flat out mediump vec2 vSide;
 const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
 void main(){
+  vec4 here = PIECE; vec3 uOff = vec3(here.x, uDown, here.y); vec2 uBase = here.zw;                                    // uBase: where the chunk lies in the box of levels
   int f = int(aPos.w & 7u), a = f>>1, u = (a+1)%3, v = (a+2)%3; vec3 p = vec3(aPos.xyz) + (aBit.w==3u ? vec3(aBit.xyz)*.0125 - 1. : vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.)); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   vec3 grow = f<2 ? vec3(0,c) : f<4 ? vec3(c.y,0,c.x) : vec3(c,0), rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u);
   float layer = floor(aData.x*255. + .5) + 256.*float(aEdge.w>>4 & 3u) + (aBit.w>0u ? 1024.*float(aEdge.w & 7u) : 0.), dist = length(rel), shown = moment(layer); vec2 grid = shown>68.5 || shown<0. ? uGrid2 : uGrid, uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);
@@ -4764,11 +4781,11 @@ void main(){ vec3 c = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).rgb*vLi
 #else` + V_SPOT + `
 void main(){ vec3 c = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).rgb, l = spotLight(); float m = veiled(vRel); color = vec4(mix(c*lit(l.xy)*vSide.x, uMist2, m), mix(.74, 1., m)); }
 #endif`;
-const V_FAR = V_ALL + `
+const V_FAR = V_ALL + WHERE + `
 layout(location=0) in uvec4 aPos; layout(location=1) in uvec4 aData;
-uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall, uStep; uniform uint uHide; out vec3 vTex, vRel; out mediump vec3 vLight, vTone;
+uniform vec3 uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall; out vec3 vTex, vRel; out mediump vec3 vLight, vTone;
 void main(){
-  if((uHide>>(aData.z & 15u) & 1u) == 1u){ gl_Position = vec4(2,2,2,1); return; }
+  vec4 here = PIECE; if((uint(here.w)>>(aData.z & 15u) & 1u) == 1u){ gl_Position = vec4(2,2,2,1); return; } vec3 uOff = vec3(here.x, uDown, here.y); float uStep = here.z;
   int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u); float dist = length(rel), layer = float(aData.x) + 256.*float(aData.z>>5 & 3u), open = float(aData.y)/255.; vec2 grid = layer>68.5 ? uGrid2 : uGrid;
   vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y); switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; } if(layer==1. || layer==36. || layer==68.) uv.y = uv.y/uStep - (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);
@@ -5403,7 +5420,7 @@ const lively = now => titleShows() && (now-title.awake<40000 || title.fly || tit
 function tune(now){
   if(!playing && !lens.on && !lively(now)){ frames = 0; since = now; return; } frames++;
   if(now-since < 2000) return;
-  fps = Math.round(frames*1000/(now-since)); const each = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; $('rate').textContent = $('showFps').checked ? fps+' fps · '+each.toFixed(1)+' ms · '+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'%' : '';
+  fps = Math.round(frames*1000/(now-since)); const each = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; const seen = shell && shell.screen ? shell.screen().split(' ') : [hz.now]; $('rate').textContent = $('showFps').checked ? fps+' fps · screen '+seen[0]+(seen[1]>seen[0] ? ' of '+seen[1] : '')+' Hz\n'+each.toFixed(1)+' ms game · '+load.toFixed(1)+' ms graphics\n'+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'% sharp' : '';          // three short lines, so that nothing lies under the Menu button
   const top = RATES[$('cap').value]||999, aim = Math.min(top, hz.now); if(full!==30 || aim>=60 && fps>45) full = level<5 ? aim : Math.min(60,aim);          // on a fast screen the picture gets a little softer for more pictures a second, but only a little
   if(GFX[$('gfx').value] || !playing && !title.on && !lens.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
   if(fps < full*.82){
@@ -8579,7 +8596,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227210132", "name": "Faster and cooler", "how": ["Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing", "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther", "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot", "The light of the Vanilla picture costs the graphics chip much less, and looks the same", "Building no longer makes the picture stand still for a moment"]}, {"v": "261227210128", "name": "Fire and TNT", "how": ["Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down", "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off", "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"]}, {"v": "261227210124", "name": "Sand and gravel that fall", "how": ["Dig away what is under sand, gravel, concrete powder or an anvil: it falls", "Pour water beside concrete powder: it turns into hard concrete"]}, {"v": "261227203324", "name": "Lava, fire and lanterns that move", "how": ["Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water", "A texture pack plays its own moving pictures, at its own pace"]}, {"v": "261227201126", "name": "Slime and honey pull along", "how": ["Put a Slime Block or a Honey Block in front of a Piston: it takes along everything that touches it, up to twelve blocks", "Slime and honey do not stick to each other: so two things can slide past each other", "With a Sticky Piston it all comes back as well. Good for big doors, lifts and moving machines"]}, {"v": "261227200558", "name": "Pistons and observers", "how": ["Open all blocks, then Redstone: Piston, Sticky Piston and Observer", "Put a Piston down: it points at you, or up and down when you look steeply. Give it power with a lever beside it, or with dust that runs into it", "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors", "Stand on a Piston that points up, and it lifts you", "An Observer gives a short push out of its back whenever something changes in front of its face"]}, {"v": "261227195613", "name": "Redstone: dust, repeaters and comparators", "how": ["Open all blocks: Redstone has a page of its own now, with the red dust on it", "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps", "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer", "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it", "Repeaters and dust in a ring make lamps blink"]}, {"v": "261227193544", "name": "Signs you can write on", "how": ["Open all blocks, then Useful: a Sign and a Hanging Sign of every wood", "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done", "Tap a sign to change it. Go round it to write on its back", "Hanging Signs go under a block, beside a block, or under each other", "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"]}, {"v": "261227185701", "name": "Sensors, beacons, cauldrons and a dragon egg", "how": ["Open all blocks, then Useful. A Sculk Sensor feels steps: put a lamp or a door beside it and walk by", "A Beacon on nine blocks of iron or gold sends a beam into the sky. Stained glass in the beam gives it a color", "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece", "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it", "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"]}, {"v": "261227184548", "name": "The newest blocks: poplar, sulfur, cinnabar and ice", "how": ["Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice", "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood", "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going", "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light", "Your texture pack is read again by itself, so it dresses all blocks of today"]}, {"v": "261227183340", "name": "Flowers in pots, corals and dripleaves", "how": ["Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand", "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats", "Stand on a Big Dripleaf: it bends and lets you fall", "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more", "The shadows of plants, grids and windows have their real shape now"]}, {"v": "261227181712", "name": "Bells, shulker boxes and more copper", "how": ["Open all blocks, then Useful. A bell swings when you tap it, or when a button or a lever beside it is pressed", "Shulker boxes in all colours, chests of wood and of copper, ender chests", "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green", "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227211721", "name": "Cooler: the land is drawn in one go", "how": ["The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.", "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."]}, {"v": "261227210132", "name": "Faster and cooler", "how": ["Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing", "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther", "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot", "The light of the Vanilla picture costs the graphics chip much less, and looks the same", "Building no longer makes the picture stand still for a moment"]}, {"v": "261227210128", "name": "Fire and TNT", "how": ["Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down", "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off", "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"]}, {"v": "261227210124", "name": "Sand and gravel that fall", "how": ["Dig away what is under sand, gravel, concrete powder or an anvil: it falls", "Pour water beside concrete powder: it turns into hard concrete"]}, {"v": "261227203324", "name": "Lava, fire and lanterns that move", "how": ["Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water", "A texture pack plays its own moving pictures, at its own pace"]}, {"v": "261227201126", "name": "Slime and honey pull along", "how": ["Put a Slime Block or a Honey Block in front of a Piston: it takes along everything that touches it, up to twelve blocks", "Slime and honey do not stick to each other: so two things can slide past each other", "With a Sticky Piston it all comes back as well. Good for big doors, lifts and moving machines"]}, {"v": "261227200558", "name": "Pistons and observers", "how": ["Open all blocks, then Redstone: Piston, Sticky Piston and Observer", "Put a Piston down: it points at you, or up and down when you look steeply. Give it power with a lever beside it, or with dust that runs into it", "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors", "Stand on a Piston that points up, and it lifts you", "An Observer gives a short push out of its back whenever something changes in front of its face"]}, {"v": "261227195613", "name": "Redstone: dust, repeaters and comparators", "how": ["Open all blocks: Redstone has a page of its own now, with the red dust on it", "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps", "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer", "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it", "Repeaters and dust in a ring make lamps blink"]}, {"v": "261227193544", "name": "Signs you can write on", "how": ["Open all blocks, then Useful: a Sign and a Hanging Sign of every wood", "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done", "Tap a sign to change it. Go round it to write on its back", "Hanging Signs go under a block, beside a block, or under each other", "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"]}, {"v": "261227185701", "name": "Sensors, beacons, cauldrons and a dragon egg", "how": ["Open all blocks, then Useful. A Sculk Sensor feels steps: put a lamp or a door beside it and walk by", "A Beacon on nine blocks of iron or gold sends a beam into the sky. Stained glass in the beam gives it a color", "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece", "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it", "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"]}, {"v": "261227184548", "name": "The newest blocks: poplar, sulfur, cinnabar and ice", "how": ["Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice", "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood", "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going", "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light", "Your texture pack is read again by itself, so it dresses all blocks of today"]}, {"v": "261227183340", "name": "Flowers in pots, corals and dripleaves", "how": ["Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand", "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats", "Stand on a Big Dripleaf: it bends and lets you fall", "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more", "The shadows of plants, grids and windows have their real shape now"]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();

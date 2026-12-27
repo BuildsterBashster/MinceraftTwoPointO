@@ -1,5 +1,24 @@
 [
  {
+  "v": "261227212554",
+  "name": "Walk with your own feet in Cardboard",
+  "how": [
+   "For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.",
+   "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.",
+   "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!",
+   "Options on the controller sets your height anew. Settings, Controls switches it off."
+  ]
+ },
+ {
+  "v": "261227212522",
+  "name": "Up to 120 pictures a second in the app",
+  "how": [
+   "The old app was held at 60 by Android itself, because it called itself a game. App 1.1 no longer does, and asks for the fastest your screen can do.",
+   "Get it with the button “New app: get 1.1” in the main menu, and install it over the old app. Your worlds, statues and skins stay.",
+   "Settings, Picture: leave Frame rate on Unlimited. When the phone gets very hot, the game goes down to 60 by itself until it has cooled down."
+  ]
+ },
+ {
   "v": "261227211721",
   "name": "Cooler: the land is drawn in one go",
   "how": [
@@ -94,28 +113,6 @@
    "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece",
    "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it",
    "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"
-  ]
- },
- {
-  "v": "261227184548",
-  "name": "The newest blocks: poplar, sulfur, cinnabar and ice",
-  "how": [
-   "Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice",
-   "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood",
-   "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going",
-   "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light",
-   "Your texture pack is read again by itself, so it dresses all blocks of today"
-  ]
- },
- {
-  "v": "261227183340",
-  "name": "Flowers in pots, corals and dripleaves",
-  "how": [
-   "Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand",
-   "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats",
-   "Stand on a Big Dripleaf: it bends and lets you fall",
-   "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more",
-   "The shadows of plants, grids and windows have their real shape now"
   ]
  }
 ]
