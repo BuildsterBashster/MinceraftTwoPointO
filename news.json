@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227151617",
+  "name": "Your own plate in Cardboard",
+  "how": [
+   "Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody",
+   "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in",
+   "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big",
+   "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"
+  ]
+ },
+ {
   "v": "261227145315",
   "name": "The whole menu in Cardboard",
   "how": [
@@ -100,16 +110,6 @@
   "how": [
    "The game starts again, also with animals or food in your block bar.",
    "Should a version ever fail to start again, it now goes on to the next one by itself."
-  ]
- },
- {
-  "v": "261227112910",
-  "name": "Cows, chickens and rabbits",
-  "how": [
-   "They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.",
-   "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.",
-   "Rabbits hop away from you, and chickens sail down from any height.",
-   "Your texture pack dresses them."
   ]
  }
 ]

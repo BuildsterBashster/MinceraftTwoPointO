@@ -44,6 +44,12 @@ button.lit,input.lit,a.lit{outline-color:#ffd05f!important;outline-offset:4px}#m
   .page{left:12px;right:12px;width:auto;top:auto;bottom:max(14px,var(--cutB));max-height:58vh}#p-home,#p-pause{width:auto;left:18px;right:18px}.box{max-height:58vh}
   #menu{background:linear-gradient(0deg,rgba(6,16,27,.80),rgba(6,16,27,.30) 60%,rgba(6,16,27,.10))}#menu nav button{min-height:44px}
 }
+/* the menu in Cardboard (sight.js): laid out in one size to be read, but neither seen nor touched */
+#menu .row{grid-column:1/-1;justify-content:center!important}.inlens,#menu #lensOut{display:none}.lensed .inlens{display:inline}.lensed #menu button canvas.inlens{display:block}.lensed .unlens,.lensed #menu button .unlens,.lensed #menu #lensIn{display:none}.lensed #menu #lensOut{display:flex}
+.lensed #menu,.lensed #shelf{opacity:0!important;transition:none}.lensed #menu,.lensed #menu *,.lensed #shelf,.lensed #shelf *{pointer-events:none!important}
+.lensed .page{left:0!important;right:auto!important;top:0!important;bottom:auto!important;width:400px!important;max-height:364px}.lensed #p-home,.lensed #p-pause{width:316px!important}.lensed .page .box{max-height:364px}.lensed #menu nav button{min-height:47px}.lensed .page nav{gap:15px 13px}
+.lensed #shelf{inset:0 auto auto 0;width:436px;height:364px;padding:0 4px;background:none}.lensed #shelfTop button{margin:4px 5px 12px}
+#keys{display:none}.typing.lensed .page{display:none}.typing.lensed #keys{display:block;position:absolute;left:0;top:0;width:470px;padding:2px 3px 8px;box-sizing:border-box}#keyText{margin:0 0 10px;padding:9px 12px;background:#eaf6ff;color:#0c2133;font:18px/1.3 system-ui,sans-serif;overflow:hidden;white-space:nowrap}#keyRows{display:grid;grid-template-columns:repeat(30,1fr);gap:12px 0}#menu #keyRows button{grid-column:span 3;margin:0 4px;padding:0;min-width:0;min-height:44px;font-size:22px}#menu #keyRows .wide{grid-column:span 10;font-size:20px}#keys.caps #keyRows button:not(.wide){text-transform:uppercase}
 /* the first page in a browser: one tap, and the game has the whole screen */
 #p-tap,#menu #p-tap{left:0;right:0;width:auto;top:auto;bottom:max(20px,var(--cutB));max-height:none;align-items:center}
 #menu #tap{background:none;box-shadow:none;outline:0;color:#fff;font-size:30px;padding:10px 26px;text-shadow:0 3px #07131f,3px 0 #07131f,-3px 0 #07131f,0 -3px #07131f,3px 3px #07131f,-3px 3px #07131f,0 6px #07131f,3px 6px #07131f,-3px 6px #07131f;animation:tap 1.5s ease-in-out infinite}
@@ -182,12 +188,14 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <h1>Cardboard Blocks VR</h1>
     <nav>
       <button data-go="play" class="main">Play</button>
+      <button id="lensIn" class="alt row"><canvas data-pic="card"></canvas><span>Cardboard mode</span></button>
       <button data-go="worlds" class="alt"><canvas data-pic="1"></canvas><span>Worlds</span></button>
       <button data-go="statues" class="alt"><canvas data-pic="8"></canvas><span>Statues</span></button>
       <button data-go="team" class="alt"><canvas data-pic="pals"></canvas><span id="team">Together</span></button>
       <button data-go="skin" class="alt"><canvas data-pic="face"></canvas><span>Skin</span></button>
       <button data-go="settings" class="alt"><canvas data-pic="gear"></canvas><span>Settings</span></button>
       <button data-go="help" class="alt"><canvas data-pic="ask"></canvas><span>Help</span></button>
+      <button id="lensOut" class="alt row"><canvas data-pic="flat"></canvas><span>Flat screen</span></button>
     </nav>
     <p id="status"></p>
   </section>
@@ -202,7 +210,8 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
       <button data-go="skin" class="alt"><canvas data-pic="face"></canvas><span>Skin</span></button>
       <button data-go="settings" class="alt"><canvas data-pic="gear"></canvas><span>Settings</span></button>
       <button data-go="help" class="alt"><canvas data-pic="ask"></canvas><span>Help</span></button>
-      <button id="toTitle" class="alt">Main menu</button>
+      <button id="pView" class="alt"><canvas data-pic="card" class="unlens"></canvas><canvas data-pic="flat" class="inlens"></canvas><span class="unlens">Cardboard</span><span class="inlens">Flat</span></button>
+      <button id="toTitle" class="alt row">Main menu</button>
     </nav>
     <div id="netMsg" role="status"></div>
   </section>
@@ -310,7 +319,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
       <tr><td>Touchpad, pressed</td><td>Puts the controller’s dot in the middle, and holds it there until you let go (in AR: saves the statue)</td></tr>
       <tr><td>Options</td><td>Straightens the view and the aim. Held for a second: quick save to slot 1</td></tr>
       <tr><td>Create</td><td>Menu</td></tr>
-      <tr><td>In the menu</td><td>Arrows or left stick, ✕ picks, ○ goes back</td></tr>
+      <tr><td>In the menu</td><td>Arrows or left stick, ✕ picks, ○ goes back, right stick scrolls. In Cardboard you can also look at something and press ✕ or R2</td></tr>
       <tr><td>Cardboard button</td><td>Place a block</td></tr>
       <tr><td>In the statue garden</td><td>✕ twice: fly, then ✕ up and ○ down. ✕ twice again: stop</td></tr>
       <tr><td>In AR</td><td>Right stick turns and sizes the statue, Options moves the canvas</td></tr>
@@ -328,7 +337,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-topic" data-title="Help"><div id="topic"></div></section>
   <div id="texts" hidden>
     <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink slowly: hold Jump to come up, and swim against the edge to climb out. To dive, look down and swim. Or use the Place, Break and Jump buttons on the aimed block.</div>
-    <div data-topic="Cardboard">Without a controller, a tap (the Cardboard button) uses what you hold. Look far down and tap: start or stop walking. Look far up and tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand.</div>
+    <div data-topic="Cardboard">Without a controller, a tap (the Cardboard button) uses what you hold. Look far down and tap: start or stop walking. Look far up and tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand. The menu is there as well: Menu in the top corner of the blocks, or Create on a controller. It hangs in front of you with all its pages; look at a button and tap. Tap beside it, and it comes to where you look. Cardboard mode in the main menu begins with it, so the phone can stay in the viewer.</div>
     <div data-topic="Controller">The buttons are under Settings, Buttons. You can also aim by pointing the controller, once its motion comes in: see Settings, Controls. In a browser that needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). The Android app of this game reads the motion by itself, from Android 12 on. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done.</div>
     <div data-topic="Building">A slab lies low or hangs high, whichever half you point at. A second one of the same kind fills the open half and makes a whole block. Stairs rise the way you look, turn corners by themselves and hang upside down under a ceiling. Fences join up with each other and with whole blocks. Nobody jumps over them, the animals neither.</div>
     <div data-topic="Doors, ladders">Doors, trapdoors and gates open and close with a tap or the place button. Iron ones stay shut: there is no redstone yet. Put a ladder or vines on a wall and walk against it, or hold Jump, to climb. Trunks, chains and pillars lie down when you put them against a wall. Chests, furnaces and pumpkins look at you. Torches and lanterns hang where you point. Tap the same thing again to add candles, sea pickles or layers of snow.</div>
@@ -402,13 +411,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227143518){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227143518+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227143518) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227145315){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227145315+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227145315) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227143518;
+const $ = id => document.getElementById(id), BUILD = 261227145315;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -427,12 +436,12 @@ if(shell){
   }catch(e){ console.error(e); }
 }
 // the phone's back button: closes what is open, then goes to the menu. False: nothing left to close here
-window.cbvrBack = () => { if(bag.open) closeBag(); else if(team.open) closeTeam(); else if(shelf.open) closeShelf(); else if(playing) openMenu(); else return goBack(); return true; };
+window.cbvrBack = () => { if(bag.open) closeBag(); else if(team.open) closeTeam(); else if(shelf.open) closeShelf(); else if(playing) openMenu(true); else if(lens.on && menu.page===basePage()) lensOff(); else return goBack(); return true; };
 /* Once a frame: tell the app what goes on, and fetch what the controller did since the last frame. The answer is "flags;buttons;sticks;motion".
    flags: 1 a controller is there, 2 with a motion sensor, 4 its touchpad is pressed, 8 the app itself saw buttons or sticks move.
    motion: six whole numbers for every reading: 1 pull or 4 turning, time since the last one by the controller's clock and by the phone's (in millionths of a second), and x, y, z */
 function shellStep(){
-  const now = performance.now(), m = !playing ? 0 : ar.on ? 3 : vr ? 2 : 1, w = m===3 ? (stance.free || ar.way==='plain' ? 2 : 3) : m || now-title.awake<180000 ? 2 : 0;        // for the app 2 is "on its side", 3 "as the phone is held", and 0 lets the screen go dark in a menu that was left alone
+  const now = performance.now(), m = !playing ? lens.on ? 2 : 0 : ar.on ? 3 : vr ? 2 : 1, w = m===3 ? (stance.free || ar.way==='plain' ? 2 : 3) : m || now-title.awake<180000 ? 2 : 0;        // for the app 2 is "on its side", 3 "as the phone is held", and 0 lets the screen go dark in a menu that was left alone
   if(m!==inApp.mode || w!==inApp.way){ if(w!==inApp.way) shell.mode(inApp.way = w); inApp.mode = m; document.documentElement.classList.toggle('inplay', m>0); document.documentElement.classList.toggle('incard', m===2); inApp.ask = 0; inApp.turned = now; }
   if(now>=inApp.ask){ inApp.ask = now+(now-inApp.turned<3000 ? 100 : 400); const c = shell.cut(); if(c!==inApp.cut){ inApp.cut = c; inApp.hole = c.split(',').map(v => Number(v)||0); inApp.hole.forEach((v,i) => document.documentElement.style.setProperty('--cut'+'TRBL'[i], v+'px')); if(vr) resize(); } }
   const [flags,bits,sticks,list] = shell.pad().split(';'), f = Number(flags); inApp.bits = Number(bits); inApp.sticks = sticks; inApp.seen = !!(f&8); inApp.pressed = f&4 ? inApp.pressed || now : 0;
@@ -3700,11 +3709,11 @@ function drawMarkers(scene){
   }
   const top = runs.length;
   if(scene.board){                                             // the inventory in Cardboard
-    const {right:r,mid:m,high} = scene.board, a = BOARD.wide/2, b = high/2; start(4);
-    for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]) corner(m.x+r.x*a*i, m.y+b*j, m.z+r.z*a*i, i*.5+.5, j*.5+.5, W);
+    const {right:r,mid:m,high,wide=BOARD.wide,marks} = scene.board, a = wide/2, b = high/2, put = (u,v,c) => corner(m.x+r.x*a*(u*2-1), m.y+b*(v*2-1), m.z+r.z*a*(u*2-1), u, v, c); start(4);
+    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) put(u,v,W); if(marks && marks.length){ start(0); for(const [x0,y0,x1,y1,c] of marks) for(const [x,y] of [[x0,y1],[x1,y1],[x1,y0],[x0,y0]]) put(x,1-y,c); }
   }
-  start(1); const size = Math.max(.3, end.length()*.6)*.026; if(!scene.bare) card(end, size*1.5, size*1.5, [0,.05,.1,.35]); if(!scene.bare) card(end, size, size, W);
-  if(scene.hud){ const big = hudText.includes('\n') ? 1.5 : 1; start(2); card(new V3(0,big>1 ? -.47 : -.56,-1.4).applyQuaternion(view.q), big, .225*big, W); }        // news is written larger
+  start(1); const size = Math.max(.3, end.length()*.6)*(lens.on ? .04 : .026); if(!scene.bare) card(end, size*1.5, size*1.5, [0,.05,.1,.35]); if(!scene.bare) card(end, size, size, W);
+  if(scene.hud){ const big = hudText.includes('\n') ? 1.5 : 1; start(2); card(new V3(0,lens.on ? .5 : big>1 ? -.47 : -.56,-1.4).applyQuaternion(view.q), big, .225*big, W); }        // news is written larger
   runs.push([0, shapeCount/4]);
 
   const u = G.shape; gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.hud);
@@ -3713,7 +3722,7 @@ function drawMarkers(scene){
   runs.slice(0,-1).forEach(([kind,from],i) => {
     if(i===top) gl.disable(gl.DEPTH_TEST);
     if(kind===3) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
-    if(kind===4) gl.bindTexture(gl.TEXTURE_2D, G.bag); else if(kind===2) gl.bindTexture(gl.TEXTURE_2D, G.hud);
+    if(kind===4) gl.bindTexture(gl.TEXTURE_2D, scene.board.tex||G.bag); else if(kind===2) gl.bindTexture(gl.TEXTURE_2D, G.hud);
     gl.uniform1i(u.uKind, kind===4 ? 2 : kind); onScreens(u, () => gl.drawElements(gl.TRIANGLES, (runs[i+1][1]-from)*6, gl.UNSIGNED_SHORT, from*12));
   });
   if(!vr && !room && !van.on){ gl.uniform1i(u.uKind, 0); gl.uniformMatrix4fv(u.uVP, false, IDENTITY); gl.bindVertexArray(G.vignette.vao); gl.drawElements(gl.TRIANGLES, 48*6, gl.UNSIGNED_SHORT, 0); }
@@ -4777,7 +4786,7 @@ function step(dt){
     const b = pad.buttons, hit = i => b[i] && !prevButtons[i];
     mx = dead(pad.axes[0]); mz = dead(pad.axes[1]);
     const rx = dead(pad.axes[2]), ry = dead(pad.axes[3]);
-    if(playing && b[17]) aimHere(prevButtons[17]);                       // the touchpad, for as long as it is pressed
+    if((playing || lens.on) && b[17]) aimHere(prevButtons[17]);                       // the touchpad, for as long as it is pressed
     if(!playing) menuPad(b, hit, pad.axes, dt);
     else if(bag.open){ bagStep(b, hit, pad.axes, dt); mx = mz = 0; }
     else{
@@ -4808,7 +4817,7 @@ function step(dt){
   if(showTouch!==touchShown){ touchShown = showTouch; $('touch').style.display = showTouch ? 'block' : 'none'; }
   const off = showTouch && !!riding && riding.kind!=='pig'; if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
   if(showBar!==barShown){ barShown = showBar; $('hold').style.display = showBar ? 'block' : 'none'; }
-  if(!playing){ player.sit = false; player.low = 0; return; }
+  if(!playing){ if(!lens.on){ player.sit = false; player.low = 0; } return; }
   if(showTouch){
     mx += touch.x; mz += touch.y; jump = jump || touch.jump;
     touch.repeat -= dt;
@@ -4836,6 +4845,7 @@ function step(dt){
 const blockReady = () => { const c = chunkAt(player.pos.x, player.pos.z); return !!(c&&c.data); };
 const scene = {target:null, end:new V3(), laser:null, hud:false, board:null, bare:false};
 function draw(now){
+  if(lensed()) return title.on ? lensView(now) : lensPaused(now);
   if(titleShows()) return drawTitle(now);
   updateHead();
   const eye = player.pos.clone(); eye.y += eyeHigh();
@@ -4886,10 +4896,10 @@ function askLoad(now){
 // the islands behind the menu run at full speed only while somebody is there
 const lively = now => titleShows() && (now-title.awake<40000 || title.fly || title.launch || paint.on);
 function tune(now){
-  if(!playing && !lively(now)){ frames = 0; since = now; return; } frames++;
+  if(!playing && !lens.on && !lively(now)){ frames = 0; since = now; return; } frames++;
   if(now-since < 2000) return;
   fps = Math.round(frames*1000/(now-since)); frames = 0; since = now; $('rate').textContent = $('showFps').checked ? fps+' fps' : '';
-  if(GFX[$('gfx').value] || !playing && !title.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
+  if(GFX[$('gfx').value] || !playing && !title.on && !lens.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
   if(fps < full*.82){
     calm = 0;
     // some phones hold every page at 30 to save power. The graphics chip then has time to spare, and lowering the picture would not help
@@ -4934,13 +4944,13 @@ function oneFrame(now){
   refresh += (Math.min(50, now-lastRaf)-refresh)*.05; lastRaf = now;
   if(ar.on){ moveMates(Math.min(.1,(now-last)/1000)); if(net.mates.size && now-ar.drawn>30) ar.fresh = true; last = now; return arFrame(now); }
   // 60 pictures a second are enough: fast screens skip every other one, and the menu needs far fewer. Phones stay cool.
-  if(refresh<10 && now-last<12.5 || !playing && now-last<(!titleShows() ? 48 : lively(now) ? 0 : 30)) return;
+  if(refresh<10 && now-last<12.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 0 : 30)) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
   tick(now, dt);
 }
 function tick(now, dt){
   tune(now); applyQuality(); passTime(dt); passBloom(dt);
-  stream($('fog').classList.contains('on') ? 40 : playing ? 2 : 6);                    // behind the white nobody sees it stutter
+  stream($('fog').classList.contains('on') ? 40 : playing || lens.on ? 2 : 6);                    // behind the white nobody sees it stutter
   title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); stepTides(dt); reshape();
   const inside = blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
@@ -4948,20 +4958,21 @@ function tick(now, dt){
   view.reach = title.on ? 190 : view.under===2 ? 1.6 : view.under ? (van.on ? 44 : 22) : haze;
   if(allWhite()){ if(title.on){ title.t += dt; stepIsles(dt); } return; }                                 // nothing to see: all the time goes into getting the land ready
   draw(now/1000);
-  if((playing || title.on && lively(now)) && !GFX[$('gfx').value] && !lost) askLoad(now);
+  if((playing || lens.on || title.on && lively(now)) && !GFX[$('gfx').value] && !lost) askLoad(now);
 }
 addEventListener('resize', resize);
 
 /* ---------- menu and input ---------- */
-function openMenu(){ const canvas2 = ar.on || inGarden(); leaveAR(); leaveGarden(); closeShelf(); shutTeam(); closeBag(); playing = false; letSleep(); walking = false; releaseTouch(); touchShown = false; $('touch').style.display='none'; $('menu').style.display=''; $('open').style.display='none'; menu.vr = vr; vr = false; resize(); if(canvas2 && !net.on){ enterTitle('work'); menu.trail = ['home']; showPage('statues', true); } else { title.place = 'home'; showPage('pause', true); } if(title.on) newerPage(); }
-async function start(useVR){
+function openMenu(flat){ const canvas2 = ar.on || inGarden(), eyes2 = vr && playing && !ar.on && flat!==true; leaveAR(); leaveGarden(); closeShelf(); shutTeam(); closeBag(); playing = false; letSleep(); walking = false; releaseTouch(); touchShown = false; $('touch').style.display='none'; $('menu').style.display=''; $('open').style.display='none'; menu.vr = vr; vr = false; resize(); if(canvas2 && !net.on){ enterTitle('work'); menu.trail = ['home']; showPage('statues', true); } else { title.place = 'home'; showPage('pause', true); } if(eyes2) lensOn(); else if(title.on) newerPage(); }
+async function start(useVR, stay){                                       // stay: straight on out of the menu in Cardboard, so nothing turns and nothing needs saying
+  lensShut();
   leaveTitle(); shutTeam(); menu.began = true; document.body.classList.remove('leaving','titled');
   vr = useVR; playing = true; stayAwake(); resize(); $('menu').style.display='none'; $('open').style.display = 'block';
   walking = false; breaking = false; closeBag();
   if(inGarden()) tell(padOn ? 'Press cross twice to fly' : vr ? 'Look down + tap: walk. Twice: fly' : 'Tap Jump twice to fly', 6000);
-  else if(vr){ tell('Look down + tap: walk', 4000);
-    setTimeout(()=>{ if(vr&&playing&&!lookOnly()){ tell('Look up + tap: all blocks', 4000); } }, 4000); }
-  recenter();
+  else if(vr && !stay){ tell('Look down + tap: walk', 4000);
+    setTimeout(()=>{ if(vr&&playing){ tell(padOn ? 'Create button: menu' : lookOnly() ? 'Look up + tap: menu' : 'Look up + tap: blocks, menu', 4000); } }, 4000); }
+  if(!stay) recenter();
 }
 async function enter(useVR){
   // iPhone asks for sensor access, and only straight from a tap
@@ -4974,7 +4985,7 @@ async function enter(useVR){
 $('vr').onclick = () => enter(true);
 $('flat').onclick = () => { enter(false); if(packHint) setTimeout(() => tell(packHint, 8000), 1800); };
 $('hid').onclick = connectHID;
-$('open').onclick = openMenu;
+$('open').onclick = () => lens.on ? lensOff() : openMenu(true);           // a finger on the button means that the phone is out of the viewer
 $('reset').onclick = () => twice($('reset'), true, () => { atHome(() => { edits = new Map(); unpackPigs({}); clearChunks(); spawn(); save(); }); $('reset').textContent = 'Start over'; say('The same land again, with nothing built on it'); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); });
 function showSlider(id){
   const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : v>1 ? v+' chunks' : 'Auto';
@@ -5022,16 +5033,16 @@ function actAt(px, py, isBreak){
 // Cardboard has one button: where you look decides what it does
 function vrTap(){
   if(bag.open) return bagPress(padOn ? bag.at : bag.point);
-  if(lookOnly()){ if(!padOn) walking = !walking; return; }
-  if(padOn) return place();
   const up = new V3(0,0,-1).applyQuaternion(headQ).y;
+  if(lookOnly()){ if(!padOn){ if(up>.82) openMenu(); else walking = !walking; } return; }
+  if(padOn) return place();
   if(up < -.88){ const now = performance.now(); if(riding) getOff(); else if(inGarden() && now-yard.look<420){ yard.look = 0; setFlying(!yard.fly); walking = yard.fly; } else { yard.look = now; walking = !walking; } return; }
   if(up > .82) return openBag();
   breaking ? destroy() : place();
 }
 const drags = new Map();
 canvas.addEventListener('pointerdown', e => {
-  if(!playing || ar.on) return;
+  if(lensed()) return lensTap(); if(!playing || ar.on) return;
   if(vr) return vrTap();
   if(bag.open) return closeBag();
   const d = {x:e.clientX, y:e.clientY, moved:0, button:e.button, held:false};
@@ -5145,10 +5156,11 @@ function bagStep(b, hit, axes, dt){
 
 /* the board in Cardboard: a row of categories, below it rows of twelve fields, and at the bottom the nine places of the bar and, without a controller, the tool to break blocks */
 const BOARD = {w:1128, h:76+92+90*6+18+90+16, rows:6, cell:90, x:24, y:168, tabs:72, tab:120, wide:2, away:1.5};
-const BAR0 = 2000, BREAKS = 2009, TAB0 = 2100, UPWARD = 2200, DOWNWARD = 2201, rowsOf = () => Math.ceil(shown.length/12);
+const BAR0 = 2000, BREAKS = 2009, TAB0 = 2100, UPWARD = 2200, DOWNWARD = 2201, TO_MENU = 2202, rowsOf = () => Math.ceil(shown.length/12);
 function boardAt(px, py){                                              // which field: first the goods, from BAR0 on the bar, BREAKS, from TAB0 on the categories, UPWARD and DOWNWARD, -1 none
   const {cell,x,y,tab} = BOARD, i = Math.floor((px-x)/cell), j = Math.floor((py-y)/cell), low = y+cell*BOARD.rows+18, n = i+(j+bag.top)*12;
-  if(py>=BOARD.tabs && py<y){ const k = Math.floor((px-x)/tab); return k<0 || px>=x+cell*12 ? -1 : k<CATS.length ? TAB0+k : rowsOf()>BOARD.rows ? k===CATS.length ? UPWARD : DOWNWARD : -1; }
+  if(py<BOARD.tabs) return px>=BOARD.w-x-172 ? TO_MENU : -1;
+  if(py<y){ const k = Math.floor((px-x)/tab); return k<0 || px>=x+cell*12 ? -1 : k<CATS.length ? TAB0+k : rowsOf()>BOARD.rows ? k===CATS.length ? UPWARD : DOWNWARD : -1; }
   if(i>=0 && i<12 && j>=0 && j<BOARD.rows && n<shown.length) return n;
   if(py>=low && py<low+cell && i>=0 && i<9) return BAR0+i;
   return py>=low && py<low+cell && px>=x+cell*9+18 && px<x+cell*12 && !padOn ? BREAKS : -1;
@@ -5161,6 +5173,7 @@ function boardLook(o, d){                                              // where 
 }
 function bagPress(code){
   if(code<0) return closeBag();
+  if(code===TO_MENU){ closeBag(); return openMenu(); }
   if(code===BREAKS){ breaking = true; closeBag(); tell('Break'); return; }
   if(code===UPWARD || code===DOWNWARD){ bag.top = Math.max(0,Math.min(rowsOf()-BOARD.rows, bag.top+(code===UPWARD ? -3 : 3))); buzz(); return; }
   if(code>=TAB0){ buzz(); return openCat(code-TAB0); }
@@ -5179,8 +5192,9 @@ function paintBoard(){
   shown.slice(bag.top*12,(bag.top+BOARD.rows)*12).forEach((id,i) => field(x+i%12*cell, y+(i/12|0)*cell, cell, i+bag.top*12===bag.at, iconOf(id)));
   bar.forEach((id,i) => field(x+i*cell, low, cell, bag.at===BAR0+i || i===slot && !away && !breaking, id ? iconOf(id) : null));
   g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#ffd35c'; const a = bag.at;
-  g.fillText(a===BREAKS ? 'Break blocks' : a===UPWARD ? 'Up' : a===DOWNWARD ? 'Down' : a>=TAB0 ? CATS[a-TAB0].name : a>=BAR0 ? NAMES[bar[a-BAR0]] : NAMES[shown[a]] || CATS[bag.cat].name, x+8, 38, 620);
-  g.textAlign = 'right'; g.font = '24px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; g.fillText(padOn ? 'L1 and R1: categories' : 'Look at one and tap', w-x-8, 38, 450);
+  g.fillText(a===BREAKS ? 'Break blocks' : a===TO_MENU ? 'Menu' : a===UPWARD ? 'Up' : a===DOWNWARD ? 'Down' : a>=TAB0 ? CATS[a-TAB0].name : a>=BAR0 ? NAMES[bar[a-BAR0]] : NAMES[shown[a]] || CATS[bag.cat].name, x+8, 38, 620);
+  g.textAlign = 'right'; g.font = '24px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; g.fillText(padOn ? 'L1 and R1: categories' : 'Look at one and tap', w-x-190, 38, 330);
+  { const on = a===TO_MENU; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.42)'; g.fillRect(w-x-172,8,168,56); g.fillStyle = on ? '#79bfe6' : 'rgba(185,228,251,.2)'; g.fillRect(w-x-172,8,168,3); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 5; g.strokeRect(w-x-172,8,168,56); } g.fillStyle = '#f1faff'; g.font = '32px Stepcut, sans-serif'; g.textAlign = 'center'; g.fillText('Menu',w-x-88,37); g.textAlign = 'right'; g.font = '24px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; }
   if(padOn) g.fillText('L2  R2', w-x-8, low+cell/2); else { field(x+cell*9+18, low, cell*3-18, a===BREAKS||breaking); g.fillStyle = '#ffd2c2'; g.font = '36px Stepcut, sans-serif'; g.textAlign = 'center'; g.fillText('Break', x+cell*10.5+9, low+cell/2); }
   g.textAlign = 'left';
   if(!G.bag) G.bag = gl.createTexture();
@@ -5199,12 +5213,12 @@ const hudCanvas = document.createElement('canvas'); hudCanvas.width = 640; hudCa
 let hudText = '';
 document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).catch(()=>{});
 function drawHud(){
-  const text = performance.now()<flashUntil ? flashText : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar].join();
+  const text = performance.now()<flashUntil ? flashText : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar,lens.on].join();
   if(key===hudText) return; hudText = key;
   const g = hudCanvas.getContext('2d'), news = text.split('\n'); g.clearRect(0,0,640,144);
   g.fillStyle = 'rgba(8,22,34,.62)'; g.beginPath(); g.roundRect ? g.roundRect(0,0,640,144,20) : g.rect(0,0,640,144); g.fill();
-  g.fillStyle = '#fff'; g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; if(news[1]){ g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; g.font = '46px Stepcut, sans-serif'; g.fillText(news[0],320,46,604); } else g.fillText(text,320,32,600);
-  if(!lookOnly() && !news[1]) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
+  g.fillStyle = '#fff'; g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; if(news[1]){ g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; g.font = '46px Stepcut, sans-serif'; g.fillText(news[0],320,46,604); } else g.fillText(text,320,lens.on ? 74 : 32,600);
+  if(!lookOnly() && !news[1] && !lens.on) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
   picture(G.hud, hudCanvas);
 }
 markBar();
@@ -5915,11 +5929,11 @@ function drawShelf(){
   for(const s of list){
     const card = document.createElement('div'), c = document.createElement('canvas'), side = document.createElement('div'), name = document.createElement('b'), info = document.createElement('span'), row = document.createElement('div'); card.className = 'card'; c.width = 176; c.height = 208;
     const all = paintStatue(c, s.d), high = all.reduce((a,q) => Math.max(a,q[1]), 0); name.textContent = s.name; info.textContent = all.length+(all.length===1 ? ' block, ' : ' blocks, ')+high+' high'+(statueWide(s.d)===16 ? '' : ', canvas '+statueWide(s.d)+' × '+statueWide(s.d))+(s.id===work.of ? ', on your canvas' : '');
-    const btn = (text, kind, act) => { const b = document.createElement('button'); b.textContent = text; b.className = kind; b.onclick = () => act(b); row.append(b); return b; };
+    const btn = (text, kind, act) => { const b = document.createElement('button'); b.textContent = text; b.className = kind; b.onclick = () => act(b); if(/^Walk in$|AR/.test(text)) b.dataset.flat = 1; row.append(b); return b; };
     btn('Walk in', '', () => visit(s.id)); btn('Edit in AR', 'alt', () => { const was = changeCanvas(s.id); if(ar.on){ closeShelf(); tell(was && was!==s ? was.name+' is saved. This is '+s.name : s.name, 2400); } else { closeShelf(); startAR(); } });
     btn('In Cardboard', 'alt', () => { changeCanvas(s.id); closeShelf(); enterGarden(); enter(true); });
     btn('Rename', 'alt', () => {
-      const i = document.createElement('input'); i.className = 'field'; i.maxLength = 30; i.value = s.name; i.setAttribute('aria-label','Name of the statue'); name.replaceWith(i); i.focus(); i.select(); let over = false;
+      const i = document.createElement('input'); i.className = 'field'; i.maxLength = 30; i.value = s.name; i.setAttribute('aria-label','Name of the statue'); if(lens.on) i.inputMode = 'none'; name.replaceWith(i); i.focus(); i.select(); let over = false;
       const end = ok => { if(over) return; over = true; const t = i.value.trim(); if(ok && t){ s.name = t; writeStatue(s); } drawShelf(); }; i.onblur = () => end(true); i.onkeydown = e => { if(e.key==='Enter') end(true); if(e.key==='Escape') end(false); }; });
     btn('Delete', 'alt', b => twice(b, true, () => { shelf.list = shelf.list.filter(q => q!==s); try{ localStorage.removeItem('cbvr-st-'+s.id); }catch(e){} shelf.off = false; writeShelf(); if(work.of===s.id){ work.of = 0; keep('cbvr-work', JSON.stringify(work)); } markSave(); drawShelf(); }));
     side.append(name, info, row); card.append(c, side); box.append(card);
@@ -5929,7 +5943,7 @@ function openShelf(){ closeBag(); if(ar.on) saveNow(); shelf.open = true; docume
 function closeShelf(){ if(!shelf.open) return; shelf.open = false; document.body.classList.remove('shelving'); $('cards').textContent = ''; }
 $('shelfOpen').onclick = $('arShelf').onclick = openShelf; $('shelfDone').onclick = closeShelf; $('arSave').onclick = () => keepStatue();
 $('shelfNew').onclick = () => { $('sizes').hidden = !$('sizes').hidden; $('cards').scrollTop = 0; };
-for(const n of WIDTHS){ const b = document.createElement('button'); b.textContent = n+' × '+n; b.onclick = () => newCanvas(n); $('sizes').append(b); }
+for(const n of WIDTHS){ const b = document.createElement('button'); b.textContent = n+' × '+n; b.dataset.flat = 1; b.onclick = () => newCanvas(n); $('sizes').append(b); }
 function newCanvas(n){ const was = changeCanvas(0,n); closeShelf(); const say = () => tell((was ? was.name+' is saved. ' : '')+'An empty canvas, '+n+' × '+n+' blocks', 3200); if(ar.on) say(); else startAR().then(say); }
 
 /* ---- walking in one: still in AR, in life size ---- */
@@ -7255,14 +7269,14 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227143518", "name": "Statues keep the new blocks", "how": ["A mistake turned the new blocks on a canvas into other ones after saving. That is mended", "Statues you built today with new blocks may show wrong ones: put those blocks in once more"]}, {"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}, {"v": "261227125738", "name": "Life in the water", "how": ["Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.", "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.", "All of them are in the inventory, under Animals."]}, {"v": "261227122400", "name": "Wolves, foxes, cats and ocelots", "how": ["Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.", "Tap your pet with empty hands and it sits, tap again and it gets up.", "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.", "The food is under Tools. Your texture pack dresses them, as far as it has them."]}, {"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}, {"v": "261227112910", "name": "Cows, chickens and rabbits", "how": ["They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.", "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.", "Rabbits hop away from you, and chickens sail down from any height.", "Your texture pack dresses them."]}, {"v": "261227105858", "name": "590 new blocks", "how": ["Open all blocks: there are seven categories now, and a search.", "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.", "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.", "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227145315", "name": "The whole menu in Cardboard", "how": ["Main menu: Cardboard mode. From there on the phone can stay in the viewer", "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page", "Look at a button and tap. With a controller: arrows and cross, or look and press R2", "Typing works too, on keys that hang there. Only files and the camera need the flat screen"]}, {"v": "261227143518", "name": "Statues keep the new blocks", "how": ["A mistake turned the new blocks on a canvas into other ones after saving. That is mended", "Statues you built today with new blocks may show wrong ones: put those blocks in once more"]}, {"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}, {"v": "261227125738", "name": "Life in the water", "how": ["Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.", "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.", "All of them are in the inventory, under Animals."]}, {"v": "261227122400", "name": "Wolves, foxes, cats and ocelots", "how": ["Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.", "Tap your pet with empty hands and it sits, tap again and it gets up.", "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.", "The food is under Tools. Your texture pack dresses them, as far as it has them."]}, {"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}, {"v": "261227112910", "name": "Cows, chickens and rabbits", "how": ["They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.", "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.", "Rabbits hop away from you, and chickens sail down from any height.", "Your texture pack dresses them."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
   try{
     const r = await fetch('version.txt?'+Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : ''; if(!/^\d{12}$/.test(v) || Number(v)<=BUILD || BEFORE && v===kept('cbvr-left')) return;
     if(coming.v!==v){ coming.v = v; coming.said = 0; coming.news = []; try{ const n = await fetch('news.json?'+Date.now(), {cache:'no-store'}); if(n.ok) coming.news = newsOf(await n.json(), BUILD, Number(v)); }catch(e){} }
-    if(playing || net.on || ar.on || paint.on || !title.on || menu.page!=='home' && menu.page!=='tap'){ if(playing && coming.said<2){ coming.said++; newAsked += coming.said>1 ? 0 : 240000; tell('New: '+freshName()+'\nOpen the menu to get it', 11000); buzz(); } showFresh(); return; }
+    if(playing || lens.on || net.on || ar.on || paint.on || !title.on || menu.page!=='home' && menu.page!=='tap'){ if(playing && coming.said<2){ coming.said++; newAsked += coming.said>1 ? 0 : 240000; tell('New: '+freshName()+'\nOpen the menu to get it', 11000); buzz(); } showFresh(); return; }
     if(sessionStorage.getItem('cbvr-went')!==v) renew();
   }catch(e){}
 }
@@ -8074,7 +8088,7 @@ function looseThings(){
    A handful of small pages, one at a time. Each belongs to a place on the islands (title.js), where the camera flies when it opens. While you play, the menu lies over
    your own world instead. Fingers, mouse, keys and the controller all move through it. */
 const SIGHTS = {tap:'home', home:'home', play:'gate', worlds:'map', make:'map', slots:'map', backup:'map', statues:'work', team:'fire', skin:'skin', paint:'skin', settings:'gear', picture:'all', controls:'pad', buttons:'pad', pack:'pack', help:'ask', topic:'ask', news:'ask', pause:'home'};
-const menu = {page:'', trail:[], began:false, vr:false, lit:null, byPad:false, hold:0, held:'', room:[0,0,0,0], drag:null, kind:'isles', seed:0, topic:''}, basePage = () => title.on ? 'home' : 'pause', pageOf = n => $('p-'+n);
+const menu = {page:'', trail:[], began:false, vr:false, lit:null, byPad:false, hold:0, held:'', room:[0,0,0,0], drag:null, kind:'isles', seed:0, topic:'', fresh:0}, basePage = () => title.on ? 'home' : 'pause', pageOf = n => $('p-'+n);
 for(const p of document.querySelectorAll('.page[data-title]')){
   const box = document.createElement('div'), head = document.createElement('header'), back = document.createElement('button'), h = document.createElement('h2'), body = document.createElement('div'); box.className = 'box'; body.className = 'body'; back.className = 'back alt'; back.textContent = 'Back'; h.textContent = p.dataset.title;
   body.append(...p.childNodes); head.append(back,h); box.append(head,body); p.append(box);
@@ -8082,13 +8096,14 @@ for(const p of document.querySelectorAll('.page[data-title]')){
 /* small pictures for the buttons: a block, a face, or one of these */
 const PICS = {
   gear:['....www....','.ww.www.ww.','.wwwwwwwww.','..www.www..','wwww...wwww','www.....www','wwww...wwww','..www.www..','.wwwwwwwww.','.ww.www.ww.','....www....'], ask:['...wwwww...','..www.www..','..ww...ww..','.......ww..','......www..','.....www...','....www....','....ww.....','...........','....ww.....','....ww.....'],
+  card:['...........','...........','wwwwwwwwwww','w.........w','w.www.www.w','w.www.www.w','w.www.www.w','w.........w','w...www...w','wwww...wwww','...........'], flat:['...........','...........','wwwwwwwwwww','w.........w','w.........w','w.........w','w.........w','w.........w','w.........w','wwwwwwwwwww','...........'],
   pad:['...........','..ww...ww..','.wwwwwwwww.','ww.wwwww.ww','w...www.w.w','ww.wwwww.ww','wwwwwwwwwww','www.www.www','ww.......ww','w.........w','...........'], pen:['........ww.','.......wwww','......wwwww','.....wwwww.','....wwwww..','...wwwww...','..wwwww....','.w.www.....','.w..w......','www........','...........'],
   fill:['....w......','...w.w.....','..w..ww....','.w..wwww...','w..wwwwww..','.wwwwwwwwww','..wwwwwww.w','...wwwww..w','....www..ww','.....w...ww','...........'], shade:['wwwmmmlll..','wwwmmmlll..','wwwmmmlll..','mmmlllwww..','mmmlllwww..','mmmlllwww..','lllwwwmmm..','lllwwwmmm..','lllwwwmmm..','...........','...........'],
   pick:['.......www.','......wwwww','.....wwwwww','....wwwwww.','...w..www..','..w..w.w...','.w..w......','.w.w.......','w.w........','ww.........','...........'], rub:['......www..','.....wwwww.','....wwwwwww','...wwwwwww.','..w.wwwww..','.w...www...','w.....w....','.w...w.....','..w.w......','...w..wwwww','...........'],
   undo:['...........','...w.......','..ww.......','.wwwwwww...','wwwwwwwww..','.wwwwwwwww.','..ww....www','...w.....ww','.........ww','........ww.','...........']
 };
 PICS.redo = PICS.undo.map(r => [...r].reverse().join(''));
-function drawPic(c, name){
+function drawPic(c, name){ menu.fresh++;
   const g = c.getContext('2d'); if(PICS[name]){ c.width = c.height = 44; g.clearRect(0,0,44,44); for(const [dy,ink] of [[4,'rgba(7,19,31,.55)'],[0,'#f1faff']]) PICS[name].forEach((r,y) => [...r].forEach((k,x) => { if(k==='.') return; g.fillStyle = ink; g.globalAlpha = k==='m' ? .6 : k==='l' ? .3 : 1; g.fillRect(x*4,y*4+dy-(dy ? 2 : 0),4,4); })); g.globalAlpha = 1; return; }
   c.width = c.height = 64; g.imageSmoothingEnabled = false; const face = (px,x,y,s) => { const a = document.createElement('canvas'); a.width = a.height = 64; a.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px),64,64),0,0); g.fillStyle = '#07131f'; g.fillRect(x-2,y-2,s+4,s+4); g.drawImage(a,8,8,8,8,x,y,s,s); g.drawImage(a,40,8,8,8,x,y,s,s); };
   if(name==='face') return face(skinPoints(),8,8,48); if(name==='pals'){ face(art.skins.mate4.px,26,4,36); return face(art.skins.mate2.px,2,24,36); } if(NAMES[name]) g.drawImage(iconOf(Number(name)),0,0);
@@ -8099,7 +8114,7 @@ function dressMenu(){ for(const c of document.querySelectorAll('canvas[data-pic]
 function showPage(name, back){
   const was = menu.page, p = pageOf(name); if(!p) return; if(was==='paint' && name!=='paint') endPaint(); if(was==='team' && name!=='team' && team.open) shutTeam(); if(!back && was && was!==name) menu.trail.push(was); if(name===basePage()) menu.trail.length = 0; menu.page = name; menu.lit = null;
   for(const q of document.querySelectorAll('.page')) q.classList.toggle('on', q===p); document.body.classList.toggle('titled', title.on); const body = p.querySelector('.body'); if(body) body.scrollTop = 0; ENTER[name]?.(); measure();
-  const place = SIGHTS[name], here = title.place==='skin' && (title.on || was==='skin' || was==='paint'); if(title.on || place==='skin'){ if(title.place!==place || !title.on && !here) flyTo(place, !title.on); if(!title.on && !here){ title.show.stage = 0; title.model = null; } } else title.place = 'home'; title.awake = performance.now(); if(menu.byPad) light(firstOf(p));
+  const place = SIGHTS[name], here = title.place==='skin' && (title.on || was==='skin' || was==='paint'); if(lens.on) title.place = 'home'; else if(title.on || place==='skin'){ if(title.place!==place || !title.on && !here) flyTo(place, !title.on); if(!title.on && !here){ title.show.stage = 0; title.model = null; } } else title.place = 'home'; title.awake = performance.now(); if(menu.byPad) light(firstOf(p));
 }
 setInterval(() => { if(menu.page==='home' && !playing) ENTER.home(); }, 700);
 const go = name => showPage(name);
@@ -8124,8 +8139,8 @@ function drawNews(){
 const placeName = () => net.on && world.shared ? 'You are in '+(net.lead ? TEAM[net.lead.s.c].name+'’s' : 'a friend’s')+' world' : 'Your world: '+worldName(ownWorld());
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-go]'); if(b) return go(b.dataset.go); if(e.target.closest?.('.back')) goBack(); });
 addEventListener('keydown', e => { if(e.key==='Escape' && !playing && !shelf.open) goBack(); });
-$('toTitle').onclick = () => { if(net.on) leaveGroup(true); saveNow(); fogUp(); setTimeout(() => { enterTitle('home'); showPage('home', true); newerPage(); setTimeout(fogDown, 260); }, 330); };
-$('resume').onclick = () => { if(menu.began) enter(menu.vr); else go('play'); };
+$('toTitle').onclick = () => { if(net.on) leaveGroup(true); saveNow(); fogUp(); setTimeout(() => { enterTitle('home'); showPage('home', true); if(lens.on) facePorch(); else newerPage(); setTimeout(fogDown, 260); }, 330); };
+$('resume').onclick = () => { if(!menu.began) go('play'); else if(lens.on) lensBack(); else enter(menu.vr); };
 
 /* ---- white, while one world takes the place of another ---- */
 let fogAt = -1e9; const allWhite = () => $('fog').classList.contains('on') && performance.now()-fogAt>360;
@@ -8136,7 +8151,8 @@ function fogUntilThere(){ const t0 = performance.now(), look = () => { if(perfor
 function curtain(){ const t0 = performance.now(), look = () => { if(title.on && !(blockAt(0,33,4) && queue.length<90) && performance.now()-t0<6000) return setTimeout(look,40); if(title.on && title.place==='home'){ title.show.logo = 0; if(title.me){ title.me.spot = null; title.me.come = false; } } clearTimeout(whiteEnds); setTimeout(fogDown,60); }; look(); }
 /* from the islands into the game: fly to the ring, jump through it, and come out in your world */
 function takeOff(then){
-  if(!title.on) return then(); if(title.launch) return; const far = title.place!=='gate'; if(far) flyTo('gate'); title.awake = performance.now(); document.body.classList.add('leaving'); title.launch = {t:0, wait:(far && title.fly ? title.fly.long*.8 : .05), dive:0, land:() => { document.body.classList.remove('leaving'); then(); fogUntilThere(); }};
+  if(!title.on) return then(); if(title.launch || lens.going) return; if(lens.on){ lens.going = true; fogUp(); return setTimeout(() => { lens.going = false; then(); fogUntilThere(); }, 340); }          // nobody is flown about in Cardboard
+  const far = title.place!=='gate'; if(far) flyTo('gate'); title.awake = performance.now(); document.body.classList.add('leaving'); title.launch = {t:0, wait:(far && title.fly ? title.fly.long*.8 : .05), dive:0, land:() => { document.body.classList.remove('leaving'); then(); fogUntilThere(); }};
 }
 
 /* ---- the pages with something of their own ---- */
@@ -8197,7 +8213,7 @@ function poke(nx, ny){                                                   // a ta
 }
 
 /* ---- the controller in the menu: arrows or the left stick go from one thing to the next, cross picks, circle goes back ---- */
-const pickable = () => { const root = shelf.open ? $('shelf') : pageOf(menu.page); return root ? [...root.querySelectorAll('button,input:not([type=file]),a[href]')].filter(e => !e.disabled && e.getClientRects().length) : []; }, firstOf = p => p && (p.querySelector('.main') || p.querySelector('nav button, .body button'));
+const pickable = () => { const root = lens.on ? lensRoot() : shelf.open ? $('shelf') : pageOf(menu.page); return root ? [...root.querySelectorAll('button,input:not([type=file]),a[href]')].filter(e => !e.disabled && e.getClientRects().length) : []; }, firstOf = p => p && (p.querySelector('.main') || p.querySelector('nav button, .body button'));
 function light(e){ if(menu.lit!==e){ menu.lit?.classList.remove('lit'); menu.lit = e||null; if(e){ e.classList.add('lit'); e.scrollIntoView({block:'nearest'}); } } }
 function stepTo(dx, dy){
   const all = pickable(); if(!all.length) return; const now = menu.lit && all.includes(menu.lit) ? menu.lit : null; if(!now) return light(firstOf(pageOf(menu.page))&&all.includes(firstOf(pageOf(menu.page))) ? firstOf(pageOf(menu.page)) : all[0]);
@@ -8205,11 +8221,11 @@ function stepTo(dx, dy){
   const a = now.getBoundingClientRect(), x = a.left+a.width/2, y = a.top+a.height/2; let best = null, cost = 1e9; for(const e of all){ if(e===now) continue; const b = e.getBoundingClientRect(), u = b.left+b.width/2-x, v = b.top+b.height/2-y, along = u*dx+v*dy, beside = dx ? Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top) : Math.min(a.right,b.right)-Math.max(a.left,b.left); if(along<6) continue; const c = along+(beside>4 ? 0 : 500-beside*3); if(c<cost){ cost = c; best = e; } } if(best){ light(best); buzz(); }
 }
 function menuPad(b, hit, axes, dt){
-  const x = dead(axes[0]), y = dead(axes[1]), way = b[12] || y<-.55 ? '0,-1' : b[13] || y>.55 ? '0,1' : b[14] || x<-.55 ? '-1,0' : b[15] || x>.55 ? '1,0' : ''; if(b.some(Boolean) || way){ title.awake = performance.now(); menu.byPad = true; } if(title.launch) return;
-  if(menu.page==='controls'){ menu.out = b[1] ? (menu.out||0)+dt : 0; if(menu.out>.6){ menu.out = 0; goBack(); } return; }                  // here every button may be tried out, so only circle held down leaves
+  const x = dead(axes[0]), y = dead(axes[1]), way = b[12] || y<-.55 ? '0,-1' : b[13] || y>.55 ? '0,1' : b[14] || x<-.55 ? '-1,0' : b[15] || x>.55 ? '1,0' : ''; if(b.some(Boolean) || way){ title.awake = performance.now(); menu.byPad = true; } if(title.launch || lens.going) return;
+  if(menu.page==='controls' && !lens.type){ menu.out = b[1] ? (menu.out||0)+dt : 0; if(menu.out>.6){ menu.out = 0; goBack(); } return; }                  // here every button may be tried out, so only circle held down leaves
   if(way!==menu.held){ menu.held = way; menu.hold = .38; if(way) stepTo(...way.split(',').map(Number)); } else if(way && (menu.hold -= dt)<0){ menu.hold = .13; stepTo(...way.split(',').map(Number)); }
-  const rx = dead(axes[2]), ry = dead(axes[3]); if(rx||ry){ title.awake = performance.now(); if(title.place==='skin') title.spinTo += rx*dt*4; else { title.sway[0] = Math.max(-5,Math.min(5,title.sway[0]+rx*dt*9)); title.sway[1] = Math.max(-1.6,Math.min(2.6,title.sway[1]-ry*dt*5)); } }
-  if(hit(0)){ const e = menu.lit && pickable().includes(menu.lit) ? menu.lit : shelf.open ? null : pageOf(menu.page).querySelector('.main'); if(!e) stepTo(0,1); else { e.click(); buzz(); } } if(hit(1)) shelf.open ? closeShelf() : goBack(); if((hit(9) || hit(8)) && !title.on && menu.began && !shelf.open) enter(menu.vr); if(menu.page==='skin' && (hit(4) || hit(5))){ const all = ['',...Array.from({length:9},(_,i) => 'c'+i),...wardrobe.list.map(s => s.id)]; wear(all[(all.indexOf(wardrobe.at)+(hit(5) ? 1 : all.length-1))%all.length]); buzz(); }
+  const rx = dead(axes[2]), ry = dead(axes[3]); if(lensed()){ if(lensPad(b, hit, ry, dt)) return; } else if(rx||ry){ title.awake = performance.now(); if(title.place==='skin') title.spinTo += rx*dt*4; else { title.sway[0] = Math.max(-5,Math.min(5,title.sway[0]+rx*dt*9)); title.sway[1] = Math.max(-1.6,Math.min(2.6,title.sway[1]-ry*dt*5)); } }
+  if(hit(0) && !lens.on){ const e = menu.lit && pickable().includes(menu.lit) ? menu.lit : shelf.open ? null : pageOf(menu.page).querySelector('.main'); if(!e) stepTo(0,1); else { e.click(); buzz(); } } if(hit(1) && !lens.on) shelf.open ? closeShelf() : goBack(); if(!lens.on && (hit(9) || hit(8)) && !title.on && menu.began && !shelf.open) enter(menu.vr); if(menu.page==='skin' && (hit(4) || hit(5))){ const all = ['',...Array.from({length:9},(_,i) => 'c'+i),...wardrobe.list.map(s => s.id)]; wear(all[(all.indexOf(wardrobe.at)+(hit(5) ? 1 : all.length-1))%all.length]); buzz(); }
 }
 /* ---------- the shelf of texture packs ----------
    Every pack that was added stays on this phone, and a tap changes to it. A whole folder can be added as well: the game then shows what lies in it, zips and unpacked packs alike. What is
@@ -8281,6 +8297,127 @@ async function readPacks(now){
 ENTER.pack = drawPacks;
 $('packLoad').onclick = () => $('packFile').click(); $('packDir').onclick = addFolder;
 $('packFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if(f.length) addPacks(f); };
+/* ---------- the menu in Cardboard ----------
+   The pages are the same ones as on the flat screen. They stay in the page, laid out in one size but out of sight; what stands where is read off there and painted on a board that hangs in
+   front of you. You look at something and tap; with a controller the arrows and cross work as always. So whatever comes into the menu is in Cardboard as well. Things that need the
+   flat screen (files, the camera) say so, and typing is done on keys that hang on the same board. */
+const LENS = {rim:14, side:58, unit:.0041, away:1.5, low:-.12, sharp:2.4}, FLAT_ONLY = '#packLoad,#packDir,#import,#export,#skinLoad,#skinSave,#skinPaint,#hid,#ar,#pNew,#goBefore,#codeShare,[data-flat],a';
+const lens = {on:false, yaw:0, pic:null, was:'', dirty:true, look:0, w:428, h:300, at:null, point:null, x:0, y:0, hinted:null, hintAt:0, type:null, going:false, wait:0, since:0, lost:0}, lensed = () => lens.on && vr && !playing;
+function lensOn(putIn){                                                   // the menu that is open goes in front of your eyes. putIn: the phone still has to go into the viewer
+  Object.assign(lens, {on:true, dirty:true, was:'', point:null, type:null, going:false, since:putIn===true ? performance.now() : -1e9, lost:0}); document.body.classList.add('lensed'); document.body.classList.remove('typing'); vr = menu.vr = true; menu.byPad = false; light(null); resize();
+  $('open').style.display = 'block'; $('open').textContent = 'Flat menu'; stayAwake(); if(title.on) facePorch(); else { updateHead(); lens.yaw = yawOf(headQ); }
+}
+function facePorch(){ title.fly = null; title.place = 'home'; title.show.stage = 0; player.yaw = player.pitch = 0; headOffset = null; updateHead(); lens.yaw = yawOf(headQ); }          // on the islands you stand on the first one and look at the name of the game
+function lensShut(){ lens.on = false; lens.type = lens.point = null; document.body.classList.remove('lensed','typing'); $('open').textContent = 'Menu'; }
+function lensOff(){                                                      // back to the flat screen, with the same page
+  if(!lens.on) return; if(lens.type) endType(); lensShut(); if(playing) return; vr = false; $('open').style.display = 'none'; light(null); resize(); letSleep(); if(title.on) flyTo(SIGHTS[menu.page]||'home', true); measure();
+}
+async function intoLens(){                                               // "Cardboard mode" in the main menu
+  if(lens.on || lens.going) return; lens.going = true; askMotion(); if(!shell){ try{ if(!onWhole()) await document.documentElement.requestFullscreen({navigationUI:'hide'}); }catch(e){} try{ await screen.orientation.lock('landscape'); }catch(e){} }
+  fogUp(); setTimeout(() => { lensOn(true); fogDown(); tell(!orient && handheld ? 'No motion sensor found' : padOn ? 'Look at a button and press cross' : 'Look at a button and tap', 6000); }, 340);
+}
+$('lensIn').onclick = intoLens; $('lensOut').onclick = lensOff; $('pView').onclick = () => { if(lens.on){ lensOff(); enter(false); } else enter(true); };
+function lensBack(){ if(menu.began && !title.on) start(true, true); }     // on with the game, looking where you look now
+
+/* ---- reading a page ---- */
+const lensRoot = () => lens.type ? $('keys') : shelf.open ? $('shelf') : pageOf(menu.page);
+function readLens(){
+  const root = lensRoot(), R = root?.getBoundingClientRect(); if(!R || R.width<20 || R.height<10) return null; const body = root.id==='shelf' ? $('cards') : root.querySelector('.body'), B = body?.getBoundingClientRect(), items = [], spots = [], box = r => ({x:Math.round((r.left-R.left)*2)/2, y:Math.round((r.top-R.top)*2)/2, w:Math.round(r.width*2)/2, h:Math.round(r.height*2)/2});
+  const out = (r, clip) => r.width<1 || r.height<1 || clip && (r.bottom<B.top+3 || r.top>B.bottom-3), add = (k, r, clip, dim, o) => items.push({k, clip, dim, ...box(r), ...o});
+  const words = (n, e, clip, dim) => {                                   // a text, line by line as the page has broken it
+    const t = n.nodeValue; if(!/\S/.test(t)) return; const s = getComputedStyle(e), font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, range = document.createRange(), cell = e.closest('.packrow span'), edge = cell ? cell.getBoundingClientRect().right : 0; let run = null;
+    const end = () => { if(!run) return; const w = run.right-run.left, cut = edge && run.right>edge+1; if(!cut || edge>run.left) add('t', {left:run.left, top:run.top, width:cut ? edge-run.left : w, height:run.bottom-run.top}, clip, dim, {t:run.t, font, ink:s.color, cut}); run = null; };
+    for(const m of t.matchAll(/\S+/g)){ range.setStart(n,m.index); range.setEnd(n,m.index+m[0].length); const r = range.getClientRects()[0]; if(!r || out(r,clip)){ end(); continue; } if(run && Math.abs(run.top-r.top)<3 && r.left>=run.right-1){ run.t += ' '+m[0]; run.right = r.right; } else { end(); run = {left:r.left, top:r.top, right:r.right, bottom:r.bottom, t:m[0]}; } } end();
+  };
+  const walk = (e, clip, dim) => {
+    const tag = e.tagName; if(tag==='H1' || tag==='STYLE') return; const s = getComputedStyle(e); if(s.display==='none' || s.visibility==='hidden') return; const r = e.getBoundingClientRect(), v = n => s.getPropertyValue(n).trim();
+    if(tag==='BUTTON'){ if(out(r,clip)) return; if(e.disabled) dim = .42; else spots.push({e, clip, ...box(r)}); add('b', r, clip, dim, {ink:['--face','--rim','--low','--side','--glint'].map(v), deep:parseFloat(v('--deep'))||0, on:e.classList.contains('on'), news:e.classList.contains('news')}); }
+    else if(tag==='INPUT'){ if(e.type==='file' || out(r,clip)) return; const all = e.type==='checkbox' && e.closest('label') || e; if(!e.disabled) spots.push({e, clip, ...box(all.getBoundingClientRect())});
+      if(e.type==='range') add('r', r, clip, dim, {at:(e.value-e.min)/(e.max-e.min||1), n:Math.round((e.max-e.min)/(e.step||1))}); else if(e.type==='checkbox') add('c', r, clip, dim, {on:e.checked}); else add('f', r, clip, dim, {t:e.value||e.placeholder||'', pale:!e.value}); return; }
+    else if(tag==='CANVAS' || tag==='IMG'){ if(!out(r,clip) && (e.naturalWidth||e.width)) add('p', r, clip, dim, {pic:e, soft:s.imageRendering!=='pixelated'}); return; }
+    else { if(tag==='A') spots.push({e, clip, ...box(r)}); if(e!==root && !e.classList.contains('box') && !/^rgba\(.*, 0\)$|transparent/.test(s.backgroundColor) && !out(r,clip)) add('g', r, clip, dim, {ink:s.backgroundColor}); }
+    for(const n of e.childNodes) n.nodeType===3 ? words(n, e, clip, dim) : n.nodeType===1 && walk(n, clip||n.parentNode===body, dim);
+  };
+  walk(root, false, 1); const roll = body && body.scrollHeight>body.clientHeight+6 ? {up:body.scrollTop>3, down:body.scrollTop<body.scrollHeight-body.clientHeight-3, body} : null; return {items, spots, roll, ...box(R), clip:B && box(B)};
+}
+
+/* ---- painting it ---- */
+function paintLens(now){
+  if(!lens.dirty && G.sight && now-lens.look<1500) return; lens.dirty = false; lens.look = now; const p = readLens(); if(!p) return; lens.at = p; const {rim,side,sharp:S} = LENS, w = lens.w = p.w+rim*2+(p.roll ? side : 0), h = lens.h = p.h+rim*2;
+  const said = JSON.stringify([p.items, w, h, p.roll?.up, p.roll?.down, menu.fresh], (k,v) => k==='pic' ? 0 : v); if(said===lens.was && G.sight) return; lens.was = said;
+  const c = lens.pic || (lens.pic = document.createElement('canvas')), W2 = Math.round(w*S), H2 = Math.round(h*S); if(c.width!==W2 || c.height!==H2){ c.width = W2; c.height = H2; } const g = c.getContext('2d'), box = (x,y,w,h,ink) => { g.fillStyle = ink; g.fillRect(x,y,w,h); }, INK = '#07131f';
+  g.setTransform(S,0,0,S,0,0); g.clearRect(0,0,w,h); g.globalAlpha = 1; box(3,0,w-6,h,'rgba(9,24,40,.94)'); box(0,3,3,h-6,'rgba(9,24,40,.94)'); box(w-3,3,3,h-6,'rgba(9,24,40,.94)'); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  for(const pass of p.clip ? [false,true] : [false]){ g.save(); g.translate(rim,rim); if(pass){ g.beginPath(); g.rect(-rim+3, p.clip.y, p.w+rim*2-6, p.clip.h); g.clip(); }
+    for(const i of p.items){ if(i.clip!==pass) continue; const {x,y,w:W,h:H2} = i; g.globalAlpha = i.dim;
+      if(i.k==='b'){ const [face,rimm,low,sd,glint] = i.ink, d = i.deep; box(x-3,y,W+6,H2+d,INK); box(x,y-3,W,H2+d+6,INK); box(x,y+H2-1,W,d+1,sd); box(x,y,W,H2,face); box(x,y,W,3,rimm); box(x,y+H2-3,W,3,low); if(glint && glint!=='transparent'){ box(x+7,y+7,11,3,glint); box(x+21,y+7,3,3,glint); } if(i.on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 3; g.strokeRect(x-1.5,y-1.5,W+3,H2+d+3); } if(i.news){ box(x+W-23,y+H2/2-8,16,16,INK); box(x+W-20,y+H2/2-5,10,10,'#7fe05a'); } }
+      else if(i.k==='t'){ g.fillStyle = i.ink; g.font = i.font; const m = g.measureText('x'), rise = m.fontBoundingBoxAscent, all = rise+m.fontBoundingBoxDescent; let t = i.t; if(i.cut){ while(t.length>1 && g.measureText(t+'…').width>W) t = t.slice(0,-1); t += '…'; } g.fillText(t, x, y+(H2-all)/2+rise); }
+      else if(i.k==='p'){ g.imageSmoothingEnabled = i.soft; try{ g.drawImage(i.pic,x,y,W,H2); }catch(e){} }
+      else if(i.k==='g') box(x,y,W,H2,i.ink);
+      else if(i.k==='r'){ const m = y+H2/2, a = x+14, l = W-28; box(x-3,m-6,W+6,12,INK); box(x,m-9,W,18,INK); box(x,m-6,W,12,'#1c4663'); box(x,m-6,14+l*i.at,12,'#ffbf34'); for(let n=1;n<i.n;n++) box(a+l*n/i.n-1,m-1.5,3,3,'rgba(255,255,255,.5)'); const q = a+l*i.at; box(q-17,m-14,34,32,INK); box(q-14,m-14,28,28,'#ffd05f'); box(q-14,m-14,28,3,'#fff2c4'); box(q-14,m+14,28,3,'#a85f0a'); box(q-1.5,m-5,3,10,'#8a5210'); }
+      else if(i.k==='c'){ box(x-3,y,W+6,H2,INK); box(x,y-3,W,H2+6,INK); box(x,y,W,H2,i.on ? '#ffbf34' : '#1c4663'); if(i.on){ g.strokeStyle = '#3a1f02'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x+W*.2,y+H2*.52); g.lineTo(x+W*.42,y+H2*.74); g.lineTo(x+W*.82,y+H2*.27); g.stroke(); } }
+      else if(i.k==='f'){ box(x-3,y,W+6,H2,INK); box(x,y-3,W,H2+6,INK); box(x,y,W,H2,'#eaf6ff'); g.fillStyle = i.pale ? '#5c7386' : '#0c2133'; g.font = '16px system-ui, sans-serif'; g.fillText(i.t, x+12, y+H2/2+5.5, W-24); } }
+    g.restore(); }
+  if(p.roll) for(const [k,can] of [['up',p.roll.up],['down',p.roll.down]]){ const q = rollBox(k), m = q.x+q.w/2, n = q.y+q.h/2, s = k==='up' ? -1 : 1; box(q.x,q.y,q.w,q.h,can ? 'rgba(43,103,144,.62)' : 'rgba(43,103,144,.2)'); g.fillStyle = can ? '#f1faff' : 'rgba(241,250,255,.22)'; g.beginPath(); g.moveTo(m-13,n-7*s); g.lineTo(m+13,n-7*s); g.lineTo(m,n+10*s); g.fill(); }
+  if(!G.sight) G.sight = gl.createTexture(); picture(G.sight, c);
+}
+const rollBox = k => { const {rim,side} = LENS, h = (lens.h-rim*2-10)/2; return {x:lens.w-side-2, y:rim+(k==='down' ? h+10 : 0), w:side-10, h}; };      // the two big arrows beside a page that is longer than the board
+
+/* ---- looking at it ---- */
+function lensLook(eye, dir){                                             // what the look rests on (a thing on the page, 'up' or 'down', 'board' or nothing), and what the picture needs to show it
+  const s = Math.sin(lens.yaw), c = Math.cos(lens.yaw), f = new V3(-s,0,-c), right = new V3(c,0,-s), mid = f.clone().multiplyScalar(LENS.away).add(new V3(0,LENS.low,0)), w = lens.w, h = lens.h, wide = w*LENS.unit, high = h*LENS.unit, along = dir.dot(f), dist = along>.05 ? mid.dot(f)/along : LENS.away, q = lens.at, {rim} = LENS; let at = null, spot = null;
+  if(along>.05 && q){ const p = dir.clone().multiplyScalar(dist).sub(mid), x = (p.dot(right)/wide+.5)*w, y = (.5-p.y/high)*h; if(x>=0 && y>=0 && x<=w && y<=h){ at = 'board'; lens.x = x-rim; lens.y = y-rim;
+    if(q.roll && x>w-LENS.side) at = y<h/2 ? 'up' : 'down'; else { let far = 8; for(const b of q.spots){ if(b.clip && (lens.y<q.clip.y-2 || lens.y>q.clip.y+q.clip.h+2)) continue; const d = Math.max(b.x-lens.x, lens.x-b.x-b.w, b.y-lens.y, lens.y-b.y-b.h, 0); if(d<far){ far = d; at = b.e; } } } } }
+  if(at!==lens.point){ lens.point = at; if(at && at.nodeType) light(at); else if(!padOn || at==='up' || at==='down') light(null); }
+  const marks = [], frame2 = (x,y,w2,h2,t,ink) => { for(const [a,b,c2,d] of [[x-t,y-t,x+w2+t,y],[x-t,y+h2,x+w2+t,y+h2+t],[x-t,y,x,y+h2],[x+w2,y,x+w2+t,y+h2]]) marks.push([a/w,b/h,c2/w,d/h,ink]); }, HOT = [1,.95,.76,1];
+  spot = menu.lit && q && q.spots.find(b => b.e===menu.lit); if(spot){ let {x,y,w:W,h:H2} = spot; if(spot.clip){ const a = Math.max(y,q.clip.y), b = Math.min(y+H2,q.clip.y+q.clip.h); y = a; H2 = Math.max(0,b-a); } frame2(x+rim-3,y+rim-3,W+6,H2+9,3.5,HOT); if(spot.e.type==='range' && lens.point===spot.e){ const x2 = Math.max(x+14,Math.min(x+W-14,lens.x))+rim; marks.push([(x2-2)/w,(y+rim+3)/h,(x2+2)/w,(y+rim+H2-3)/h,HOT]); } }
+  if(at==='up' || at==='down'){ if(q.roll[at]){ const b = rollBox(at); frame2(b.x,b.y,b.w,b.h,3.5,HOT); } }
+  return {board:{f, right, mid, wide, high, tex:G.sight, marks}, dist:at ? dist : 4};
+}
+function lensTap(){                                                      // the button of the viewer, or a finger anywhere on the screen
+  const e = lens.point; title.awake = performance.now(); if(lens.going) return; if(!e){ lens.yaw = yawOf(headQ); return buzz(); } if(e==='board') return; if(e==='up' || e==='down') return lensRoll(e==='up' ? -1 : 1);
+  if(e.type==='range'){ const b = lens.at.spots.find(b => b.e===e), step2 = Number(e.step||1); if(!b) return; e.value = Number(e.min)+Math.round(clamp01((lens.x-b.x-14)/(b.w-28))*(e.max-e.min)/step2)*step2; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); lens.dirty = true; return buzz(); } lensPress(e);
+}
+function lensCross(){                                                    // cross on the controller: what is lit, wherever the light came from
+  if(menu.lit && menu.lit===lens.point || !menu.lit && (lens.point==='up' || lens.point==='down')) return lensTap(); const e = menu.lit && pickable().includes(menu.lit) ? menu.lit : shelf.open || lens.type ? null : pageOf(menu.page).querySelector('.main'); if(e) lensPress(e); else stepTo(0,1);
+}
+function lensRoll(d){ const b = lens.at?.roll?.body; if(!b) return; b.scrollTop += d*Math.max(80,b.clientHeight*.6); lens.dirty = true; buzz(); }
+function lensPress(e){
+  if(lens.going) return; lens.dirty = true; buzz(); if(e.type==='range') return; if(e.tagName==='INPUT' && e.type!=='checkbox') return startType(e);
+  if(e.matches(FLAT_ONLY)){ if(lens.hinted===e && performance.now()-lens.hintAt<6000){ lens.hinted = null; return lensOff(); } lens.hinted = e; lens.hintAt = performance.now(); return tell('This needs the flat screen.\nTap again to go there', 6000); }
+  if(e.id==='flat') lensOff(); e.click(); const a = document.activeElement; if(lens.on && a && a.classList.contains('field')) startType(a);
+}
+{ const seen = new MutationObserver(list => { if(!lens.on || lens.dirty) return; for(const m of list) if(m.type!=='attributes' || m.attributeName!=='class' || (m.oldValue||'').replace(/\blit\b/,'').trim()!==m.target.className.replace(/\blit\b/,'').trim()){ lens.dirty = true; return; } }), what = {subtree:true, childList:true, attributes:true, attributeOldValue:true, characterData:true};
+  seen.observe($('menu'), what); seen.observe($('shelf'), what); for(const t of ['input','change','scroll']) document.addEventListener(t, () => { lens.dirty = true; }, true); }
+
+/* ---- keys, for the few things that are typed ---- */
+{ const box = document.createElement('div'); box.id = 'keys'; box.append(Object.assign(document.createElement('p'),{id:'keyText'}), Object.assign(document.createElement('div'),{id:'keyRows'})); $('menu').append(box);
+  for(const k of [..."1234567890qwertyuiopasdfghjkl-zxcvbnm.'_"]){ const b = document.createElement('button'); b.className = 'alt'; b.textContent = k; b.onclick = () => typeKey(k); $('keyRows').append(b); } for(const [name,k,cls] of [['Space',' ','alt'],['Delete','\b','alt'],['Done','\n','']]){ const b = document.createElement('button'); b.className = cls+' wide'; b.textContent = name; b.onclick = () => typeKey(k); $('keyRows').append(b); } }
+const allCaps = f => f.getAttribute('autocapitalize')==='characters';
+function startType(f){ lens.type = f; document.body.classList.add('typing'); $('keyText').textContent = f.value || f.placeholder || '…'; $('keys').classList.toggle('caps', allCaps(f)); light(null); lens.dirty = true; }
+function typeKey(k){
+  const f = lens.type; if(!f) return; if(k==='\n') return endType(); let v = f.value; if(k==='\b') v = v.slice(0,-1); else if(f.maxLength<1 || v.length<f.maxLength) v += allCaps(f) || f.maxLength===30 && (!v || v.endsWith(' ')) ? k.toUpperCase() : k;
+  f.value = v; f.dispatchEvent(new Event('input',{bubbles:true})); $('keyText').textContent = f.value || f.placeholder || '…'; lens.dirty = true;
+}
+function endType(){ const f = lens.type; if(!f) return; lens.type = null; document.body.classList.remove('typing'); light(null); lens.dirty = true; f.dispatchEvent(new Event('change',{bubbles:true})); if(document.activeElement===f) f.blur(); }
+
+/* ---- where you are meanwhile ---- on the first island, with the name of the game over the board; or where you stand in your world */
+const PORCH = [.6,34,12.4];
+function lensView(now){
+  const T = title, g = floorAt(PORCH[0],PORCH[1]+3,PORCH[2]); updateHead(); view.x = PORCH[0]; view.y = (g>0 ? g : PORCH[1])+1.6; view.z = PORCH[2]; view.q.copy(headQ);
+  T.t += T.dt; T.place = 'home'; T.fly = null; T.awake = performance.now(); player.pos.set(8,8,8); T.eye.set(view.x,view.y,view.z); T.q.copy(headQ); T.aim[0] = T.aim[1] = 0; stepIsles(T.dt); drawLens(now);
+}
+function lensPaused(now){ updateHead(); view.x = player.pos.x; view.y = player.pos.y+eyeHigh(); view.z = player.pos.z; view.q.copy(headQ); drawLens(now); }
+function drawLens(now){
+  const eye = new V3(view.x,view.y,view.z), useCtrl = aimController && gyroSeen, dir = useCtrl ? ctrlRay.clone().applyQuaternion(new Q().setFromAxisAngle(UP, player.yaw).multiply(ctrlBase).multiply(ctrlQ)) : new V3(0,0,-1).applyQuaternion(headQ), t = performance.now();
+  // while the phone is still on its way into the viewer, the board comes along
+  if(t-lens.since<12000){ const off = Math.abs(turnTo(yawOf(headQ), lens.yaw)); if(off<.9) lens.lost = 0; else if(!lens.lost) lens.lost = t; else if(t-lens.lost>500){ lens.lost = 0; if(title.on) facePorch(); else lens.yaw = yawOf(headQ); } }
+  paintLens(t); const s = lensLook(eye, dir); scene.target = target = null; scene.bare = false; scene.laser = useCtrl ? eye.clone().add(new V3(.25,-.35,-.3).applyAxisAngle(UP, yawOf(headQ))) : null; scene.board = G.sight ? s.board : null; scene.end.copy(eye).addScaledVector(dir, s.dist); scene.hud = t<flashUntil; if(scene.hud) drawHud(); render(scene, now);
+}
+function lensPad(b, hit, ry, dt){                                        // true: the controller did something that only means something here
+  if(hit(6) || hit(7)){ lensTap(); return true; } if(hit(0)){ lensCross(); return true; } if(hit(1)){ if(lens.type) endType(); else if(shelf.open) closeShelf(); else goBack(); return true; }
+  if(hit(8) || hit(9)){ if(title.on || shelf.open || lens.type) lens.yaw = yawOf(headQ); else lensBack(); return true; } if(hit(11)) lens.yaw = yawOf(headQ);
+  if(Math.abs(ry)<.5) lens.wait = 0; else if((lens.wait -= dt)<=0){ lens.wait = .3; lensRoll(Math.sign(ry)); } return false;
+}
 /* ---------- which way up ----------
    Everything is played with the phone on its side; only AR is better upright. The app turns the screen by itself. Chrome lets a page do that only on the whole screen, and
    only from a tap, so in a browser the game begins with one: "Tap to start". At the start of AR a cardboard sign asks to stand the phone up. It hangs level like a real one,
@@ -8303,7 +8440,7 @@ addEventListener('pointerup', e => { if(playing && e.pointerType==='touch' && !s
 document.addEventListener('fullscreenchange', () => { if(!onWhole() && performance.now()-stance.left<1500 && navigator.userActivation?.isActive) takeScreen(); });          // the end of Chrome's own AR also ends the whole screen
 $('menu').addEventListener('click', () => { if(menu.page==='tap') openUp(); });
 async function openUp(){ showPage('home', true); await takeScreen(); setTimeout(() => { if(title.on && !playing && !wideScreen()) askTurn('side'); }, 600); }
-async function stayAwake(){ if(shell || !playing || stance.awake || document.hidden) return; try{ const l = stance.awake = await navigator.wakeLock.request('screen'); l.addEventListener('release', () => { if(stance.awake===l) stance.awake = null; }); }catch(e){} }
+async function stayAwake(){ if(shell || !playing && !lens.on || stance.awake || document.hidden) return; try{ const l = stance.awake = await navigator.wakeLock.request('screen'); l.addEventListener('release', () => { if(stance.awake===l) stance.awake = null; }); }catch(e){} }
 const letSleep = () => { stance.awake?.release?.().catch(()=>{}); stance.awake = null; };
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ title.awake = performance.now(); stayAwake(); } }); document.addEventListener('input', () => { title.awake = performance.now(); });
 // in the app a swipe from the edge arrives here and not at Android: in the menu it means "back", like everywhere on the phone
