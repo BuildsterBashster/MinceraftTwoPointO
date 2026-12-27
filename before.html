@@ -391,7 +391,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <div id="sign" role="alertdialog" aria-labelledby="signHead" aria-describedby="signText"><div id="signCard"><canvas id="signPic"></canvas><b id="signHead"></b><p id="signText"></p><button id="signNo" class="alt"></button></div></div>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227104815;
+const $ = id => document.getElementById(id), BUILD = 261227105257;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -493,8 +493,151 @@ class Q{
 }
 const UP = new V3(0,1,0), RAD = Math.PI/180;
 
+/* ---------- every kind of block, in numbers ----------
+   A cell of the world holds one number below 4096. What that number means stands in the lists that are made here: they are handed to the engine, in the page and in its
+   workers alike. Numbers are kept in saves for ever, so nothing here may move: new things only go at the end of their list.
+     0- 63  the first blocks           64-119  the first plants (from 4096 on: more of them)       120-127  things you use (from 8192 on: more of them)
+   128-242  the first slabs, stairs and fences       256-263 flowing water, 264-271 flowing lava: levels 1 to 7, and falling
+   from 272 full blocks, 1024 slabs and stairs, 2048 fences, 2080 walls, 2144 gates, 2272 trapdoors, 2656 doors, 3296 panes, 3328 carpets, 3360 snow, 3368 all the rest
+   form: 0 nothing, 1 a full block, 2 water, 3 lava, 4 made of boxes, 5 a full block you can see through
+   f: the picture on each side (-x +x below top -z +z), spin: by how many quarters it is turned there. Pictures go by the names Java Edition gives them; those the first blocks
+   have keep their numbers, the others get the numbers from 69 on.
+   item: which number you hold when several stand for the same thing (a trunk that lies, a furnace that looks east) */
+function kindsOf(){
+  const FIRST = {grass_block_side:1,dirt:2,stone:3,oak_log:4,oak_log_top:5,bricks:7,sand:8,gold_block:9,snow:10,cherry_log:14,cherry_log_top:15,spruce_log:17,spruce_log_top:18,jungle_log:20,jungle_log_top:21,oak_planks:23,cherry_planks:24,spruce_planks:25,red_sand:26,
+    sandstone:33,sandstone_top:34,moss_block:35,andesite:40,granite:41,diorite:42,cobblestone:44,birch_log:45,birch_log_top:46,birch_planks:48,dark_oak_log:50,dark_oak_log_top:51,dark_oak_planks:53,pumpkin_side:56,pumpkin_top:57,gravel:61,mossy_cobblestone:62,white_wool:63,copper_block:64,oxidized_copper:65};
+  const list = [], pics = [], sort = [], layerOf = new Map(), idOf = new Map(), plants = [], java = s => s.toLowerCase().replace(/'/g,'').replace(/ /g,'_');
+  const pic = (n, k=7) => { if(FIRST[n]!==undefined) return FIRST[n]; let l = layerOf.get(n); if(l===undefined){ l = 69+pics.length; pics.push(n); sort.push(k); layerOf.set(n,l); } return l; };       // k: how the Artwork light treats it, see bloom.js
+  let at = 0, mood = 7;
+  const add = o => { list.push({id:at++, ...o}); if(o.name) idOf.set(o.name, at-1); return at-1; }, six = (s,t=s,b=t) => { [s,t,b] = [s,t,b].map(n => pic(n,mood)); return [s,s,b,t,s,s]; };
+  for(let k=1;k<9;k++){ at = 255+k; add({form:2, level:k}); at = 263+k; add({form:3, level:k, lamp:15}); }
+
+  /* ---- full blocks ---- */
+  at = 272;
+  const cube = (name, side=java(name), top=side, below=top, more) => add({form:1, name, f:six(side,top,below), ...more});
+  const lie = (item, side, top, more) => { const s = pic(side,mood), t = pic(top,mood); add({form:1, item, f:[t,t,s,s,s,s], spin:[0,0,1,1,1,1], ...more}); add({form:1, item, f:[s,s,s,s,t,t], spin:[1,1,0,0,0,0], ...more}); };
+  const post = (name, side=java(name), top=side+'_top', more) => { const id = cube(name,side,top,top,more); lie(id,side,top,more); };          // stands, lies along x, lies along z
+  const front = (name, face, side, top=side, below=top, more) => { const first = at; for(let d=0;d<4;d++){ const f = six(side,top,below); f[[4,1,5,0][d]] = pic(face,mood); add({form:1, ...(d ? {item:first} : {name}), f, ...more}); } };       // looks to -z, +x, +z, -x
+  const same = (names, more) => { for(const n of names) cube(n, undefined, undefined, undefined, more); };
+  const DYES = ['White','Light Gray','Gray','Black','Brown','Red','Orange','Yellow','Lime','Green','Cyan','Light Blue','Blue','Purple','Magenta','Pink'], TREES = ['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak','Mangrove','Cherry','Pale Oak'];
+  mood = 6;
+  same(['Jungle','Acacia','Mangrove','Pale Oak','Crimson','Warped','Bamboo'].map(w => w+' Planks')); cube('Bamboo Mosaic');
+  for(const w of ['Acacia','Mangrove','Pale Oak']) post(w+' Log'); post('Crimson Stem'); post('Warped Stem'); post('Block of Bamboo','bamboo_block');
+  for(const [id,w] of [[4,'oak'],[13,'spruce'],[38,'birch'],[15,'jungle'],[42,'dark_oak'],[11,'cherry']]) lie(id, w+'_log', w+'_log_top');
+  for(const w of [...TREES,'Crimson','Warped']){ const odd = w==='Crimson' || w==='Warped', log = java(w)+(odd ? '_stem' : '_log'), bare = 'stripped_'+log; post('Stripped '+w+(odd ? ' Stem' : ' Log'), bare); post(w+(odd ? ' Hyphae' : ' Wood'), log, log); post('Stripped '+w+(odd ? ' Hyphae' : ' Wood'), bare, bare); }
+  post('Block of Stripped Bamboo','stripped_bamboo_block');
+  mood = 5; same(['Acacia','Mangrove','Pale Oak','Azalea'].map(w => w+' Leaves'), {leafy:1});
+  mood = 7;
+  same(DYES.slice(1).map(c => c+' Wool')); same(DYES.map(c => c+' Concrete')); same(DYES.map(c => c+' Concrete Powder')); same(DYES.filter(c => !/^(White|Orange|Yellow|Red|Brown)$/.test(c)).map(c => c+' Terracotta'));
+  for(const c of DYES){ const first = at; for(let k=0;k<4;k++) add({form:1, ...(k ? {item:first} : {name:c+' Glazed Terracotta'}), f:six(java(c)+'_glazed_terracotta'), spin:[k,k,k,k,k,k]}); }
+  cube('Glass','glass','glass','glass',{form:5, thin:1}); for(const c of DYES) cube(c+' Stained Glass', undefined, undefined, undefined, {form:5, thin:1}); cube('Tinted Glass','tinted_glass','tinted_glass','tinted_glass',{form:5, thin:1, dark:1});
+  same(['Smooth Stone','Stone Bricks','Mossy Stone Bricks','Cracked Stone Bricks','Chiseled Stone Bricks','Polished Granite','Polished Diorite','Polished Andesite']);
+  post('Deepslate'); same(['Cobbled Deepslate','Polished Deepslate','Deepslate Bricks','Cracked Deepslate Bricks','Deepslate Tiles','Cracked Deepslate Tiles','Chiseled Deepslate','Tuff','Polished Tuff','Tuff Bricks']);
+  cube('Chiseled Tuff','chiseled_tuff','chiseled_tuff_top'); cube('Chiseled Tuff Bricks','chiseled_tuff_bricks','chiseled_tuff_bricks_top'); same(['Packed Mud','Mud Bricks']); cube('Block of Resin','resin_block'); same(['Resin Bricks','Chiseled Resin Bricks']);
+  cube('Smooth Sandstone','sandstone_top'); cube('Cut Sandstone','cut_sandstone','sandstone_top'); cube('Chiseled Sandstone','chiseled_sandstone','sandstone_top');
+  cube('Red Sandstone','red_sandstone','red_sandstone_top','red_sandstone_bottom'); cube('Smooth Red Sandstone','red_sandstone_top'); cube('Cut Red Sandstone','cut_red_sandstone','red_sandstone_top'); cube('Chiseled Red Sandstone','chiseled_red_sandstone','red_sandstone_top');
+  same(['Prismarine','Prismarine Bricks','Dark Prismarine']); cube('Sea Lantern','sea_lantern','sea_lantern','sea_lantern',{lamp:15, glow:1});
+  same(['Netherrack','Nether Bricks','Cracked Nether Bricks','Chiseled Nether Bricks','Red Nether Bricks']); cube('Crimson Nylium','crimson_nylium_side','crimson_nylium','netherrack'); cube('Warped Nylium','warped_nylium_side','warped_nylium','netherrack');
+  same(['Nether Wart Block','Warped Wart Block','Soul Sand','Soul Soil']); cube('Magma Block','magma','magma','magma',{lamp:3, glow:1}); same(['Glowstone','Shroomlight'],{lamp:15, glow:1});
+  post('Basalt','basalt_side','basalt_top'); post('Polished Basalt','polished_basalt_side','polished_basalt_top'); cube('Smooth Basalt'); cube('Blackstone','blackstone','blackstone_top'); same(['Gilded Blackstone','Polished Blackstone','Polished Blackstone Bricks','Cracked Polished Blackstone Bricks','Chiseled Polished Blackstone']);
+  cube('Block of Quartz','quartz_block_side','quartz_block_top','quartz_block_bottom'); cube('Smooth Quartz Block','quartz_block_bottom'); cube('Chiseled Quartz Block','chiseled_quartz_block','chiseled_quartz_block_top'); cube('Quartz Bricks'); post('Quartz Pillar');
+  same(['End Stone','End Stone Bricks','Purpur Block']); post('Purpur Pillar'); cube('Obsidian'); cube('Crying Obsidian','crying_obsidian','crying_obsidian','crying_obsidian',{lamp:10}); same(['Bedrock','Dripstone Block','Clay']);
+  same(['Coal Ore','Iron Ore','Gold Ore','Redstone Ore']); cube('Lapis Lazuli Ore','lapis_ore'); same(['Emerald Ore','Diamond Ore','Deepslate Coal Ore','Deepslate Iron Ore','Deepslate Copper Ore','Deepslate Gold Ore','Deepslate Redstone Ore']); cube('Deepslate Lapis Lazuli Ore','deepslate_lapis_ore'); same(['Deepslate Emerald Ore','Deepslate Diamond Ore','Nether Gold Ore','Nether Quartz Ore']); cube('Ancient Debris','ancient_debris_side','ancient_debris_top');
+  for(const [n,p] of [['Coal','coal'],['Iron','iron'],['Diamond','diamond'],['Emerald','emerald'],['Lapis Lazuli','lapis'],['Redstone','redstone'],['Netherite','netherite'],['Raw Iron','raw_iron'],['Raw Copper','raw_copper'],['Raw Gold','raw_gold'],['Amethyst','amethyst']]) cube('Block of '+n, p+'_block');
+  const AGES = ['','Exposed ','Weathered ','Oxidized ']; same(['Exposed Copper','Weathered Copper']); same(AGES.map(a => a+'Cut Copper')); same(AGES.map(a => a+'Chiseled Copper')); same(AGES.map(a => a+'Copper Grate'),{form:5});
+  AGES.forEach((a,k) => { const p = java(a+'Copper Bulb'), first = cube(a+'Copper Bulb'); add({form:1, item:first, f:six(p+'_lit'), lamp:[15,12,8,4][k], glow:1}); });
+  mood = 0; cube('Podzol','podzol_side','podzol_top','dirt'); cube('Mycelium','mycelium_side','mycelium_top','dirt'); same(['Coarse Dirt','Mud']); post('Muddy Mangrove Roots','muddy_mangrove_roots_side','muddy_mangrove_roots_top'); mood = 6; cube('Mangrove Roots','mangrove_roots_side','mangrove_roots_top','mangrove_roots_top',{form:5});
+  mood = 7; same(['Pale Moss Block','Sponge','Wet Sponge']); cube('Melon','melon_side','melon_top'); same(['Brown Mushroom Block','Red Mushroom Block','Mushroom Stem']); cube('Dried Kelp Block','dried_kelp_side','dried_kelp_top','dried_kelp_bottom'); post('Bone Block','bone_block_side','bone_block_top'); same(['Honeycomb Block','Sculk']);
+  for(const dead of ['','Dead ']) same(['Tube','Brain','Bubble','Fire','Horn'].map(c => dead+c+' Coral Block')); cube('Powder Snow'); cube('Slime Block','slime_block','slime_block','slime_block',{form:5, thin:1}); cube('Honey Block','honey_block_side','honey_block_top','honey_block_bottom',{form:5, thin:1});
+  for(const c of ['Ochre','Verdant','Pearlescent']) post(c+' Froglight', java(c)+'_froglight_side', java(c)+'_froglight_top', {lamp:15, glow:1});
+  mood = 6; const own = (name, p, more) => add({form:1, name, f:p.split(' ').map(n => pic(n,mood)), ...more});
+  own('Crafting Table','crafting_table_front crafting_table_side oak_planks crafting_table_top crafting_table_front crafting_table_side'); own('Cartography Table','cartography_table_side2 cartography_table_side3 dark_oak_planks cartography_table_top cartography_table_side3 cartography_table_side1');
+  own('Fletching Table','fletching_table_side fletching_table_side birch_planks fletching_table_top fletching_table_front fletching_table_front'); own('Smithing Table','smithing_table_side smithing_table_side smithing_table_bottom smithing_table_top smithing_table_front smithing_table_front');
+  cube('Bookshelf','bookshelf','oak_planks'); cube('Barrel','barrel_side','barrel_top','barrel_bottom'); front('Chiseled Bookshelf','chiseled_bookshelf_occupied','chiseled_bookshelf_side','chiseled_bookshelf_top'); front('Loom','loom_front','loom_side','loom_top','loom_bottom');
+  front('Beehive','beehive_front','beehive_side','beehive_end'); front('Bee Nest','bee_nest_front','bee_nest_side','bee_nest_top','bee_nest_bottom'); same(['Note Block']); cube('Jukebox','jukebox_side','jukebox_top','jukebox_side');
+  mood = 7; front('Furnace','furnace_front','furnace_side','furnace_top'); front('Lit Furnace','furnace_front_on','furnace_side','furnace_top','furnace_top',{lamp:13}); front('Blast Furnace','blast_furnace_front','blast_furnace_side','blast_furnace_top'); front('Smoker','smoker_front','smoker_side','smoker_top','smoker_bottom');
+  front('Carved Pumpkin','carved_pumpkin','pumpkin_side','pumpkin_top'); front("Jack o'Lantern",'jack_o_lantern','pumpkin_side','pumpkin_top','pumpkin_top',{lamp:15}); front('Dispenser','dispenser_front','furnace_side','furnace_top'); front('Dropper','dropper_front','furnace_side','furnace_top'); front('Observer','observer_front','observer_side','observer_top');
+  cube('TNT','tnt_side','tnt_top','tnt_bottom'); { const off = cube('Redstone Lamp'); add({form:1, item:off, f:six('redstone_lamp_on'), lamp:15, glow:1}); } cube('Target','target_side','target_top'); cube('Lodestone','lodestone_side','lodestone_top'); cube('Spawner','spawner','spawner','spawner',{form:5});
+
+  /* ---- things made of boxes ----
+     shape 1 slab and stairs, 2 fence, 3 wall, 4 pane: these join up with what stands beside them (see shape() in the engine). 5: the boxes are listed here, in sixteenths of a block,
+     each with what its six sides show: nothing for a side that simply shows its part of the picture; 0 for none; or picture, left, top, right, bottom, and quarters turned.
+     way: what a thing does when you put it down, see laid() in aim.js */
+  const models = [], keep = m => models.push(m)-1, SIXTH = ['w','e','d','u','n','s'];
+  const box = (x,y,z,X,Y,Z, skin) => { const b = [x,y,z,X,Y,Z]; if(skin){ const any = skin.a || (skin.p && [skin.p]); b.push(SIXTH.map((k,f) => { const v = skin[k]!==undefined ? skin[k] : f===2||f===3 ? skin.v!==undefined ? skin.v : any : skin.a!==undefined ? skin.a : any; return v===undefined ? null : v ? [pic(typeof v[0]==='string' ? v[0] : skin.p,mood), ...(typeof v[0]==='string' ? v.slice(1) : v)] : 0; })); } return b; };
+  // a quarter turn to the right, seen from above
+  const turned = (m, n) => { let out = m; for(;n>0;n--) out = out.map(([x,y,z,X,Y,Z,s]) => { const b = [16-Z,y,x,16-z,Y,X]; if(s){ const q = (v,d) => v && v.length>2 ? [v[0],v[1],v[2],v[3],v[4],((v[5]||0)+d)&3] : v; b.push([s[5],s[4],q(s[2],3),q(s[3],1),s[0],s[1]]); } return b; }); return out; };
+  const shape = (o, m) => add({form:4, shape:5, model:keep(m), ...o}), four = (o, m) => { const first = at; for(let d=0;d<4;d++) shape({...o, name:d ? undefined : o.name, item:first, way:o.way||'look'}, turned(m,d)); };
+  const mats = [], mat = (name, from, more) => mats.push({name, from:idOf.get(from)||from, ...more});
+  for(const w of ['Jungle','Acacia','Mangrove','Pale Oak','Crimson','Warped','Bamboo']) mat(w, w+' Planks'); mat('Bamboo Mosaic','Bamboo Mosaic'); mat('Mossy Cobblestone',51); mood = 7; mat('Smooth Stone','Smooth Stone',{only:1, side:'smooth_stone_slab_side'}); mat('Stone Brick','Stone Bricks'); mat('Mossy Stone Brick','Mossy Stone Bricks'); mat('Granite',34);
+  for(const n of ['Polished Granite','Polished Diorite','Polished Andesite','Cobbled Deepslate','Polished Deepslate']) mat(n,n); mat('Deepslate Brick','Deepslate Bricks'); mat('Deepslate Tile','Deepslate Tiles'); mat('Tuff','Tuff'); mat('Polished Tuff','Polished Tuff'); mat('Tuff Brick','Tuff Bricks'); mat('Mud Brick','Mud Bricks'); mat('Resin Brick','Resin Bricks');
+  mat('Smooth Sandstone','Smooth Sandstone'); mat('Cut Sandstone','Cut Sandstone',{only:1}); mat('Red Sandstone','Red Sandstone'); mat('Smooth Red Sandstone','Smooth Red Sandstone'); mat('Cut Red Sandstone','Cut Red Sandstone',{only:1}); mat('Prismarine','Prismarine'); mat('Prismarine Brick','Prismarine Bricks'); mat('Dark Prismarine','Dark Prismarine');
+  mat('Nether Brick','Nether Bricks'); mat('Red Nether Brick','Red Nether Bricks'); mat('Blackstone','Blackstone'); mat('Polished Blackstone','Polished Blackstone'); mat('Polished Blackstone Brick','Polished Blackstone Bricks'); mat('End Stone Brick','End Stone Bricks'); mat('Purpur','Purpur Block'); mat('Quartz','Block of Quartz'); mat('Smooth Quartz','Smooth Quartz Block'); for(const a of AGES) mat(a+'Cut Copper',a+'Cut Copper');
+  mats.forEach((m,k) => { for(let v=0;v<10;v++){ at = 1024+k*10+v; add({form:4, shape:1, v, of:m.from, name:v===0 ? m.name+' Slab' : v===2 && !m.only ? m.name+' Stairs' : undefined, item:at-v+(v<2 ? 0 : 2), ...(m.side && {side:pic(m.side)})}); } });
+  const PLANKS = {Oak:17, Cherry:18, Spruce:19, Birch:40, 'Dark Oak':44}, plank = w => PLANKS[w] || idOf.get(w+' Planks');
+  at = 2048; for(const w of ['Jungle','Acacia','Mangrove','Pale Oak','Crimson','Warped','Bamboo']) add({form:4, shape:2, v:0, of:plank(w), name:w+' Fence'}); add({form:4, shape:2, v:1, of:idOf.get('Nether Bricks'), name:'Nether Brick Fence'});
+  at = 2080; for(const [n,from] of [['Cobblestone',37],['Mossy Cobblestone',51],['Stone Brick','Stone Bricks'],['Mossy Stone Brick','Mossy Stone Bricks'],['Granite',34],['Diorite',35],['Andesite',33],['Cobbled Deepslate'],['Polished Deepslate'],['Deepslate Brick','Deepslate Bricks'],['Deepslate Tile','Deepslate Tiles'],['Tuff'],['Polished Tuff'],['Tuff Brick','Tuff Bricks'],['Brick',6],['Mud Brick','Mud Bricks'],['Resin Brick','Resin Bricks'],
+    ['Sandstone',27],['Red Sandstone'],['Prismarine'],['Nether Brick','Nether Bricks'],['Red Nether Brick','Red Nether Bricks'],['Blackstone'],['Polished Blackstone'],['Polished Blackstone Brick','Polished Blackstone Bricks'],['End Stone Brick','End Stone Bricks']]) add({form:4, shape:3, of:typeof from==='number' ? from : idOf.get(from||n), name:n+' Wall'});
+  // gates: shut and open, for each way they look
+  const LEAVES12 = [...TREES,'Bamboo','Crimson','Warped'];
+  { const posts = [box(0,5,7,2,16,9),box(14,5,7,16,16,9)], shut = [...posts,box(6,6,7,8,15,9),box(8,6,7,10,15,9),box(2,6,7,6,9,9),box(2,12,7,6,15,9),box(10,6,7,14,9,9),box(10,12,7,14,15,9)], open = [...posts,box(0,6,13,2,15,15),box(14,6,13,16,15,15),box(0,6,9,2,9,13),box(0,12,9,2,15,13),box(14,6,9,16,9,13),box(14,12,9,16,15,13)];
+    const all = [0,1,2,3].flatMap(d => [keep(turned(shut,(d+2)&3)),keep(turned(open,(d+2)&3))]);           // d: the way you walked up to it; it opens away from you
+    at = 2144; for(const w of LEAVES12){ const first = at; for(let v=0;v<8;v++) add({form:4, shape:5, model:all[v], of:plank(w), name:v ? undefined : w+' Fence Gate', item:first, way:'gate', open:v&1}); } }
+  // trapdoors: the side they hang on (the way you look), below or above, shut or open
+  const METALS = ['Iron',...AGES.map(a => a+'Copper')]; mood = 6;
+  at = 2272; for(const w of [...LEAVES12,...METALS]){ const p = java(w)+'_trapdoor', first = at, lid = [p,0,0,16,16], rim = [p,0,16,16,13];
+    for(let d=0;d<4;d++) for(let v=0;v<4;v++) shape({name:d||v ? undefined : w+' Trapdoor', item:first, way:'lid', open:v&1, iron:w==='Iron'||undefined}, turned([v&1 ? box(0,0,0,16,16,3,{n:lid,s:lid,w:[p,16,0,13,16,0],e:[p,13,0,16,16,0],u:[p,0,13,16,16],d:[p,0,13,16,16]}) : v&2 ? box(0,13,0,16,16,16,{a:rim,v:lid}) : box(0,0,0,16,3,16,{a:rim,v:lid})],d)); }
+  // doors: the side they stand on, hinge left or right, shut or open, lower or upper half. An open one has swung to the side of its hinge
+  at = 2656; for(const w of [...LEAVES12,...METALS]){ const first = at; for(let d=0;d<4;d++) for(let v=0;v<8;v++){ const up = v>>2, right = v>>1&1, open = v&1, p = java(w)+'_door_'+(up ? 'top' : 'bottom'), k = open ? right ? (d+3)&3 : (d+1)&3 : d, flip = (right ^ open)===1, A = flip ? [p,16,0,0,16] : [p,0,0,16,16], B = flip ? [p,0,0,16,16] : [p,16,0,0,16];
+      at = first+d*8+v; shape({name:d||v ? undefined : w+' Door', item:first, way:'door', open, half:up, iron:w==='Iron'||undefined}, turned([box(0,0,0,16,16,3,{n:B,s:A,w:[p,3,0,0,16],e:[p,0,0,3,16],u:up ? [p,0,0,16,3] : 0,d:up ? 0 : [p,0,13,16,16]})],k)); } }
+  mood = 7; at = 3296; add({form:4, shape:4, name:'Glass Pane', f:six('glass'), edge:pic('glass_pane_top'), thin:1}); for(const c of DYES) add({form:4, shape:4, name:c+' Stained Glass Pane', f:six(java(c)+'_stained_glass'), edge:pic(java(c)+'_stained_glass_pane_top'), thin:1}); add({form:4, shape:4, name:'Iron Bars', f:six('iron_bars'), edge:pic('iron_bars')});
+  at = 3328; const rug = keep([box(0,0,0,16,1,16)]); for(const c of DYES) add({form:4, shape:5, model:rug, of:c==='White' ? 52 : idOf.get(c+' Wool'), name:c+' Carpet'}); add({form:4, shape:5, model:rug, of:28, name:'Moss Carpet'}); add({form:4, shape:5, model:rug, of:idOf.get('Pale Moss Block'), name:'Pale Moss Carpet'});
+  at = 3360; for(let n=1;n<8;n++) add({form:4, shape:5, model:keep([box(0,0,0,16,n*2,16)]), of:9, name:n===1 ? 'Snow' : undefined, item:3360, way:'heap'});
+  at = 3368;
+  four({name:'Ladder', way:'cling'}, [box(0,0,15,16,16,15,{p:'ladder',n:['ladder',0,0,16,16],s:['ladder',16,0,0,16],e:0,w:0,v:0})]);
+  mood = 0; shape({name:'Dirt Path', f:six('dirt_path_side','dirt_path_top','dirt')},[box(0,0,0,16,15,16)]); shape({name:'Farmland', f:six('dirt','farmland','dirt')},[box(0,0,0,16,15,16)]); shape({name:'Moist Farmland', f:six('dirt','farmland_moist','dirt')},[box(0,0,0,16,15,16)]); mood = 7;
+  const plate = keep([box(1,0,1,15,1,15)]); for(const w of LEAVES12) add({form:4, shape:5, model:plate, of:plank(w), name:w+' Pressure Plate'}); for(const [n,o] of [['Stone Pressure Plate',3],['Polished Blackstone Pressure Plate',idOf.get('Polished Blackstone')],['Light Weighted Pressure Plate',8],['Heavy Weighted Pressure Plate',idOf.get('Block of Iron')]]) add({form:4, shape:5, model:plate, of:o, name:n});
+  for(const [n,p,lamp] of [['Lantern','lantern',15],['Soul Lantern','soul_lantern',10]]){ const first = at, body = y => [box(5,y,5,11,y+7,11,{a:[p,0,2,6,9],v:[p,0,9,6,15]}),box(6,y+7,6,10,y+9,10,{a:[p,1,0,5,2],u:[p,1,10,5,14],d:0})];
+    shape({name:n, item:first, way:'hang', lamp}, [...body(0),box(6.5,9,8,9.5,11,8,{n:[p,14,1,11,3],s:[p,11,1,14,3],w:0,e:0,v:0}),box(8,9,6.5,8,11,9.5,{w:[p,14,10,11,12],e:[p,11,10,14,12],n:0,s:0,v:0})]); shape({item:first, way:'hang', lamp}, [...body(1),box(6.5,11,8,9.5,15,8,{n:[p,14,1,11,5],s:[p,11,1,14,5],w:0,e:0,v:0}),box(8,10,6.5,8,16,9.5,{w:[p,14,6,11,12],e:[p,11,6,14,12],n:0,s:0,v:0})]); }
+  { const c = 'chain', first = at; shape({name:'Chain', item:first, way:'axis'}, [box(6.5,0,8,9.5,16,8,{n:[c,3,0,0,16],s:[c,0,0,3,16],w:0,e:0,v:0}),box(8,0,6.5,8,16,9.5,{w:[c,6,0,3,16],e:[c,3,0,6,16],n:0,s:0,v:0})]);
+    shape({item:first, way:'axis'}, [box(0,6.5,8,16,9.5,8,{n:[c,0,0,3,16,1],s:[c,0,0,3,16,1],w:0,e:0,v:0}),box(0,8,6.5,16,8,9.5,{v:[c,3,0,6,16,1],n:0,s:0,w:0,e:0})]); shape({item:first, way:'axis'}, [box(8,6.5,0,8,9.5,16,{w:[c,0,0,3,16,1],e:[c,0,0,3,16,1],n:0,s:0,v:0}),box(6.5,8,0,9.5,8,16,{v:[c,3,0,6,16],n:0,s:0,w:0,e:0})]); }
+  { const p = 'end_rod', first = at, foot = [p,2,6,6,7], rod = [p,0,0,2,15]; shape({name:'End Rod', item:first, way:'hang', lamp:14}, [box(6,0,6,10,1,10,{a:foot,u:[p,2,2,6,6],d:[p,6,6,2,2]}),box(7,1,7,9,16,9,{a:rod,u:[p,2,0,4,2],d:0})]); shape({item:first, way:'hang', lamp:14}, [box(6,15,6,10,16,10,{a:foot,d:[p,2,2,6,6],u:[p,6,6,2,2]}),box(7,0,7,9,15,9,{a:[p,0,15,2,0],d:[p,2,0,4,2],u:0})]); }
+  { const s = {p:'cauldron_side', u:['cauldron_top'], d:['cauldron_inner']}, l = {p:'cauldron_side', d:['cauldron_bottom'], u:0}, i = {a:0, v:['cauldron_inner']}; shape({name:'Cauldron', f:six('cauldron_side','cauldron_top','cauldron_bottom')}, [box(0,3,0,2,16,16,s),box(14,3,0,16,16,16,s),box(2,3,0,14,16,2,s),box(2,3,14,14,16,16,s),box(2,3,2,14,4,14,i),box(0,0,0,4,3,2,l),box(0,0,2,2,3,4,l),box(12,0,0,16,3,2,l),box(14,0,2,16,3,4,l),box(0,0,14,4,3,16,l),box(0,0,12,2,3,14,l),box(12,0,14,16,3,16,l),box(14,0,12,16,3,14,l)]); }
+  { const a = 'anvil', first = at, m = [box(2,0,2,14,4,14,{n:[a,2,12,14,16],s:[a,2,12,14,16],w:[a,0,2,4,14,1],e:[a,4,2,0,14,3],v:[a,2,2,14,14,2]}),box(4,4,3,12,5,13,{n:[a,4,11,12,12],s:[a,4,11,12,12],w:[a,4,3,5,13,1],e:[a,5,3,4,13,3],u:[a,4,3,12,13,2],d:0}),box(6,5,4,10,10,12,{n:[a,6,6,10,11],s:[a,6,6,10,11],w:[a,5,4,10,12,1],e:[a,10,4,5,12,3],v:0}),box(3,10,0,13,16,16,{n:[a,3,0,13,6],s:[a,3,0,13,6],w:[a,10,0,16,16,1],e:[a,16,0,10,16,3],u:['anvil_top',3,0,13,16,2],d:[a,3,0,13,16,2]})]; shape({name:'Anvil', item:first, way:'across'}, m); shape({item:first, way:'across'}, turned(m,1)); }
+  mood = 6; { const s = {p:'composter_side', u:['composter_top'], d:0}; shape({name:'Composter', f:six('composter_side','composter_top','composter_bottom')}, [box(0,0,0,16,2,16,{a:0,v:['composter_bottom']}),box(0,0,0,2,16,16,s),box(14,0,0,16,16,16,s),box(2,0,0,14,16,2,s),box(2,0,14,14,16,16,s)]); }
+  mood = 7; { const o = {p:'hopper_outside', u:['hopper_top'], d:0}, i = {p:'hopper_outside', d:['hopper_inside'], u:0}; shape({name:'Hopper', f:six('hopper_outside','hopper_top','hopper_inside')}, [box(0,10,0,16,11,16,{p:'hopper_outside',v:['hopper_inside']}),box(0,11,0,2,16,16,o),box(14,11,0,16,16,16,o),box(2,11,0,14,16,2,o),box(2,11,14,14,16,16,o),box(4,4,4,12,10,12,i),box(6,0,6,10,4,10,i)]); }
+  mood = 6; four({name:'Lectern', way:'face'}, [box(0,0,0,16,2,16,{a:['lectern_base',0,6,16,8],n:['lectern_base',0,14,16,16],u:['lectern_base',0,0,16,16,2],d:['oak_planks']}),box(4,2,4,12,15,12,{n:['lectern_front',0,0,8,13],s:['lectern_front',8,3,16,16],e:['lectern_sides',2,16,15,8,1],w:['lectern_sides',2,8,15,16,1],v:0}),
+    ...[0,1,2,3].map(k => box(0,12+k,1.5+k*3.4,16,14+k*1.2,1.5+(k+1)*3.4,{n:['lectern_sides',0,0,16,2],s:k===3 ? ['lectern_sides',0,4,16,6] : 0,e:['lectern_sides',0,4,3,6],w:['lectern_sides',0,4,3,6],u:['lectern_top',0,14-(k+1)*3.25,16,14-k*3.25,2],d:['oak_planks',0,0,16,4]}))]);
+  mood = 7; { const g = 'dark_oak_log', r = 'grindstone_round', s = 'grindstone_side', v = 'grindstone_pivot', first = at, m = [box(12,0,6,14,7,10,{a:[g,2,9,4,16],e:[g,6,9,10,16],w:[g,6,9,10,16],d:[g,12,6,14,10]}),box(2,0,6,4,7,10,{a:[g,12,9,14,16],e:[g,6,9,10,16],w:[g,6,9,10,16],d:[g,2,6,4,10]}),box(12,7,5,14,13,11,{a:[v,6,0,8,6],e:[v,0,0,6,6],v:[v,8,0,10,6]}),box(2,7,5,4,13,11,{a:[v,6,0,8,6],w:[v,0,0,6,6],v:[v,8,0,10,6]}),box(4,4,2,12,16,14,{a:[r,0,0,8,12],e:[s,0,0,12,12],w:[s,0,0,12,12],v:[r,0,0,8,12]})];
+    shape({name:'Grindstone', item:first, way:'across'}, m); shape({item:first, way:'across'}, turned(m,1)); }
+  { const s = 'stonecutter_side', first = at, m = [box(0,0,0,16,9,16,{a:[s,0,7,16,16],u:['stonecutter_top'],d:['stonecutter_bottom']}),box(1,9,8,15,16,8,{n:['stonecutter_saw',1,9,15,16],s:['stonecutter_saw',15,9,1,16],e:0,w:0,v:0})]; shape({name:'Stonecutter', item:first, way:'across'}, m); shape({item:first, way:'across'}, turned(m,1)); }
+  shape({name:'Enchanting Table', lamp:7, f:six('enchanting_table_side','enchanting_table_top','enchanting_table_bottom')}, [box(0,0,0,16,12,16,{a:['enchanting_table_side',0,4,16,16]})]);
+  { const s = 'brewing_stand', b = 'brewing_stand_base', foot = (x,z) => box(x,0,z,x+6,2,z+6,{a:[b,x,14,x+6,16],v:[b,x,z,x+6,z+6]}); shape({name:'Brewing Stand', lamp:1, f:six('brewing_stand')}, [box(7,0,7,9,14,9,{a:[s,7,2,9,16],v:[s,7,7,9,9]}),foot(9,5),foot(1,1),foot(1,9),box(9,2,8,16,16,8,{n:[s,7,2,0,16],s:[s,9,2,16,16],e:0,w:0,v:0}),box(0,2,8,7,16,8,{n:[s,16,2,9,16],s:[s,0,2,7,16],e:0,w:0,v:0})]); }
+  mood = 6; for(const [n,p,lamp] of [['Campfire','campfire',15],['Soul Campfire','soul_campfire',10]]){ const g = 'campfire_log', h = p+'_log_lit', f = p+'_fire', first = at, m = [box(1,0,0,5,4,16,{n:[g,0,4,4,8],s:[g,0,4,4,8],e:[h,0,1,16,5],w:[g,16,0,0,4],v:[g,0,0,16,4,1]}),box(11,0,0,15,4,16,{n:[g,0,4,4,8],s:[g,0,4,4,8],e:[g,0,0,16,4],w:[h,16,1,0,5],v:[g,0,0,16,4,1]}),box(0,3,11,16,7,15,{n:[h,16,0,0,4],s:[h,0,0,16,4],e:[g,0,4,4,8],w:[g,0,4,4,8],u:[g,0,0,16,4,2],d:[h,0,4,16,8]}),
+      box(0,3,1,16,7,5,{n:[h,0,0,16,4],s:[h,16,0,0,4],e:[g,0,4,4,8],w:[g,0,4,4,8],u:[g,0,0,16,4,2],d:[h,0,4,16,8]}),box(5,0,0,11,1,16,{n:[g,0,15,6,16],s:[g,10,15,16,16],w:0,e:0,u:[h,0,8,16,14,1],d:[g,0,8,16,14,1]}),box(1,1,8,15,16,8,{n:[f,0,1,16,16],s:[f,0,1,16,16],w:0,e:0,v:0}),box(8,1,1,8,16,15,{w:[f,0,1,16,16],e:[f,0,1,16,16],n:0,s:0,v:0})]; shape({name:n, item:first, way:'across', lamp, bright:1}, m); shape({item:first, way:'across', lamp, bright:1}, turned(m,1)); }
+  mood = 7; { const p = 'flower_pot'; shape({name:'Flower Pot'}, [box(5,0,5,6,6,11,{a:[p,5,10,11,16],n:[p,10,10,11,16],s:[p,5,10,6,16],v:[p,5,5,6,11]}),box(10,0,5,11,6,11,{a:[p,5,10,11,16],n:[p,5,10,6,16],s:[p,10,10,11,16],v:[p,10,5,11,11]}),box(6,0,5,10,6,6,{a:[p,6,10,10,16],v:[p,6,5,10,6]}),box(6,0,10,10,6,11,{a:[p,6,10,10,16],v:[p,6,10,10,11]}),box(6,0,6,10,4,10,{a:0,d:[p,6,12,10,16],u:['dirt',6,6,10,10]})]); }
+  const stick = (p,x,z,h) => [box(x,0,z,x+2,h,z+2,{a:[p,0,8,2,8+h],u:[p,0,6,2,8],d:[p,0,14,2,16]}),box(x+.5,h,z+1,x+1.5,h+1,z+1,{n:[p,0,5,1,6],s:[p,0,5,1,6],w:0,e:0,v:0})];
+  for(const c of ['',...DYES]){ const p = java((c && c+' ')+'Candle'), first = at; [[[7,7,6]],[[5,7,6],[9,6,5]],[[7,9,6],[5,7,5],[8,5,3]],[[5,5,6],[8,5,5],[5,8,5],[8,8,3]]].forEach((s,k) => shape({name:k ? undefined : (c && c+' ')+'Candle', item:first, way:'more', lamp:3+k*3}, s.flatMap(([x,z,h]) => stick(p+'_lit',x,z,h)))); }
+  shape({name:'Cake', f:six('cake_side','cake_top','cake_bottom')}, [box(1,0,1,15,8,15)]); shape({name:'Daylight Detector', f:six('daylight_detector_side','daylight_detector_top','daylight_detector_side')}, [box(0,0,0,16,6,16,{a:['daylight_detector_side',0,10,16,16]})]);
+  { const s = {p:'scaffolding_side', d:['scaffolding_bottom'], u:0}; shape({name:'Scaffolding', f:six('scaffolding_side','scaffolding_top','scaffolding_bottom')}, [box(0,15,0,16,16,16,{a:0,v:['scaffolding_top']}),box(0,0,0,2,16,2,s),box(0,0,14,2,16,16,s),box(14,0,14,16,16,16,s),box(14,0,0,16,16,2,s),box(2,14,0,14,16,2,s),box(2,14,14,14,16,16,s),box(14,14,2,16,16,14,s),box(0,14,2,2,16,14,s)]); }
+  { const p = 'lightning_rod'; shape({name:'Lightning Rod'}, [box(6,12,6,10,16,10,{a:[p,0,0,4,4],v:[p,0,0,4,4]}),box(7,0,7,9,12,9,{a:[p,0,4,2,16],v:[p,0,4,2,6]})]); }
+  for(const [n,p] of [['Azalea','azalea'],['Flowering Azalea','flowering_azalea']]) shape({name:n, soft:1}, [box(0,5,0,16,16,16,{a:[p+'_side',0,0,16,11],u:[p+'_top'],d:[p+'_top']}),box(7,0,7,9,5,9,{a:['azalea_plant',7,11,9,16],v:0})]);
+  mood = 6; { const p = 'chest'; four({name:'Chest', way:'face'}, [box(1,0,1,15,14,15,{a:[p+'_side',1,2,15,16],n:[p+'_front',1,2,15,16],v:[p+'_top',1,1,15,15]}),box(7,7,0,9,11,1,{a:[p+'_front',7,0,9,2]})]); } mood = 7;
+  { const p = 'cobweb'; }
+
+  /* ---- plants, fittings and what else takes up no room ---- numbers from 4096 on; kind 32 is the first. look: x two crossed pictures, # four in a square, _ lies flat, | clings to a wall, ^ hangs from above; tall: two pictures high; wet: grows under water */
+  const plant = (name, pic, look='x', more) => { plants.push({name, pic:pic||java(name), look, ...more}); };
+  for(const w of ['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak','Cherry','Pale Oak']) plant(w+' Sapling'); plant('Mangrove Propagule'); for(const n of ['Blue Orchid','Azure Bluet','Red Tulip','Orange Tulip','White Tulip','Lily of the Valley','Torchflower','Brown Mushroom','Red Mushroom','Crimson Fungus','Warped Fungus','Crimson Roots','Warped Roots','Nether Sprouts']) plant(n);
+  plant('Sunflower','sunflower','x',{tall:1}); plant('Rose Bush','rose_bush','x',{tall:1}); plant('Peony','peony','x',{tall:1}); plant('Large Fern','large_fern','x',{tall:1, green:1}); plant('Sugar Cane','sugar_cane','x',{green:1}); plant('Bamboo Shoot','bamboo_stage0'); plant('Sweet Berry Bush','sweet_berry_bush_stage3');
+  plant('Wheat Crop','wheat_stage7','#'); plant('Carrot Crop','carrots_stage3','#'); plant('Potato Crop','potatoes_stage3','#'); plant('Beetroot Crop','beetroots_stage3','#'); plant('Nether Wart','nether_wart_stage2','#'); plant('Cobweb'); plant('Seagrass','seagrass','x',{wet:1}); plant('Kelp','kelp_plant','x',{wet:1, above:1});
+  plant('Soul Torch','soul_torch','i',{lamp:10}); plant('Redstone Torch','redstone_torch','i',{lamp:7}); plant('Vines','vine','|',{green:1}); plant('Glow Lichen','glow_lichen','|',{lamp:7}); plant('Hanging Roots','hanging_roots','^'); plant('Weeping Vines','weeping_vines_plant','^',{above:1}); plant('Twisting Vines','twisting_vines_plant','x',{above:1}); plant('Spore Blossom','spore_blossom','^');
+  plant('Pink Petals','pink_petals','_'); plant('Leaf Litter','leaf_litter','_'); plant('Short Dry Grass'); plant('Tall Dry Grass'); plant('Bush','bush','x',{green:1}); plant('Firefly Bush','firefly_bush','x',{lamp:2}); plant('Amethyst Cluster','amethyst_cluster','x',{lamp:5}); for(const c of ['Tube','Brain','Bubble','Fire','Horn']) plant(c+' Coral',undefined,'x',{wet:1}); for(const c of ['Tube','Brain','Bubble','Fire','Horn']) plant('Dead '+c+' Coral');
+  plant('Pointed Dripstone','pointed_dripstone_up_tip','x'); plant('Hanging Dripstone','pointed_dripstone_down_tip','^'); plant('Powered Rail','powered_rail','='); plant('Detector Rail','detector_rail','='); plant('Activator Rail','activator_rail','='); plant('Closed Eyeblossom'); plant('Open Eyeblossom'); plant('Cactus Flower');
+  return {list, pics, sort, models, plants};
+}
+const KINDS = kindsOf(), WATERS = 256, LAVAS = 264, MORE_PLANTS = 4096, MORE_THINGS = 8192;
 /* ---------- world engine: runs in the page and, as the same source, in background workers ---------- */
-function makeEngine(){
+function makeEngine(T){                                                    // T: the lists of kinds.js
   "use strict";
   const CS=16, H=64, P=18, SEA=24, WATER=10;
   const GRASS=1, DIRT=2, STONE=3, WOOD=4, LEAVES=5, SAND=7, SNOW=9;
@@ -504,6 +647,11 @@ function makeEngine(){
     BIRCH=38, BIRCHLEAF=39, FLOWERING=41, DARKWOOD=42, DARKLEAF=43, DARKPLANK=44, CACTUS=45, PUMPKIN=46, CALCITE=47, LAVA=48, ROOTED=49, GRAVEL=50, MOSSCOBBLE=51,
     WOOL=52, TEAL=54, HAY=55, SNOWNEEDLE=56, OAKPLANK=17, PINEPLANK=19;
   const idx=(x,y,z)=>(x+1)+P*((z+1)+P*y);
+  /* what every number stands for. FORM: see kinds.js. FACES: the picture on each of the six sides (-x +x -y +y -z +z), TURNED: on which of them it lies on its side.
+     COARSE: what is left of it far away. SHAPE and VAR: which boxes, and which of its variants; STUFF: what it is made of; ITEM: what you hold when you pick it.
+     LAMP: how brightly it shines. SWALLOW and SHUT: see light(). LEVEL: of water and lava, 0 is a source, 8 falls; DEEP: how high it stands in its cell */
+  const N=4096, bytes=v=>new Uint8Array(N).fill(v||0), words=()=>new Uint16Array(N), FORM=bytes(), FACES=[0,1,2,3,4,5].map(words), TURNED=bytes(), LEAFY=bytes(), GREEN=bytes(), LOG=bytes(), LAMP=bytes(), GLOW=bytes(), COARSE=words(), SHAPE=bytes(), VAR=bytes(), STUFF=words(), ITEM=words(),
+    JOINS=bytes(), SWALLOW=bytes(15), SHUT=bytes(), LEVEL=bytes(), DEEP=new Float32Array(N), DRENCHED=new Uint8Array(512), STONES=[], CARVED=[];
   let seed=1, gen=1, perm=new Uint8Array(512);
   // gen 1 keeps older worlds exactly as they were; gen 2 adds shelves, bigger trees and thinner soil; gen 3 is the first island world; gen 4 has big lands and rivers
   // gen 5 is gen 4 with ponds on the blossom heights
@@ -523,6 +671,7 @@ function makeEngine(){
     let h=Math.imul(x,374761393)^Math.imul(z,668265263)^Math.imul(seed+n,1442695041);
     h=Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296;
   }
+  const OWN=1024;                                                           // added to the number of a plant's picture when somebody put it there
   const GX=[1,-1,1,-1,1.41,-1.41,0,0], GZ=[1,1,-1,-1,0,0,1.41,-1.41];
   const fade=t=>t*t*t*(t*(t*6-15)+10), mix=(a,b,t)=>a+(b-a)*t;
   const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -802,15 +951,19 @@ function makeEngine(){
   /* blocks that do not fill their cell. Numbers from 128 on: ten for each material (slab below, slab above, stairs that rise to -z, +x, +z, -x, and the same four upside
      down), then the fences. A shape is a list of boxes, measured in sixteenths of a block. near(k): what stands beside it in direction k */
   const MATS=[OAKPLANK,18,PINEPLANK,40,DARKPLANK,STONE,COBBLE,6,SANDSTONE,ANDESITE,DIORITE], SHAPED=128, FENCES=SHAPED+MATS.length*10, LAST=FENCES+4, SIDES4=[[0,-1],[1,0],[0,1],[-1,0]];
-  const stuffOf=id=>id<SHAPED?id:MATS[id<FENCES?(id-SHAPED)/10|0:id-FENCES], coarse=id=>id<64?id:id<SHAPED||id>=FENCES?0:stuffOf(id);
+  const stuffOf=id=>STUFF[id], coarse=id=>id<N?COARSE[id]:0, cellOf=id=>id<N?(FORM[id]?id:0):id<8192&&DRENCHED[id-N]?WATER:0;                 // cellOf: what fills the cell; plants are kept beside the blocks, and some of them stand in water
   const halfTo=(d,lo,hi)=>d===0?[0,lo,0,16,hi,8]:d===1?[8,lo,0,16,hi,16]:d===2?[0,lo,8,16,hi,16]:[0,lo,0,8,hi,16], both4=(a,b)=>a.map((v,i)=>i<3?Math.max(v,b[i]):Math.min(v,b[i]));
   function shape(id,near){
-    if(id>=FENCES){ const out=[[6,0,6,10,16,10]]; for(let k=0;k<4;k++){ const n=near(k); if(!(n>=FENCES && n<=LAST || n && n<SHAPED && n!==WATER && n!==LAVA && n!==CACTUS && !LEAFY[n])) continue;
+    const kind=SHAPE[id], v=VAR[id];
+    if(kind===1){
+      if(v<2) return [v?[0,8,0,16,16,16]:[0,0,0,16,8,16]];
+      const d=(v-2)&3, up=v>5, lo=up?0:8, hi=lo+8, out=[up?[0,8,0,16,16,16]:[0,0,0,16,8,16]], facing=q=>{ const n=near(q&3), j=VAR[n]; return SHAPE[n]===1&&j>1&&j>5===up ? (j-2)&3 : -1; };
+      const a=facing(d), b=facing(d+2);                                    // corners make themselves: outside where the stairs behind turn, inside where those in front do
+      if(a>=0&&(a^d)&1&&facing(a+2)!==d) out.push(both4(halfTo(d,lo,hi),halfTo(a,lo,hi))); else { out.push(halfTo(d,lo,hi)); if(b>=0&&(b^d)&1&&facing(b)!==d) out.push(both4(halfTo(d^2,lo,hi),halfTo(b,lo,hi))); } return out;
+    }
+    if(kind===2){ const out=[[6,0,6,10,16,10]]; for(let k=0;k<4;k++){ const n=near(k); if(!(SHAPE[n]===2 || JOINS[n])) continue;
       for(const [lo,hi] of [[6,9],[12,15]]) out.push(k===0?[7,lo,0,9,hi,6]:k===1?[10,lo,7,16,hi,9]:k===2?[7,lo,10,9,hi,16]:[0,lo,7,6,hi,9]); } return out; }
-    const k=(id-SHAPED)%10; if(k<2) return [k?[0,8,0,16,16,16]:[0,0,0,16,8,16]];
-    const d=(k-2)&3, up=k>5, lo=up?0:8, hi=lo+8, out=[up?[0,8,0,16,16,16]:[0,0,0,16,8,16]], facing=q=>{ const n=near(q&3); if(!(n>=SHAPED&&n<FENCES)) return -1; const j=(n-SHAPED)%10; return j>1&&j>5===up ? (j-2)&3 : -1; };
-    const a=facing(d), b=facing(d+2);                                      // corners make themselves: outside where the stairs behind turn, inside where those in front do
-    if(a>=0&&(a^d)&1&&facing(a+2)!==d) out.push(both4(halfTo(d,lo,hi),halfTo(a,lo,hi))); else { out.push(halfTo(d,lo,hi)); if(b>=0&&(b^d)&1&&facing(b)!==d) out.push(both4(halfTo(d^2,lo,hi),halfTo(b,lo,hi))); } return out;
+    return [[0,0,0,16,16,16]];
   }
   let half=8, wider=0;                                                       // half the width of the plot, and how much more that is than usual
   const plotFor=flat=>{ const n=flat===2?16:flat>100?flat-100:0; if(n){ half=n/2; wider=half-8; } return n>0; };
@@ -864,7 +1017,7 @@ function makeEngine(){
   function skyIsles(){
     if(skyland) return skyland; const land=new Map(), wild=[], num=(a,b)=>(a+99)*512+b+99;
     const each=(x,z,act)=>{ for(let a=Math.ceil((x-CS)/CS);a<=Math.floor((x+1)/CS);a++) for(let b=Math.ceil((z-CS)/CS);b<=Math.floor((z+1)/CS);b++) act(a,b); };
-    const put=(x,y,z,id,force)=>{ if(y>0&&y<H) each(x,z,(a,b)=>{ let d=land.get(num(a,b)); if(!d) land.set(num(a,b),d=new Uint8Array(P*P*H)); const i=idx(x-a*CS,y,z-b*CS); if(force||!d[i]) d[i]=id; }); };
+    const put=(x,y,z,id,force)=>{ if(y>0&&y<H) each(x,z,(a,b)=>{ let d=land.get(num(a,b)); if(!d) land.set(num(a,b),d=new Uint16Array(P*P*H)); const i=idx(x-a*CS,y,z-b*CS); if(force||!d[i]) d[i]=id; }); };
     const get=(x,y,z)=>{ const a=Math.floor(x/CS), b=Math.floor(z/CS), d=land.get(num(a,b)); return d&&y>=0&&y<H?d[idx(x-a*CS,y,z-b*CS)]:0; }, {disc,tree}=gardener(put), plant=(x,y,z,kind)=>wild.push([x,y,z,kind]);
     const fill=(x0,y0,z0,x1,y1,z1,id,force=true)=>{ for(let y=y0;y<=y1;y++) for(let z=z0;z<=z1;z++) for(let x=x0;x<=x1;x++) put(x,y,z,typeof id==='function'?id(x,y,z):id,force); };
     // a lump of ground: flat on top, ragged at the rim, running out into points below, with vines hanging from it
@@ -902,7 +1055,7 @@ function makeEngine(){
     lump(24,-26,46,3.6,{deep:1.5}); tree(24,46,-26,0,1); meadow(24,-26,46,4,.2,[12,9]); lump(-33,-20,47,4,{skin:SNOWY,rock:()=>PACKED,deep:1.4,vines:0}); pine(-33,47,-20,6,SNOWNEEDLE); lump(-31,8,30,3.4,{skin:MOSS,deep:1.5}); birch(-31,30,8,5); meadow(-31,8,30,4,.2,[13,10]);
     lump(27,16,28,3.2,{skin:MOSS,deep:1.6}); pine(27,28,16,5); lump(20,46,42,3,{skin:REDSAND,soil:TERRA,rock:(x,y)=>y&1?ORANGE:YELLOW,deep:1.5,vines:0}); put(20,42,46,CACTUS,true); put(20,43,46,CACTUS,true); lump(-40,40,44,4,{deep:1.4}); tree(-40,44,40,.1,2); spill(-36,40,43,16); lump(70,-44,45,4,{skin:MOSS,deep:1.4}); birch(70,45,-44,6); lump(4,-52,28,4.5,{deep:1.3}); tree(4,28,-52,.2,3); meadow(4,-52,28,5,.2,[12,9]);
     const plants=new Map(); for(const [x,y,z,kind] of wild){ if(get(x,y,z)) continue; const a=Math.floor(x/CS), b=Math.floor(z/CS), k=num(a,b); if(!plants.has(k)) plants.set(k,[]); plants.get(k).push(x-a*CS,y,z-b*CS,kind); }
-    return skyland={at:(a,b)=>({data:(land.get(num(a,b))||new Uint8Array(P*P*H)).slice(), tones:new Uint8Array(P*P), plants:new Uint8Array(plants.get(num(a,b))||[])})};
+    return skyland={at:(a,b)=>({data:(land.get(num(a,b))||new Uint16Array(P*P*H)).slice(), tones:new Uint8Array(P*P), plants:new Uint16Array(plants.get(num(a,b))||[])})};
   }
   function column(x,z,flat){
     if(flat) return {h:plotFor(flat) ? gardenHigh(x,z) : SEA, c:1, river:0, water:0};
@@ -913,14 +1066,14 @@ function makeEngine(){
 
   /* fill one chunk plus a 1-block border, so it can be meshed without its neighbours */
   function generate(cx,cz,flat,edits,bare){                                 // bare: without plants, for distant land
-    const d=new Uint8Array(P*P*H), ox=cx*CS, oz=cz*CS, cols=[];
+    const d=new Uint16Array(P*P*H), ox=cx*CS, oz=cz*CS, cols=[];
     if(flat===3) return skyIsles().at(cx,cz);
-    if(plotFor(flat)){ garden(d,ox,oz); for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):id<64||id>=SHAPED?id:0; } return {data:d, tones:new Uint8Array(P*P), plants:bare?null:gardenPlants(d,ox,oz,edits)}; }
+    if(plotFor(flat)){ garden(d,ox,oz); for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):cellOf(id); } return {data:d, tones:new Uint8Array(P*P), plants:bare?null:gardenPlants(d,ox,oz,edits)}; }
     for(let z=-2;z<=CS+1;z++) for(let x=-2;x<=CS+1;x++) cols[(x+2)+20*(z+2)]=column(ox+x,oz+z,flat);
     const at=(x,z)=>cols[(x+2)+20*(z+2)], tones=new Uint8Array(P*P);
     if(gen>2 && !flat){
-      const roofs=new Uint8Array(P*P), extra=[]; isleGround(d,ox,oz,at,tones); if(gen===4) isleCaves(d,ox,oz,at,roofs); isleTrees(d,ox,oz); isleWorks(d,ox,oz,extra);
-      for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):id<64||id>=SHAPED?id:0; }
+      const roofs=new Uint8Array(P*P), extra=[]; isleGround(d,ox,oz,at,tones); if(gen===4) isleCaves(d,ox,oz,at,roofs); isleTrees(d,ox,oz); isleWorks(d,ox,oz,extra); if(!bare) falling(d);
+      for(const [wx,y,wz,id] of edits){ const x=wx-ox, z=wz-oz; if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):cellOf(id); }
       return {data:d, tones, plants:bare?null:islePlants(d,ox,oz,at,edits,roofs,extra)};
     }
     for(let z=-1;z<=CS;z++) for(let x=-1;x<=CS;x++){
@@ -942,12 +1095,13 @@ function makeEngine(){
     if(!flat) (gen>1?bigTrees:trees)(d,ox,oz);
     for(const [wx,y,wz,id] of edits){
       const x=wx-ox, z=wz-oz;
-      if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):id<64||id>=SHAPED?id:0;
+      if(x>=-1&&x<=CS&&z>=-1&&z<=CS&&y>=0&&y<H) d[idx(x,y,z)]=bare?coarse(id):cellOf(id);
     }
     return {data:d, tones, plants:bare?null:plants(d,ox,oz,at,flat,edits,tones)};
   }
+  function falling(d){ for(const [still,f] of [[WATER,263],[LAVA,271]]) for(let i=PP;i<d.length-PP;i++) if(d[i]===still && FORM[d[i+PP]]===FORM[still]){ const x=i%P, z=(i%PP)/P|0; if(x>0&&!d[i-1] || x<P-1&&!d[i+1] || z>0&&!d[i-P] || z<P-1&&!d[i+P]) d[i]=f; } }
   // for a small copy of a world: four spots of a chunk seen from above, what lies there and how high
-  function survey(cx,cz,flat,edits){ const {data:d}=generate(cx,cz,flat,edits,true), out=new Uint8Array(8); for(let i=0;i<4;i++) for(let y=H-1;y>=0;y--){ const id=d[idx(4+(i&1)*8,y,4+(i>>1)*8)]; if(!id||LOG[id]) continue; out[i*2]=id; out[i*2+1]=y+1; break; } return out; }
+  function survey(cx,cz,flat,edits){ const {data:d}=generate(cx,cz,flat,edits,true), out=new Uint16Array(8); for(let i=0;i<4;i++) for(let y=H-1;y>=0;y--){ const id=d[idx(4+(i&1)*8,y,4+(i>>1)*8)]; if(!id||LOG[id]) continue; out[i*2]=id; out[i*2+1]=y+1; break; } return out; }
   // stone that can be seen gets its veins and patches
   function rock(x,y,z,kind){
     if((kind===CLIFFS||kind===MEADOW) && noise(x/3.3+y*.47,z/3.1-y*.39)>(kind===CLIFFS?.56:.63)) return COPPER;
@@ -956,7 +1110,7 @@ function makeEngine(){
     return n>.30?ANDESITE : n<-.36?GRANITE : noise(x/17-y*.07,z/17+9)>.42?DIORITE : STONE;
   }
   // grass is a little different on every kind of island
-  const TONE=[0,1,4,3,3,2,4,5,6,5,7], LEAFY=new Uint8Array(64); for(const i of [LEAVES,BLOSSOM,NEEDLES,CANOPY,BIRCHLEAF,FLOWERING,DARKLEAF,SNOWNEEDLE]) LEAFY[i]=1;
+  const TONE=[0,1,4,3,3,2,4,5,6,5,7];
   function isleGround(d,ox,oz,at,tones){
     for(let z=-1;z<=CS;z++) for(let x=-1;x<=CS;x++){
       const col=at(x,z), h=col.h, k=col.kind, wx=ox+x, wz=oz+z, e=at(x+1,z).h, w=at(x-1,z).h, s=at(x,z+1).h, n=at(x,z-1).h;
@@ -1215,7 +1369,7 @@ function makeEngine(){
     return best || (spots[0]&&{...spots[0],yaw:0});
   }
   // what the player planted or put up: numbers from 64 on, 64 + the picture
-  function planted(out,ox,oz,edits){ for(const [wx,y,wz,id] of edits) if(id>63&&id<SHAPED){ const x=wx-ox, z=wz-oz; if(x>=0&&x<CS&&z>=0&&z<CS) out.push(x,y,z,id); } return new Uint8Array(out); }
+  function planted(out,ox,oz,edits){ for(const [wx,y,wz,id] of edits) if(id>63&&id<120||id>=N&&id<8192){ const x=wx-ox, z=wz-oz; if(x>=0&&x<CS&&z>=0&&z<CS) out.push(x,y,z,OWN+(id<N?id-64:id-N+32)); } return new Uint16Array(out); }
   /* grass tufts and flowers: decoration only, never on a cell the player changed or under a roof */
   function plants(d,ox,oz,at,flat,edits,tones){
     const out=[], touched=new Set(edits.map(e=>e[0]+','+e[1]+','+e[2]));
@@ -1313,17 +1467,30 @@ function makeEngine(){
   /* mesh builder. Twelve bytes per corner: x, y, z, direction + corner bits | texture, corner shade, cover, water depth
      | width, height, kind of each edge (0 flat join, 1 outward, 2 crease), spare.
      Matching faces merge into one rectangle, also along edges whose shading only changes across them. */
-  const PP=P*P, V=new Uint8Array(PP*(H+2)), W=new Uint8Array(PP*(H+2)), mask=new Int32Array(CS*H), rim=new Uint16Array(CS*H);
-  // picture of each block on its sides, on top and below. Pictures 0-12 are described where they are painted; 14 onwards belong to blocks 11-37.
-  const SIDE=[0,1,2,3,4,6,7,8,9,10,13, 14,16,17,19,20,22,23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,44, 45,47,48,49,50,52,53,54,56, 58,59,60,61,62,63,64,65,66, 68];
-  const TOP=[0,0,11,3,5,6,7,12,9,10,13, 15,16,18,19,21,22,23,24,25,26,27,28,29,30,31,32,34,35,10,37,38,39,40,41,42,43,44, 46,47,48,49,51,52,53,55,57, 58,59,60,61,62,63,64,65,67, 10];
-  const BOTTOM=TOP.slice(); BOTTOM[1]=BOTTOM[29]=11; BOTTOM[SNOWNEEDLE]=19;
-  const GREEN=new Uint8Array(64); GREEN[GRASS]=GREEN[LEAVES]=GREEN[CANOPY]=GREEN[DARKLEAF]=1;                 // blocks that take the tone of their island
+  const PP=P*P, V=new Uint8Array(PP*(H+2)), W=new Uint8Array(PP*(H+2)), S=new Uint8Array(PP*H), mask=new Int32Array(CS*H), rim=new Uint16Array(CS*H), who=new Uint16Array(CS*H);
+  // picture of each of the first blocks on its sides, on top and below. Pictures 0-12 are described where they are painted; 14 onwards belong to blocks 11-37.
+  { const SIDE0=[0,1,2,3,4,6,7,8,9,10,13, 14,16,17,19,20,22,23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,44, 45,47,48,49,50,52,53,54,56, 58,59,60,61,62,63,64,65,66, 68];
+    const TOP0=[0,0,11,3,5,6,7,12,9,10,13, 15,16,18,19,21,22,23,24,25,26,27,28,29,30,31,32,34,35,10,37,38,39,40,41,42,43,44, 46,47,48,49,51,52,53,55,57, 58,59,60,61,62,63,64,65,67, 10], BOTTOM0=TOP0.slice(); BOTTOM0[1]=BOTTOM0[29]=11; BOTTOM0[SNOWNEEDLE]=19;
+    const look=(id,side,top,below)=>{ for(let f=0;f<6;f++) FACES[f][id]=f===2?below:f===3?top:side; };
+    for(let id=1;id<SIDE0.length;id++){ FORM[id]=id===WATER?2:id===LAVA?3:1; look(id,SIDE0[id],TOP0[id],BOTTOM0[id]); COARSE[id]=STUFF[id]=ITEM[id]=id; }
+    for(const i of [LEAVES,BLOSSOM,NEEDLES,CANOPY,BIRCHLEAF,FLOWERING,DARKLEAF,SNOWNEEDLE]) LEAFY[i]=1;
+    for(const i of [GRASS,LEAVES,CANOPY,DARKLEAF]) GREEN[i]=1;             // blocks that take the tone of their island
+    for(const i of [WOOD,CHERRY,PINE,JUNGLE,BIRCH,DARKWOOD]) LOG[i]=1;
+    const bit=(id,m,kind,v)=>{ FORM[id]=4; SHAPE[id]=kind; VAR[id]=v; STUFF[id]=m; for(let f=0;f<6;f++) FACES[f][id]=FACES[f][m]; COARSE[id]=kind===1?COARSE[m]:0; SWALLOW[id]=0; if(kind===1) SHUT[id]=v<2?(v?8:4):(v>5?8:4)|[16,2,32,1][(v-2)&3]; };
+    MATS.forEach((m,k)=>{ for(let v=0;v<10;v++){ bit(SHAPED+k*10+v,m,1,v); ITEM[SHAPED+k*10+v]=SHAPED+k*10+(v<2?0:2); } if(k<5){ bit(FENCES+k,m,2,0); ITEM[FENCES+k]=FENCES+k; } });
+    LAMP[LAVA]=15; DEEP[WATER]=DEEP[LAVA]=8/9; GLOW[LAVA]=1;
+    for(const o of T.list){ const id=o.id; FORM[id]=o.form;
+      if(o.form===2||o.form===3){ const m=o.form===2?WATER:LAVA; for(let f=0;f<6;f++) FACES[f][id]=FACES[f][m]; LEVEL[id]=o.level; DEEP[id]=(o.level===8?8:8-o.level)/9; COARSE[id]=o.level===8?m:0; STUFF[id]=ITEM[id]=m; }
+      if(o.lamp) LAMP[id]=o.lamp; }
+    for(let i=0;i<N;i++){ if(FORM[i]===1) JOINS[i]=1; if(LEAFY[i]){ SWALLOW[i]=1; JOINS[i]=0; } if(FORM[i]===3||!FORM[i]) SWALLOW[i]=0; if(FORM[i]===2) SWALLOW[i]=1; } SWALLOW[CACTUS]=JOINS[CACTUS]=0; SWALLOW[ICE]=1; }
+  const SIDE=FACES[0], TOP=FACES[3], BOTTOM=FACES[2];
   const bufs=[new Uint8Array(1<<16),new Uint8Array(1<<13)], pos=[0,0,0], FULL=3|3<<5|3<<10|3<<15;
-  function mesh(d,tones){
+  function mesh(raw,tones){
     const deep=3;
     // V: 1 = solid, 16 = open but under a roof or tree. W: how deep under water. Both have a spare layer below and above.
-    let raw=d, bits=null; for(let i=0;i<d.length;i++) if(d[i]>=SHAPED) (bits||(bits=[])).push(i); if(bits){ d=d.slice(); for(const i of bits) d[i]=0; }        // slabs, stairs and fences are made apart
+    // Everything that is no full block and no calm water is made apart: things made of boxes, and water and lava that slope. S: these cells of water are skipped here
+    let d=raw, bits=null, seas=null, molten=null; for(let i=0;i<raw.length;i++){ const f=FORM[raw[i]]; if(f<2) continue; if(f>3) (bits||(bits=[])).push(i); else if(f===3) (molten||(molten=[])).push(i); else if(raw[i]!==WATER || !calm(raw,i)) (seas||(seas=[])).push(i); }
+    if(bits||seas||molten) d=raw.slice(); if(bits) for(const i of bits) d[i]=0; if(molten) for(const i of molten) d[i]=0; if(seas){ S.fill(0); for(const i of seas){ if(raw[i]!==WATER) d[i]=WATER; S[i]=1; } if(seas.length) seas=seas.filter(i=>{ if(i+PP<raw.length && FORM[raw[i+PP]]===2){ S[i]=0; return false; } return true; }); }      // with water above it, it fills its cell
     V.fill(1,0,PP); V.fill(0,PP*(H+1)); W.fill(0);
     let top=0, low=H;
     for(let c=0;c<PP;c++){
@@ -1332,16 +1499,16 @@ function makeEngine(){
         const id=d[c+PP*y], i=c+PP*(y+1);
         if(id && y>=top) top=y+1;
         if(id && id!==WATER){ V[i]=1; cover=16; depth=0; if(!LEAFY[id]) rock++; }
-        else { if(bits){ const r=raw[c+PP*y]; if(r>=SHAPED){ if(y>=top) top=y+1; V[i]=cover; W[i]=0; if(y<low) low=y; if(r<FENCES) cover=16; continue; } } V[i]=cover; depth=id?Math.min(7,depth+1):0; W[i]=depth|(rock>=deep*4?24:rock>=deep*2?16:rock>=deep?8:0); if(y<low) low=y; }
+        else { if(!id && d!==raw){ const r=raw[c+PP*y]; if(r){ if(y>=top) top=y+1; V[i]=cover; W[i]=0; if(y<low) low=y; if(SHAPE[r]===1||FORM[r]===3) cover=16; continue; } } V[i]=cover; depth=id?Math.min(7,depth+1):0; W[i]=depth|(rock>=deep*4?24:rock>=deep*2?16:rock>=deep?8:0); if(y<low) low=y; }
       }
     }
     const lo=[0,Math.max(0,low-1),0], hi=[CS,top,CS], stride=[1,PP,P], base=1+P+PP, count=[0,0];
     const at=[0];                                              // where the faces of each direction begin: -x, -z, +x, +z, top, bottom
     const corner=(me,a,b,c)=>((a&b&1)?0:3-(a&1)-(b&1)-(c&1)) | (me+a+b+c>>4)<<2;
     for(const face of ORDER){
-      const a=face>>1, s=face&1?1:-1, u=(a+1)%3, v=(a+2)%3, su=stride[u], sv=stride[v], U=hi[u]-lo[u], N=hi[v]-lo[v];
+      const a=face>>1, s=face&1?1:-1, u=(a+1)%3, v=(a+2)%3, su=stride[u], sv=stride[v], U=hi[u]-lo[u], N2=hi[v]-lo[v];
       {
-        const out=s*stride[a], layer=a!==1?SIDE:s>0?TOP:BOTTOM;
+        const out=s*stride[a], layer=FACES[face], aside=1<<face;
         for(let k=lo[a];k<hi[a];k++){
           if(face===2 && k===0) continue;                      // nobody sees the underside of the world
           let any=0, m=0;
@@ -1350,46 +1517,46 @@ function makeEngine(){
             for(let i=0;i<U;i++,p+=su,m++){
               const id=d[p-PP], q=p+out; let code=0, edge=0;
               if(id && !(V[q]&1)){
-                if(id===WATER){ if(!(W[q]&7)){ code=WATER|FULL<<6|(W[p+PP]&7?0:1)<<29; edge=(W[q]&8)<<8|(W[q]&16)<<10; } }
+                if(id===WATER){ if(!(W[q]&7) && !(seas&&S[p-PP])){ code=1|FULL<<6|(W[p+PP]&7?0:1)<<29; edge=(W[q]&8)<<8|(W[q]&16)<<10; } }
                 else {
                   const l=V[q-su], r=V[q+su], b=V[q-sv], t=V[q+sv], me=V[q];
-                  code=id|(corner(me,l,b,V[q-su-sv])|corner(me,r,b,V[q+su-sv])<<5|corner(me,r,t,V[q+su+sv])<<10|corner(me,l,t,V[q-su+sv])<<15)<<6|(W[q]&7)<<26;
+                  code=1|(corner(me,l,b,V[q-su-sv])|corner(me,r,b,V[q+su-sv])<<5|corner(me,r,t,V[q+su+sv])<<10|corner(me,l,t,V[q-su+sv])<<15)<<6|(W[q]&7)<<26;
                   // a wall rises there: crease. The block ends there: outward edge. Otherwise the surface simply goes on.
                   edge=(l&1?2:V[p-su]&1?0:1)|(r&1?2:V[p+su]&1?0:1)<<2|(b&1?2:V[p-sv]&1?0:1)<<4|(t&1?2:V[p+sv]&1?0:1)<<6;
                   edge|=(W[q]&8)<<8|(W[q]&16)<<10;
                   if(tones&&GREEN[id]) edge|=tones[(p-PP)%PP]<<8;
                 }
               }
-              mask[m]=code; rim[m]=edge; any|=code;
+              mask[m]=code; rim[m]=edge; who[m]=id; any|=code;
             }
           }
           if(!any) continue;
           m=0;
-          for(let j=0;j<N;j++) for(let i=0;i<U;){
+          for(let j=0;j<N2;j++) for(let i=0;i<U;){
             const code=mask[m];
             if(!code){ i++; m++; continue; }
-            const c=[code>>6&31,code>>11&31,code>>16&31,code>>21&31], id=code&63, wet=code>>26&7, surface=code>>29&1, tone=rim[m]>>8;
+            const c=[code>>6&31,code>>11&31,code>>16&31,code>>21&31], id=who[m], wet=code>>26&7, surface=code>>29&1, tone=rim[m]>>8;
             let w=1, h=1, far=rim[m]&192;                      // merging keeps each outer edge of one kind along its length
             const near=rim[m]&48, left=rim[m]&3;
-            if(c[0]===c[1]&&c[3]===c[2]) while(i+w<U && mask[m+w]===code && (rim[m+w]&240)===(near|far) && rim[m+w]>>8===tone) w++;
+            if(c[0]===c[1]&&c[3]===c[2]) while(i+w<U && mask[m+w]===code && who[m+w]===id && (rim[m+w]&240)===(near|far) && rim[m+w]>>8===tone) w++;
             const right=rim[m+w-1]&12;
-            if(c[0]===c[3]&&c[1]===c[2]) grow: for(;j+h<N;h++){
+            if(c[0]===c[3]&&c[1]===c[2]) grow: for(;j+h<N2;h++){
               const o=m+h*U, end=rim[o]&192;
               if((rim[o]&3)!==left || (rim[o+w-1]&12)!==right) break;
-              for(let t=0;t<w;t++) if(mask[o+t]!==code || (rim[o+t]&192)!==end || rim[o+t]>>8!==tone) break grow;
+              for(let t=0;t<w;t++) if(mask[o+t]!==code || who[o+t]!==id || (rim[o+t]&192)!==end || rim[o+t]>>8!==tone) break grow;
               far=end;
             }
             for(let y=0;y<h;y++) mask.fill(0,m+y*U,m+y*U+w);
             const n=id===WATER?1:0; let o=count[n]*48, B=bufs[n];
             if(o+48>B.length){ const big=new Uint8Array(B.length*2); big.set(B); B=bufs[n]=big; }
-            const light=x=>(x&3)*3-(x>>2), flip=light(c[0])+light(c[2])<light(c[1])+light(c[3])?1:0;
+            const light=x=>(x&3)*3-(x>>2), flip=light(c[0])+light(c[2])<light(c[1])+light(c[3])?1:0, pic=layer[id], more=tone|pic>>8<<4|GLOW[id]<<7, lies=TURNED[id]&aside?64:0;
             for(let e=0;e<4;e++,o+=12){
               const x=s>0?(e+flip)&3:(4-e+flip)&3, cu=x===1||x===2?1:0, cv=x>1?1:0;
               pos[a]=k+(s>0?1:0); pos[u]=lo[u]+i+(cu?w:0); pos[v]=lo[v]+j+(cv?h:0);
               const sink=surface&&(face===3||(a===0?cu:a===2?cv:0))?32:0;   // the water surface lies a little lower
-              B[o]=pos[0]; B[o+1]=pos[1]; B[o+2]=pos[2]; B[o+3]=face|cu<<3|cv<<4|sink;
-              B[o+4]=layer[id]; B[o+5]=(c[x]&3)*85; B[o+6]=(c[x]>>2)*63; B[o+7]=wet*36;
-              B[o+8]=w; B[o+9]=h; B[o+10]=left|right|near|far; B[o+11]=tone;
+              B[o]=pos[0]; B[o+1]=pos[1]; B[o+2]=pos[2]; B[o+3]=face|cu<<3|cv<<4|sink|lies;
+              B[o+4]=pic&255; B[o+5]=(c[x]&3)*85; B[o+6]=(c[x]>>2)*63; B[o+7]=wet*36;
+              B[o+8]=w; B[o+9]=h; B[o+10]=left|right|near|far; B[o+11]=more;
             }
             count[n]++; i+=w; m+=w;
           }
@@ -1399,29 +1566,57 @@ function makeEngine(){
     }
     const verts=new Uint8Array((count[0]+count[1])*48);
     verts.set(bufs[0].subarray(0,count[0]*48)); verts.set(bufs[1].subarray(0,count[1]*48),count[0]*48);
-    return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top, parts:bits?bitMesh(raw,bits):null};
+    const lists=[null,null,null]; if(seas||molten||bits) partMesh(raw,bits,seas,molten,lists);
+    return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top, parts:lists[0], sea:lists[1], glass:lists[2]};
   }
-  /* slabs, stairs and fences: every box side by side, sixteen bytes per corner: the twelve from above, but the size in sixteenths, then the place within the block and a 1.
+  /* ---- water and lava with their slopes ----
+     How high it stands at a corner is the mean of the four cells around it: a full one counts ten times, open air pulls it down, a wall does not count, and where more of the same
+     falls from above it reaches all the way up. The current runs from high to low. */
+  const highOf=(d,f,p)=>{ const id=d[p]; return FORM[id]===f ? p+PP<d.length&&FORM[d[p+PP]]===f?1:DEEP[id] : FORM[id]&&FORM[id]!==2&&FORM[id]!==3 ? -1 : 0; };
+  const calm=(d,p)=>{ const c=p%PP, x=c%P, z=c/P|0; if(p+PP<d.length&&FORM[d[p+PP]]===2) return true;                    // still water: all around it stands as high as here, or there is a wall
+    for(let b=-1;b<2;b++) for(let a=-1;a<2;a++){ if(x+a<0||x+a>=P||z+b<0||z+b>=P) continue; const id=d[p+a+b*P]; if(id===WATER){ if(p+PP<d.length&&FORM[d[p+a+b*P+PP]]===2) return false; } else if(!FORM[id]||FORM[id]===2||FORM[id]===3){ if(a&&b){ const m=highOf(d,2,p+a), n=highOf(d,2,p+b*P); if(m<=0&&n<=0) continue; } return false; } } return true; };
+  function currentIn(d,p){                                                  // of the water or lava in this cell: [x, z], not longer than 1, or null
+    const f=FORM[d[p]], own=DEEP[d[p]]; let x=0, z=0;
+    for(const [a,b] of SIDES4){ const q=p+a+b*P, id=d[q]; let h=0; if(FORM[id]===f) h=own-DEEP[id]; else if(!FORM[id]){ if(q>=PP&&FORM[d[q-PP]]===f) h=own-DEEP[d[q-PP]]+8/9; } x+=a*h; z+=b*h; }
+    const l=Math.hypot(x,z); return l<.001?null:[x/l,z/l];
+  }
+  /* Everything that is not a full block, side by side, twenty bytes per corner: the twelve from above, but the size in sixteenths, then the place within the block and in what it is
+     measured (1: sixteenths, 2: hundred and forty-fourths), then the place in the picture, for sides that say so themselves. Three lists: solid things, water, glass.
      The lines run along real edges only: where the same surface goes on, there is none; where something rises, it is a crease. */
-  function bitMesh(d,cells){
-    let B=new Uint8Array(1<<13), n=0; const at=(x,y,z)=>y<0?STONE:y>=H||x<-1||x>CS||z<-1||z>CS?0:d[idx(x,y,z)], known=new Map(), side=(x,y,z)=>k=>at(x+SIDES4[k][0],y,z+SIDES4[k][1]);
+  const heaps=[1,2,3].map(()=>({a:new Uint8Array(1<<13),n:0}));
+  function partMesh(d,cells,seas,molten,lists){
+    for(const h of heaps) h.n=0;
+    const at=(x,y,z)=>y<0?STONE:y>=H||x<-1||x>CS||z<-1||z>CS?0:d[idx(x,y,z)], known=new Map(), side=(x,y,z)=>k=>at(x+SIDES4[k][0],y,z+SIDES4[k][1]), room=k=>{ const h=heaps[k]; if((h.n+1)*80>h.a.length){ const big=new Uint8Array(h.a.length*2); big.set(h.a); h.a=big; } return h.n++*80; };
     const boxes=(id,x,y,z)=>{ const k=idx(x,y,z); let b=known.get(k); if(!b) known.set(k,b=shape(id,side(x,y,z))); return b; };
-    const inside=(X,Y,Z)=>{ const x=Math.floor(X/16), y=Math.floor(Y/16), z=Math.floor(Z/16), id=at(x,y,z); if(!id||id===WATER) return false; if(id<SHAPED) return true; const p=X-x*16, q=Y-y*16, r=Z-z*16; for(const b of boxes(id,x,y,z)) if(p>b[0]&&p<b[3]&&q>b[1]&&q<b[4]&&r>b[2]&&r<b[5]) return true; return false; };
+    let clear=0;                                                            // glass hides only glass of its own kind
+    const inside=(X,Y,Z)=>{ const x=Math.floor(X/16), y=Math.floor(Y/16), z=Math.floor(Z/16), id=at(x,y,z), f=FORM[id]; if(f===1) return true; if(f===5) return id===clear; if(f!==4) return false; const p=X-x*16, q=Y-y*16, r=Z-z*16; for(const b of boxes(id,x,y,z)) if(p>b[0]&&p<b[3]&&q>b[1]&&q<b[4]&&r>b[2]&&r<b[5]) return true; return false; };
     const in3=p=>inside(p[0],p[1],p[2]), q=[0,0,0];
-    for(const i of cells){
-      const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], stuff=stuffOf(id), c0=[x*16,y*16,z*16], cover=V[i+PP]>1?252:0, tone=(W[i+PP]&8)|(W[i+PP]&16)<<2;
+    if(cells) for(const i of cells){
+      const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], c0=[x*16,y*16,z*16], cover=V[i+PP]>1?252:0, tone=(W[i+PP]&8)|(W[i+PP]&16)<<2; clear=FORM[id]===5?id:0;
       for(const b of boxes(id,x,y,z)) for(let f=0;f<6;f++){
         const a=f>>1, s=f&1?1:-1, u=(a+1)%3, v=(a+2)%3, plane=s>0?b[3+a]:b[a], w=b[3+u]-b[u], h=b[3+v]-b[v], P0=(pu,pv,out)=>{ q[a]=c0[a]+plane+s*out; q[u]=c0[u]+pu; q[v]=c0[v]+pv; return q; };
         if(y===0&&f===2&&!plane) continue;
         let shut=true; for(const [g,k] of [[.5,.5],[.08,.08],[.92,.08],[.08,.92],[.92,.92]]) if(!in3(P0(b[u]+w*g,b[v]+h*k,.5))){ shut=false; break; } if(shut) continue;       // nobody can see it
         const rim=(pu,pv)=>in3(P0(pu,pv,.5))?2:in3(P0(pu,pv,-.5))?0:1, mu=b[u]+w/2, mv=b[v]+h/2, edge=rim(b[u]-.5,mv)|rim(b[3+u]+.5,mv)<<2|rim(mu,b[v]-.5)<<4|rim(mu,b[3+v]+.5)<<6;
         const lit=[0,1,2,3].map(k=>{ const cu=k===1||k===2, cv=k>1, pu=cu?b[3+u]:b[u], pv=cv?b[3+v]:b[v], du=cu?.7:-.7, dv=cv?.7:-.7, A=in3(P0(pu+du,pv-dv,.7))?1:0, C=in3(P0(pu-du,pv+dv,.7))?1:0, D=in3(P0(pu+du,pv+dv,.7))?1:0; return A&C?0:3-A-C-D; }), flip=lit[0]+lit[2]<lit[1]+lit[3]?1:0;
-        if((n+1)*64>B.length){ const big=new Uint8Array(B.length*2); big.set(B); B=big; } let o=n++*64; const layer=(a!==1?SIDE:s>0?TOP:BOTTOM)[stuff];
-        for(let e=0;e<4;e++,o+=16){ const k=s>0?(e+flip)&3:(4-e+flip)&3, cu=k===1||k===2?1:0, cv=k>1?1:0; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=f|cu<<3|cv<<4; B[o+4]=layer; B[o+5]=lit[k]*85; B[o+6]=cover; B[o+7]=0; B[o+8]=w; B[o+9]=h; B[o+10]=edge; B[o+11]=tone;
-          B[o+12+a]=plane; B[o+12+u]=cu?b[3+u]:b[u]; B[o+12+v]=cv?b[3+v]:b[v]; B[o+15]=1; }
+        const k0=clear?2:0; let o=room(k0); const B=heaps[k0].a, pic=FACES[f][id], more=tone|pic>>8<<4|GLOW[id]<<7;
+        for(let e=0;e<4;e++,o+=20){ const k=s>0?(e+flip)&3:(4-e+flip)&3, cu=k===1||k===2?1:0, cv=k>1?1:0; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=f|cu<<3|cv<<4; B[o+4]=pic&255; B[o+5]=lit[k]*85; B[o+6]=cover; B[o+7]=0; B[o+8]=w; B[o+9]=h; B[o+10]=edge; B[o+11]=more;
+          B[o+12+a]=plane; B[o+12+u]=cu?b[3+u]:b[u]; B[o+12+v]=cv?b[3+v]:b[v]; B[o+15]=1; B[o+16]=B[o+17]=B[o+18]=B[o+19]=0; }
       }
     }
-    return n?B.slice(0,n*64):null;
+    for(const [f,list,k0] of [[2,seas,1],[3,molten,0]]) if(list) for(const i of list){
+      const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], own=highOf(d,f,i), tone=(W[i+PP]&8)|(W[i+PP]&16)<<2, high=(a,b)=>highOf(d,f,i+a+b*P);
+      const mean=(h1,h2,a,b)=>{ if(own>=1||h1>=1||h2>=1) return 1; let t=0, n=0; const add=h=>{ if(h>=.8){ t+=h*10; n+=10; } else if(h>=0){ t+=h; n++; } }; if(h1>0||h2>0){ const h=high(a,b); if(h>=1) return 1; add(h); } add(own); add(h1); add(h2); return t/n; };
+      const n=high(0,-1), e=high(1,0), so=high(0,1), w=high(-1,0), C=[[mean(n,w,-1,-1),mean(so,w,-1,1)],[mean(n,e,1,-1),mean(so,e,1,1)]], way=own<1?currentIn(d,i):null, turn=way?1+(Math.round(Math.atan2(way[1],way[0])/6.283185*250)+250)%250:0, pic=FACES[3][id], more=tone|pic>>8<<4|GLOW[id]<<7;
+      const above=i+PP<d.length?d[i+PP]:0, below=i>=PP?d[i-PP]:STONE;
+      const side6=(face,pts,run)=>{ let o=room(k0); const B=heaps[k0].a, a=face>>1, u=(a+1)%3, v=(a+2)%3; for(let e2=0;e2<4;e2++,o+=20){ const k=face&1?e2:(4-e2)&3, cu=k===1||k===2?1:0, cv=k>1?1:0, p=pts(cu,cv); B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=face|cu<<3|cv<<4; B[o+4]=pic&255; B[o+5]=255; B[o+6]=0; B[o+7]=0; B[o+8]=B[o+9]=16; B[o+10]=0; B[o+11]=more;
+        B[o+12]=Math.round(p[0]*144); B[o+13]=Math.round(p[1]*144); B[o+14]=Math.round(p[2]*144); B[o+15]=2; B[o+16]=run; B[o+17]=0; B[o+18]=run?2:0; B[o+19]=0; } };
+      if(FORM[above]!==f && !(FORM[above]===1 && Math.min(C[0][0],C[0][1],C[1][0],C[1][1])>=1)) side6(3,(cu,cv)=>[cv,C[cv][cu],cu],turn);          // the surface: u runs along z, v along x
+      if(FORM[below]!==f && FORM[below]!==1) side6(2,(cu,cv)=>[cv,.007,cu],0);
+      for(const [face,a,b] of [[0,-1,0],[1,1,0],[4,0,-1],[5,0,1]]){ const g=FORM[d[i+a+b*P]]; if(g===f||g===1) continue; const at1=face===1?.993:.007, z1=face===5?.993:.007;
+        if(a) side6(face,(cu,cv)=>[at1,cu?C[face===1?1:0][cv]:0,cv],0); else side6(face,(cu,cv)=>[cu,cv?C[cu][face===5?1:0]:0,z1],0); }
+    }
+    heaps.forEach((h,k)=>{ if(h.n) lists[k]=h.a.slice(0,h.n*80); });
   }
   /* ---- distant land ----
      Tiles of 64 x 64 blocks, built from cubes of n = 1, 2 or 4 blocks. With n = 1 every block is there, only plants and fine corner
@@ -1430,25 +1625,25 @@ function makeEngine(){
      x, y, z in blocks, direction + corner bits | texture, light from the sky, which sixteenth of the tile + sunlit, tone of the grass + water depth.
      Faces are sorted by direction, so that sides facing away from the player need not be drawn at all. */
   const TILE=64, ORDER=[0,4,1,5,3,2], fars={}, faces=[0,1,2,3,4,5,6].map(()=>({a:new Uint8Array(1<<14),n:0}));
-  const LOG=new Uint8Array(64), tally=new Uint16Array(64); for(const i of [WOOD,CHERRY,PINE,JUNGLE,BIRCH,DARKWOOD]) LOG[i]=1;
+  const tally=new Uint16Array(N);
   const SUNX=.641, SUNZ=.487;                                               // how far the light moves sideways per block of height
-  function quad(list,face,layer,x,y,z,w,h,light,part,tone,sink){             // w and h along the two axes that follow the direction's own
+  function quad(list,face,layer,x,y,z,w,h,light,part,tone,sink,glow){        // w and h along the two axes that follow the direction's own
     const f=faces[list]; if((f.n+1)*32>f.a.length){ const big=new Uint8Array(f.a.length*2); big.set(f.a); f.a=big; }
     const a=face>>1, u=(a+1)%3, v=(a+2)%3, B=f.a; let o=f.n++*32;
     for(let e=0;e<4;e++,o+=8){
       const c=face&1?e:(4-e)&3, cu=c===1||c===2?1:0, cv=c>1?1:0; pos[0]=x; pos[1]=y; pos[2]=z; if(cu) pos[u]+=w; if(cv) pos[v]+=h;
-      B[o]=pos[0]; B[o+1]=pos[1]; B[o+2]=pos[2]; B[o+3]=face|cu<<3|cv<<4|(sink&&(face===3||(a===0?cu:a===2?cv:0))?32:0); B[o+4]=layer; B[o+5]=light; B[o+6]=part; B[o+7]=tone;
+      B[o]=pos[0]; B[o+1]=pos[1]; B[o+2]=pos[2]; B[o+3]=face|cu<<3|cv<<4|(sink&&(face===3||(a===0?cu:a===2?cv:0))?32:0); B[o+4]=layer&255; B[o+5]=light; B[o+6]=part|layer>>8<<5|(glow?128:0); B[o+7]=tone;
     }
   }
   function distant(tx,tz,n,flat,edits){
     const C=TILE/n, R=C+2, RR=R*R, HH=H/n, per=CS/n, cube=n*n*n, four=TILE/CS;
-    const F=fars[n]||(fars[n]={cell:new Uint8Array(RR*(HH+2)),tone:new Uint8Array(RR),lid:new Int16Array(RR),mask:new Int32Array(C*Math.max(C,HH)),data:[]}), {cell,tone,lid,mask}=F; cell.fill(0);
+    const F=fars[n]||(fars[n]={cell:new Uint16Array(RR*(HH+2)),tone:new Uint8Array(RR),lid:new Int16Array(RR),mask:new Int32Array(C*Math.max(C,HH)),data:[]}), {cell,tone,lid,mask}=F; cell.fill(0);
     for(const f of faces) f.n=0; let top=0; const posts=[];
     for(let b=0;b<four;b++) for(let a=0;a<four;a++){
       const {data:d,tones}=generate(tx*four+a,tz*four+b,flat,edits[a+b*four]||[],true); let end=d.length; while(end&&!d[end-1]) end--; const tall=Math.ceil(end/PP); top=Math.max(top,tall);
       if(n===1){
         const x0=a?0:-1, x1=a===3?CS:CS-1, z0=b?0:-1, z1=b===3?CS:CS-1;         // the outermost columns come from beyond the tile
-        for(let z=z0;z<=z1;z++) for(let x=x0;x<=x1;x++){ const c=x+1+P*(z+1), t=a*CS+x+1+R*(b*CS+z+1); tone[t]=tones[c]; for(let y=0;y<tall;y++) cell[t+RR*y]=d[c+PP*y]; }
+        for(let z=z0;z<=z1;z++) for(let x=x0;x<=x1;x++){ const c=x+1+P*(z+1), t=a*CS+x+1+R*(b*CS+z+1); tone[t]=tones[c]; for(let y=0;y<tall;y++) cell[t+RR*y]=COARSE[d[c+PP*y]]; }
         continue;
       }
       let base=0; deep: for(;base<H;base++) for(let q=0;q<PP;q++){ const id=d[q+PP*base]; if(!id||id===WATER) break deep; }
@@ -1459,11 +1654,11 @@ function makeEngine(){
         for(let k=first;k*n<tall;k++){
           let full=0, wet=0, thin=0, pick=0, most=0;
           for(let y=k*n;y<k*n+n;y++) for(let z=j*n;z<j*n+n;z++) for(let x=i*n;x<i*n+n;x++){
-            const p=x+1+P*(z+1+P*y), id=d[p]; if(!id||LOG[id]) continue; if(id===WATER){ wet++; continue; }
-            const over=y<H-1?d[p+PP]:0, q=tally[id]+=over&&over!==WATER?1:n*n;      // what lies on top is what you see
+            const p=x+1+P*(z+1+P*y), id=COARSE[d[p]]; if(!id||LOG[id]) continue; if(id===WATER){ wet++; continue; }
+            const over=y<H-1?COARSE[d[p+PP]]:0, q=tally[id]+=over&&over!==WATER?1:n*n;      // what lies on top is what you see
             full++; if(LEAFY[id]) thin++; if(q>most){ most=q; pick=id; }
           }
-          tally.fill(0);
+          if(full) tally.fill(0);
           cell[t+RR*k]=full*2>=cube||thin*2.6>=cube?pick:(wet+full)*2>=cube&&wet||wet*3>=cube?WATER:0;
         }
       }
@@ -1476,12 +1671,12 @@ function makeEngine(){
     top=Math.min(HH,Math.ceil(top/n));
     if(n>1) for(let k=-1;k<=C;k++) for(const [to,from] of [[R*(k+1),1+R*(k+1)],[R*(k+1)+R-1,C+R*(k+1)],[k+1,k+1+R],[k+1+R*(R-1),k+1+R*C]]){ tone[to]=tone[from]; for(let y=0;y<top;y++) cell[to+RR*y]=cell[from+RR*y]; }
     // lid: the highest thing in every column. Below thick rock it is dark: hollows are filled with gloom, so nobody sees through a hill
-    const GLOOM=63, thick=Math.ceil(3/n);
+    const GLOOM=N-1, thick=Math.ceil(3/n);
     let low=top; for(let c=0;c<RR;c++){ let rock=0, y=top-1; while(y>=0&&(!cell[c+RR*y]||cell[c+RR*y]===WATER)) y--; lid[c]=y; for(;y>=0;y--){ const id=cell[c+RR*y]; if(id&&id!==WATER){ if(!LEAFY[id]) rock++; } else if(rock>=thick) cell[c+RR*y]=GLOOM; else if(y<low) low=y; } if(lid[c]+1<low) low=lid[c]+1; }
     const sunny=(x,y,z)=>{ let a=x+.5, b=z+.5; for(let k=y+1;k<top;k++){ a+=SUNX; b+=SUNZ; if(a>=C||b>=C) return 1; const id=cell[(a|0)+1+R*((b|0)+1)+RR*k]; if(id&&id!==WATER) return 0; } return 1; };
     const lo=[0,Math.max(0,low-1),0], hi=[C,top,C], stride=[1,RR,R], here=[0,0,0], part=n===1?4:n===2?3:9;
     for(let face=0;face<6;face++){
-      const a=face>>1, s=face&1?1:-1, u=(a+1)%3, v=(a+2)%3, out=s*stride[a], U=hi[u]-lo[u], N=hi[v]-lo[v], layer=a!==1?SIDE:s>0?TOP:BOTTOM; if(U<1||N<1) continue;
+      const a=face>>1, s=face&1?1:-1, u=(a+1)%3, v=(a+2)%3, out=s*stride[a], U=hi[u]-lo[u], N3=hi[v]-lo[v], layer=FACES[face]; if(U<1||N3<1) continue;
       for(let k=lo[a];k<hi[a];k++){
         if(face===2&&k===0) continue; let any=0, m=0; const edge=n>1&&a!==1&&(s>0?k===C-1:k===0);
         for(let j=lo[v];j<hi[v];j++){
@@ -1494,25 +1689,25 @@ function makeEngine(){
               else if(!next || next===WATER || edge && (!cell[p+RR] || cell[p+RR]===WATER)){                                      // at the rim of a coarse tile a short wall hides small steps
                 here[a]=k; here[u]=lo[u]+i; here[v]=lo[v]+j; const x=here[0], y=here[1], z=here[2], c=p-RR*y; code=id;
                 if(id!==GLOOM){
-                  if(s>0 && next!==WATER && sunny(x+(a===0?1:0),y+(a===1?1:0),z+(a===2?1:0))) code|=64;
-                  if(!edge && y+(a===1?s:0)<lid[c+(a===1?0:out)]) code|=128;                               // under a tree
-                  if(GREEN[id]) code|=tone[c]<<8;
-                  if(next===WATER){ let deep=0, w=q; while(deep<7&&cell[w]===WATER){ deep++; w+=RR; } code|=deep<<11; }
+                  if(s>0 && next!==WATER && sunny(x+(a===0?1:0),y+(a===1?1:0),z+(a===2?1:0))) code|=4096;
+                  if(!edge && y+(a===1?s:0)<lid[c+(a===1?0:out)]) code|=8192;                               // under a tree
+                  if(GREEN[id]) code|=tone[c]<<14;
+                  if(next===WATER){ let deep=0, w=q; while(deep<7&&cell[w]===WATER){ deep++; w+=RR; } code|=deep<<17; }
                 }
               }
-              if(code && n<4) code|=((x_(a,k,u,i,v,j,lo,0)>>part)|(x_(a,k,u,i,v,j,lo,2)>>part)<<2)<<14;
+              if(code && n<4) code|=((x_(a,k,u,i,v,j,lo,0)>>part)|(x_(a,k,u,i,v,j,lo,2)>>part)<<2)<<20;
             }
             mask[m]=code; any|=code;
           }
         }
         if(!any) continue;
-        for(let j=0,m=0;j<N;j++) for(let i=0;i<U;){
+        for(let j=0,m=0;j<N3;j++) for(let i=0;i<U;){
           const code=mask[m]; if(!code){ i++; m++; continue; }
           let w=1, h=1; while(i+w<U && mask[m+w]===code) w++;
-          grow: for(;j+h<N;h++) for(let t=0;t<w;t++) if(mask[m+h*U+t]!==code) break grow;
+          grow: for(;j+h<N3;h++) for(let t=0;t<w;t++) if(mask[m+h*U+t]!==code) break grow;
           for(let y=0;y<h;y++) mask.fill(0,m+y*U,m+y*U+w);
-          here[a]=k+(s>0?1:0); here[u]=lo[u]+i; here[v]=lo[v]+j; const id=code&63, wet=id===WATER;
-          quad(wet?6:ORDER.indexOf(face), face, id===GLOOM?3:layer[id], here[0]*n, here[1]*n, here[2]*n, w*n, h*n, id===GLOOM?70:code&128?190:243, code>>14|(code&64?16:0), code>>8&7|(code>>11&7)<<3, wet);
+          here[a]=k+(s>0?1:0); here[u]=lo[u]+i; here[v]=lo[v]+j; const id=code&4095, wet=id===WATER;
+          quad(wet?6:ORDER.indexOf(face), face, id===GLOOM?3:layer[id], here[0]*n, here[1]*n, here[2]*n, w*n, h*n, id===GLOOM?70:code&8192?190:243, code>>20|(code&4096?16:0), code>>14&7|(code>>17&7)<<3, wet, GLOW[id]);
           i+=w; m+=w;
         }
       }
@@ -1533,10 +1728,8 @@ function makeEngine(){
   /* ---- how light it is, for the Vanilla look ----
      Every cell knows how much daylight and how much lamplight reaches it, 0 to 15 each, as the two halves of a byte: daylight*16+lamplight. Daylight falls straight
      down without loss; every other step, and every block of leaves or water, takes one away. This looks at one chunk alone; the page joins the chunks (vanilla.js). */
-  const SWALLOW=new Uint8Array(256).fill(15), SHUT=new Uint8Array(256), STEP=[-1,1,-PP,PP,-P,P];      // what a block takes away (15: nothing gets through), and which of its sides are closed: -x +x -y +y -z +z
-  for(let i=0;i<64;i++) if(LEAFY[i]) SWALLOW[i]=1; for(const i of [0,CACTUS,LAVA]) SWALLOW[i]=0; SWALLOW[WATER]=SWALLOW[ICE]=1;
-  for(let i=SHAPED;i<256;i++){ SWALLOW[i]=0; const k=(i-SHAPED)%10; if(i<FENCES) SHUT[i]=k<2?(k?8:4):(k>5?8:4)|[16,2,32,1][(k-2)&3]; }
-  const RIM=new Uint8Array(PP), lampOf=k=>(k&31)===20||(k&31)===17||(k&31)===18?14:0;                   // torches, and vines with their glowing berries
+  const STEP=[-1,1,-PP,PP,-P,P];      // what a block takes away (15: nothing gets through), and which of its sides are closed: -x +x -y +y -z +z
+  const RIM=new Uint8Array(PP), PLANTLAMP=new Uint8Array(512), lampOf=k=>PLANTLAMP[k&511]; PLANTLAMP[17]=PLANTLAMP[18]=PLANTLAMP[20]=14; for(const o of T.plants||[]) if(o.lamp) PLANTLAMP[o.k]=o.lamp;                   // torches, and vines with their glowing berries
   for(let c=0;c<PP;c++) RIM[c]=(c%P===0?1:0)|(c%P===P-1?2:0)|(c<P?16:0)|(c>=PP-P?32:0);
   let way=new Int32Array(1<<15);
   function light(d,plants){
@@ -1547,10 +1740,10 @@ function makeEngine(){
     for(let c=0;c<PP;c++){ let t=high[c]+1; for(const k of [0,1,4,5]) if(!(RIM[c]>>k&1)) t=Math.max(t,high[c+STEP[k]]); for(let y=high[c];y<t&&y<H;y++) put(c+PP*y); }       // only where light can get in sideways or into water and leaves
     run(4);
     for(let i=0;i<plants.length;i+=4){ const v=lampOf(plants[i+3]), p=idx(plants[i],plants[i+1],plants[i+2]); if(v){ L[p]=L[p]&240|v; put(p); } }
-    for(let p=0;p<d.length;p++) if(d[p]===LAVA){ L[p]|=15; put(p); }
+    for(let p=0;p<d.length;p++){ const v=LAMP[d[p]]; if(v&&v>(L[p]&15)){ L[p]=L[p]&240|v; put(p); } }
     run(0); return L;
   }
-  return {ISLES,CS,H,P,SEA,WATER,SIDE,TOP,BOTTOM,idx,setSeed,column,flow,generate,mesh,distant,survey,start,TILE,shape,stuffOf,MATS,SHAPED,FENCES,LAST,SIDES4,light,lampOf,SWALLOW,SHUT};
+  return {ISLES,CS,H,P,SEA,WATER,SIDE,TOP,BOTTOM,idx,setSeed,column,flow,generate,mesh,distant,survey,start,TILE,shape,stuffOf,cellOf,MATS,SHAPED,FENCES,LAST,SIDES4,light,lampOf,SWALLOW,SHUT,N,FORM,FACES,TURNED,LEAFY,GREEN,LAMP,GLOW,SHAPE,VAR,STUFF,ITEM,JOINS,LEVEL,DEEP,DRENCHED,OWN,currentIn};
 }
 
 /* ---------- block textures, painted once at start-up ----------
@@ -1560,9 +1753,9 @@ function makeEngine(){
    36 to 44 snowy grass, ices, stones, copper ore and cobbles; 45 to 53 birch, flowering leaves and dark oak; 54 to 57 cactus and pumpkin;
    58 to 67 calcite, lava, rooted dirt, gravel, mossy cobbles, wool, copper, old green copper and hay; 68 pine needles under snow. They repeat every 4 blocks, which halves the painting time.
    Plants have a picture each, one block wide and room for two high; water has its own set, with one picture per moment. */
-const TEX = 128, LAYERS = 69, KINDS = 22;
+const TEX = 128, LAYERS = 69, LEAFKINDS = 22;
 function paintTextures(){
-  const blocks = new Uint8Array(TEX*TEX*4*LAYERS), water = new Uint8Array(TEX*TEX*4), plants = new Uint8Array(16*32*4*KINDS);
+  const blocks = new Uint8Array(TEX*TEX*4*LAYERS), water = new Uint8Array(TEX*TEX*4), plants = new Uint8Array(16*32*4*LEAFKINDS);
   let out = blocks;
   let seed = 20261225, span = TEX;                              // span: how many pixels a pattern covers before it repeats
   const rnd = () => { seed = seed+0x6D2B79F5|0; let t = Math.imul(seed^seed>>>15,1|seed); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
@@ -1821,7 +2014,7 @@ function handMesh(id){
   const face = (corners, uv, n) => { const m = R(n), d = [m[0],m[2],-m[1]], a = d.map(Math.abs), i = a.indexOf(Math.max(...a)), f = [d[0]<0 ? 0 : 1, d[1]<0 ? 2 : 3, d[2]<0 ? 4 : 5][i]; for(let q=0;q<4;q++) out.push(...place(corners[q]), ...uv[q], 3*8+f); };
   if(flat){ const c = [[0,0,8],[16,0,8],[16,16,8],[0,16,8]], uv = [[0,64],[64,64],[64,0],[0,0]]; face(c,uv,[0,0,1]); face([0,3,2,1].map(i => c[i]), [0,3,2,1].map(i => uv[i]), [0,0,-1]); return new Float32Array(out); }
   const whole = new Map(sidesOf({uv:[0,0], size:[16,16,16], at:[0,0,0]}).map(s => [s.face,s])), NORMAL = [[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]];
-  for(const [x,y,z,X,Y,Z] of isBit(id) ? id>=E.FENCES ? RAILED : E.shape(id, () => 0) : [[0,0,0,16,16,16]]) for(const s of sidesOf({uv:[0,0], size:[X-x,Y-y,Z-z], at:[x,y,z]})){                        // a part of a block shows its part of the picture
+  for(const [x,y,z,X,Y,Z] of isBit(id) ? E.SHAPE[id]===2 ? RAILED : E.shape(id, () => 0) : [[0,0,0,16,16,16]]) for(const s of sidesOf({uv:[0,0], size:[X-x,Y-y,Z-z], at:[x,y,z]})){                        // a part of a block shows its part of the picture
     const {rect:[u,v,w,h],corners:[p,q,,r]} = whole.get(s.face), along = (c,to) => c.reduce((a,b,i) => a+(b-p[i])*(to[i]-p[i]),0)/256, uv = s.corners.map(c => [u+.02+along(c,q)*(w-.04), v+h-.02-along(c,r)*(h-.04)]), o = s.back ? [0,3,2,1] : [0,1,2,3]; face(o.map(i => s.corners[i]), o.map(i => uv[i]), NORMAL[s.face]); }
   return new Float32Array(out);
 }
@@ -1898,6 +2091,8 @@ function drawThing(g, id){
   const cut = (skin, u, v, w, h, x, y, W2, H2) => { const s = skin.w/64, c = document.createElement('canvas'); c.width = skin.w; c.height = skin.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(skin.px),skin.w,skin.h),0,0); g.imageSmoothingEnabled = s>2; g.drawImage(c,u*s,v*s,w*s,h*s,x,y,W2,H2); };
   if(id===PIG){ cut(art.skins.pig0,8,8,8,8, 4,4,56,56); cut(art.skins.pig0,17,17,4,3, 18,32,28,21); return; }
   if(id===SHEEP){ cut(art.skins.coat,28,14,6,6, 2,2,60,60); cut(art.skins.sheep,8,8,6,6, 11,14,42,42); return; }
+  if(id>=BUCKET && id<=FULL_LAVA){ const fill = id===FULL_WATER ? ['#2f86d8','#6cc7f3','#1f63b4'] : id===FULL_LAVA ? ['#f07a14','#ffd24a','#c8420a'] : ['#3a424d','#4b5563','#2b323c'], px = (x,y,w,h,c) => { g.fillStyle = c; g.fillRect(2+x*5,2+y*5,w*5,h*5); };
+    px(2,1,8,1,'#59616d'); px(1,2,1,2,'#59616d'); px(10,2,1,2,'#59616d'); px(2,2,8,2,fill[0]); px(3,2,2,1,fill[1]); px(7,3,2,1,fill[2]); [[2,4,8],[2,5,8],[2,6,8],[3,7,6],[3,8,6],[3,9,6],[4,10,4]].forEach(([x,y,w],i) => { px(x,y,w,1,i%6===5 ? '#7f8894' : '#a6afba'); px(x,y,1,1,'#59616d'); px(x+1,y,1,1,'#dfe5ec'); px(x+w-1,y,1,1,'#59616d'); }); return; }
   const rows = id===WHEAT ? ['....y..y..y.','...yY.yY.yY.','...Yy.Yy.Yy.','....yYyY.y..','...y.YyYyY..','....yYyYy...','.....yYy....','....hHHh....','.....yY.....','....y.Yy....','...y..Y.y...','......y.....'] :
     id===SHEARS ? ['..t......t..','..tt....tt..','..st....ts..','...tt..tt...','...st..ts...','....tttt....','.....ss.....','....ttts....','..hhh..hhh..','..h.h..h.h..','..hhh..hhh..','............'] : id===CARROT ? ['.........gG.','........gG.g','.......GgGg.','......oogG..','.....oOOog..','....oOOOo...','...oOdOo....','..oOOOo.....','.oOdOo......','.oOOo.......','oOOo........','.oo.........'] :
     id===SADDLE ? ['............','.hhh....hhh.','.hHHhhhhHHh.','.hHHHHHHHHh.','..hHHHHHHh..','..hhhhhhhh..','..h......h..','..h......h..','.sss....sss.','.s.s....s.s.','.sss....sss.','............'] :
@@ -1967,10 +2162,16 @@ function brew(){
 const prog = n => van.on ? G.van[n] : bloom.on>0 ? G.warm[n] : G[n], blockProg = () => van.on ? G.van[G.block===G.plain ? 'plain' : 'fine'] : bloom.on>0 ? G.warm[G.block===G.plain ? 'plain' : 'fine'] : G.block;
 function bloomInto(u){
   const t = BLOOM.tables(SKY.low||0), own = art===OWN; gl.uniform1f(u.uBloom, bloom.on);
-  if(u['uPics[0]']) gl.uniform4fv(u['uPics[0]'], BLOOM.kinds(art)); if(u['uAirs[0]']) gl.uniform3fv(u['uAirs[0]'], BLOOM.airs); if(u['uMist[0]']) gl.uniform2fv(u['uMist[0]'], t.mist);
+  if(u['uPics[0]']) gl.uniform4fv(u['uPics[0]'], BLOOM.kinds(art)); if(u.uInfo && !G.info) infoTexture(); if(u['uAirs[0]']) gl.uniform3fv(u['uAirs[0]'], BLOOM.airs); if(u['uMist[0]']) gl.uniform2fv(u['uMist[0]'], t.mist);
   if(u['uDye[0]']) gl.uniform3fv(u['uDye[0]'], t.dye); if(u['uTurf[0]']) gl.uniform3fv(u['uTurf[0]'], t.turf); if(u['uGrass[0]']) gl.uniform3fv(u['uGrass[0]'], t.grass); if(u['uBeast[0]']) gl.uniform3fv(u['uBeast[0]'], t.beast);
   if(u['uCalm[0]']) gl.uniform1fv(u['uCalm[0]'], own ? t.calm : new Float32Array(8)); if(u.uTrim) gl.uniform2fv(u.uTrim, t.trim); if(u.uLines) gl.uniform3fv(u.uLines, t.lines); if(u.uVeil) gl.uniform3fv(u.uVeil, t.veil);
   if(u.uFar) gl.uniform2f(u.uFar, (view.reach/132)**2, own ? 1 : 0); if(u.uWave) gl.uniform1f(u.uWave, (BLOOM.kinds(art), art.wave));
+}
+// the same numbers for the pictures of the second set, in a small texture: average colour, halved, and the kind
+const meanOf = a => { if(!a.mean){ const {data,size} = a, n = size*size*4, m = data.length/n, o = a.mean = new Float32Array(m*3); for(let l=0;l<m;l++){ const s = [0,0,0]; let c = .001; for(let i=l*n;i<(l+1)*n;i+=4) if(data[i+3]>20){ for(let k=0;k<3;k++) s[k] += data[i+k]; c++; } for(let k=0;k<3;k++) o[l*3+k] = s[k]/c/255; } } return a.mean; };
+function infoTexture(){
+  const m = meanOf(art.more), own = art===OWN ? null : meanOf(OWN.more), n = m.length/3, px = new Uint8Array(n*4); for(let l=0;l<n;l++){ for(let k=0;k<3;k++) px[l*4+k] = Math.min(255,Math.round(127.5*(own ? Math.max(.6, Math.min(1.4, (own[l*3+k]/Math.max(.02,m[l*3+k]))**.75)) : m[l*3+k]))); px[l*4+3] = KINDS.sort?.[l] ?? 7; }
+  gl.activeTexture(gl.TEXTURE9); if(G.infoTex) gl.deleteTexture(G.infoTex); gl.bindTexture(gl.TEXTURE_2D, G.infoTex = gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,n,1,0,gl.RGBA,gl.UNSIGNED_BYTE,px); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v); G.info = true;
 }
 // what the sky and the sea need, also for each pixel of the water
 const BLOOM_SEA = `
@@ -1990,7 +2191,8 @@ vec3 springSky(vec3 d){ vec3 c = mix(vec3(.80,.885,.975), vec3(.53,.768,.938), s
 vec3 bloomSky(vec3 d, float below){ vec3 c = uLow<1. ? springSky(d) : vec3(0); if(uLow>0.){ float s = beside(d); vec3 up = duskSky(d,s); float k = .85*smoothstep(-.10, -.005, d.y)*smoothstep(.15, .75, s); c = mix(c, mix(up, mix(duskSea(d,s), up*vec3(.97,.88,.95), k) + k*(1. - k)*vec3(.45,-.25,-.08), below), uLow) + uLow*(1. - uLow)*vec3(.28,-.16,0.); } return c; }
 vec3 sky(vec3 d){ return mix(plainSky(d), bloomSky(d, step(d.y, 0.)), uBloom); }`;
 const BLOOM_VS = `
-uniform vec4 uPics[${LAYERS}]; uniform vec3 uDye[56], uTurf[2], uAirs[8]; uniform vec2 uMist[8]; uniform mediump vec2 uFar;
+uniform vec4 uPics[${LAYERS}]; uniform mediump sampler2D uInfo; vec4 picOf(float layer){ if(layer<68.5) return uPics[int(layer)]; vec4 v = texelFetch(uInfo, ivec2(int(layer) - 69, 0), 0); return vec4(v.rgb*2., floor(v.a*255. + .5)); }
+uniform vec3 uDye[56], uTurf[2], uAirs[8]; uniform vec2 uMist[8]; uniform mediump vec2 uFar;
 void dye(int k, int f, out vec3 shade, out vec3 sun){ int b = k*7; sun = vec3(0);
   if(f==3){ shade = uDye[b+4]; sun = uDye[b+5]; } else if(f==2) shade = uDye[b+6]; else if(f==1 || f==5){ shade = uDye[b+2]; sun = uDye[b+3]; } else shade = uDye[f==0 ? b+1 : b]; }`;
 const BLOOM_AIR = `
@@ -2070,10 +2272,20 @@ vec3 plainSky(vec3 d){                         // also the colour far things fad
 vec3 sky(vec3 d){ return plainSky(d); }
 #endif
 float sunny(int f){ return mix(1., f==1 ? 1.62 : f==3 ? .74 : f==5 ? 1.50 : 1., uLow); }                 // a low sun shines on walls more than on the ground`;
+/* The pictures come in two sets: the first blocks have large ones, in which a pattern runs on over many blocks; the many others small ones. Numbers from 69 on are in the second. */
+const PICK = `
+uniform sampler2DArray uTex, uMore; uniform highp vec2 uGrid, uGrid2;
+vec4 pick(highp vec2 at, float layer){
+  bool more = layer > 68.5; highp vec2 g = more ? uGrid2 : uGrid, t = at*g.y;
+#ifdef FINE
+  highp vec2 s = floor(t + .5); t = s + clamp((t-s)/min(fwidth(t), vec2(1)), -.5, .5);   // crisp pixels with soft edges
+#endif
+  return more ? texture(uMore, vec3(t/g.y, layer - 69.)) : texture(uTex, vec3(t/g.y, layer));
+}`;
 const BLOCK_VS = SHARED + `
-layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit;      // aBit: only slabs, stairs and fences have it, for the rest it is 0
+layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit; layout(location=4) in uvec4 aUv;      // aBit, aUv: only what is no full block has them, for the rest they are 0
 uniform vec3 uOff, uCam; uniform mat4 uShade; uniform vec2 uFine;      // uFine: half a pixel, shadow offset
-uniform highp vec2 uGrid;                                              // pictures per block, pixels per picture
+uniform highp vec2 uGrid, uGrid2;                                      // pictures per block, pixels per picture; and the same for the second set (PICK)
 uniform vec3 uTones[8]; uniform vec2 uDrift; uniform float uFall;                          // the green of each kind of island; how far lava has crept
 out highp vec4 vTex, vShade, vEdge; out mediump vec4 vLine; out mediump vec3 vRel, vTint, vSky, vTone;
 #ifdef BLOOM
@@ -2084,7 +2296,7 @@ const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3
 const int RANK[3] = int[3](1,2,0);
 const vec2 LIGHT[6] = vec2[6](vec2(.86,0),vec2(.92,.74),vec2(.62,0),vec2(1,1),vec2(.80,0),vec2(.94,.62));   // sky, sun
 void main(){
-  int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz) + vec3(aBit.xyz)/16.;
+  int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz) + vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.);
   vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   int a = f>>1, u = (a+1)%3, v = (a+2)%3; uint kind = aEdge.z;
   vec4 k = vec4(kind & 3u, kind>>2 & 3u, kind>>4 & 3u, kind>>6 & 3u), outward = step(abs(k-1.), vec4(.1)), crease = step(1.5, k);   // edges: -u, +u, -v, +v
@@ -2093,10 +2305,12 @@ void main(){
   vec2 g = c*vec2(RANK[a]<RANK[u] ? 1.-(c.x<0. ? outward.x : outward.y) : 1., RANK[a]<RANK[v] ? 1.-(c.y<0. ? outward.z : outward.w) : 1.);
   vec3 grow = f<2 ? vec3(0,g) : f<4 ? vec3(g.y,0,g.x) : vec3(g,0);
   vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u);
-  float dist = length(rel), layer = floor(aData.x*255. + .5), corner = aData.y;
+  float dist = length(rel), layer = floor(aData.x*255. + .5) + 256.*float(aEdge.w>>4 & 3u), corner = aData.y; bool glow = aEdge.w>127u; vec2 grid = layer>68.5 ? uGrid2 : uGrid;
   vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);     // pictures read the right way round on every side
+  if((aPos.w>>6 & 1u)==1u) uv = uv.yx; if(aUv.z==1u) uv = vec2(aUv.xy)/16.;                                 // a trunk that lies; a side that says itself what it shows
+  if(aUv.z==2u){ float w = float(aUv.x - 1u)*.0251327; vec2 d = vec2(cos(w), sin(w)); uv = vec2(p.x*d.y - p.z*d.x, p.x*d.x + p.z*d.y); }                  // along the current
   if(layer==1. || layer==36. || layer==68.) uv.y -= (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);                           // stay half a pixel inside, or the turf of the row below shines through
-  vTex = vec4(uv*uGrid.x, layer, LIGHT[f].x*mix(.46,1.,corner)*(1.-.30*aData.z));
+  vTex = vec4(uv*grid.x, layer, LIGHT[f].x*mix(.46,1.,corner)*(1.-.30*aData.z));
   vShade = vec4((uShade*vec4(rel + N[f]*uFine.y, 1.)).xyz, LIGHT[f].y*sunny(f)*mix(.62,1.,corner));
   vRel = rel*uReach; vSky = sky(rel/dist);
   vec2 at = rel.xz + uCam.xz;                                            // the land slowly shifts in hue
@@ -2121,16 +2335,16 @@ void main(){
   float glance = 1. - abs(dot(look, N[f]));
   vShade.w *= 1. + .45*behind*glance; vTex.w *= 1. - .10*behind*(1.-glance);
 #ifdef WET
-  if(f<2 || f>3) vTex.y += uFall*uGrid.x;                                // water runs down where it falls
-  vTint.x = f<2 || f>3 ? 0. : 1.;
+  if(f<2 || f>3) vTex.y += uFall*uGrid.x; else if(aUv.z==2u) vTex.y -= uFall*uGrid.x*.5;                                // water runs down where it falls, and along where it flows
+  vTint.x = f<2 || f>3 || aUv.z==2u ? 0. : 1.;
 #endif
-  if(layer==59.){ vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.16) : uDrift; vTex.w = 1.42; vShade.w = 0.; vLine = vec4(0); }        // lava lights itself
+  if(layer==59.) vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.125) : aUv.z==2u ? vec2(0, -uFall*uGrid.x*.125) : uDrift; if(glow){ vTex.w = 1.42; vShade.w = 0.; vLine = vec4(0); }        // lava creeps, and lights itself like all that glows
 #if defined(BLOOM) && !defined(WET)
-  vec4 pic = uPics[int(layer)]; int k2 = int(pic.w); vec3 a2, s2; dye(k2, f, a2, s2); bool bright = f==1 || f==5; if(uFar.y<.5) vTint *= mix(vec3(1), pic.rgb, uBloom);
-  a2 *= mix(uTrim.x, 1., corner)*(1. - uTrim.y*aData.z)*(1. - .15*float((aEdge.w>>3 & 1u) + (aEdge.w>>5 & 2u))); if(layer==59.){ a2 = uAmbient*1.42; s2 = vec3(0); }
+  vec4 pic = picOf(layer); int k2 = int(pic.w); vec3 a2, s2; dye(k2, f, a2, s2); bool bright = f==1 || f==5; if(uFar.y<.5) vTint *= mix(vec3(1), pic.rgb, uBloom);
+  a2 *= mix(uTrim.x, 1., corner)*(1. - uTrim.y*aData.z)*(1. - .15*float((aEdge.w>>3 & 1u) + (aEdge.w>>5 & 2u))); if(glow){ a2 = uAmbient*1.42; s2 = vec3(0); }
   vAmb = mix(uAmbient*vTex.w, a2, uBloom); vWarm = mix(uSunlight*vShade.w, s2, uBloom);
   if(layer<1.5) vTone = mix(vTone, f==3 ? mix(uTones[int(aEdge.w & 7u)], vec3(1), .8) : mix(vTone, vec3(1), .6)*uTurf[bright ? 1 : 0], uBloom);
-  if(layer!=59.) vLine = mix(vLine, outward*mix(uLines.x*(.6 + .8*toSun), vec4(-uLines.y), 1. - both*step(other - .25, vec4(FACE[f]))) - crease*uLines.z, uBloom);
+  if(!glow) vLine = mix(vLine, outward*mix(uLines.x*(.6 + .8*toSun), vec4(-uLines.y), 1. - both*step(other - .25, vec4(FACE[f]))) - crease*uLines.z, uBloom);
   vAir = vec4(airOf(k2, uAirs[k2], look, dist), uMist[k2].x); vTex.w = uMist[k2].y; vMean = vec4(pic.rgb, uCalm[k2]*uBloom + (layer==1. ? 2. : 0.));
   vShade.w = (k2==1 || k2==2 ? 1. : 0.) + ((f<2 || f>3) && abs(aData.w - .1412)<.02 ? 4. : 0.);       // red or brown edges; and whether the surface of water runs along it
 #endif
@@ -2138,17 +2352,16 @@ void main(){
 const BLOCK_FS = `
 precision mediump float; precision mediump sampler2DArray; precision highp sampler2DArrayShadow;
 in highp vec4 vTex, vShade, vEdge; in vec4 vLine; in vec3 vRel, vTint, vSky, vTone;
-uniform sampler2DArray uTex; uniform sampler2DArrayShadow uMap; uniform highp vec4 uClose; uniform vec3 uAmbient, uSunlight; uniform float uAlpha, uHaze; uniform highp vec2 uGrid;
+uniform sampler2DArrayShadow uMap; uniform highp vec4 uClose; uniform vec3 uAmbient, uSunlight; uniform float uAlpha, uHaze;${PICK}
 #ifdef BLOOM
 in vec4 vAir, vMean; in vec3 vAmb, vWarm; uniform highp float uBloom, uLow; uniform highp vec3 uVeil; uniform vec2 uFar;
 #endif
 out vec4 color;
 void main(){
-  highp vec2 t = vTex.xy*uGrid.y;
-#ifdef FINE
-  highp vec2 s = floor(t + .5); t = s + clamp((t-s)/min(fwidth(t), vec2(1)), -.5, .5);   // crisp pixels with soft edges
+  vec4 whole = pick(vTex.xy, vTex.z); vec3 c = whole.rgb;
+#ifdef HOLES
+  if(whole.a < .5) discard;
 #endif
-  vec3 c = texture(uTex, vec3(t/uGrid.y, vTex.z)).rgb;
 #ifdef BLOOM
   float q = dot(vRel, vRel), q2 = q*uFar.x, turf = step(1.5, vMean.w), calm = vMean.w - 2.*turf, shore = step(2.5, vShade.w);                      // calmer pictures, and plain colours far away
   c = mix(c, mix(vMean.rgb, vec3(.435,.678,.20), turf*clamp((c.g - max(c.r, c.b))*7., 0., 1.)), mix(calm, 1., uFar.y*uBloom*.85*smoothstep(.12, .42, q2)));
@@ -2175,12 +2388,16 @@ void main(){
   c *= uAmbient*vTex.w + uSunlight*(vShade.w*lit);
   float q = dot(vRel, vRel);
 #endif
+#ifdef GLASS
+  if(whole.a < .02) discard; color = vec4(mix(vSky, c, exp2(-q*(q*5.5 + uHaze))), whole.a);
+#else
   color = vec4(mix(vSky, c, exp2(-q*(q*5.5 + uHaze))), uAlpha);
+#endif
 }`;
 /* Distant land: light is already worked out per face, there are no lines and no shadow map to read, so it costs far less per pixel. */
 const FAR_VS = SHARED + `
 layout(location=0) in uvec4 aPos; layout(location=1) in uvec4 aData;
-uniform vec3 uOff, uCam, uTones[8]; uniform mediump vec3 uAmbient, uSunlight; uniform vec2 uFine, uGrid, uDrift; uniform float uFall, uStep; uniform uint uHide;    // uStep: size of the cubes; uHide: sixteenths covered by full chunks
+uniform vec3 uOff, uCam, uTones[8]; uniform mediump vec3 uAmbient, uSunlight; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall, uStep; uniform uint uHide;    // uStep: size of the cubes; uHide: sixteenths covered by full chunks
 out highp vec4 vTex; out mediump vec3 vLight, vRel, vTint, vSky, vTone;
 #ifdef BLOOM
 out mediump vec4 vAir; out mediump float vThin;${BLOOM_VS}${BLOOM_AIR}
@@ -2190,10 +2407,10 @@ const vec2 LIGHT[6] = vec2[6](vec2(.86,0),vec2(.92,.74),vec2(.62,0),vec2(1,1),ve
 void main(){
   if((uHide>>(aData.z & 15u) & 1u) == 1u){ gl_Position = vec4(2,2,2,1); return; }
   int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
-  vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u); float dist = length(rel), layer = float(aData.x);
+  vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u); float dist = length(rel), layer = float(aData.x) + 256.*float(aData.z>>5 & 3u); bool glow = aData.z>127u; vec2 grid = layer>68.5 ? uGrid2 : uGrid;
   vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);
   if(layer==1. || layer==36. || layer==68.) uv.y = uv.y/uStep - (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);
-  vTex = vec4(uv*uGrid.x, layer, float(aData.y)/255.);
+  vTex = vec4(uv*grid.x, layer, float(aData.y)/255.);
 #ifdef WET
   if(f<2 || f>3) vTex.y += uFall*uGrid.x;
 #endif
@@ -2206,11 +2423,11 @@ void main(){
 #endif
   vec3 look = rel/dist; float behind = max(0., dot(look.xz, uSun.xz)/length(uSun.xz)), glance = 1. - abs(dot(look, N[f])); behind *= behind;
   vLight = uAmbient*(LIGHT[f].x*vTex.w*(1. - .10*behind*(1.-glance))) + uSunlight*(LIGHT[f].y*sunny(f)*float(aData.z>>4 & 1u)*.96*(1. + .45*behind*glance));
-  if(layer==59.){ vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.16) : uDrift; vLight = uAmbient*1.42; }
+  if(layer==59.) vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.125) : uDrift; if(glow) vLight = uAmbient*1.42;
   vRel = rel*uReach; vSky = sky(look);
 #if defined(BLOOM) && !defined(WET)
-  vec4 pic = uPics[int(layer)]; int k2 = int(pic.w); vec3 a2, s2; dye(k2, f, a2, s2); float shine = float(aData.z>>4 & 1u); if(uFar.y<.5) vTint *= mix(vec3(1), pic.rgb, uBloom);
-  if(layer!=59.) vLight = mix(vLight, a2*(vTex.w<.4 ? vTex.w : .62 + .4*vTex.w) + s2*shine, uBloom); if(layer<1.5) vTone = mix(vTone, f==3 ? mix(uTones[int(aData.w & 7u)], vec3(1), .8) : mix(vTone, vec3(1), .6)*uTurf[f==1 || f==5 ? 1 : 0], uBloom);
+  vec4 pic = picOf(layer); int k2 = int(pic.w); vec3 a2, s2; dye(k2, f, a2, s2); float shine = float(aData.z>>4 & 1u); if(uFar.y<.5) vTint *= mix(vec3(1), pic.rgb, uBloom);
+  if(!glow) vLight = mix(vLight, a2*(vTex.w<.4 ? vTex.w : .62 + .4*vTex.w) + s2*shine, uBloom); if(layer<1.5) vTone = mix(vTone, f==3 ? mix(uTones[int(aData.w & 7u)], vec3(1), .8) : mix(vTone, vec3(1), .6)*uTurf[f==1 || f==5 ? 1 : 0], uBloom);
   vAir = vec4(airOf(k2, uAirs[k2], look, dist)*mix(uVeil, vec3(1), shine), uMist[k2].x); vThin = uMist[k2].y; vTex.w = layer==1. ? 0. : 1.5*uBloom;
 #endif
   vec3 grow = f<2 ? vec3(0,c) : f<4 ? vec3(c.y,0,c.x) : vec3(c,0);
@@ -2218,15 +2435,15 @@ void main(){
 }`;
 const FAR_FS = `
 precision mediump float; precision mediump sampler2DArray;
-in highp vec4 vTex; in vec3 vLight, vRel, vTint, vSky, vTone; uniform sampler2DArray uTex; uniform float uHaze; out vec4 color;
+in highp vec4 vTex; in vec3 vLight, vRel, vTint, vSky, vTone; uniform sampler2DArray uTex, uMore; uniform float uHaze; out vec4 color;
 #ifdef BLOOM
 in vec4 vAir; in float vThin; uniform highp float uBloom; uniform vec2 uFar;
 #endif
 void main(){
 #ifdef BLOOM
-  vec3 c = texture(uTex, vTex.xyz, vTex.w*uFar.y).rgb*vTint;
+  vec3 c = (vTex.z>68.5 ? texture(uMore, vec3(vTex.xy, vTex.z - 69.), vTex.w*uFar.y) : texture(uTex, vTex.xyz, vTex.w*uFar.y)).rgb*vTint;
 #else
-  vec3 c = texture(uTex, vTex.xyz).rgb*vTint;
+  vec3 c = (vTex.z>68.5 ? texture(uMore, vec3(vTex.xy, vTex.z - 69.)) : texture(uTex, vTex.xyz)).rgb*vTint;
 #endif
   c *= mix(vec3(1), vTone, clamp((c.g - max(c.r, c.b))*7., 0., 1.))*vLight;
   float q = dot(vRel, vRel);
@@ -2261,7 +2478,7 @@ void main(){
 const DEPTH_VS = `
 precision highp float; precision highp int;
 layout(location=0) in uvec4 aPos; layout(location=3) in uvec4 aBit; uniform mat3 uTurn; uniform vec3 uOff;
-void main(){ vec3 p = uTurn*(vec3(aPos.xyz) + vec3(aBit.xyz)/16.) + uOff; gl_Position = vec4(p.xy, max(p.z,-1.), 1.); }`;
+void main(){ vec3 p = uTurn*(vec3(aPos.xyz) + vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.)) + uOff; gl_Position = vec4(p.xy, max(p.z,-1.), 1.); }`;
 const DEPTH_FS = `precision lowp float; void main(){}`;
 const PLANT_VS = SHARED + `
 layout(location=0) in vec4 aPlant;             // place, kind + a random part
@@ -2401,7 +2618,7 @@ function endProgram(p){
   const u = {p};
   for(let i=0, n=gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS)||0; i<n; i++){ const name = gl.getActiveUniform(p,i).name; u[name] = gl.getUniformLocation(p, name); }
   gl.useProgram(p);
-  if(u.uTex) gl.uniform1i(u.uTex, 0);
+  if(u.uTex) gl.uniform1i(u.uTex, 0); if(u.uMore) gl.uniform1i(u.uMore, 8); if(u.uInfo) gl.uniform1i(u.uInfo, 9);
   if(u.uMap) gl.uniform1i(u.uMap, 1);
   if(u.uPic) gl.uniform1i(u.uPic, 2);
   if(u.uPlants) gl.uniform1i(u.uPlants, 3);
@@ -2432,6 +2649,7 @@ const FAR_LAYOUT = () => [[4,gl.UNSIGNED_BYTE,0,'int'],[4,gl.UNSIGNED_BYTE,4,'in
 const BLOCK_LAYOUT = () => [[4,gl.UNSIGNED_BYTE,0,'int'],[4,gl.UNSIGNED_BYTE,4,'unit'],[4,gl.UNSIGNED_BYTE,8,'int']];
 /* the pictures in use: the game's own, or those of a texture pack */
 const OWN = Object.assign(paintTextures(), {skins:paintSkins()});
+OWN.more = {data:new Uint8Array(16*16*4).fill(255), size:16, grid:1};
 OWN.tones = [[1,1,1],[1.16,1.06,.92],[.78,1,.62],[.80,.95,1.12],[1.28,1.03,.80],[.92,1,.96],[1.06,1.04,.80],[.86,.86,.62]];     // meadow, grove, jungle, cold, dry, cliffs, birches, swamp
 let art = OWN;
 function showArt(a){
@@ -2442,6 +2660,7 @@ function showArt(a){
     for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,mag],[gl.TEXTURE_WRAP_S,wrap],[gl.TEXTURE_WRAP_T,wrap]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
   };
   upload3(0, 'tex', a.blocks, a.blocks.size, a.blocks.size, gl.REPEAT, G.block===G.plain ? gl.NEAREST : gl.LINEAR);
+  upload3(8, 'moreTex', a.more, a.more.size, a.more.size, gl.REPEAT, G.block===G.plain ? gl.NEAREST : gl.LINEAR); G.info = null;
   upload3(3, 'plantTex', a.plants, a.plants.size, a.plants.size*2, gl.CLAMP_TO_EDGE, gl.LINEAR);
   leafSteps(a.plants);
   upload3(4, 'waterTex', a.water, a.water.size, a.water.size, gl.REPEAT, a.water.crisp ? gl.NEAREST : gl.LINEAR);
@@ -2482,8 +2701,9 @@ function initGL(){
   G.far = program(FAR_VS, FAR_FS); G.farWater = program(FAR_VS, WATER_FS, '#define WET\n');
   G.plant = program(PLANT_VS, PLANT_FS); G.cloud = program(CLOUD_VS, CLOUD_FS); G.sky = program(SKY_VS, SKY_FS);
   G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.room = program(ROOM_VS, ROOM_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
-  G.quads = quadIndex(16384, Uint16Array); gl.vertexAttribI4ui(3,0,0,0,0);
-  G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS]}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
+  for(const [n,d] of [['holes','#define HOLES\n'],['holesFine','#define HOLES\n#define FINE\n'],['glass','#define GLASS\n#define FINE\n']]) G[n] = program(BLOCK_VS, BLOCK_FS, d);
+  G.quads = quadIndex(16384, Uint16Array); gl.vertexAttribI4ui(3,0,0,0,0); gl.vertexAttribI4ui(4,0,0,0,0);
+  G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], holes:[BLOCK_VS, BLOCK_FS, '#define HOLES\n'], holesFine:[BLOCK_VS, BLOCK_FS, '#define HOLES\n#define FINE\n'], glass:[BLOCK_VS, BLOCK_FS, '#define GLASS\n#define FINE\n'], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS]}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
 
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); showArt(art);
 
@@ -2500,7 +2720,7 @@ function initGL(){
   return true;
 }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
-canvas.addEventListener('webglcontextrestored', () => { for(const c of [...chunks.values(),...tiles.values()]) c.vao = c.vbo = c.bvao = c.bvbo = null; clearChunks(); eyes = shadow.tex = shadow.fb = null; G = {}; lost = false; initGL(); van.on = false; box.tex = null; chooseLook(van.want, true); resize(); });
+canvas.addEventListener('webglcontextrestored', () => { for(const c of [...chunks.values(),...tiles.values()]) c.vao = c.vbo = null, c.part = null; clearChunks(); eyes = shadow.tex = shadow.fb = null; G = {}; lost = false; initGL(); van.on = false; box.tex = null; chooseLook(van.want, true); resize(); });
 
 /* clouds: flat white boxes, some with a smaller box on top */
 function buildClouds(){
@@ -2610,7 +2830,7 @@ function updateShadow(){
 /* ---------- plants near the player, all in one draw ---------- */
 let plantsDirty = true, plantReach = 40, plantOX = 0, plantOZ = 0;
 // picture + 32 x tone (+ 256 when the player put it up) + a random part that belongs to the place
-const plantCode = (kind, tone, x, z) => (kind&31)+tone*32+(kind>=PLANT ? 256 : 0)+((x*7+z*13&31)+.5)/33;
+const plantCode = (kind, tone, x, z) => (kind&31)+tone*32+(kind>=E.OWN ? 256 : 0)+((x*7+z*13&31)+.5)/33;
 function updatePlants(){
   if(!plantsDirty) return;
   plantsDirty = false;
@@ -2618,7 +2838,7 @@ function updatePlants(){
   plantOX = pcx*CS; plantOZ = pcz*CS;
   for(const c of chunks.values()){                             // wild ones as far as the quality allows; what the player put up is always there
     const a = c.cx-pcx, b = c.cz-pcz, m = Math.max(Math.abs(a),Math.abs(b)), wild = plantReach && m<=n, p = c.plants;
-    if(p && (wild || m<6 || room)) for(let i=0;i<p.length;i+=4){ const own = p[i+3]>=PLANT; if(own||wild) list.push(a*CS+p[i], p[i+1], b*CS+p[i+2], plantCode(p[i+3], c.tones ? c.tones[p[i]+1+18*(p[i+2]+1)] : 0, c.cx*CS+p[i], c.cz*CS+p[i+2])); }
+    if(p && (wild || m<6 || room)) for(let i=0;i<p.length;i+=4){ const own = p[i+3]>=E.OWN; if(own||wild) list.push(a*CS+p[i], p[i+1], b*CS+p[i+2], plantCode(p[i+3], c.tones ? c.tones[p[i]+1+18*(p[i+2]+1)] : 0, c.cx*CS+p[i], c.cz*CS+p[i+2])); }
   }
   G.plantCount = list.length/4;
   gl.bindBuffer(gl.ARRAY_BUFFER, G.plants.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);
@@ -2710,7 +2930,7 @@ function cull(){                                               // which chunks a
   const m = screens[vr?1:0].vp, far = view.reach*view.reach*(view.reach>130 ? .86 : 1); seen.length = seenFar.length = 0;
   for(let i=0;i<4;i++){ const r = i>>1, s = i&1?-1:1; for(let k=0;k<4;k++) planes[i*4+k] = m[k*4+3]+s*m[k*4+r]; }
   const look = (c, size, list) => {
-    if(!c.vao || !(c.solid||c.water||c.bits) || c.hide===65535) return;
+    if(!c.vao || !(c.solid||c.water||c.bits||c.sea||c.glass) || c.hide===65535) return;
     const x = c.cx*size-view.x, z = c.cz*size-view.z, y0 = c.y0-view.y-.2, y1 = c.y1-view.y+.2;
     for(let i=0;i<16;i+=4) if(planes[i]*(planes[i]>0?x+size+.1:x-.1)+planes[i+1]*(planes[i+1]>0?y1:y0)+planes[i+2]*(planes[i+2]>0?z+size+.1:z-.1)+planes[i+3]<-.1) return;
     const nx = Math.max(x,-x-size,0), nz = Math.max(z,-z-size,0);
@@ -2730,7 +2950,7 @@ function use(u){                                               // the values eve
   if(u.uSun) gl.uniform3f(u.uSun, SUN.x, SUN.y, SUN.z);
   if(u.uLow) gl.uniform1f(u.uLow, view.under ? 0 : L.low||0); if(u.uDisc) gl.uniform3f(u.uDisc, DISC.x, DISC.y, DISC.z);
   if(u.uReach) gl.uniform1f(u.uReach, 1/view.reach);
-  if(u.uGrid) gl.uniform2f(u.uGrid, 1/art.blocks.grid, art.blocks.size);
+  if(u.uGrid) gl.uniform2f(u.uGrid, 1/art.blocks.grid, art.blocks.size); if(u.uGrid2) gl.uniform2f(u.uGrid2, 1/art.more.grid, art.more.size);
   // the blue tint of far land depends on real distance; the closing haze on how much land is loaded
   if(u.uHaze) gl.uniform1f(u.uHaze, view.under ? 1.4 : Math.min(1.5, 1.2*(view.reach/93)**2) + (room ? 0 : 1.3*(L.soft||0)*(1-bloom.on)));
   if(u.uBloom) bloomInto(u);
@@ -2756,7 +2976,7 @@ function onScreens(u, draw, grow=1){
     draw(s);
   }
 }
-const drawBits = c => { gl.bindVertexArray(c.bvao); gl.drawElements(gl.TRIANGLES, c.bits*6, c.btype, 0); stats.draws++; stats.quads += c.bits; };       // slabs, stairs and fences of a chunk
+const drawPart = (c, n) => { const q = c.part[n]; if(!q || !q.n) return; gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.n*6, q.type, 0); stats.draws++; stats.quads += q.n; }, drawBits = c => drawPart(c,0);       // 0: what is no full block, 1: sloping water, 2: glass
 let shapeCount = 0;
 const shapes = new Float32Array(9*4*64);
 function corner(x,y,z,u,v,c){ const o = shapeCount++*9; shapes[o]=x; shapes[o+1]=y; shapes[o+2]=z; shapes[o+3]=u; shapes[o+4]=v; shapes[o+5]=c[0]; shapes[o+6]=c[1]; shapes[o+7]=c[2]; shapes[o+8]=c[3]; }
@@ -2785,9 +3005,10 @@ function render(scene, now){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
   let u = use(blockProg());                                        // land, nearest first, so hidden pixels are never shaded
-  onScreens(u, () => { for(const c of seen) if(c.solid || c.bits){
-    gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); if(c.solid){ gl.bindVertexArray(c.vao); sides(c, [c.x>-CS, c.z>-CS, c.x<0, c.z<0, c.y0<view.y, c.y1>view.y]); } if(c.bits) drawBits(c); }
+  onScreens(u, () => { for(const c of seen) if(c.solid){
+    gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); gl.bindVertexArray(c.vao); sides(c, [c.x>-CS, c.z>-CS, c.x<0, c.z<0, c.y0<view.y, c.y1>view.y]); }
   });
+  if(seen.some(c => c.bits)){ u = use(prog(G.block===G.plain ? 'holes' : 'holesFine')); onScreens(u, () => { for(const c of seen) if(c.bits){ gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); drawBits(c); } }); }
   if(seenFar.length){                                          // then distant land: per tile only the sides that can face the player
     u = use(prog('far'));
     onScreens(u, () => { for(const t of seenFar){
@@ -2837,9 +3058,12 @@ function render(scene, now){
       gl.uniform1ui(u.uHide, t.hide); gl.uniform3f(u.uOff, t.x, -view.y, t.z); gl.bindVertexArray(t.vao); gl.drawElements(gl.TRIANGLES, t.water*6, t.type, t.solid*(t.type===gl.UNSIGNED_INT ? 24 : 12)); stats.draws++; stats.quads += t.water; } }, 0);
   }
   u = use(prog('water')); gl.uniform3f(u.uFlow, ...waterMoment(now)); gl.uniform2f(u.uGrid, 1/art.water.grid, art.water.size);
-  onScreens(u, () => { for(let i=seen.length-1;i>=0;i--){ const c = seen[i]; if(!c.water) continue;
-    gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.water*6, c.type, c.solid*6*(c.type===gl.UNSIGNED_INT?4:2)); stats.draws++; stats.quads += c.water; } }, 0);
+  onScreens(u, () => { for(let i=seen.length-1;i>=0;i--){ const c = seen[i]; if(!c.water && !c.sea) continue;
+    gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); if(c.water){ gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.water*6, c.type, c.solid*6*(c.type===gl.UNSIGNED_INT?4:2)); stats.draws++; stats.quads += c.water; } if(c.sea) drawPart(c,1); } }, 0);
   gl.enable(gl.CULL_FACE);
+  if(seen.some(c => c.glass)){                                 // glass, farthest first; it is written into the depth, so that panes behind it are not drawn over it
+    u = use(prog('glass')); gl.depthMask(true); onScreens(u, () => { for(let i=seen.length-1;i>=0;i--){ const c = seen[i]; if(!c.glass) continue; gl.uniform3f(u.uOff, c.x, -view.y, c.z); baseOf(u, c); drawPart(c,2); } }, 0); gl.depthMask(false);
+  }
   if(!room && !van.on){ drawFoam(); drawPetals(); } drawSigns();
   if(!room || room.marks) drawMarkers(scene);
 
@@ -2901,8 +3125,8 @@ function drawMarkers(scene){
 /* ---------- everything you can hold ----------
    56 blocks, and from number 64 on plants and fittings: 64 + the number of their picture. They take up no room, so they are kept beside
    the blocks and not among them. The inventory shows everything in the order below, twelve to a row; 0 is an empty hand. */
-const E = makeEngine(), {CS,H,SEA,WATER,TILE} = E;
-const LAVA = 48, PLANT = 64, PAD = 16, VINE = 17, TIP = 18, TORCH = 20, RAIL = 21, PIG = 120, CARROT = 121, SADDLE = 122, STICK = 123, SHEEP = 124, WHEAT = 125, SHEARS = 126;       // from 120 on: things you use, not blocks
+const E = makeEngine(KINDS), {CS,H,SEA,WATER,TILE} = E;
+const LAVA = 48, PLANT = 64, PAD = 16, VINE = 17, TIP = 18, TORCH = 20, RAIL = 21, PIG = 120, CARROT = 121, SADDLE = 122, STICK = 123, SHEEP = 124, WHEAT = 125, SHEARS = 126, BUCKET = 8192, FULL_WATER = 8193, FULL_LAVA = 8194;       // from 120 on: things you use, not blocks
 // the names Minecraft Java Edition uses for the pictures each block takes from a pack
 const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:'Oak Leaves',6:'Bricks',7:'Sand',8:'Block of Gold',9:'Snow Block',10:'Water',
   11:'Cherry Log',12:'Cherry Leaves',13:'Spruce Log',14:'Spruce Leaves',15:'Jungle Log',16:'Jungle Leaves',17:'Oak Planks',18:'Cherry Planks',19:'Spruce Planks',
@@ -2910,20 +3134,21 @@ const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:
   29:'Snowy Grass Block',30:'Ice',31:'Packed Ice',32:'Blue Ice',33:'Andesite',34:'Granite',35:'Diorite',36:'Copper Ore',37:'Cobblestone',
   38:'Birch Log',39:'Birch Leaves',40:'Birch Planks',41:'Flowering Azalea Leaves',42:'Dark Oak Log',43:'Dark Oak Leaves',44:'Dark Oak Planks',45:'Cactus',46:'Pumpkin',
   47:'Calcite',48:'Lava',49:'Rooted Dirt',50:'Gravel',51:'Mossy Cobblestone',52:'White Wool',53:'Block of Copper',54:'Oxidized Copper',55:'Hay Bale',56:'Snowy Spruce Leaves',
-  65:'Short Grass',71:'Tall Grass',72:'Dandelion',73:'Oxeye Daisy',74:'Poppy',75:'Allium',76:'Pink Tulip',77:'Fern',78:'Dead Bush',79:'Cornflower',80:'Lily Pad',82:'Cave Vines',83:'Lilac',84:'Torch',85:'Rail', 120:'Pig',121:'Carrot',122:'Saddle',123:'Carrot on a Stick',124:'Sheep',125:'Wheat',126:'Shears'};
+  65:'Short Grass',71:'Tall Grass',72:'Dandelion',73:'Oxeye Daisy',74:'Poppy',75:'Allium',76:'Pink Tulip',77:'Fern',78:'Dead Bush',79:'Cornflower',80:'Lily Pad',82:'Cave Vines',83:'Lilac',84:'Torch',85:'Rail', 8192:'Bucket',8193:'Water Bucket',8194:'Lava Bucket', 120:'Pig',121:'Carrot',122:'Saddle',123:'Carrot on a Stick',124:'Sheep',125:'Wheat',126:'Shears'};
 const GOODS = [1,29,28,2,49,7,20,50,9,30,31,32,  3,33,34,35,47,27,37,51,36,6,8,53,  4,17,11,18,13,19,38,40,42,44,15,55,
-  5,12,41,14,56,39,43,16,45,46,WATER,LAVA,  21,22,23,24,25,26,52,54,84,85,82,80,  65,71,77,78,72,73,74,75,76,79,83,0,  PIG,CARROT,SADDLE,STICK,  SHEEP,WHEAT,SHEARS];
+  5,12,41,14,56,39,43,16,45,46,WATER,LAVA,  21,22,23,24,25,26,52,54,84,85,82,80,  65,71,77,78,72,73,74,75,76,79,83,0,  BUCKET,FULL_WATER,FULL_LAVA,  PIG,CARROT,SADDLE,STICK,  SHEEP,WHEAT,SHEARS];
 
 // slabs, stairs and fences: see shape() in the engine. In your hand they always lie the same way, how they end up in the world depends on where you point
-const SLAB = 0, STAIRS = 2, isBit = id => id>=E.SHAPED, isUse = id => id>=PIG && !isBit(id), isPlant = id => id>=PLANT && id<PIG, bitOf = id => id>=E.FENCES ? 9 : (id-E.SHAPED)%10, plainBit = id => id>=E.FENCES ? id : id-bitOf(id)+(bitOf(id)<2 ? SLAB : STAIRS);
+const STAIRS = 2, isBit = id => E.FORM[id]===4, isUse = id => id>=PIG && id<128 || id>=MORE_THINGS, isPlant = id => id>=PLANT && id<PIG || id>=MORE_PLANTS && id<MORE_THINGS, bitOf = id => E.VAR[id];
+const isWet = id => E.FORM[id]===2, isHot = id => E.FORM[id]===3, isFluid = id => isWet(id) || isHot(id), kindOf = id => id<E.N ? id-PLANT : id-MORE_PLANTS+32, plantId = k => k<32 ? PLANT+k : MORE_PLANTS+k-32;
 const BITS = ['Oak','Cherry','Spruce','Birch','Dark Oak','Stone','Cobblestone','Brick','Sandstone','Andesite','Diorite']; BITS.forEach((n,m) => { for(let k=0;k<10;k++) NAMES[E.SHAPED+m*10+k] = n+(k<2 ? ' Slab' : ' Stairs'); if(m<5) NAMES[E.FENCES+m] = n+' Fence'; });
 GOODS.splice(GOODS.indexOf(5), 0, ...BITS.map((_,m) => E.SHAPED+m*10), ...BITS.map((_,m) => E.SHAPED+m*10+STAIRS), ...[0,1,2,3,4].map(m => E.FENCES+m));
 /* the categories of the inventory: name, the thing on its button, and what belongs in it */
 const SHELVES = [['Building',17],['Colours',52],['Nature',1],['Useful',84],['Animals',PIG],['All',0]], CLAY = [21,22,23,24,25,26,52], WILD = [1,29,28,2,49,7,20,50,9,30,31,32,36,5,12,41,14,56,39,43,16,45,46,WATER,LAVA,82,80];
-const shelfOf = id => !id ? 5 : isUse(id) ? 4 : isBit(id) ? 0 : CLAY.includes(id) ? 1 : id===84 || id===85 ? 3 : id===55 || id===46 ? 2 : isPlant(id) || WILD.includes(id) ? 2 : 0;
+const shelfOf = id => !id ? 5 : id>=BUCKET && id<=FULL_LAVA ? 3 : isUse(id) ? 4 : isBit(id) ? 0 : CLAY.includes(id) ? 1 : id===84 || id===85 ? 3 : id===55 || id===46 ? 2 : isPlant(id) || WILD.includes(id) ? 2 : 0;
 const CATS = SHELVES.map(([name,icon],k) => ({name, icon, list:k===5 ? GOODS : [...GOODS.filter(id => shelfOf(id)===k), 0]}));
-const isBlock = id => id<PLANT || id>=128;                              // stands in the grid of blocks; the numbers between are plants, fittings and things
-const isThing = id => Number.isInteger(id) && (id>=0 && id<=PLANT+RAIL+1 && !(id>56 && id<=PLANT) || id>=E.SHAPED && id<=E.LAST);      // numbers that may stand in a save
+const isBlock = id => id<PLANT || id>=128 && id<E.N;                    // stands in the grid of blocks; the other numbers are plants, fittings and things
+const isThing = id => Number.isInteger(id) && (id===0 || !!E.FORM[id] || isPlant(id) && !!NAMES[id] || id===PLANT+VINE || id===PLANT+RAIL+1);      // numbers that may stand in a save
 
 /* little pictures of all of them, drawn from the textures in use */
 const icons = new Map(GOODS.map(id => { const c = document.createElement('canvas'); c.width = c.height = 64; return [id,c]; }));
@@ -2955,7 +3180,7 @@ function drawIcons(){
 const RAILED = [[6,0,0,10,16,4],[7,5,4,9,8,12],[7,11,4,9,14,12],[6,0,12,10,16,16]];           // a fence in your hand: two posts and the rails between them
 function drawBit(g, id, boxes){
   const {blocks} = art, n = blocks.size/blocks.grid, stuff = E.stuffOf(id), side = cut(blocks.data, blocks.size, E.SIDE[stuff], n), top = cut(blocks.data, blocks.size, E.TOP[stuff], n), k = n/16; g.imageSmoothingEnabled = n>16;
-  const all = (boxes || (id>=E.FENCES ? RAILED : E.shape(id, () => 0))).slice().sort((a,b) => (id<E.FENCES && a[1]-b[1]) || a[0]+a[2]-b[0]-b[2] || a[1]-b[1]);
+  const all = (boxes || (E.SHAPE[id]===2 ? RAILED : E.shape(id, () => 0))).slice().sort((a,b) => (E.SHAPE[id]===1 && a[1]-b[1]) || a[0]+a[2]-b[0]-b[2] || a[1]-b[1]);
   for(const [x,y,z,X,Y,Z] of all) for(const [m,pic,sx,sy,w,h,dark] of [[[1.75,.875,-1.75,.875,32,3+(16-Y)*1.95],top,x,z,X-x,Z-z,0],[[1.75,.875,0,1.95,32-1.75*Z,3+.875*Z],side,x,16-Y,X-x,Y-y,.16],[[1.75,-.875,0,1.95,4+1.75*X,17+.875*X],side,16-Z,16-Y,Z-z,Y-y,.38]]){
     g.setTransform(...m); g.drawImage(pic,sx*k,sy*k,w*k,h*k,sx,sy,w,h); if(dark){ g.fillStyle = `rgba(6,22,48,${dark})`; g.fillRect(sx,sy,w,h); } g.strokeStyle = dark ? 'rgba(4,14,30,.4)' : 'rgba(255,248,222,.45)'; g.lineWidth = .5; g.strokeRect(sx+.2,sy+.2,w-.4,h-.4); }
   g.setTransform(1,0,0,1,0,0);
@@ -2986,7 +3211,7 @@ function editsFor(cx,cz){
 
 const workers = [];
 try{
-  const src = 'const E=('+makeEngine+')();onmessage=e=>{const j=e.data;E.setSeed(j.seed,j.gen);if(j.survey){postMessage({survey:j.survey,cx:j.cx,cz:j.cz,s:E.survey(j.cx,j.cz,j.flat,j.edits)});return;}if(j.n){const g=E.distant(j.cx,j.cz,j.n,j.flat,j.edits);postMessage({n:j.n,cx:j.cx,cz:j.cz,epoch:j.epoch,g},[g.verts.buffer]);return;}const {data,tones,plants}=E.generate(j.cx,j.cz,j.flat,j.edits),g=E.mesh(data,tones),lum=j.lit?E.light(data,plants):null;postMessage({cx:j.cx,cz:j.cz,rev:j.rev,epoch:j.epoch,data,tones,plants,g,lum},[data.buffer,tones.buffer,plants.buffer,g.verts.buffer]);};';
+  const src = 'const E=('+makeEngine+')('+JSON.stringify(KINDS)+');onmessage=e=>{const j=e.data;E.setSeed(j.seed,j.gen);if(j.survey){postMessage({survey:j.survey,cx:j.cx,cz:j.cz,s:E.survey(j.cx,j.cz,j.flat,j.edits)});return;}if(j.n){const g=E.distant(j.cx,j.cz,j.n,j.flat,j.edits);postMessage({n:j.n,cx:j.cx,cz:j.cz,epoch:j.epoch,g},[g.verts.buffer]);return;}const {data,tones,plants}=E.generate(j.cx,j.cz,j.flat,j.edits),g=E.mesh(data,tones),lum=j.lit?E.light(data,plants):null;postMessage({cx:j.cx,cz:j.cz,rev:j.rev,epoch:j.epoch,data,tones,plants,g,lum},[data.buffer,tones.buffer,plants.buffer,g.verts.buffer,...[g.parts,g.sea,g.glass].filter(Boolean).map(a=>a.buffer)]);};';
   const url = URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
   const count = Math.max(1, Math.min(3, (navigator.hardwareConcurrency||4)-2));
   for(let i=0;i<count;i++){
@@ -2997,7 +3222,7 @@ try{
   }
 }catch(e){}
 
-function freeChunk(c){ if(c.lum) darkChunk(c); if(c.bvao && gl){ gl.deleteVertexArray(c.bvao); gl.deleteBuffer(c.bvbo); c.bvao = c.bvbo = null; c.bits = 0; } if(c.vao && gl){ gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.vbo); } c.vao = c.vbo = null; coverStale = true; }
+function freeChunk(c){ if(c.lum) darkChunk(c); if(c.part && gl){ for(const q of c.part) if(q){ gl.deleteVertexArray(q.vao); gl.deleteBuffer(q.vbo); } c.part = null; c.bits = c.sea = c.glass = 0; } if(c.vao && gl){ gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.vbo); } c.vao = c.vbo = null; coverStale = true; }
 function uploadTile(t, g){                                // distant land: a new version simply takes the place of the old one
   if(!t.vao){ const m = mesh(null, 0, 8, FAR_LAYOUT()); t.vao = m.vao; t.vbo = m.vbo; }
   const all = g.at[7]; t.type = all>16384 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; if(all>16384 && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array);
@@ -3016,9 +3241,9 @@ function upload(c, g){
   gl.bindVertexArray(c.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, quads>16384 ? G.manyQuads : G.quads); gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo); gl.bufferData(gl.ARRAY_BUFFER, g.verts, gl.STATIC_DRAW);
   c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
-  c.bits = g.parts ? g.parts.length/64 : 0;                // slabs, stairs and fences lie in a list of their own
-  if(c.bits){ if(!c.bvao){ const m = mesh(null, 0, 16, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int']]); c.bvao = m.vao; c.bvbo = m.vbo; }
-    const many = c.bits>16384; if(many && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array); c.btype = many ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; gl.bindVertexArray(c.bvao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, many ? G.manyQuads : G.quads); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, c.bvbo); gl.bufferData(gl.ARRAY_BUFFER, g.parts, gl.STATIC_DRAW); }
+  const part = c.part || (c.part = []); [c.bits,c.sea,c.glass] = [g.parts,g.sea,g.glass].map((v,k) => {              // what is no full block, sloping water, and glass lie in lists of their own
+    const n = v ? v.length/80 : 0; let q = part[k]; if(q) q.n = n; if(!n) return 0; if(!q){ q = part[k] = mesh(null, 0, 20, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int'],[4,gl.UNSIGNED_BYTE,16,'int']]); q.n = n; }
+    const many = n>16384; if(many && !G.manyQuads) G.manyQuads = quadIndex(98304, Uint32Array); q.type = many ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; gl.bindVertexArray(q.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, many ? G.manyQuads : G.quads); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, q.vbo); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); return n; });
   coverStale = true;
   if(fresh) shadow.fresh.push(c); else shadow.full = true;
   plantsDirty = true;
@@ -3027,7 +3252,7 @@ function job(c){ return {cx:c.cx, cz:c.cz, rev:c.rev, epoch, seed:world.seed, ge
 function buildNow(c){
   E.setSeed(world.seed, world.gen);
   const g = E.generate(c.cx,c.cz,flatLand(),editsFor(c.cx,c.cz));
-  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones)); if(van.on) lightChunk(c);
+  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones)); if(van.on) lightChunk(c); stirChunk(c);
 }
 function stream(budget){
   const pcx = Math.floor(player.pos.x/CS), pcz = Math.floor(player.pos.z/CS);
@@ -3045,7 +3270,7 @@ function stream(budget){
     if(r.n){ const t = tiles.get(ck(r.cx,r.cz)); if(t && t.asked===r.n){ t.asked = 0; t.n = r.n; uploadTile(t, r.g); budget -= 2; } continue; }
     const c = chunks.get(ck(r.cx,r.cz));
     if(!c || r.rev!==c.rev) continue;
-    c.data = r.data; c.tones = r.tones; c.plants = r.plants; upload(c, r.g); if(van.on) lightChunk(c, r.lum); budget--;
+    c.data = r.data; c.tones = r.tones; c.plants = r.plants; upload(c, r.g); if(van.on) lightChunk(c, r.lum); stirChunk(c); budget--;
   }
   const add = (cx,cz) => { const c = {cx,cz,data:null,plants:null,vao:null,solid:0,water:0,rev:0}; chunks.set(ck(cx,cz), c); lastChunk = null; return c; };
   if(workers.length){
@@ -3058,7 +3283,7 @@ function stream(budget){
     if(!queue.length) for(const w of workers) while(w.load<2 && farQueue.length) askFar(w, farQueue.shift());
   } else if(queue.length){ const [cx,cz] = queue.shift(); if(!chunks.has(ck(cx,cz))) buildNow(add(cx,cz)); }
 }
-function clearChunks(){ if(still) return; for(const c of chunks.values()) freeChunk(c); chunks.clear(); for(const t of tiles.values()) freeChunk(t); tiles.clear(); farQueue = []; lastChunk = null; queue = []; done = []; shadow.fresh.length = 0; shadow.full = plantsDirty = plan.stale = true; epoch++; }
+function clearChunks(){ if(still) return; for(const c of chunks.values()) freeChunk(c); chunks.clear(); for(const t of tiles.values()) freeChunk(t); tiles.clear(); farQueue = []; lastChunk = null; queue = []; done = []; tides.due.clear(); tides.dry.clear(); shadow.fresh.length = 0; shadow.full = plantsDirty = plan.stale = true; epoch++; }
 
 /* ---------- distant land: tiles of 64 x 64 blocks beyond the chunks, so other lands show long before you get there ----------
    Up to "fine" blocks away every single block is there; after that cubes of 2, and near the end of the view, deep in the haze, cubes of 4.
@@ -3113,22 +3338,21 @@ function blockAt(x,y,z){
   const c = chunkAt(x,z);
   return c && c.data ? c.data[E.idx(x-c.cx*CS, y, z-c.cz*CS)] : 0;
 }
-const planted = (x,y,z) => { const m = edits.get(ck(Math.floor(x/CS),Math.floor(z/CS))), id = m ? m.get(key(x,y,z)) : 0; return isPlant(id) ? id-PLANT : -1; };      // what the player put up there
+const planted = (x,y,z) => { const m = edits.get(ck(Math.floor(x/CS),Math.floor(z/CS))), id = m ? m.get(key(x,y,z)) : 0; return isPlant(id) ? kindOf(id) : -1; };      // what the player put up there
 // plants and fittings near the look: the picture and place in the list, or null
 function plantAt(x,y,z){
   const c = chunkAt(x,z), p = c && c.plants; if(!p) return null; const a = x-c.cx*CS, b = z-c.cz*CS;
-  for(let i=0;i<p.length;i+=4) if(p[i]===a && p[i+1]===y && p[i+2]===b) return {kind:p[i+3]&31, own:p[i+3]>=PLANT};
+  for(let i=0;i<p.length;i+=4) if(p[i]===a && p[i+1]===y && p[i+2]===b) return {kind:p[i+3]&1023, own:p[i+3]>=E.OWN};
   return null;
 }
 // what each of them needs: water below, something to hang from, or firm ground
 function holds(kind,x,y,z){
-  if(kind===PAD) return blockAt(x,y-1,z)===WATER;
+  if(kind===PAD) return E.FORM[blockAt(x,y-1,z)]===2;
   if(kind===VINE||kind===TIP){ const up = plantAt(x,y+1,z); return filled(x,y+1,z) || !!up && (up.kind===VINE||up.kind===TIP); }
-  const under = blockAt(x,y-1,z); return solid(x,y-1,z) && (!isBit(under) || (under>=E.FENCES ? kind===TORCH : bitOf(under)===1 || bitOf(under)>5));      // slabs and stairs: only where they are flat and full on top; a torch also stands on a fence
+  const under = blockAt(x,y-1,z); return solid(x,y-1,z) && (!isBit(under) || (E.SHAPE[under]===2 ? kind===TORCH : E.SHAPE[under]===1 && (bitOf(under)===1 || bitOf(under)>5)));      // slabs and stairs: only where they are flat and full on top; a torch also stands on a fence
 }
-function changeBlock(x,y,z,id){
-  noteChange(x,y,z,id); setEdit(x,y,z,id);
-  const full = isBlock(id) ? id : 0;                        // plants leave their cell open
+function putBlock(x,y,z,id){                                             // into the cells and plants of the chunks it touches; the pictures follow in reshape()
+  const full = E.cellOf(id), own = isPlant(id);                           // plants leave their cell open
   const cx = Math.floor(x/CS), cz = Math.floor(z/CS);
   const seenFromAfar = tiles.get(ck(Math.floor(x/TILE),Math.floor(z/TILE))); if(seenFromAfar) seenFromAfar.old = true;          // rebuilt once you walk on
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
@@ -3139,23 +3363,100 @@ function changeBlock(x,y,z,id){
     if(!c.data){ buildNow(c); continue; }
     c.data[E.idx(lx,y,lz)] = full;
     // plants go when their spot or their soil changes, wild ones also when a roof is built above them
-    if(c.plants){ const p = c.plants, keep = [];
+    if(c.plants && lx>=0 && lx<CS && lz>=0 && lz<CS){ const p = c.plants, keep = []; let gone = false;
       for(let i=0;i<p.length;i+=4){ const k = p[i+3], at = p[i+1];
-        if(p[i]===lx && p[i+2]===lz){
-          if(at===y) continue;
-          if(k===VINE||k===TIP){ if(y>at && y<=at+5) continue; }                                   // wild vines fall when what they hang from goes
-          else if(k<PLANT && (at===y+1 || k<TORCH && full && ![5,12,14,16,39,41,43,56].includes(full) && y>at)) continue;
-        }
+        if(p[i]===lx && p[i+2]===lz && (at===y || (k===VINE||k===TIP ? y>at && y<=at+5 : k<E.OWN && (at===y+1 || k<TORCH && full && !E.LEAFY[full] && y>at)))){ gone = true; continue; }          // wild vines fall when what they hang from goes
         keep.push(p[i],at,p[i+2],k);
       }
-      if(isPlant(id) && lx>=0 && lx<CS && lz>=0 && lz<CS) keep.push(lx,y,lz,id);
-      c.plants = new Uint8Array(keep);
+      if(own) keep.push(lx,y,lz,E.OWN+kindOf(id)); if(gone || own){ c.plants = new Uint16Array(keep); plantsDirty = true; }
     }
-    upload(c, E.mesh(c.data, c.tones));
+    c.stale = true;
   }
   if(van.on) relight(x,y,z);
+}
+function reshape(all){                                                   // draws anew what has changed; after a flood only as much at a time as fits
+  const t0 = performance.now(); for(const c of chunks.values()) if(c.stale && c.data){ c.stale = false; upload(c, E.mesh(c.data, c.tones)); if(!all && performance.now()-t0>5) return; }
+}
+function changeBlock(x,y,z,id){
+  noteChange(x,y,z,id); setEdit(x,y,z,id); tides.dry.delete(key(x,y,z)); putBlock(x,y,z,id); wake(x,y,z);
   if(!quiet) for(const d of [1,-1]){ const k = planted(x,y+d,z); if(k>=0 && !holds(k,x,y+d,z)) changeBlock(x,y+d,z,0); }        // and what stood on it or hung from it falls
-  save();
+  reshape(true); save();
+}
+/* ---------- water and lava that flow ----------
+   The rules are those of Java Edition. A source stays; from it water runs seven blocks far, lava three. Every cell that flows asks again and again how strong it should be: one less
+   than the strongest beside it (lava: two less), full strength if more of the same comes from above, nothing if nobody feeds it any more. It runs downwards if it can; if not, it
+   spreads to those sides from which the way to a hole is shortest. Two sources side by side make a third one between them, but only of water. Water thinks every 5 ticks, lava
+   every 30, twenty ticks being a second. Where they meet, stone comes about.
+   Only one phone works this out, the one that leads a shared world. The others see it as changes, like everything else. */
+const tides = {due:new Map(), at:0, last:0, dry:new Set(), list:[]};           // due: place -> the tick at which it thinks; dry: cells that were air before water came
+const flows = () => !still && (world.type==='hills' || world.type==='flat') && !herded() && !busy(), PACE2 = {2:5, 3:30}, LESS = {2:1, 3:2}, SEEKS = {2:4, 3:2}, STILL = {2:WATER, 3:LAVA}, RUNS = {2:WATERS-1, 3:LAVAS-1};
+const strength = id => E.LEVEL[id] ? E.LEVEL[id]===8 ? 8 : 8-E.LEVEL[id] : 8, runs = (f, n, falls) => falls ? RUNS[f]+8 : RUNS[f]+8-n;      // how strong it is, 1 to 8, and the number of a cell that flows with that strength
+const loadedAt = (x, z) => { const c = chunkAt(x,z); return !!(c && c.data); };
+// may it run into this cell? Into air, plants and torches, which it washes away; never into anything that stands in its way
+const openTo = (id, x, y, z) => y>=0 && y<H && (id===0 || isFluid(id) || !!WASHED[id]), WASHED = new Uint8Array(E.N);
+function wake(x, y, z, now){                                             // something has changed here: whatever flows here or beside it thinks again
+  if(!flows()) return; for(const [a,b,c] of [[0,0,0],[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){ const i = x+a, j = y+b, k = z+c, id = blockAt(i,j,k), f = E.FORM[id]; if(j<0 || f!==2 && f!==3) continue; if(f===3 && harden(i,j,k,id)) continue; soon2(i,j,k,PACE2[f]+(now ? -PACE2[f]+1 : 0)); }
+}
+function soon2(x, y, z, ticks){ const k = key(x,y,z); if(!tides.due.has(k)) tides.due.set(k, [x,y,z,tides.at+ticks]); }
+function flood(x, y, z, id){                                             // one cell becomes id, now
+  const k = key(x,y,z), m = ck(Math.floor(x/CS),Math.floor(z/CS)), had = edits.get(m)?.get(k); if(id && had===undefined && !blockAt(x,y,z)) tides.dry.add(k);
+  noteChange(x,y,z,id); if(!id && !net.on && tides.dry.has(k)){ edits.get(m)?.delete(k); tides.dry.delete(k); } else setEdit(x,y,z,id); putBlock(x,y,z,id); wake(x,y,z); for(const d of [1,-1]){ const p = planted(x,y+d,z); if(p>=0 && !holds(p,x,y+d,z)) flood(x,y+d,z,0); }
+}
+// lava that touches water: a source becomes obsidian, what flows cobblestone; over soul soil and beside blue ice it becomes basalt
+function harden(x, y, z, id){
+  let to = 0; for(const [a,b,c] of [[0,1,0],[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]]){ const n = blockAt(x+a,y+b,z+c); if(isWet(n)){ to = E.LEVEL[id] ? 37 : OBSIDIAN; break; } if(n===32 && blockAt(x,y-1,z)===SOULSOIL && SOULSOIL){ to = BASALT; break; } }
+  if(!to) return false; flood(x,y,z,to); hiss(x,y,z); return true;
+}
+let OBSIDIAN = 37, SOULSOIL = 0, BASALT = 0;                             // kinds.js says which numbers they have
+function hiss(x, y, z){ for(let i=0;i<6 && sparks.length<60;i++) sparks.push({kind:1, look:0, x:x+dice(.1,.9), y:y+1.05, z:z+dice(.1,.9), up:dice(.5,1.1), t:dice(.5,1), s:dice(.18,.3)}); }
+const ALONG = [[0,-1],[0,1],[-1,0],[1,0]];
+function should(f, x, y, z){                                             // what a cell ought to be: 0, a source, or something that flows
+  let most = 0, springs = 0; for(const [a,b] of ALONG){ const id = blockAt(x+a,y,z+b); if(E.FORM[id]!==f) continue; if(!E.LEVEL[id]) springs++; most = Math.max(most,strength(id)); }
+  if(f===2 && springs>=2){ const u = blockAt(x,y-1,z); if(u===WATER || u && !isFluid(u) && !WASHED[u]) return WATER; }
+  if(E.FORM[blockAt(x,y+1,z)]===f) return runs(f,8,true); const n = most-LESS[f]; return n>0 ? runs(f,n) : 0;
+}
+const isHole = (f, x, y, z) => { const u = blockAt(x,y-1,z); return y>0 && (E.FORM[u]===f || openTo(u,x,y-1,z) && !isFluid(u)); };
+const mayPass = (f, id, x, y, z) => openTo(id,x,y,z) && !(E.FORM[id]===f && !E.LEVEL[id]);
+function wayDown(f, x, y, z, far, from){                                 // how many steps to the nearest hole
+  let best = 1000; for(let i=0;i<4;i++){ if(i===from) continue; const a = x+ALONG[i][0], b = z+ALONG[i][1]; if(!loadedAt(a,b) || !mayPass(f,blockAt(a,y,b),a,y,b)) continue; if(isHole(f,a,y,b)) return far; if(far<SEEKS[f]) best = Math.min(best, wayDown(f,a,y,b,far+1,i^1)); } return best;
+}
+function aside(f, id, x, y, z){
+  if((E.LEVEL[id]===8 ? 7 : strength(id)-LESS[f])<=0) return; let best = 1000, to = [];
+  for(let i=0;i<4;i++){ const a = x+ALONG[i][0], b = z+ALONG[i][1]; if(!loadedAt(a,b)) continue; const n = blockAt(a,y,b); if(!mayPass(f,n,a,y,b)) continue; const w = isHole(f,a,y,b) ? 0 : wayDown(f,a,y,b,1,i^1); if(w<best){ best = w; to = []; } if(w<=best) to.push([a,b,n]); }
+  for(const [a,b,n] of to){ if(isFluid(n)) continue; const v = should(f,a,y,b); if(v) flood(a,y,b,v); }
+}
+function think(x, y, z){
+  let id = blockAt(x,y,z); const f = E.FORM[id]; if(f!==2 && f!==3) return; if(f===3 && harden(x,y,z,id)) return;
+  if(E.LEVEL[id]){                                                       // does somebody still feed it?
+    const v = should(f,x,y,z); if(v!==id){ let slow = PACE2[f]; if(f===3 && v && E.LEVEL[id]!==8 && E.LEVEL[v]!==8 && E.DEEP[v]>E.DEEP[id] && Math.random()<.75) slow *= 4; flood(x,y,z,v); if(!v) return; id = v; tides.due.delete(key(x,y,z)); soon2(x,y,z,slow); }
+  }
+  const u = blockAt(x,y-1,z);
+  if(y>0 && openTo(u,x,y-1,z) && (!isFluid(u) || E.FORM[u]!==f)){
+    if(isFluid(u)){ if(f===3){ flood(x,y-1,z,3); hiss(x,y-1,z); } else flood(x,y-1,z,E.LEVEL[u] ? 37 : OBSIDIAN); }           // lava runs down into water: stone
+    else { flood(x,y-1,z,should(f,x,y-1,z)||runs(f,8,true)); let n = 0; for(const [a,b] of ALONG){ const q = blockAt(x+a,y,z+b); if(E.FORM[q]===f && !E.LEVEL[q]) n++; } if(n>=3) aside(f,id,x,y,z); }
+  } else if(!E.LEVEL[id] || !isHole(f,x,y,z)) aside(f,id,x,y,z);
+}
+function stepTides(dt){                                                  // twenty times a second
+  const t = tides; if(!flows()){ return; } t.last += Math.min(dt,.25); let n = 0; while(t.last>=.05){ t.last -= .05; t.at++; if(!t.due.size) continue;
+    for(const [k,q] of t.due){ if(q[3]>t.at) continue; if(n>420){ q[3] = t.at+1; continue; } const [x,y,z] = q; t.due.delete(k); let near = loadedAt(x,z); for(const [a,b] of ALONG) near = near && loadedAt(x+a*5,z+b*5); if(!near){ if(Math.hypot(x-player.pos.x,z-player.pos.z)<radius*CS+40){ q[3] = t.at+20; t.due.set(k,q); } continue; } n++; think(x,y,z); } }
+  if(n) save();
+}
+function stirChunk(c){                                                   // a chunk with changes has come: whatever was flowing there goes on. Sources stay calm until something moves beside them, so what was built with still water in older versions stays as it is
+  if(!flows()) return; const m = edits.get(ck(c.cx,c.cz)); if(!m) return; for(const [k,id] of m) if(isFluid(id) && E.LEVEL[id]){ const [x,y,z] = k.split(',').map(Number); soon2(x,y,z,PACE2[E.FORM[id]]+(Math.random()*8|0)); }
+}
+/* ---- what the current does to those who stand in it ---- blocks per second: to the side, and downwards in a fall */
+function currentAt(x, y, z){
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), c = chunkAt(X,Z); if(!c || !c.data || Y<0 || Y>=H) return null; const d = c.data, p = E.idx(X-c.cx*CS,Y,Z-c.cz*CS); if(!isFluid(d[p])) return null;
+  const v = E.currentIn(d,p), falls = E.LEVEL[d[p]]===8; return v || falls ? [v ? v[0] : 0, v ? v[1] : 0, falls] : null;
+}
+function carry(m, p, wet, hot, dt){                                      // m keeps how fast it is being carried
+  if(!(wet>.02) && !(hot>.02)){ m.cx = m.cz = 0; return null; } const f = currentAt(p.x,p.y+.05,p.z) || currentAt(p.x,p.y+.9,p.z), river = !f && wet>0 && p.y<SEA && E.flow(p.x,p.z), top = hot>.02 ? .1 : 1.4, k = 1-.8**(dt*20);
+  m.cx = (m.cx||0)+((f ? f[0]*top : river ? river[0] : 0)-(m.cx||0))*k; m.cz = (m.cz||0)+((f ? f[1]*top : river ? river[1] : 0)-(m.cz||0))*k; return Math.abs(m.cx)+Math.abs(m.cz)>.002 || f && f[2] ? [m.cx,m.cz,f && f[2] && wet>.02 ? -1.4 : 0] : null;
+}
+/* ---- buckets ---- an empty one takes a source away, a full one makes one where you point. As everything is free here, a full one stays full */
+function useBucket(id){
+  if(id===BUCKET){ const c = target && target.pool; if(!c || plotOnly() && !onCanvas(c)){ tell('Point it at water or lava that stands still', 1800); return true; } changeBlock(c.x,c.y,c.z,0); buzz(); return true; }
+  const c = target && target.place; if(!c || c.y<0 || c.y>=H || !openTo(blockAt(c.x,c.y,c.z),c.x,c.y,c.z) || plotOnly() && !onCanvas(c)) return true; changeBlock(c.x,c.y,c.z,id===FULL_WATER ? WATER : LAVA); buzz(); return true;
 }
 
 /* ---------- two looks ----------
@@ -3166,14 +3467,14 @@ const van = {want:'artwork', on:false, T:-1, seen:-99, sky:1, fog:[0,0,0], top:[
 const LOOKS = ['artwork','vanilla'], HOURS = ['Changes','Day','Sunset','Night'];
 
 /* ---- the levels, across chunks ---- */
-const LAYER = E.P*E.P, HOP = [-1,1,-LAYER,LAYER,-E.P,E.P], EDGE = new Uint8Array(LAYER), LUMP = new Uint8Array(256);      // EDGE: which sides of a chunk a column touches. LUMP: whole blocks, they darken the corners beside them
+const LAYER = E.P*E.P, HOP = [-1,1,-LAYER,LAYER,-E.P,E.P], EDGE = new Uint8Array(LAYER), LUMP = new Uint8Array(E.N);      // EDGE: which sides of a chunk a column touches. LUMP: whole blocks, they darken the corners beside them
 for(let c=0;c<LAYER;c++){ const x = c%E.P, z = c/E.P|0; EDGE[c] = (x===1?1:0)|(x===CS?2:0)|(z===1?16:0)|(z===CS?32:0); }
-for(let i=1;i<64;i++) LUMP[i] = i===WATER || i===LAVA || i===45 ? 0 : 1;
+for(let i=1;i<E.N;i++) LUMP[i] = E.FORM[i]===1 && i!==45 ? 1 : 0;
 const glow = {c:[], p:[], n:0}, gone2 = {c:[], p:[], v:[], n:0};          // cells that still have to pass light on, and cells that lost theirs
 const pass = (c, p) => { glow.c[glow.n] = c; glow.p[glow.n++] = p; };
 const nextTo = (c, k) => { const n = chunks.get(ck(c.cx+(k===1)-(k===0), c.cz+(k===5)-(k===4))); return n && n.lum ? n : null; };
 const lampsOf = c => { const m = new Map(), l = c.plants; if(l) for(let i=0;i<l.length;i+=4){ const v = E.lampOf(l[i+3]); if(v) m.set(E.idx(l[i],l[i+1],l[i+2]), v); } return m; };
-const lampAt = (c, p) => c.data[p]===LAVA ? 15 : c.lamps.get(p)||0;
+const lampAt = (c, p) => Math.max(E.LAMP[c.data[p]], c.lamps.get(p)||0);
 function shine(s){                                                       // s: 4 for daylight, 0 for lamplight
   const {SWALLOW,SHUT} = E, keep = s ? 15 : 240;
   for(let i=0;i<glow.n;i++){
@@ -3279,22 +3580,23 @@ uint levelAt(ivec3 c){ if(c.y>63) return 240u; if(c.y<0) return 255u; c.xz += uW
 vec2 parts(uint v){ return vec2(float(v & 15u), float(v>>4)); }           // lamplight, daylight
 vec3 lit(vec2 v){ return textureLod(uShine, (v + .5)/16., 0.).rgb*uRoomy; }`;
 const V_LAND = `
-layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit;
-uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uDrift, uBase; uniform float uFall;        // uBase: where the chunk lies in the box of levels
+layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aData; layout(location=2) in uvec4 aEdge; layout(location=3) in uvec4 aBit; layout(location=4) in uvec4 aUv;
+uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift, uBase; uniform float uFall;        // uBase: where the chunk lies in the box of levels
 out vec3 vTex, vSpot, vRel; out vec4 vEdge; out mediump vec3 vTone; flat out ivec3 vN; flat out ivec3 vU; flat out ivec3 vV; flat out mediump vec2 vSide;
 const vec3 N[6] = vec3[6](vec3(-1,0,0),vec3(1,0,0),vec3(0,-1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1));
 void main(){
-  int f = int(aPos.w & 7u), a = f>>1, u = (a+1)%3, v = (a+2)%3; vec3 p = vec3(aPos.xyz) + vec3(aBit.xyz)/16.; vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
+  int f = int(aPos.w & 7u), a = f>>1, u = (a+1)%3, v = (a+2)%3; vec3 p = vec3(aPos.xyz) + vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   vec3 grow = f<2 ? vec3(0,c) : f<4 ? vec3(c.y,0,c.x) : vec3(c,0), rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u);
-  float layer = floor(aData.x*255. + .5), dist = length(rel); vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);
+  float layer = floor(aData.x*255. + .5) + 256.*float(aEdge.w>>4 & 3u), dist = length(rel); vec2 grid = layer>68.5 ? uGrid2 : uGrid, uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);
+  if((aPos.w>>6 & 1u)==1u) uv = uv.yx; if(aUv.z==1u) uv = vec2(aUv.xy)/16.; if(aUv.z==2u){ float w = float(aUv.x - 1u)*.0251327; vec2 d = vec2(cos(w), sin(w)); uv = vec2(p.x*d.y - p.z*d.x, p.x*d.x + p.z*d.y); }
   if(layer==1. || layer==36. || layer==68.) uv.y -= (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);
-  vTex = vec3(uv*uGrid.x, layer); vTone = layer<1.5 || layer==6. || layer==22. || layer==52. ? uTones[int(aEdge.w & 7u)] : vec3(1);
-  vSpot = p + vec3(uBase.x, 0., uBase.y); vRel = rel*uReach; vN = ivec3(N[f]); vU = AXIS[u]; vV = AXIS[v]; vSide = vec2(SIDE2[f], layer==59. ? 1. : 0.);
+  vTex = vec3(uv*grid.x, layer); vTone = layer<1.5 || layer==6. || layer==22. || layer==52. ? uTones[int(aEdge.w & 7u)] : vec3(1);
+  vSpot = p + vec3(uBase.x, 0., uBase.y); vRel = rel*uReach; vN = ivec3(N[f]); vU = AXIS[u]; vV = AXIS[v]; vSide = vec2(SIDE2[f], aEdge.w>127u ? 1. : 0.);
   vec2 size = vec2(aEdge.xy)*(aBit.w>0u ? .0625 : 1.), spot = c*.5 + .5; vEdge = vec4(spot.x, 1.-spot.x, spot.y, 1.-spot.y)*size.xxyy;
 #ifdef WET
-  if(f<2 || f>3) vTex.y += uFall*uGrid.x;
+  if(f<2 || f>3) vTex.y += uFall*uGrid.x; else if(aUv.z==2u) vTex.y -= uFall*uGrid.x*.5;
 #endif
-  if(layer==59.) vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.16) : uDrift;
+  if(layer==59.) vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.125) : aUv.z==2u ? vec2(0, -uFall*uGrid.x*.125) : uDrift;
   gl_Position = uVP*vec4(rel + grow*dist*uFine.x, 1.);
 }`;
 /* The light of one spot on a face. Around each of its four corners lie four cells: the one in front and three beside it. The corner gets the mean of their light,
@@ -3316,15 +3618,19 @@ const V_FOG = `
 float veiled(vec3 rel){ return clamp((length(rel) - uVeil2.x)*uVeil2.y, 0., 1.); }`;
 const V_LAND_FS = V_ALL + V_FOG + `
 precision mediump sampler2DArray;
-in vec3 vTex, vRel; in mediump vec3 vTone; uniform sampler2DArray uTex; uniform vec2 uGrid; uniform float uAlpha; out mediump vec4 color;` + V_SPOT + `
+in vec3 vTex, vRel; in mediump vec3 vTone; uniform float uAlpha; out mediump vec4 color;` + PICK + V_SPOT + `
 void main(){
-  vec2 t = vTex.xy*uGrid.y;
-#ifdef FINE
-  vec2 s = floor(t + .5); t = s + clamp((t-s)/min(fwidth(t), vec2(1)), -.5, .5);
+  vec4 whole = pick(vTex.xy, vTex.z);
+#ifdef HOLES
+  if(whole.a<.5) discard;
 #endif
-  vec3 c = texture(uTex, vec3(t/uGrid.y, vTex.z)).rgb; c *= mix(vec3(1), vTone, clamp((c.g - max(c.r, c.b))*7., 0., 1.));
+  vec3 c = whole.rgb; c *= mix(vec3(1), vTone, clamp((c.g - max(c.r, c.b))*7., 0., 1.));
   if(vSide.y<.5){ vec3 l = spotLight(); c *= lit(l.xy)*(l.z*vSide.x); } else c *= uRoomy;                // lava lights itself
+#ifdef GLASS
+  if(whole.a<.02) discard; color = vec4(mix(c, uMist2, veiled(vRel)), whole.a);
+#else
   color = vec4(mix(c, uMist2, veiled(vRel)), uAlpha);
+#endif
 }`;
 const V_SEA_FS = V_ALL + V_FOG + `
 precision mediump sampler2DArray;
@@ -3337,23 +3643,23 @@ void main(){ vec3 c = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).rgb, l 
 #endif`;
 const V_FAR = V_ALL + `
 layout(location=0) in uvec4 aPos; layout(location=1) in uvec4 aData;
-uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uDrift; uniform float uFall, uStep; uniform uint uHide; out vec3 vTex, vRel; out mediump vec3 vLight, vTone;
+uniform vec3 uOff, uTones[8]; uniform vec2 uFine, uGrid, uGrid2, uDrift; uniform float uFall, uStep; uniform uint uHide; out vec3 vTex, vRel; out mediump vec3 vLight, vTone;
 void main(){
   if((uHide>>(aData.z & 15u) & 1u) == 1u){ gl_Position = vec4(2,2,2,1); return; }
   int f = int(aPos.w & 7u); vec3 p = vec3(aPos.xyz); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
-  vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u); float dist = length(rel), layer = float(aData.x), open = float(aData.y)/255.;
+  vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u); float dist = length(rel), layer = float(aData.x) + 256.*float(aData.z>>5 & 3u), open = float(aData.y)/255.; vec2 grid = layer>68.5 ? uGrid2 : uGrid;
   vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y); if(layer==1. || layer==36. || layer==68.) uv.y = uv.y/uStep - (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);
-  vTex = vec3(uv*uGrid.x, layer); vTone = layer<1.5 || layer==6. || layer==22. || layer==52. ? uTones[int(aData.w & 7u)] : vec3(1);
+  vTex = vec3(uv*grid.x, layer); vTone = layer<1.5 || layer==6. || layer==22. || layer==52. ? uTones[int(aData.w & 7u)] : vec3(1);
   vLight = lit(vec2(0., 15. - float(aData.w>>3 & 7u)))*(SIDE2[f]*(open<.4 ? .25 : open<.8 ? .82 : .985));                     // under rock, under trees, in the open
 #ifdef WET
   vLight = lit(vec2(0., 15.))*SIDE2[f]; if(f<2 || f>3) vTex.y += uFall*uGrid.x;
 #endif
-  if(layer==59.){ vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.16) : uDrift; vLight = uRoomy; }
+  if(layer==59.) vTex.xy += f<2 || f>3 ? vec2(0, uFall*uGrid.x*.125) : uDrift; if(aData.z>127u) vLight = uRoomy;
   vRel = rel*uReach; vec3 grow = f<2 ? vec3(0,c) : f<4 ? vec3(c.y,0,c.x) : vec3(c,0); gl_Position = uVP*vec4(rel + grow*dist*uFine.x*.7, 1.);
 }`;
 const V_FAR_FS = V_ALL + V_FOG + `
-precision mediump sampler2DArray; in vec3 vTex, vRel; in mediump vec3 vLight, vTone; uniform sampler2DArray uTex; out mediump vec4 color;
-void main(){ vec3 c = texture(uTex, vTex).rgb; c *= mix(vec3(1), vTone, clamp((c.g - max(c.r, c.b))*7., 0., 1.))*vLight; color = vec4(mix(c, uMist2, veiled(vRel)), 1.); }`;
+precision mediump sampler2DArray; in vec3 vTex, vRel; in mediump vec3 vLight, vTone; uniform sampler2DArray uTex, uMore; out mediump vec4 color;
+void main(){ vec3 c = (vTex.z>68.5 ? texture(uMore, vec3(vTex.xy, vTex.z - 69.)) : texture(uTex, vTex)).rgb; c *= mix(vec3(1), vTone, clamp((c.g - max(c.r, c.b))*7., 0., 1.))*vLight; color = vec4(mix(c, uMist2, veiled(vRel)), 1.); }`;
 const V_PLANT = V_ALL + `
 layout(location=0) in vec4 aPlant; uniform vec3 uOff, uCam, uTones[8]; uniform vec2 uBase; uniform float uTime, uNear, uTall; out vec3 vTex, vRel; out mediump vec3 vLight;
 void main(){
@@ -3399,7 +3705,7 @@ void main(){
 const V_BEAST_FS = V_ALL + V_FOG + `
 in vec2 vTex; in mediump vec4 vCoat; in mediump vec3 vLight; in vec3 vRel; uniform sampler2D uSkin; out mediump vec4 color;
 void main(){ vec4 c = texture(uSkin, vTex); if(c.a<.5) discard; color = vec4(mix(mix(c.rgb*vCoat.rgb*vLight, vec3(.86,.12,.10), vCoat.a), uMist2, veiled(vRel)), 1.); }`;
-const V_RECIPES = () => ({fine:[V_ALL+V_LAND, V_LAND_FS, '#define FINE\n'], plain:[V_ALL+V_LAND, V_LAND_FS], water:[V_ALL+V_LAND, V_SEA_FS, '#define WET\n'], far:[V_FAR, V_FAR_FS], farWater:[V_FAR, V_SEA_FS, '#define WET\n#define WIDE\n'], plant:[V_PLANT, V_PLANT_FS], cloud:[V_CLOUD, V_CLOUD_FS], sky:[SKY_VS, V_SKY_FS], pig:[V_BEAST, V_BEAST_FS], cube:[V_BEAST.replace(JOINTED,TUMBLED), V_BEAST_FS]});
+const V_RECIPES = () => ({fine:[V_ALL+V_LAND, V_LAND_FS, '#define FINE\n'], plain:[V_ALL+V_LAND, V_LAND_FS], holes:[V_ALL+V_LAND, V_LAND_FS, '#define HOLES\n'], holesFine:[V_ALL+V_LAND, V_LAND_FS, '#define HOLES\n#define FINE\n'], glass:[V_ALL+V_LAND, V_LAND_FS, '#define GLASS\n#define FINE\n'], water:[V_ALL+V_LAND, V_SEA_FS, '#define WET\n'], far:[V_FAR, V_FAR_FS], farWater:[V_FAR, V_SEA_FS, '#define WET\n#define WIDE\n'], plant:[V_PLANT, V_PLANT_FS], cloud:[V_CLOUD, V_CLOUD_FS], sky:[SKY_VS, V_SKY_FS], pig:[V_BEAST, V_BEAST_FS], cube:[V_BEAST.replace(JOINTED,TUMBLED), V_BEAST_FS]});
 
 /* ---- choosing ---- */
 function chooseLook(name, quiet2){
@@ -3501,7 +3807,7 @@ const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low
 /* sitting down: circle in Cardboard. You sink to the ground and stay there until you press it again, jump or walk off. low: how far down you are */
 const eyeHigh = () => 1.6-.68*player.low-player.rise;
 function sitDown(on){ if(player.sit===on) return; player.sit = on; if(on){ walking = false; tell('Sitting. Press circle or walk to get up', 2600); } buzz(); }
-const filled = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && b!==WATER; }, solid = (x,y,z) => filled(x,y,z) && blockAt(x,y,z)!==LAVA;
+const filled = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isWet(b); }, solid = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isFluid(b); };
 /* What stands in the way. A full block fills its cell; slabs, stairs and fences are boxes in it, and a fence stops you up to half a block above itself. */
 const shapeAt = (b,x,y,z) => E.shape(b, k => blockAt(x+E.SIDES4[k][0],y,z+E.SIDES4[k][1]));
 const STOREY = E.P*E.P;                                                  // so far apart are two cells on top of each other in a chunk's list
@@ -3511,8 +3817,8 @@ function inTheWay(x0,y0,z0,x1,y1,z1, seen){                             // does 
   for(let x=Math.floor(x0);x<=X;x++) for(let z=Math.floor(z0);z<=Z;z++){
     const c = chunkAt(x,z), d = c && c.data; if(!d) continue; const at = E.idx(x-c.cx*CS, 0, z-c.cz*CS);
     for(let y=Math.max(0,c.bits ? lo-1 : lo);y<=hi;y++){                  // a fence reaches up from the cell below
-      const b = d[at+y*STOREY]; if(!b || b===WATER || b===LAVA) continue; if(!isBit(b)){ if(y<lo) continue; if(!seen) return true; hit = true; seen(y+1); continue; }
-      const fence = b>=E.FENCES; for(const q of shapeAt(b,x,y,z)){ const top = y+(fence ? 24 : q[4])/16; if(x+q[0]/16<x1 && x+q[3]/16>x0 && z+q[2]/16<z1 && z+q[5]/16>z0 && y+q[1]/16<y1 && top>y0){ if(!seen) return true; hit = true; seen(top); } }
+      const b = d[at+y*STOREY]; if(!b || isFluid(b)) continue; if(!isBit(b)){ if(y<lo) continue; if(!seen) return true; hit = true; seen(y+1); continue; }
+      const fence = E.SHAPE[b]===2; for(const q of shapeAt(b,x,y,z)){ const top = y+(fence ? 24 : q[4])/16; if(x+q[0]/16<x1 && x+q[3]/16>x0 && z+q[2]/16<z1 && z+q[5]/16>z0 && y+q[1]/16<y1 && top>y0){ if(!seen) return true; hit = true; seen(top); } }
     }
   }
   return hit;
@@ -3542,12 +3848,12 @@ function move(axis, d){
 }
 /* In water you sink slowly, rise while you hold jump, and dive where you look. Who swims against the edge of something gets lifted onto it, as long as it is no more than a
    block above the water. Speeds in blocks per second: Java Edition adds a little every twentieth of a second and takes a fifth away again, which comes to these. */
-function surfaceAt(x, y, z){ let h = Math.floor(y); while(h<H-1 && blockAt(x,h+1,z)===blockAt(x,h,z)) h++; return h+.89; }
+const depthIn = (f, x, y, z) => { let h = Math.floor(y), top = -1; for(let i=0;i<40;i++,h++){ const b = blockAt(x,h,z); if(E.FORM[b]!==f){ if(i) break; continue; } top = h+(E.FORM[blockAt(x,h+1,z)]===f ? 1 : E.DEEP[b]); if(top<h+1) break; } return top; };          // how high water (2) or lava (3) stands around this place, -1: there is none
 function swim(dt, x, z, jump, sink, hot){                                // x, z: where you want to go
-  const p = player.pos, [R,T] = BODY, forward = Math.hypot(x,z)>.1, look = new V3(0,0,-1).applyQuaternion(headQ).y, a = Math.floor(p.x), b = Math.floor(p.z), under = blockAt(a,Math.floor(p.y+1.5),b)===(hot ? LAVA : WATER);
+  const p = player.pos, [R,T] = BODY, forward = Math.hypot(x,z)>.1, look = new V3(0,0,-1).applyQuaternion(headQ).y, a = Math.floor(p.x), b = Math.floor(p.z), top = depthIn(hot ? 3 : 2,a,p.y,b), under = top>p.y+1.5;
   let to = jump ? hot ? .9 : 3.5 : sink ? -4.5 : hot ? -.8 : -.5; if(!jump && !sink && forward && !hot && (under ? Math.abs(look)>.15 : look<-.5)) to = look*3.4;
   player.vy += (to-player.vy)*(1-(hot ? .5 : .8)**(dt*20));
-  if(!player.edge || !forward) return; const l = Math.hypot(x,z), dx = x/l*.32, dz = z/l*.32, top = surfaceAt(a,p.y+.4,b), reach = Math.min(p.y+2.4, Math.max(p.y+1.2, top+1.25)), g = groundFor(p.x-R+dx,p.y,p.z-R+dz,p.x+R+dx,reach+.05,p.z+R+dz, reach);
+  if(!player.edge || !forward) return; const l = Math.hypot(x,z), dx = x/l*.32, dz = z/l*.32, reach = Math.min(p.y+2.4, Math.max(p.y+1.2, top+1.25)), g = groundFor(p.x-R+dx,p.y,p.z-R+dz,p.x+R+dx,reach+.05,p.z+R+dz, reach);
   if(g<=p.y+.05 || g>top+(jump || autoJump() ? 1.25 : .4) || inTheWay(p.x-R+dx,g+.01,p.z-R+dz,p.x+R+dx,g+T,p.z+R+dz) || inTheWay(p.x-R,p.y,p.z-R,p.x+R,g+T,p.z+R)) return;
   player.vy = Math.max(player.vy, Math.sqrt(40*(g-p.y+.12)));
 }
@@ -3687,7 +3993,7 @@ function readPad(){
 /* ---------- aiming and editing ---------- */
 let target = null;                                       // {hit, place, dist, wet, plant}: the block aimed at, the free cell before it, water or a plant on the way
 // the room a plant or fitting takes up in its cell, for aiming at it
-const roomOf = k => k===PAD||k>=RAIL ? [0,0,0,1,.12,1] : k===VINE||k===TIP ? [.15,0,.15,.85,1,.85] : k===TORCH ? [.36,0,.36,.64,.74,.64] : k===13||k===19||k>3&&k<8 ? [.14,0,.14,.86,.92,.86] : [.22,0,.22,.78,.62,.78];
+const roomOf = k => k===PAD||k===RAIL||k===RAIL+1 ? [0,0,0,1,.12,1] : k===VINE||k===TIP ? [.15,0,.15,.85,1,.85] : k===TORCH ? [.36,0,.36,.64,.74,.64] : k===13||k===19||k>3&&k<8 ? [.14,0,.14,.86,.92,.86] : [.22,0,.22,.78,.62,.78];
 function meets(o, d, c, box){                            // how far the look travels to that room, or null
   let a = 0, b = 1e9;
   for(const [axis,i] of [['x',0],['y',1],['z',2]]){
@@ -3706,12 +4012,12 @@ function touchBit(o, d, c, b, max){                                      // wher
 const WHOLE = [[0,0,0,1,1,1]], outlineOf = c => { const b = blockAt(c.x,c.y,c.z); return isBit(b) ? shapeAt(b,c.x,c.y,c.z).map(q => q.map(v => v/16)) : WHOLE; };
 /* How a slab or stairs end up where you point: on top of something or low on a wall they lie below, under a ceiling or high on a wall above. Stairs rise the way you look. */
 function laid(id, t){
-  if(!isBit(id) || id>=E.FENCES) return id; const base = id-bitOf(id), n = t.face || [0,1,0], high = n[1]<0 || !n[1] && t.point && t.point[1]-Math.floor(t.point[1])>.5; if(bitOf(id)<2) return base+(high ? 1 : 0);
+  if(E.SHAPE[id]!==1) return id; const base = id-bitOf(id), n = t.face || [0,1,0], high = n[1]<0 || !n[1] && t.point && t.point[1]-Math.floor(t.point[1])>.5; if(bitOf(id)<2) return base+(high ? 1 : 0);
   const f = new V3(0,0,-1).applyQuaternion(plotOnly() && ar.on ? view.q : headQ), d = Math.abs(f.x)>Math.abs(f.z) ? f.x>0 ? 1 : 3 : f.z>0 ? 2 : 0; return base+2+d+(high ? 4 : 0);
 }
 // two halves make a whole: a slab onto its other half
 function closeSlab(id, t){
-  if(!isBit(id) || id>=E.FENCES || bitOf(id)>1 || !t.hit) return null; const base = id-bitOf(id), half = c => { const b = blockAt(c.x,c.y,c.z); return b===base || b===base+1 ? b-base : -1; }, a = half(t.hit);
+  if(E.SHAPE[id]!==1 || bitOf(id)>1 || !t.hit) return null; const base = id-bitOf(id), half = c => { const b = blockAt(c.x,c.y,c.z); return b===base || b===base+1 ? b-base : -1; }, a = half(t.hit);
   if(a===0 && t.face[1]>0 || a===1 && t.face[1]<0) return t.hit; const c = t.place, b = c ? half(c) : -1; return b>=0 && b!==laid(id,t)-base ? c : null;
 }
 function cast(o, d, max){
@@ -3721,14 +4027,14 @@ function cast(o, d, max){
     tDelta[a] = d[a] ? Math.abs(1/d[a]) : Infinity;
     tMax[a] = d[a] ? (d[a]>0 ? c[a]+1-o[a] : o[a]-c[a]) * tDelta[a] : Infinity;
   }
-  let prev = {...c}, t = 0, plant = null, wet = null;
+  let prev = {...c}, t = 0, plant = null, wet = null, pool = null;
   while(t<=max){
     const b = blockAt(c.x,c.y,c.z);
-    if(b && b!==WATER && (t>0 || b!==LAVA)){
+    if(b && !isFluid(b)){
       const on = isBit(b) ? touchBit(o,d,c,b,max) : {dist:t, face:[prev.x-c.x,prev.y-c.y,prev.z-c.z]};       // past a slab, over a fence or between its rails the look goes on
-      if(on) return {hit:{...c}, place:{x:c.x+on.face[0], y:c.y+on.face[1], z:c.z+on.face[2]}, dist:on.dist, face:on.face, point:[o.x+d.x*on.dist,o.y+d.y*on.dist,o.z+d.z*on.dist], plant:plant && plant.dist<on.dist ? plant : null, wet};
+      if(on) return {hit:{...c}, place:{x:c.x+on.face[0], y:c.y+on.face[1], z:c.z+on.face[2]}, dist:on.dist, face:on.face, point:[o.x+d.x*on.dist,o.y+d.y*on.dist,o.z+d.z*on.dist], plant:plant && plant.dist<on.dist ? plant : null, wet, pool};
     }
-    if(b===WATER && !wet && c.y<prev.y && !blockAt(prev.x,prev.y,prev.z)) wet = prev;
+    if(isWet(b) && !wet && c.y<prev.y && !blockAt(prev.x,prev.y,prev.z)) wet = prev; if(!pool && (b===WATER || b===LAVA)) pool = {...c, id:b};           // wet: the free cell above the water; pool: the first cell a bucket could empty
     if(!plant){
       const p = plantAt(c.x,c.y,c.z);                    // wild grass lets you reach through it; everything else can be picked
       if(p && (p.own || p.kind>7)){ const box = roomOf(p.kind), at = meets(o,d,c,box); if(at!==null) plant = {...c, kind:p.kind, box, dist:at}; }
@@ -3737,7 +4043,7 @@ function cast(o, d, max){
     const a = tMax.x<tMax.y ? (tMax.x<tMax.z?'x':'z') : (tMax.y<tMax.z?'y':'z');
     t = tMax[a]; tMax[a] += tDelta[a]; c[a] += step[a];
   }
-  return plant||wet ? {hit:null, place:null, dist:plant ? plant.dist : max, plant, wet} : null;
+  return plant||wet||pool ? {hit:null, place:null, dist:plant ? plant.dist : max, plant, wet, pool} : null;
 }
 // the cell where the thing in your hand would go, or null if it cannot go there
 function spot(id){
@@ -3745,18 +4051,18 @@ function spot(id){
   let c = id===PLANT+PAD ? target.wet : target.place;
   if(id===PLANT+TIP && target.plant && (target.plant.kind===VINE||target.plant.kind===TIP)) c = target.plant;             // a vine grows longer
   if(id===PLANT+TIP) while(c && plantAt(c.x,c.y,c.z)?.kind>=VINE && plantAt(c.x,c.y,c.z).kind<=TIP) c = {x:c.x, y:c.y-1, z:c.z};
-  if(!c || c.y<0 || c.y>=H || filled(c.x,c.y,c.z) || plotOnly() && !onCanvas(c)) return null;
-  if(isPlant(id)) return holds(id-PLANT,c.x,c.y,c.z) && (id===PLANT+PAD || blockAt(c.x,c.y,c.z)!==WATER) ? c : null;
+  if(!c || c.y<0 || c.y>=H || solid(c.x,c.y,c.z) || plotOnly() && !onCanvas(c)) return null;
+  if(isPlant(id)) return holds(kindOf(id),c.x,c.y,c.z) && (id===PLANT+PAD || !isFluid(blockAt(c.x,c.y,c.z))) ? c : null;
   if(isBit(id)){ if(ar.on) return c; const p = player.pos, [R,T] = BODY; return pigIn(c) || mateIn(c) || shapeAt(laid(id,target),c.x,c.y,c.z).some(q => c.x+q[0]/16<p.x+R && c.x+q[3]/16>p.x-R && c.z+q[2]/16<p.z+R && c.z+q[5]/16>p.z-R && c.y+q[1]/16<p.y+T && c.y+q[4]/16>p.y+.01) ? null : c; }
-  return !ar.on && id!==LAVA && id!==WATER && (overlaps(player.pos,c) || pigIn(c) || mateIn(c)) ? null : c;
+  return !ar.on && !isFluid(id) && (overlaps(player.pos,c) || pigIn(c) || mateIn(c)) ? null : c;
 }
 const NEEDS = {[PAD]:'A lily pad floats on water', [TIP]:'A vine hangs from a block above it', [TORCH]:'A torch stands on a block', [RAIL]:'Rails lie on a block'};
 function place(){
   let id = held(); if(lookOnly()) return; if(busy()) return tell('One moment…');
-  if(plotOnly()){ if(isUse(id)) return tell('Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
+  if(plotOnly()){ if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(isUse(id)) return tell('Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
   if(!id) return; const joint = target && closeSlab(id,target); if(joint && (!plotOnly() || onCanvas(joint)) && (ar.on || !overlaps(player.pos,joint))){ changeBlock(joint.x,joint.y,joint.z,E.stuffOf(id)); return buzz(); }
   const c = spot(id);
-  if(!c){ if(isPlant(id) && target) tell(NEEDS[id-PLANT] || 'Plants stand on a block'); return; }
+  if(!c){ if(isPlant(id) && target) tell(NEEDS[kindOf(id)] || 'Plants stand on a block'); return; }
   if(id===PLANT+RAIL && Math.abs(Math.sin(yawOf(headQ)))>.7071) id++;                                 // rails run the way you look
   if(id===PLANT+TIP && planted(c.x,c.y+1,c.z)===TIP) changeBlock(c.x,c.y+1,c.z,PLANT+VINE);
   changeBlock(c.x,c.y,c.z,laid(id,target)); buzz();
@@ -3769,9 +4075,7 @@ function destroy(){
   if(!target.hit) return;
   const {x,y,z} = target.hit;
   if(y<1) return;
-  // water next to the hole flows into it
-  const wet = [[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c])=>blockAt(x+a,y+b,z+c)===WATER);
-  changeBlock(x,y,z, wet?WATER:0); buzz();
+  changeBlock(x,y,z,0); buzz();                                         // water next to the hole flows in by itself (tides.js)
 }
 function buzz(){ if(acting) return;
   try{ const p=[...navigator.getGamepads()].find(p=>p&&p.vibrationActuator);
@@ -3832,15 +4136,14 @@ function step(dt){
   if(riding && rideAlong(jump, dt)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
   if(inGarden() && yardMove(dt, mx, mz, jump, sink)) return;
-  const wading = blockAt(Math.floor(p.x), Math.floor(p.y+.4), Math.floor(p.z)), swimming = wading===WATER || wading===LAVA; player.wet = swimming; if(swimming && player.sit) sitDown(false);
-  const yaw = yawOf(headQ), s = Math.sin(yaw), c = Math.cos(yaw), sp = (wading===LAVA?1.4:swimming?2.6:4.3)*dt;
+  const wet = depthIn(2,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, hot = depthIn(3,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, swimming = wet>.4 || hot>.4; player.wet = swimming; if(swimming && player.sit) sitDown(false);
+  const yaw = yawOf(headQ), s = Math.sin(yaw), c = Math.cos(yaw), sp = (hot>.02 ? 1.4 : swimming ? 2.6 : wet>.02 ? 3.2 : 4.3)*dt;
   const tx = mx*c+mz*s, tz = -mx*s+mz*c; player.edge = false;
   move('x', tx*sp);
   move('z', tz*sp);
-  const drift = wading===WATER && p.y<SEA && E.flow(p.x, p.z);                          // rivers carry you along
-  if(drift){ move('x', drift[0]*dt); move('z', drift[1]*dt); }
-  if(swimming) swim(dt, tx, tz, jump, sink, wading===LAVA);
-  else { player.vy = Math.max(-30, player.vy - 20*dt); if(jump && player.ground) player.vy = 7; }
+  const drift = carry(player, p, wet, hot, dt); if(drift){ move('x', drift[0]*dt); move('z', drift[1]*dt); }                 // rivers and currents take you along
+  if(swimming) swim(dt, tx, tz, jump, sink, hot>.4); else { player.vy = Math.max(-30, player.vy - 20*dt); if(jump && player.ground) player.vy = 7; }
+  if(drift && drift[2]) player.vy += drift[2]*dt*4.46;                       // falling water presses you down
   player.ground = false;
   move('y', player.vy*dt);
 }
@@ -3927,6 +4230,7 @@ function applyQuality(){
     G.block = block; G.set = G.tex; gl.activeTexture(gl.TEXTURE0); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, block===G.fine ? gl.LINEAR : gl.NEAREST);
     const flat = gl.getExtension('EXT_texture_filter_anisotropic');       // keeps ground texture readable into the distance
     if(flat) gl.texParameterf(gl.TEXTURE_2D_ARRAY, flat.TEXTURE_MAX_ANISOTROPY_EXT, block===G.fine ? 4 : 1);
+    gl.activeTexture(gl.TEXTURE8); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, block===G.fine ? gl.LINEAR : gl.NEAREST); if(flat) gl.texParameterf(gl.TEXTURE_2D_ARRAY, flat.TEXTURE_MAX_ANISOTROPY_EXT, block===G.fine ? 4 : 1);
   }
   if(plantReach!==s[3]){ plantReach = s[3]; plantsDirty = true; }
 }
@@ -3951,8 +4255,8 @@ function oneFrame(now){
 function tick(now, dt){
   tune(now); applyQuality(); passTime(dt); passBloom(dt);
   stream($('fog').classList.contains('on') ? 40 : playing ? 2 : 6);                    // behind the white nobody sees it stutter
-  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt);
-  const inside = blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = inside===WATER ? 1 : inside===LAVA ? 2 : 0;
+  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); stepTides(dt); reshape();
+  const inside = blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
   const open = Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));
   view.reach = title.on ? 190 : view.under===2 ? 1.6 : view.under ? (van.on ? 44 : 22) : haze;
@@ -4109,7 +4413,7 @@ function take(id){                                                      // into 
 function pickAimed(){                                                   // the block you look at
   if(target && target.pig) return take(target.pig.kind==='sheep' ? SHEEP : PIG);
   const p = target && target.plant, k = p ? p.kind : 0, h = target && target.hit;
-  const id = p ? PLANT+(k===VINE ? TIP : k>RAIL ? RAIL : k<4 ? 1 : k<8 ? 7 : k) : h ? blockAt(h.x,h.y,h.z) : 0, one = isBit(id) ? plainBit(id) : id;
+  const id = p ? plantId(k===VINE ? TIP : k===RAIL+1 ? RAIL : k<4 ? 1 : k<8 ? 7 : k) : h ? blockAt(h.x,h.y,h.z) : 0, one = E.ITEM[id] || id;
   if(one && NAMES[one]) take(one);
 }
 
@@ -4557,10 +4861,10 @@ function layCanvas(){                                                  // a clot
   clearChunks(); const base = !lookOnly(), a = edgeOf(), b = a+work.n-1, all = []; let x0 = base ? a : 8, x1 = base ? b : 8, z0 = x0, z1 = x1;
   for(const m of edits.values()) for(const [k,id] of m){ const [x,y,z] = k.split(',').map(Number); all.push([x,y,z,id]); x0 = Math.min(x0,x); x1 = Math.max(x1,x); z0 = Math.min(z0,z); z1 = Math.max(z1,z); }
   for(let cx=x0>>4;cx<=x1>>4;cx++) for(let cz=z0>>4;cz<=z1>>4;cz++){
-    const d = new Uint8Array(E.P*E.P*H), put = [], ox = cx*16, oz = cz*16, c = {cx, cz, data:d, tones:new Uint8Array(E.P*E.P), plants:null, vao:null, solid:0, water:0, rev:0};
+    const d = new Uint16Array(E.P*E.P*H), put = [], ox = cx*16, oz = cz*16, c = {cx, cz, data:d, tones:new Uint8Array(E.P*E.P), plants:null, vao:null, solid:0, water:0, rev:0};
     if(base) for(let z=-1;z<17;z++) for(let x=-1;x<17;x++){ const u = ox+x, v = oz+z; if(u>=a && u<=b && v>=a && v<=b) d[E.idx(x,0,z)] = u===a||u===b||v===a||v===b ? 44 : u+v&1 ? 52 : 47; }
-    for(const [wx,y,wz,id] of all){ const x = wx-ox, z = wz-oz; if(x<-1 || x>16 || z<-1 || z>16) continue; if(isBlock(id)) d[E.idx(x,y,z)] = id; else if(x>=0 && x<16 && z>=0 && z<16) put.push(x,y,z,id); }
-    c.plants = new Uint8Array(put); chunks.set(ck(cx,cz), c); lastChunk = null; upload(c, E.mesh(d, c.tones));
+    for(const [wx,y,wz,id] of all){ const x = wx-ox, z = wz-oz; if(x<-1 || x>16 || z<-1 || z>16) continue; if(isBlock(id)) d[E.idx(x,y,z)] = id; else if(x>=0 && x<16 && z>=0 && z<16) put.push(x,y,z,E.OWN+kindOf(id)); }
+    c.plants = new Uint16Array(put); chunks.set(ck(cx,cz), c); lastChunk = null; upload(c, E.mesh(d, c.tones));
   }
 }
 /* ---- starting and leaving ---- */
@@ -5036,7 +5340,7 @@ function bear(p, q){ p.love = q.love = 0; p.rest = q.rest = PIGGY.rest; addPig((
 function live(p, dt, all){
   p.hurt = Math.max(0,p.hurt-dt); if(p.age<0) p.age = Math.min(0,p.age+dt); p.rest = Math.max(0,p.rest-dt);
   if(p.dying){ p.dying += dt; p.vy -= 20*dt; p.vx *= .9; p.vz *= .9; shift(p,p.vx*dt,Math.max(-.4,p.vy*dt),p.vz*dt); if(p.dying>1.1){ puff(1,p,10); p.gone = true; } return; }
-  const inBlock = blockAt(Math.floor(p.x),Math.floor(p.y+.35*sizeOf(p)),Math.floor(p.z)); p.wet = inBlock===WATER; if(inBlock===LAVA) harm(p,4); if(p.dying) return;
+  const inBlock = blockAt(Math.floor(p.x),Math.floor(p.y+.35*sizeOf(p)),Math.floor(p.z)); p.wet = isWet(inBlock); if(isHot(inBlock)) harm(p,4); if(p.dying) return;
   if(p.love>0){ p.love -= dt; if(chance(dt*1.6)) puff(0,p,1); }
   if(riding===p) return ridden(p, dt);
   for(p.wait += dt; p.wait>=TICK; p.wait -= TICK) mind(p, all);
@@ -5046,7 +5350,7 @@ function walk(p, go, speed, dt){
   if(p.wet) speed *= .5; const l = go ? Math.hypot(go[0],go[1])||1 : 1, grip = Math.min(1,dt*(p.ground ? 10 : 3)), x0 = p.x, z0 = p.z;
   p.vx += ((go ? go[0]/l*speed : 0)-p.vx)*grip; p.vz += ((go ? go[1]/l*speed : 0)-p.vz)*grip;
   if(go){ const d = turnTo(p.yaw,Math.atan2(-go[0],-go[1])); p.yaw += d*(1-.7**(dt*20)); }
-  if(p.wet) p.vy = Math.min(1.6, p.vy+(p.paddle===false ? 6 : 14)*dt); else p.vy = Math.max(-30,p.vy-20*dt); const held = p.ground, hit = shift(p, p.vx*dt, p.vy*dt, p.vz*dt);
+  if(p.wet) p.vy = Math.min(1.6, p.vy+(p.paddle===false ? 6 : 14)*dt); else p.vy = Math.max(-30,p.vy-20*dt); const flow = p.wet && carry(p,p,1,0,dt), held = p.ground, hit = shift(p, (p.vx+(flow ? flow[0] : 0))*dt, p.vy*dt, (p.vz+(flow ? flow[1] : 0))*dt);
   if(go && hit && (held || p.wet)) p.vy = p.wet ? 5.5 : 7;
   stride(p, Math.hypot(p.x-x0,p.z-z0)/dt, dt);
 }
@@ -5058,7 +5362,7 @@ function ridden(p, dt){
   if(lead){ if(p.boost>0){ p.boost -= dt; v = PIGGY.ride*(1+1.15*Math.sin(Math.PI*Math.max(0,p.boost)/p.boostFor)); } else v = PIGGY.ride; const to = yawOf(headQ); p.yaw += turnTo(p.yaw,to)*Math.min(1,dt*6); p.way = null; }
   else { p.pace = 1; if(!p.way && chance(dt/6)) goThere(p, spotNear(p,10,7,true)); }
   const go = lead ? [-Math.sin(p.yaw),-Math.cos(p.yaw)] : follow(p,dt); walk(p, go, lead ? v : speedOf(p,1), dt); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw;
-  if(p.wet && blockAt(Math.floor(p.x),Math.floor(p.y+1.1),Math.floor(p.z))===WATER) getOff();
+  if(p.wet && isWet(blockAt(Math.floor(p.x),Math.floor(p.y+1.1),Math.floor(p.z)))) getOff();
 }
 function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; calmDown(p); tell(held()===STICK ? 'It goes where you look. '+OFF() : 'Hold a carrot on a stick to steer. '+OFF(), 4000); buzz(); }
 const OFF = () => vr && !padOn ? 'Look down and tap to get off' : 'Jump to get off';
@@ -5100,6 +5404,7 @@ function usePig(p){                                                      // "pla
 }
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
+  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id);
   if(!isUse(id)) return false; const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
   if(blockAt(c.x,c.y,c.z)){ return true; } if(herded()){ askLead('egg',{x:c.x+.5,y:c.y+.01,z:c.z+.5},id); return true; } addPig(c.x+.5,c.y+.01,c.z+.5,{kind:EGGS[id], ...(chance(.05) ? {age:-PIGGY.grow} : {})}); buzz(); save(); return true;
 }
@@ -5210,7 +5515,7 @@ function findPigs(){
   for(const p of nearby()){ const x = p.x-view.x, y = p.y+.5-view.y, z = p.z-view.z; if(Math.abs(x)>far || Math.abs(z)>far) continue; const d = Math.hypot(x,y,z); if(d>far) continue; const w = m[3]*x+m[7]*y+m[11]*z; if(d>2 && (w<-1 || Math.abs(m[0]*x+m[4]*y+m[8]*z)>w+2.5 || Math.abs(m[1]*x+m[5]*y+m[9]*z)>w+2.5)) continue; pigsSeen.push(p); }
 }
 function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
-  if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||b===WATER) return p.dim = .55; } return p.dim = 1;
+  if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||isWet(b)) return p.dim = .55; } return p.dim = 1;
 }
 function drawHerd(){                                                     // animals and players
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
@@ -5219,7 +5524,7 @@ function drawHerd(){                                                     // anim
   for(const h of G.heaps.values()) if(h.n){ u = u || use(prog('pig')); const s = G.skins[h.skin]; gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h); }
 }
 // the surface below a place, at most five blocks down; -1 if there is none
-function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || k===WATER) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
+function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || isWet(k)) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
 function drawSigns(){                                                    // see-through things, after everything solid
   if(!pigsSeen.length && !sparks.length && !net.mates.size && !title.on) return; const h = G.square; drawNames(h); if(room) return smallShadows(h);
   for(const p of [...pigsSeen,...net.mates.values(),...titleFeet()]){ standsAt(p); const [px,py,pz] = SPOT, y = floorAt(px,py,pz), lift = py-y; if(y<0 || lift>4) continue;
@@ -5277,7 +5582,7 @@ const apart = (a, b) => Math.hypot(a.x-b.x, a.z-b.z), chance = n => Math.random(
 const handy = (m, all, far, fit) => { let best = null, d = far; for(const q of all) if(q!==m && q.kind===m.kind && !q.dying && Math.abs(q.y-m.y)<4 && fit(q)){ const a = apart(q,m); if(a<d){ d = a; best = q; } } return best; };
 function sees(m, to){                                                  // no solid block between the eyes
   const a = {x:m.x, y:m.y+bodyOf(m).tall*sizeOf(m)*.85, z:m.z}, d = [to.x-a.x,to.y-a.y,to.z-a.z], n = Math.ceil(Math.hypot(...d)*4);
-  for(let i=1;i<n;i++){ const b = blockAt(Math.floor(a.x+d[0]*i/n),Math.floor(a.y+d[1]*i/n),Math.floor(a.z+d[2]*i/n)); if(b && b!==WATER) return false; } return true;
+  for(let i=1;i<n;i++){ const b = blockAt(Math.floor(a.x+d[0]*i/n),Math.floor(a.y+d[1]*i/n),Math.floor(a.z+d[2]*i/n)); if(b && !isFluid(b) && E.FORM[b]!==5) return false; } return true;
 }
 const you = () => ({x:player.pos.x, y:player.pos.y+eyeHigh(), z:player.pos.z});
 const holder = (m, food) => { let best = null, d = 10; for(const f of folkNear()){ const e = Math.hypot(f.x-m.x,f.y-m.y,f.z-m.z); if(e<d && food(f.held)){ d = e; best = f; } } return best; };       // who nearby holds something tasty
@@ -5322,8 +5627,8 @@ function calmDown(m){ for(const g of m.doing||[]) g.end?.(m); m.doing = new Set(
    A* over the cells one can stand in: up one block, down three. Each kind of ground has its own extra cost: water and what lies beside it, or beside lava or a cactus, 8.
    Lava and cactus themselves are closed. At most 256 cells are looked at, and nothing farther than 16 blocks. */
 const CACTUS = 45, airy = (x,y,z) => !blockAt(x,y,z);
-function stand(x,y,z){ for(let h=y+1;h>=y-3;h--){ if(!airy(x,h,z)) continue; const b = blockAt(x,h-1,z); if(b===LAVA||b===CACTUS||b>=E.FENCES) return -1; if(b) return h; } return -1; }
-function costOf(x,y,z){ if(blockAt(x,y-1,z)===WATER) return 8; for(let a=-1;a<2;a++) for(let b=-1;b<2;b++) if(a||b){ const k = blockAt(x+a,y,z+b), u = blockAt(x+a,y-1,z+b); if(k===LAVA||u===LAVA||k===CACTUS||u===WATER) return 8; } return 0; }
+function stand(x,y,z){ for(let h=y+1;h>=y-3;h--){ if(!airy(x,h,z)) continue; const b = blockAt(x,h-1,z); if(isHot(b)||b===CACTUS||E.SHAPE[b]===2) return -1; if(b) return h; } return -1; }
+function costOf(x,y,z){ if(isWet(blockAt(x,y-1,z))) return 8; for(let a=-1;a<2;a++) for(let b=-1;b<2;b++) if(a||b){ const k = blockAt(x+a,y,z+b), u = blockAt(x+a,y-1,z+b); if(isHot(k)||isHot(u)||k===CACTUS||isWet(u)) return 8; } return 0; }
 function wayTo(p, tx, tz, most=256){
   const sx = Math.floor(p.x), sy = Math.floor(p.y+.4), sz = Math.floor(p.z), id = (x,y,z) => (x-sx+40)+(z-sz+40)*81+y*6561, open = [], got = new Map(), gap = (x,z) => Math.hypot(x+.5-tx,z+.5-tz), first = {x:sx,y:sy,z:sz,g:0,f:gap(sx,sz),d:gap(sx,sz),from:null};
   open.push(first); got.set(id(sx,sy,sz),first); let best = first, n = 0;
@@ -5341,7 +5646,7 @@ const AROUND = [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
 function goThere(m, to){ if(!to) return null; const w = wayTo(m,to.x,to.z); m.way = w.length ? w : null; m.late = 0; return m.way; }
 function spotNear(m, far, high, grass){                                // ten random spots, the best of them: dry land, and grass above all
   let best = null, worth = -1; for(let i=0;i<10;i++){ const x = Math.floor(m.x)+Math.round(dice(-far,far)), z = Math.floor(m.z)+Math.round(dice(-far,far)); let y = Math.floor(m.y+.4)+Math.round(dice(-high,high)); if(y<1 || y>=H) continue;
-    while(y>1 && airy(x,y-1,z)) y--; while(y<H-1 && !airy(x,y,z)) y++; const b = blockAt(x,y-1,z); if(!b || b===WATER || b===LAVA || b===CACTUS) continue; const w = (b===1 || b===29 ? 10 : 1)*(grass ? 1 : .1)+(grass ? 0 : Math.random()); if(w>worth){ worth = w; best = {x:x+.5,y,z:z+.5}; } }
+    while(y>1 && airy(x,y-1,z)) y--; while(y<H-1 && !airy(x,y,z)) y++; const b = blockAt(x,y-1,z); if(!b || isFluid(b) || b===CACTUS) continue; const w = (b===1 || b===29 ? 10 : 1)*(grass ? 1 : .1)+(grass ? 0 : Math.random()); if(w>worth){ worth = w; best = {x:x+.5,y,z:z+.5}; } }
   return best;
 }
 
@@ -5539,12 +5844,12 @@ async function buildPack(files){
   });
 
   // plants: one picture each, one block wide with room for two high
-  const P = Math.min(N,64), leafy = new Uint8Array(P*P*2*4*KINDS), tall = img.tallLow&&img.tallHigh ? 2 : 1, ownP = OWN.plants.data;
+  const P = Math.min(N,64), leafy = new Uint8Array(P*P*2*4*LEAFKINDS), tall = img.tallLow&&img.tallHigh ? 2 : 1, ownP = OWN.plants.data;
   const clean = px => { let c=[0,0,0],n=0; for(let i=0;i<px.length;i+=4) if(px[i+3]>127){ for(let k=0;k<3;k++) c[k]+=px[i+k]; n++; }
     for(let i=0;i<px.length;i+=4) if(px[i+3]<8) for(let k=0;k<3;k++) px[i+k] = n?c[k]/n:0; return px; };
   const plant = (kind, up, px) => { for(let y=0;y<P;y++) leafy.set(px.subarray((P-1-y)*P*4,(P-y)*P*4), ((kind*2+up)*P+y)*P*4); };
   const flower = {8:'yellow',9:'white',10:'red',11:'purple',12:'pink',14:'deadBush',15:'blue',16:'pad',17:'vine',18:'vineTip',19:'lilacLow',20:'torch',21:'rail'};
-  for(let k=0;k<KINDS;k++){
+  for(let k=0;k<LEAFKINDS;k++){
     const role = flower[k] || (k===13 ? 'fern' : k===7&&tall===2 ? 'tallLow' : 'tuft'), colour = k===16 ? [32,128,48] : flower[k] ? [255,255,255] : GRASS;
     if(img[role]){ plant(k,0,clean(dye(still(role,P,first(role)),colour))); if(role==='tallLow') plant(k,1,clean(dye(still('tallHigh',P,first('tallHigh')),GRASS))); if(role==='lilacLow'&&img.lilacHigh) plant(k,1,clean(still('lilacHigh',P,first('lilacHigh')))); }
     else for(let y=0;y<P*2;y++) for(let x=0;x<P;x++){ const o = (k*512+(y*16/P|0)*16+(x*16/P|0))*4; leafy.set(ownP.subarray(o,o+4), ((k*2*P+y)*P+x)*4); }
@@ -5563,7 +5868,7 @@ async function buildPack(files){
     water = {data:wet, size:W, grid:1, frames:count, order, beat:Math.max(1,Number(meta.frametime)||1)*.05, crisp:true};
   }
   for(const im of sheets.values()) im.close?.();
-  return {blocks:{data,size:S,grid}, plants:{data:leafy,size:P,tall}, water, tones, skins, animals, sharp:N, count:main.length, kin};
+  return {more:OWN.more, blocks:{data,size:S,grid}, plants:{data:leafy,size:P,tall}, water, tones, skins, animals, sharp:N, count:main.length, kin};
 }
 
 /* keep the chosen pack on this device, so it is there next time */
@@ -5810,7 +6115,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227104815", "name": "The game tells you when something is new", "how": ["While you play, a line says what is new, also in both eyes in Cardboard.", "Open the menu and press Update to get it. The game never restarts by itself while you play.", "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227105257", "name": "Water and lava that flow", "how": ["Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.", "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.", "Let lava meet water: it turns to stone. And currents carry you along."]}, {"v": "261227104815", "name": "The game tells you when something is new", "how": ["While you play, a line says what is new, also in both eyes in Cardboard.", "Open the menu and press Update to get it. The game never restarts by itself while you play.", "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -5943,7 +6248,7 @@ const RING = 36, LONG = 240, PIECE = 1800, BIG = 48000, net = {state:'wait', me:
 let quiet = false, acting = false;                                      // while changes from elsewhere are carried out here
 
 const isInt = (v,a,b) => Number.isInteger(v) && v>=a && v<=b, isNum = (v,m=1e7) => typeof v==='number' && Number.isFinite(v) && Math.abs(v)<m;
-const SPOKEN = 3, goodNote = s => s.v===SPOKEN && typeof s.g==='string' && s.g.length<20 && (s.m==='w'||s.m==='s') && isInt(s.n,-1e6,1e6) && isInt(s.c,0,7) && isInt(s.e,0,1e9) && isInt(s.q,0,1e9) && isInt(s.T,0,1e13);
+const SPOKEN = 4, goodNote = s => s.v===SPOKEN && typeof s.g==='string' && s.g.length<20 && (s.m==='w'||s.m==='s') && isInt(s.n,-1e6,1e6) && isInt(s.c,0,7) && isInt(s.e,0,1e9) && isInt(s.q,0,1e9) && isInt(s.T,0,1e13);
 let othersAt = 0, othersOf = -1, othersAre = [], groupOf = null, groupIs = [];
 function others(){                                                       // asked many times for every picture, so the answer is kept until there is news
   const now = Date.now(); if(othersOf===wire.news && now>=othersAt && now-othersAt<200) return othersAre;
@@ -6139,7 +6444,7 @@ function carried(p, dt){                                                 // some
 function askLead(what, p, id){ if(what!=='egg' && !p.id) return; if(what==='hit') p.hurt = .3; net.acts.push([++net.actN, what, what==='egg' ? 0 : p.id, id, ...(what==='egg' ? [round(p.x),round(p.y),round(p.z)] : [])]); if(net.acts.length>8) net.acts.shift(); buzz(); soon(); }
 function runActs(){
   const riders = new Map(); for(const p of group()){ const {s} = p, at = s.p; if(Array.isArray(s.r) && isInt(s.r[0],1,1e9)) riders.set(s.r[0], p.id);
-    if(!Array.isArray(s.act)) continue; const had = net.done.get(p.id)||0; for(const a of s.act.slice(0,8)){ if(!Array.isArray(a) || !isInt(a[0],1,1e9) || a[0]<=(net.done.get(p.id)||0) || !isInt(a[3],0,200)) continue; net.done.set(p.id,a[0]); strike(p.id); if(!Array.isArray(at)) continue; if(had===0 && a[0]>8) continue;
+    if(!Array.isArray(s.act)) continue; const had = net.done.get(p.id)||0; for(const a of s.act.slice(0,8)){ if(!Array.isArray(a) || !isInt(a[0],1,1e9) || a[0]<=(net.done.get(p.id)||0) || !isInt(a[3],0,65535)) continue; net.done.set(p.id,a[0]); strike(p.id); if(!Array.isArray(at)) continue; if(had===0 && a[0]>8) continue;
       acting = true; hand = a[3]; try{ if(a[1]==='egg'){ if(EGGS[a[3]] && isNum(a[4]) && isNum(a[5],H+8) && isNum(a[6])) addPig(a[4],Math.max(0,a[5]),a[6],{kind:EGGS[a[3]]}); } else { const q = pigs().find(q => q.id===a[2]); if(q && Math.hypot(q.x-at[0],q.z-at[2])<14){ if(a[1]==='hit') harm(q,1,{x:at[0],z:at[2]}); else if(a[1]==='use') usePig(q); } } save(); }finally{ acting = false; hand = null; } } }
   for(const p of pigs()){ const r = p.id && riders.get(p.id); p.led = r && p.saddle && riding!==p ? r : null; }
 }
@@ -6152,7 +6457,7 @@ function moveMates(dt){
   if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
     const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
-    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,255) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
     const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits; m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
     m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
     // the trunk turns to where the feet go, or to where the eyes look when building; the head runs ahead of it by at most 50 degrees

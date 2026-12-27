@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227105858",
+  "name": "590 new blocks",
+  "how": [
+   "Open all blocks: there are seven categories now, and a search.",
+   "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.",
+   "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.",
+   "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."
+  ]
+ },
+ {
   "v": "261227105257",
   "name": "Water and lava that flow",
   "how": [
