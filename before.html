@@ -117,7 +117,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #joy{left:20px;bottom:26px;width:124px;height:124px;--c:rgba(7,19,31,.42);background:var(--c);box-shadow:0 -4px var(--c),0 4px var(--c),4px 0 var(--c),-4px 0 var(--c),inset 0 3px rgba(255,255,255,.28)}
 #knob{position:absolute;left:36px;top:36px;width:52px;height:52px;pointer-events:none;background:#2b6790;box-shadow:inset 0 3px #79bfe6,inset 0 -3px #1f5275,0 -3px #07131f,0 3px #07131f,3px 0 #07131f,-3px 0 #07131f}
 .act{width:68px;height:62px;margin:0;padding:0 0 0 1px;font-size:18px;opacity:.9}
-#bJump{right:20px;bottom:30px}#bPlace{right:102px;bottom:62px}#bBreak{right:20px;bottom:112px}
+#bJump{right:20px;bottom:30px}#bPlace{right:102px;bottom:62px}#bBreak{right:20px;bottom:112px}#bOff{right:102px;bottom:144px;font-size:17px}
 #bPlace.idle{opacity:.4}
 /* the block bar, and the inventory above it */
 #hold{display:none;position:fixed;inset:0;z-index:2;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -334,7 +334,8 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div data-topic="Water and lava">Three buckets are under Tools: pour out water or lava, and take it up again with the empty one. Water runs 7 blocks far, lava 3 and slower. Both fall over edges and dry up when their source is gone. Where they meet, stone comes about. Currents carry you; hold Jump to come up, and swim against the edge to climb out.</div>
     <div data-topic="Pigs">Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
     <div data-topic="Sheep">They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
-    <div data-topic="More animals">Every land has its own: cows and chickens in the green, rabbits nearly everywhere, white ones in the snow and golden ones in the desert. Cows follow wheat, chickens follow seeds, rabbits follow carrots and dandelions, but run from you when your hands are empty. Feed two of a kind and a little one comes. Chickens sail down from any height without a scratch. To put animals down yourself, open all blocks and choose Animals; the food is under Tools.</div>
+    <div data-topic="More animals">Every land has its own: cows and chickens in the green, rabbits nearly everywhere, white ones in the snow and golden ones in the desert. Cows follow wheat, chickens follow seeds, rabbits follow carrots and dandelions, but run from you when your hands are empty. Feed two of a kind and a little one comes. Chickens sail down from any height without a scratch. Goats leap from ledge to ledge and sometimes ram the others. To put animals down yourself, open all blocks and choose Animals; the food is under Tools.</div>
+    <div data-topic="Riding">Horses, donkeys and mules have to get to know you: climb on with empty hands and hold on. They throw you off a few times, and wheat or carrots help. Once hearts appear, put a saddle on and steer with the stick. They climb a whole block by themselves; hold Jump and let go for a leap. A camel only needs a saddle, and dashes instead of leaping. A llama carries you wherever it likes. Get off with the button, with circle on the controller, or in Cardboard by looking down and tapping. Two tame horses with golden carrots have a foal, a horse and a donkey a mule.</div>
     <div data-topic="AR statues">Stand the phone up for this; everything else is played with the phone on its side. Point at a table or the floor and tap to put the canvas down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Watch where you step. The camera picture never leaves your phone.</div>
     <div data-topic="Playing together">One player opens a world or an AR canvas and shares the link. The other opens it, or types the code under Together. The phones then talk straight to each other, quickest on the same Wi-Fi. To find each other they use free public servers, and if there is no straight way, those pass everything on. What is sent is scrambled with the code, so only give it to people you want to play with. In AR, in the same room: everyone taps the table once, then Line up. The first player marks two points on the table, like two corners of a book, and the others mark the same two in the same order. Then the statue stands in one spot for all of you. If it drifts, tap Line up and mark again.</div>
     <div data-topic="Tiny builder">One of you opens an AR canvas: Together, then Open my canvas. The other taps Together in this menu, then In Cardboard next to that canvas. That player stands in a garden in front of the statue, as small as a builder in it, and the AR phone shows the little figure on the table. Both can build. This is the only place where you can fly: press ✕ twice, then ✕ goes up and ○ down, and ✕ twice again stops it. Without a controller, look down and tap twice, and you fly where you look.</div>
@@ -348,6 +349,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <button id="bJump" class="act alt">Jump</button>
   <button id="bPlace" class="act">Place</button>
   <button id="bBreak" class="act hot">Break</button>
+  <button id="bOff" class="act alt" style="display:none">Get off</button>
 </div>
 <div id="hold">
   <div id="rate"></div>
@@ -397,13 +399,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227115313){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227115313+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227115313) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227121210){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227121210+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227121210) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227115313;
+const $ = id => document.getElementById(id), BUILD = 261227121210;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -2409,16 +2411,16 @@ function drawThing(g, id){
     px(2,1,8,1,'#59616d'); px(1,2,1,2,'#59616d'); px(10,2,1,2,'#59616d'); px(2,2,8,2,fill[0]); px(3,2,2,1,fill[1]); px(7,3,2,1,fill[2]); [[2,4,8],[2,5,8],[2,6,8],[3,7,6],[3,8,6],[3,9,6],[4,10,4]].forEach(([x,y,w],i) => { px(x,y,w,1,i%6===5 ? '#7f8894' : '#a6afba'); px(x,y,1,1,'#59616d'); px(x+1,y,1,1,'#dfe5ec'); px(x+w-1,y,1,1,'#59616d'); }); return; }
   if(EGGS[id]) return drawBeastIcon(g, EGGS[id], 0);
   const rows = id===SEEDS ? ['............','............','.....g......','....gYg.....','.....g..g...','..g....gYg..','.gYg....g...','..g..g......','....gYg..g..','.....g..gYg.','.........g..','............'] : id===WHEAT ? ['....y..y..y.','...yY.yY.yY.','...Yy.Yy.Yy.','....yYyY.y..','...y.YyYyY..','....yYyYy...','.....yYy....','....hHHh....','.....yY.....','....y.Yy....','...y..Y.y...','......y.....'] :
-    id===SHEARS ? ['..t......t..','..tt....tt..','..st....ts..','...tt..tt...','...st..ts...','....tttt....','.....ss.....','....ttts....','..hhh..hhh..','..h.h..h.h..','..hhh..hhh..','............'] : id===CARROT ? ['.........gG.','........gG.g','.......GgGg.','......oogG..','.....oOOog..','....oOOOo...','...oOdOo....','..oOOOo.....','.oOdOo......','.oOOo.......','oOOo........','.oo.........'] :
+    id===SHEARS ? ['..t......t..','..tt....tt..','..st....ts..','...tt..tt...','...st..ts...','....tttt....','.....ss.....','....ttts....','..hhh..hhh..','..h.h..h.h..','..hhh..hhh..','............'] : id===CARROT || id===GOLDROOT ? ['.........gG.','........gG.g','.......GgGg.','......oogG..','.....oOOog..','....oOOOo...','...oOdOo....','..oOOOo.....','.oOdOo......','.oOOo.......','oOOo........','.oo.........'] :
     id===SADDLE ? ['............','.hhh....hhh.','.hHHhhhhHHh.','.hHHHHHHHHh.','..hHHHHHHh..','..hhhhhhhh..','..h......h..','..h......h..','.sss....sss.','.s.s....s.s.','.sss....sss.','............'] :
     ['..........ww','.........w.t','........w..t','.......w...t','......w....t','.....w.....t','....w......t','...w......g.','..w......gog','.w........oO','w.........oO','...........o'];
-  const C = {g:'#4f9a2a',G:'#79c43f',o:'#d9681c',O:'#f58a2e',d:'#c25510',h:'#e0b04e',H:'#a03a31',s:'#b9c1c9',w:'#8f6234',y:'#c99a2e',Y:'#efd068',t:'#eef3f6'}; rows.forEach((r,y) => [...r].forEach((k,x) => { if(C[k]){ g.fillStyle = C[k]; g.fillRect(2+x*5,2+y*5,5,5); } }));
+  const C = {g:'#4f9a2a',G:'#79c43f',o:'#d9681c',O:'#f58a2e',d:'#c25510',h:'#e0b04e',H:'#a03a31',s:'#b9c1c9',w:'#8f6234',y:'#c99a2e',Y:'#efd068',t:'#eef3f6'}; if(id===GOLDROOT) Object.assign(C,{o:'#d99a1c',O:'#ffd75a',d:'#b97a12'}); rows.forEach((r,y) => [...r].forEach((k,x) => { if(C[k]){ g.fillStyle = C[k]; g.fillRect(2+x*5,2+y*5,5,5); } }));
 }
 /* Every kind of animal and monster, with its name. The place in this list is its number in saves and for the other phones, so new ones only go at the end. OUT: the ones that are in the game */
 const BEASTS = {pig:'Pig', sheep:'Sheep', cow:'Cow', chicken:'Chicken', rabbit:'Rabbit', horse:'Horse', donkey:'Donkey', mule:'Mule', llama:'Llama', goat:'Goat', camel:'Camel', wolf:'Wolf', fox:'Fox', cat:'Cat', ocelot:'Ocelot', cod:'Cod', salmon:'Salmon',
   tropical_fish:'Tropical Fish', pufferfish:'Pufferfish', squid:'Squid', glow_squid:'Glow Squid', dolphin:'Dolphin', turtle:'Turtle', axolotl:'Axolotl', frog:'Frog', bee:'Bee', parrot:'Parrot', bat:'Bat', polar_bear:'Polar Bear', panda:'Panda', armadillo:'Armadillo',
   zombie:'Zombie', husk:'Husk', drowned:'Drowned', skeleton:'Skeleton', stray:'Stray', spider:'Spider', cave_spider:'Cave Spider', slime:'Slime', magma_cube:'Magma Cube', silverfish:'Silverfish'};
-const KIND_LIST = Object.keys(BEASTS), kindNumber = k => KIND_LIST.indexOf(k), OUT = 'pig sheep cow chicken rabbit'.split(' '), eggOf = k => k==='pig' ? 120 : k==='sheep' ? 124 : 8256+kindNumber(k);
+const KIND_LIST = Object.keys(BEASTS), kindNumber = k => KIND_LIST.indexOf(k), OUT = 'pig sheep cow chicken rabbit horse donkey mule llama goat camel'.split(' '), eggOf = k => k==='pig' ? 120 : k==='sheep' ? 124 : 8256+kindNumber(k);
 
 /* ---------- the bodies of all other animals and monsters ----------
    Written down as measurements: width and height of the picture; then every part with its joint (measured from the ground, or from the part it hangs on), how it is turned at rest, and its
@@ -2547,7 +2549,7 @@ function tellHides(){                                                    // what
   out.puffer0 = {...blow('puffer'), over:blow('pufferBig')};
   out.dolphin0 = coat('dolphin', q => { if(q.n==='head' && q.b===0 && q.g<2 && q.b2>0 && q.b2<1 && q.c>-1 && q.c<0) return D; const low = q.y<3.4; return pick(low && q.n!=='tail' && q.n!=='fluke' && !q.n.startsWith('fin') ? S('c3ccd4 d4dbe1 e4e9ed') : S('5d7891 6c88a1 7b97b0 8ca7be'),q.t); });
   // beasts of burden
-  const llama = (fur, face) => { const F = S(fur), M = S(face); return coat('llama', q => { if(q.n==='head'){ if(q.b===0) return q.g===4 && q.b2>11 && q.b2<13 && q.X>.4 && q.X<1.6 ? D : pick(M,q.t); if(q.b===1 && q.g===4 && q.b2>12.4 && q.b2<14 && q.X>2) return q.X>3 ? W2 : D; } if(q.n!=='body' && q.n!=='head' && q.y<2) return pick(S('3a302a 4a3e36'),q.t); return pick(F,.1+.8*cloud(q.x,q.y,q.z,1.7)*.7+q.t*.35); }); };
+  const llama = (fur, face) => { const F = S(fur), M = S(face); return coat('llama', q => { if(q.n==='head'){ if(q.b===0) return q.g===4 && q.b2>12 && q.b2<13 && q.X>.4 && q.X<1.6 ? D : q.g===4 && q.b2<11 ? pick(S('5a463a 6b5547'),q.t) : pick(M,q.t); if(q.b===1 && q.g===4 && q.b2>12.4 && q.b2<14 && q.X>2) return q.X>3 ? W2 : D; } if(q.n!=='body' && q.n!=='head' && q.y<2) return pick(S('3a302a 4a3e36'),q.t); return pick(F,.1+.8*cloud(q.x,q.y,q.z,1.7)*.7+q.t*.35); }); };
   [['c9b48c d8c5a0 e6d6b6 f2e6cc','a8916a bba47c'],['d2cec4 e2dfd7 f1efe9 fdfcfa','b0aba0 c4bfb5'],['5d3f28 6f4d33 825d40 956d4e','3f2a1b 4f3725'],['7a7a80 8c8c92 9e9ea4 b1b1b6','55555c 65656c']].forEach((a,i) => { out['llama'+i] = llama(...a); });
   const HORSE = ['cfc8bd ded8ce ece8e0 f9f7f2|e6e0d6 f6f3ee','c7a878 d6b98a e4ca9d f0dab2|efe0c2 fbf0da','8a4a22 9d592c b06838 c27a48|c98a50 dca066','5a3a22 6b472b 7c5535 8e6442|33221a 42302a','1f1c20 2b272c 383338 464147|141216 1e1b20','6d6f76 7f8188 91949a a4a7ad|3f4046 4e5057','3d2618 4d3221 5e3f2b 6f4c36|1f1510 2b1f18'];
   const horse = (fur, mane, kind='horse', nose) => { const F = S(fur), M = S(mane), N = S(nose || 'b0a094 c4b4a8'); return coat(kind, q => { if(q.n==='head'){ if(q.b===3) return q.g===4 && q.b2<8 && q.X>.6 && q.X<1.6 ? D : pick(kind==='donkey' || q.b2<7.6 ? N : F,q.t); if(q.b===2) return pick(M,q.t); if(q.b===1 && q.g<2 && q.b2>8 && q.b2<9 && q.c>0 && q.c<2) return q.c>1 ? W2 : D; if(q.b===1 && q.f===3 && q.c>2) return pick(M,q.t); return pick(F,q.t); }
@@ -2555,7 +2557,7 @@ function tellHides(){                                                    // what
   HORSE.forEach((s,i) => { out['horse'+i] = horse(...s.split('|')); }); out.donkey0 = horse('7a7068 8b8077 9c9187 ada298','3f3631 4e443e','donkey','d2c9bd e2dad0'); out.mule0 = horse('4a2f20 5a3b29 6b4833 7c563e','241814 32231d','donkey','b89a7c caad8f');
   const MARK = [q => q.n==='head' && q.g===4 && q.X<1.1 || q.y<4 && /hind|fore/.test(q.n), q => q.n==='body' && cloud(q.x,q.y,q.z,7)>.5 || q.n==='head' && cloud(q.x,q.y,q.z,5)>.6, q => hash3(q.u,q.v,q.g+7)>.9 && q.y>9, q => hash3(q.u,q.v,q.g+7)>.9 && q.y>9]; MARK.forEach((f,i) => { out['mark'+i] = coat('horse', q => f(q) ? i===3 ? pick(S('2a2628 3a3538'),q.t) : pick(S('e6e2dc f6f4f0 ffffff'),q.t) : null); });
   out.horseSaddle = coat('horseSaddle', q => q.f===2 || q.z>4 || q.z<-3.2 && q.y<16 ? null : q.f===3 ? pick(q.X>4 || Math.abs(q.z)>3.6 ? S('d9a94e f0c766') : S('8c2f2a a03a31 b4483a'),q.t) : q.y<13 ? Math.abs(q.z)<1 ? toRgb('c9cfd6') : null : pick(S('6d2420 7f2c27 8c2f2a'),q.t));
-  out.goat0 = coat('goat', q => { if(q.n==='head'){ if(q.b<2) return pick(S('c9bfae d8cfbf'),q.t); if(q.b===2) return q.v>4 && (q.u+q.v)%2 ? null : pick(S('d6cfc2 e6e0d5'),q.t); return pick(S('5d564e 6e665d 80776d'),q.v%2 ? .3 : .8); } if(q.n==='nose'){ if(q.g<2 && q.b2>1 && q.b2<2.4 && q.c>-3.4 && q.c<-2) return D; if(q.g===4) return q.b2<0 && q.X<2 ? pick(S('8a7568 9c8779'),q.t) : pick(S('e2dccf efeae0'),q.t); return pick(S('d8d1c4 e6e0d5 f2eee6'),q.t); } if(q.n!=='body' && q.y<2) return pick(S('3a322e 4a413c'),q.t); return pick(S('cfc8ba ddd7cb ebe6dc f7f4ed'),.1+.55*cloud(q.x,q.y*.5,q.z,1.6)+q.t*.45); });
+  out.goat0 = coat('goat', q => { if(q.n==='head'){ if(q.b<2) return pick(S('c9bfae d8cfbf'),q.t); if(q.b===2) return q.v>4 && (q.v===5 ? q.u%3===1 : q.u%2) ? null : pick(S('d6cfc2 e6e0d5'),q.t); return pick(S('5d564e 6e665d 80776d'),q.v%2 ? .3 : .8); } if(q.n==='nose'){ if(q.g<2 && q.b2>1 && q.b2<2.4 && q.c>-3.4 && q.c<-2) return D; if(q.g===4) return q.b2<0 && q.X<2 ? pick(S('8a7568 9c8779'),q.t) : pick(S('e2dccf efeae0'),q.t); return pick(S('d8d1c4 e6e0d5 f2eee6'),q.t); } if(q.n!=='body' && q.y<2) return pick(S('3a322e 4a413c'),q.t); return pick(S('cfc8ba ddd7cb ebe6dc f7f4ed'),.1+.55*cloud(q.x,q.y*.5,q.z,1.6)+q.t*.45); });
   const frog = (skin, belly, spot) => { const F = S(skin), B = S(belly), P = S(spot); return coat('frog', q => { if(q.n.startsWith('eye')) return q.g===4||q.g<2 ? q.v===1 && q.u===1 ? D : q.v===1 ? toRgb('e6c45a') : pick(F,q.t) : pick(F,q.t); if(q.n.startsWith('hand')||q.n.startsWith('foot')){ const e = (q.u-3.5)**2+(q.v-(/^hand/.test(q.n)?3.5:3.5))**2, ray = Math.abs(((Math.atan2(q.v-5,q.u-3.5)*180/Math.PI+90+360)%45)-22.5)>13; return q.v<6 && e<17 && (ray || e<3) ? pick(F,q.t) : null; } if(q.n==='croak') return pick(B,q.t+.3); if(q.f===2 || q.n==='body' && q.b===1 || q.n==='head' && q.b===0) return pick(B,q.t); if(q.g===4 && q.n==='head' && q.b2<0) return pick(B,q.t); return pick(cloud(q.x,q.y*2,q.z,2)>.62 ? P : F,q.t); }); };
   out.frog0 = frog('b5622a c8743a da884c','e2c79c f0dab6','8a4218 9c5022'); out.frog1 = frog('b9b4a6 cbc6b8 dcd8cc','efe9da fbf7ec','8f8a7c a19c8e'); out.frog2 = frog('4a7a34 5a8d41 6ba052','b8c98a ccda9f','33591f 40692a');
   ['e79ab4 f2adc4 fbc2d4|c94f7a','6d5a48 7f6b57 917c67|4a3b2e','e6b93c f3cb52 fbdc74|c98a1c','8fd0d9 a8dee5 c2ebf0|d0628a','4a5fc4 5c73d6 7089e4|e09a2c'].forEach((s,i) => { const [a,b] = s.split('|'), F = S(a), G = toRgb(b); out['axolotl'+i] = coat('axolotl', q => { if(q.n.startsWith('gill')) return (q.n==='gillT' ? q.v===0 && q.u%2 : (q.n==='gillL' ? q.u===0 : q.u===2) && q.v%2) ? null : dim(G,.85+.3*q.t); if(q.n==='head' && q.g===4 && q.X>2.6 && q.X<3.6 && q.b2>-1 && q.b2<1) return q.b2>0 ? D : dim(D,1.4); if(q.n==='head' && q.g===4 && q.b2<-1 && q.X<1) return dim(F[0],.8); if(q.n==='body' && q.b===1 || q.n==='tail') return dim(pick(F,q.t),q.v===0 ? 1.08 : .94); if(/hind|fore/.test(q.n)) return q.v===4 && q.u===1 ? null : pick(F,q.t); return pick(F,q.t+(q.f===2 ? .3 : 0)); }); });
@@ -3606,7 +3608,7 @@ function drawMarkers(scene){
    Blocks, plants and fittings, and things you use. Plants take up no room, so they are kept beside the blocks and not among them. Several numbers can stand for one thing: a
    trunk that lies is still the same trunk in your hand (KIN). 0 is an empty hand. */
 const E = makeEngine(KINDS), {CS,H,SEA,WATER,TILE} = E;
-const LAVA = 48, PLANT = 64, PAD = 16, VINE = 17, TIP = 18, TORCH = 20, RAIL = 21, PIG = 120, CARROT = 121, SADDLE = 122, STICK = 123, SHEEP = 124, WHEAT = 125, SHEARS = 126, BUCKET = 8192, FULL_WATER = 8193, FULL_LAVA = 8194, SEEDS = 8195;       // from 120 on: things you use, not blocks
+const LAVA = 48, PLANT = 64, PAD = 16, VINE = 17, TIP = 18, TORCH = 20, RAIL = 21, PIG = 120, CARROT = 121, SADDLE = 122, STICK = 123, SHEEP = 124, WHEAT = 125, SHEARS = 126, BUCKET = 8192, FULL_WATER = 8193, FULL_LAVA = 8194, SEEDS = 8195, GOLDROOT = 8196;       // from 120 on: things you use, not blocks
 // the names Minecraft Java Edition uses
 const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:'Oak Leaves',6:'Bricks',7:'Sand',8:'Block of Gold',9:'Snow Block',10:'Water',
   11:'Cherry Log',12:'Cherry Leaves',13:'Spruce Log',14:'Spruce Leaves',15:'Jungle Log',16:'Jungle Leaves',17:'Oak Planks',18:'Cherry Planks',19:'Spruce Planks',
@@ -3615,7 +3617,7 @@ const NAMES = {0:'Empty hand', 1:'Grass Block',2:'Dirt',3:'Stone',4:'Oak Log',5:
   38:'Birch Log',39:'Birch Leaves',40:'Birch Planks',41:'Flowering Azalea Leaves',42:'Dark Oak Log',43:'Dark Oak Leaves',44:'Dark Oak Planks',45:'Cactus',46:'Pumpkin',
   47:'Calcite',48:'Lava',49:'Rooted Dirt',50:'Gravel',51:'Mossy Cobblestone',52:'White Wool',53:'Block of Copper',54:'Oxidized Copper',55:'Hay Bale',56:'Snowy Spruce Leaves',
   65:'Short Grass',71:'Tall Grass',72:'Dandelion',73:'Oxeye Daisy',74:'Poppy',75:'Allium',76:'Pink Tulip',77:'Fern',78:'Dead Bush',79:'Cornflower',80:'Lily Pad',82:'Cave Vines',83:'Lilac',84:'Torch',85:'Rail',
-  120:'Pig',121:'Carrot',122:'Saddle',123:'Carrot on a Stick',124:'Sheep',125:'Wheat',126:'Shears', 8192:'Bucket',8193:'Water Bucket',8194:'Lava Bucket',8195:'Wheat Seeds'};
+  120:'Pig',121:'Carrot',122:'Saddle',123:'Carrot on a Stick',124:'Sheep',125:'Wheat',126:'Shears', 8192:'Bucket',8193:'Water Bucket',8194:'Lava Bucket',8195:'Wheat Seeds',8196:'Golden Carrot'};
 for(const k of OUT) NAMES[eggOf(k)] = BEASTS[k];
 // slabs, stairs, fences and all else that is made of boxes: see shape() in the engine. In your hand they always lie the same way, how they end up in the world depends on where you point
 const STAIRS = 2, SPROUTS = KINDS.plants, isBit = id => E.FORM[id]===4, isUse = id => id>=PIG && id<128 || id>=MORE_THINGS, isPlant = id => id>=PLANT && id<PIG || id>=MORE_PLANTS && id<MORE_THINGS, bitOf = id => E.VAR[id];
@@ -3639,7 +3641,7 @@ const shelves = (() => {
     [...COLOURS.map(c => c+' Wool'),...COLOURS.map(c => c+' Carpet'),'Terracotta',...COLOURS.map(c => c+' Terracotta'),...COLOURS.map(c => c+' Concrete'),...COLOURS.map(c => c+' Concrete Powder'),...COLOURS.map(c => c+' Glazed Terracotta'),'Glass','Tinted Glass',...COLOURS.map(c => c+' Stained Glass'),'Glass Pane',...COLOURS.map(c => c+' Stained Glass Pane'),'Candle',...COLOURS.map(c => c+' Candle')],
     list("Grass Block, Snowy Grass Block, Podzol, Mycelium, Dirt Path, Dirt, Coarse Dirt, Rooted Dirt, Farmland, Moist Farmland, Mud, Clay, Gravel, Sand, Red Sand, Ice, Packed Ice, Blue Ice, Snow Block, Snow, Powder Snow, Moss Block, Moss Carpet, Pale Moss Block, Pale Moss Carpet, Water, Lava, Coal Ore, Iron Ore, Copper Ore, Gold Ore, Redstone Ore, Emerald Ore, Lapis Lazuli Ore, Diamond Ore, Deepslate Coal Ore, Deepslate Iron Ore, Deepslate Copper Ore, Deepslate Gold Ore, Deepslate Redstone Ore, Deepslate Emerald Ore, Deepslate Lapis Lazuli Ore, Deepslate Diamond Ore, Nether Gold Ore, Nether Quartz Ore, Ancient Debris, Dripstone Block, Pointed Dripstone, Hanging Dripstone, Obsidian, Crying Obsidian, Bedrock, Netherrack, Crimson Nylium, Warped Nylium, Soul Sand, Soul Soil, Magma Block, Bone Block, Mangrove Roots, Muddy Mangrove Roots, Oak Leaves, Spruce Leaves, Snowy Spruce Leaves, Birch Leaves, Jungle Leaves, Acacia Leaves, Dark Oak Leaves, Mangrove Leaves, Cherry Leaves, Pale Oak Leaves, Azalea Leaves, Flowering Azalea Leaves, Brown Mushroom Block, Red Mushroom Block, Mushroom Stem, Nether Wart Block, Warped Wart Block, Shroomlight, Oak Sapling, Spruce Sapling, Birch Sapling, Jungle Sapling, Acacia Sapling, Dark Oak Sapling, Mangrove Propagule, Cherry Sapling, Pale Oak Sapling, Azalea, Flowering Azalea, Brown Mushroom, Red Mushroom, Crimson Fungus, Warped Fungus, Short Grass, Fern, Short Dry Grass, Tall Dry Grass, Bush, Firefly Bush, Dead Bush, Dandelion, Poppy, Blue Orchid, Allium, Azure Bluet, Red Tulip, Orange Tulip, White Tulip, Pink Tulip, Oxeye Daisy, Cornflower, Lily of the Valley, Torchflower, Cactus Flower, Closed Eyeblossom, Open Eyeblossom, Pink Petals, Leaf Litter, Spore Blossom, Bamboo Shoot, Sugar Cane, Cactus, Crimson Roots, Warped Roots, Nether Sprouts, Weeping Vines, Twisting Vines, Vines, Tall Grass, Large Fern, Sunflower, Lilac, Rose Bush, Peony, Cave Vines, Hanging Roots, Glow Lichen, Lily Pad, Seagrass, Kelp, Dried Kelp Block, Tube Coral Block, Brain Coral Block, Bubble Coral Block, Fire Coral Block, Horn Coral Block, Dead Tube Coral Block, Dead Brain Coral Block, Dead Bubble Coral Block, Dead Fire Coral Block, Dead Horn Coral Block, Tube Coral, Brain Coral, Bubble Coral, Fire Coral, Horn Coral, Dead Tube Coral, Dead Brain Coral, Dead Bubble Coral, Dead Fire Coral, Dead Horn Coral, Sponge, Wet Sponge, Melon, Pumpkin, Carved Pumpkin, Jack o'Lantern, Hay Bale, Wheat Crops, Carrots, Potatoes, Beetroots, Nether Wart, Sweet Berry Bush, Bee Nest, Honeycomb Block, Slime Block, Honey Block, Ochre Froglight, Verdant Froglight, Pearlescent Froglight, Amethyst Cluster, Sculk, Cobweb"),
     list('Torch, Soul Torch, Redstone Torch, Lantern, Soul Lantern, End Rod, Sea Lantern, Redstone Lamp, Glowstone, Crafting Table, Stonecutter, Cartography Table, Fletching Table, Smithing Table, Grindstone, Loom, Furnace, Lit Furnace, Smoker, Blast Furnace, Campfire, Soul Campfire, Anvil, Composter, Note Block, Jukebox, Enchanting Table, Brewing Stand, Cauldron, Lodestone, Ladder, Scaffolding, Beehive, Lightning Rod, Flower Pot, Bookshelf, Chiseled Bookshelf, Lectern, Chest, Barrel, Target, TNT, Dispenser, Dropper, Observer, Hopper, Daylight Detector, Cake, Rail, Powered Rail, Detector Rail, Activator Rail, Spawner'),
-    list('Bucket, Water Bucket, Lava Bucket, Shears, Saddle, Carrot on a Stick, Carrot, Wheat, Wheat Seeds'), OUT.map(k => BEASTS[k])].map(l => l.map(number).filter(id => id!==undefined));
+    list('Bucket, Water Bucket, Lava Bucket, Shears, Saddle, Carrot on a Stick, Carrot, Golden Carrot, Wheat, Wheat Seeds'), OUT.map(k => BEASTS[k])].map(l => l.map(number).filter(id => id!==undefined));
   const seen = new Set(), out = order.map(l => l.filter(id => !seen.has(id) && seen.add(id)));
   for(const id of [...NUMBER.values()].sort((a,b) => a-b)) if(id && !seen.has(id)) out[isUse(id) ? 4 : isPlant(id) ? 2 : isBit(id) ? 0 : 3].push(id);          // whatever is not named above still has a place
   return out;
@@ -4401,6 +4403,8 @@ addEventListener('deviceorientation', e => {
   if(!orient) $('sHead').innerHTML = '<b>working</b>';
   orient = e;
 });
+// whatever leads into AR or Cardboard asks at once, before anything else happens
+document.addEventListener('click', e => { const b = mustAsk() && e.target.closest?.('button'); if(b && (['vr','small','ar'].includes(b.id) || /\bAR\b|Cardboard|Walk in/.test(b.textContent))) askMotion(); }, true);
 const qFix = new Q(-Math.SQRT1_2,0,0,Math.SQRT1_2), qScr = new Q(), FORWARD = new V3(0,0,1);
 const screenAngle = () => (apple && typeof window.orientation==='number' ? window.orientation : screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;       // how the page stands on the phone, in degrees
 const deviceQuat = out => out.setYXZ(orient.beta*RAD, orient.alpha*RAD, -orient.gamma*RAD).multiply(qFix);
@@ -4647,7 +4651,7 @@ function buzz(){ if(acting) return;
     if(p && !hidDev) p.vibrationActuator.playEffect('dual-rumble',{duration:40,weakMagnitude:.6,strongMagnitude:.2}); }catch(e){}
 }
 /* ---------- main loop ---------- */
-let touchShown = false, barShown = false, prevButtons = [], turned = false, repeat = 0, last = performance.now(), optHeld = 0, padNow = null;
+let touchShown = false, barShown = false, offShown = false, prevButtons = [], turned = false, repeat = 0, last = performance.now(), optHeld = 0, padNow = null;
 const dead = v => Math.abs(v||0) < .15 ? 0 : v;
 function step(dt){
   const pad = padNow = readPad();
@@ -4675,7 +4679,7 @@ function step(dt){
       if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
-      if(inGarden() && yard.fly || player.wet) sink = b[1]; else if(hit(1) && vr && !riding) sitDown(!player.sit);
+      if(inGarden() && yard.fly || player.wet) sink = b[1]; else if(hit(1) && riding) getOff(); else if(hit(1) && vr) sitDown(!player.sit);
       if(hit(2)) aimController = !aimController;
       if(hit(9)||hit(11)){ recenter(); aimHere(); }
       if(hit(8)) openMenu();
@@ -4686,6 +4690,7 @@ function step(dt){
   padOn = !!pad;
   const showTouch = playing && !vr && isTouch && !padOn, showBar = playing && !vr && (ar.on || !lookOnly());
   if(showTouch!==touchShown){ touchShown = showTouch; $('touch').style.display = showTouch ? 'block' : 'none'; }
+  const off = showTouch && !!riding && riding.kind!=='pig'; if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
   if(showBar!==barShown){ barShown = showBar; $('hold').style.display = showBar ? 'block' : 'none'; }
   if(!playing){ player.sit = false; player.low = 0; return; }
   if(showTouch){
@@ -4698,7 +4703,7 @@ function step(dt){
   if(player.hop){ if(!jump) player.hop = false; jump = false; }           // the press that got you up does not make you jump as well
   player.low += ((player.sit ? 1 : 0)-player.low)*Math.min(1,dt*7); if(Math.abs(player.low-(player.sit ? 1 : 0))<.004) player.low = player.sit ? 1 : 0;
   player.rise = player.rise>.002 ? player.rise*Math.exp(-dt*13) : 0; const p = player.pos;
-  if(riding && rideAlong(jump, dt)) return;
+  if(riding && rideAlong(jump, dt, mx, mz)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
   if(inGarden() && yardMove(dt, mx, mz, jump, sink)) return;
   const wet = depthIn(2,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, hot = depthIn(3,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, swimming = wet>.4 || hot>.4; player.wet = swimming; if(swimming && player.sit) sitDown(false);
@@ -4943,6 +4948,7 @@ function joyEnd(){ joyId = null; touch.x = touch.y = 0; $('knob').style.transfor
 $('joy').addEventListener('pointerdown', e => { joyId = e.pointerId; $('joy').setPointerCapture(joyId); joyMove(e); });
 $('joy').addEventListener('pointermove', e => { if(e.pointerId===joyId) joyMove(e); });
 for(const type of ['pointerup','pointercancel','lostpointercapture']) $('joy').addEventListener(type, joyEnd);
+$('bOff').onclick = () => { if(riding) getOff(); };
 for(const [id,name] of [['bJump','jump'],['bPlace','place'],['bBreak','break']]){
   const btn = $(id);
   btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); btn.classList.add('down'); touch[name] = true; touch.repeat = .35;
@@ -5872,7 +5878,7 @@ function pigLook(c){                                                     // whic
   if(!c || !c.data) return 0; let cold = 0, warm = 0; for(let i=0;i<c.data.length;i+=3){ const b = c.data[i]; if(b===9||b===29||b>=30&&b<=32||b===13||b===14||b===56) cold++; else if(b===15||b===16||b>=20&&b<=26) warm++; }
   return Math.max(cold,warm)<40 ? 0 : cold>warm ? 2 : 1;
 }
-function addPig(x,y,z,o){ const p = newPig(x,y,z,{look:lookFor(o && o.kind || 'pig',chunkAt(x,z),Math.random()), ...o}); pigs().push(p); if(close.of===world.pigs) close.list.push(p); return p; }
+function addPig(x,y,z,o){ const p = newPig(x,y,z,{look:lookFor(o && o.kind || 'pig',chunkAt(x,z),Math.random()), gift:giftOf(o && o.kind), ...o}); pigs().push(p); if(close.of===world.pigs) close.list.push(p); return p; }
 
 /* wild herds: a few chunks have one, always the same ones in the same world; each appears once */
 let herdWait = 0;
@@ -5880,23 +5886,23 @@ function wildHerds(){
   for(const [k,c] of chunks){
     if(!c.data || c.pigs) continue; c.pigs = true;
     let s = Math.imul(c.cx,73856093)^Math.imul(c.cz,19349663)^world.seed; const rnd = () => { s = s+0x6D2B79F5|0; let t = Math.imul(s^s>>>15,1|s); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
-    const roll = rnd(); let kind = roll<.07 ? 'pig' : roll>.92 ? 'sheep' : '', most = 4; if(herds().has(k)) continue; if(!kind){ const w = roll<.2 && wildKind(c,rnd); if(!w) continue; kind = w.kind; most = w.n; }
+    const roll = rnd(); let kind = roll<.07 ? 'pig' : roll>.92 ? 'sheep' : '', most = 4; if(herds().has(k)) continue; if(!kind){ const w = roll<.23 && wildKind(c,rnd); if(!w) continue; kind = w.kind; most = w.n; }
     let n = 0; const same = rnd(); for(let i=0;i<most*3+2 && n<most;i++){
       const x = c.cx*CS+1+(rnd()*14|0), z = c.cz*CS+1+(rnd()*14|0); let y = H-2; while(y>0 && !blockAt(x,y,z)) y--;
-      if(!homely(blockAt(x,y,z),kind) || y>H-4) continue; addPig(x+.5,y+1,z+.5,{kind, look:lookFor(kind,c,kind==='sheep' ? rnd() : same), yaw:rnd()*6.28, age:rnd()<.05 ? -PIGGY.grow : 0}); n++; }
+      if(!homely(blockAt(x,y,z),kind) || y>H-4) continue; addPig(x+.5,y+1,z+.5,{kind, look:lookFor(kind,c,kind==='sheep' ? rnd() : same,rnd()), yaw:rnd()*6.28, age:rnd()<.05 ? -PIGGY.grow : 0}); n++; }
     if(n) herds().add(k);
   }
 }
 
-const homely = (b, kind) => b===1 || kind!=='pig' && kind!=='sheep' && (b===29 || kind==='rabbit' && (b===7 || b===20 || b===9));                  // grass, or snow on it; and sand for rabbits
+const HARDY = new Set([3,7,9,20,21,22,23,24,25,26,31,33,34,35,47,50]), homely = (b, kind) => b===1 || kind!=='pig' && kind!=='sheep' && (b===29 || ['rabbit','camel','goat','llama','donkey'].includes(kind) && HARDY.has(b));                  // grass, or snow on it; some also live on sand, rock and snow
 
 /* moving through the blocks */
 const bumps = (x,y,z,r,h) => inTheWay(x-r,y,z-r,x+r,y+h,z+r);
 function shift(p, dx, dy, dz){
   const r = bodyOf(p).half*sizeOf(p)-.02, h = bodyOf(p).tall*sizeOf(p)-.02; let hit = false; const inside = bumps(p.x,p.y,p.z,r,h);       // one that got shut in may walk out
-  const low = (x,z) => { if(!p.ground || bumps(x,p.y+.5626,z,r,h)) return false; const g = groundFor(x-r,p.y,z-r,x+r,p.y+h,z+r,p.y+.5626); if(g>p.y) p.y = g; return true; };          // up a slab or a stair
+  const up = p.steps||.5626, low = (x,z) => { if(!p.ground || bumps(x,p.y+up,z,r,h)) return false; const g = groundFor(x-r,p.y,z-r,x+r,p.y+h,z+r,p.y+up); if(g>p.y) p.y = g; return true; };          // up a slab or a stair
   if(dx){ if(!inside && bumps(p.x+dx,p.y,p.z,r,h) && !low(p.x+dx,p.z)) hit = true; else p.x += dx; } if(dz){ if(!inside && bumps(p.x,p.y,p.z+dz,r,h) && !low(p.x,p.z+dz)) hit = true; else p.z += dz; }
-  p.ground = false; const y = p.y; p.y += dy;
+  p.ground = false; if(p.sails && dy<0 && !bumps(p.x,p.y+dy,p.z,r,h)===false) p.sails = false; const y = p.y; p.y += dy;
   if(bumps(p.x,p.y,p.z,r,h) && !inside){ if(dy<0){ const g = groundFor(p.x-r,p.y,p.z-r,p.x+r,p.y+h,p.z+r,y); p.y = g<0 ? y : g; p.ground = true; if(p.vy<-12.5 && !bodyOf(p).glides) harm(p, Math.ceil((p.vy*p.vy/40)-3)); } else p.y = y; p.vy = 0; }
   if(p.y<0){ p.y = 0; p.vy = 0; p.ground = true; }
   return hit;
@@ -5910,20 +5916,20 @@ function harm(p, n, from){
 function puff(kind, p, n){ for(let i=0;i<n && sparks.length<60;i++) sparks.push({kind, look:p.look, x:p.x+dice(-.5,.5)*sizeOf(p), y:p.y+dice(.3,1.2)*sizeOf(p), z:p.z+dice(-.5,.5)*sizeOf(p), up:kind===2 ? dice(-.9,-.2) : dice(.3,.7), t:dice(.7,1.1), s:kind ? dice(.2,.34) : dice(.18,.26)}); }
 
 /* two in love for three seconds: a little one */
-function bear(p, q){ p.love = q.love = 0; p.rest = q.rest = PIGGY.rest; addPig((p.x+q.x)/2,Math.max(p.y,q.y),(p.z+q.z)/2,{kind:p.kind, age:-PIGGY.grow, look:chance(.5) ? p.look : q.look}); puff(0,p,7); save(); }
+function bear(p, q){ p.love = q.love = 0; p.rest = q.rest = PIGGY.rest; const kind = p.kind===q.kind ? p.kind : 'mule', one = chance(.5) ? p : q, look = kind==='mule' ? 0 : kind==='horse' ? (chance(1/9) ? Math.random()*7|0 : one.look&7)|(chance(.2) ? Math.random()*5|0 : (chance(.5) ? p : q).look>>3)<<3 : one.look, mix = s => Math.max(0,Math.min(63,Math.round(((p.gift>>s&63)+(q.gift>>s&63)+bent())/3))); addPig((p.x+q.x)/2,Math.max(p.y,q.y),(p.z+q.z)/2,{kind, age:-PIGGY.grow, look, ...(kind==='horse' ? {gift:mix(6)<<6|mix(0)} : {})}); puff(0,p,7); save(); }
 
 /* one pig, one moment */
 function live(p, dt, all){
   p.hurt = Math.max(0,p.hurt-dt); if(p.age<0) p.age = Math.min(0,p.age+dt); p.rest = Math.max(0,p.rest-dt);
   if(p.dying){ p.dying += dt; p.vy -= 20*dt; p.vx *= .9; p.vz *= .9; shift(p,p.vx*dt,Math.max(-.4,p.vy*dt),p.vz*dt); if(p.dying>1.1){ puff(1,p,10); p.gone = true; } return; }
-  const inBlock = blockAt(Math.floor(p.x),Math.floor(p.y+.35*sizeOf(p)),Math.floor(p.z)); p.wet = isWet(inBlock); if(isHot(inBlock)) harm(p,4); if(p.dying) return;
+  const inBlock = blockAt(Math.floor(p.x),Math.floor(p.y+.35*sizeOf(p)),Math.floor(p.z)); p.wet = isWet(inBlock); if(p.wet) p.sails = false; if(p.rear>0) p.rear -= dt; if(isHot(inBlock)) harm(p,4); if(p.dying) return;
   if(p.love>0){ p.love -= dt; if(chance(dt*1.6)) puff(0,p,1); }
   if(riding===p) return ridden(p, dt);
   for(p.wait += dt; p.wait>=TICK; p.wait -= TICK) mind(p, all);
   const go = follow(p, dt), a = bodyOf(p); (MOVERS[a.move] || walk)(p, go, speedOf(p,p.pace), dt); if(a.glides) flutter(p,dt); face(p, !!go, dt);
 }
 function walk(p, go, speed, dt){
-  if(p.wet) speed *= .5; const l = go ? Math.hypot(go[0],go[1])||1 : 1, grip = Math.min(1,dt*(p.ground ? 10 : 3)), x0 = p.x, z0 = p.z;
+  if(p.wet) speed *= .5; const l = go ? Math.hypot(go[0],go[1])||1 : 1, grip = p.sails && !p.ground ? 0 : Math.min(1,dt*(p.ground ? 10 : 3)), x0 = p.x, z0 = p.z;
   p.vx += ((go ? go[0]/l*speed : 0)-p.vx)*grip; p.vz += ((go ? go[1]/l*speed : 0)-p.vz)*grip;
   if(go){ const d = turnTo(p.yaw,Math.atan2(-go[0],-go[1])); p.yaw += d*(1-.7**(dt*20)); }
   if(p.wet) p.vy = Math.min(1.6, p.vy+(p.paddle===false ? 6 : 14)*dt); else p.vy = Math.max(bodyOf(p).glides ? -2.3 : -30,p.vy-20*dt); const flow = p.wet && carry(p,p,1,0,dt), held = p.ground, hit = shift(p, (p.vx+(flow ? flow[0] : 0))*dt, p.vy*dt, (p.vz+(flow ? flow[1] : 0))*dt);
@@ -5932,28 +5938,29 @@ function walk(p, go, speed, dt){
 }
 function flutter(p, dt){ p.flap = Math.max(0,Math.min(1,(p.flap||0)+(p.ground || p.wet ? -6 : 24)*dt)); }                                   // wings: beating in the air, folded on the ground
 // what the others do not send, but what follows from what they do
-function shadowMoves(p, dt){ const a = bodyOf(p); if(a.glides) flutter(p,dt); if(a.move==='hop'){ if(!p.ground && !p.wet && !(p.leap>0)) p.leap = .001; if(p.leap>0 && (p.leap += dt*2)>=1) p.leap = 0; } }
+function shadowMoves(p, dt){ const a = bodyOf(p); if(p.rear>0) p.rear -= dt; if(a.glides) flutter(p,dt); if(a.move==='hop'){ if(!p.ground && !p.wet && !(p.leap>0)) p.leap = .001; if(p.leap>0 && (p.leap += dt*2)>=1) p.leap = 0; } }
 function stride(p, v, dt){ const to = Math.min(1,v/20*4*sizeOf(p)**-.5); p.swing += (to-p.swing)*(1-.6**(dt*20)); p.stride += p.swing*dt*20/sizeOf(p)**.7; }        // the legs keep time with the ground covered
 
 /* riding: with a saddle on it you can sit on a pig, and a carrot on a stick makes it go where you look */
 function ridden(p, dt){
+  if(mountable(p) && p.kind!=='pig') return canter(p,dt);
   const lead = held()===STICK && playing; let v = 0;
   if(lead){ if(p.boost>0){ p.boost -= dt; v = PIGGY.ride*(1+1.15*Math.sin(Math.PI*Math.max(0,p.boost)/p.boostFor)); } else v = PIGGY.ride; const to = yawOf(headQ); p.yaw += turnTo(p.yaw,to)*Math.min(1,dt*6); p.way = null; }
   else { p.pace = 1; if(!p.way && chance(dt/6)) goThere(p, spotNear(p,10,7,true)); }
   const go = lead ? [-Math.sin(p.yaw),-Math.cos(p.yaw)] : follow(p,dt); walk(p, go, lead ? v : speedOf(p,1), dt); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw;
   if(p.wet && isWet(blockAt(Math.floor(p.x),Math.floor(p.y+1.1),Math.floor(p.z)))) getOff();
 }
-function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; calmDown(p); tell(held()===STICK ? 'It goes where you look. '+OFF() : 'Hold a carrot on a stick to steer. '+OFF(), 4000); buzz(); }
-const OFF = () => vr && !padOn ? 'Look down and tap to get off' : 'Jump to get off';
+function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; calmDown(p); p.sit = false; const a = bodyOf(p); tell(p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
+const OFF = () => vr && !padOn ? 'Look down and tap to get off' : padOn ? 'Circle to get off' : riding && riding.kind!=='pig' ? 'Tap Get off to get off' : 'Jump to get off';
 function getOff(){
   const p = riding; if(!p) return; riding = null; player.vy = 0; if(herded()){ p.path = []; p.left = performance.now()+2500; }              // it waits here until the phone that leads the animals knows
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[0,0]]) for(const up of [.02,1.02]){ const c = Math.cos(p.yaw), s = Math.sin(p.yaw), to = new V3(p.x+(a*c+b*s)*1.1, p.y+up, p.z+(-a*s+b*c)*1.1); if(!overlaps(to) && (a||b||up>1 || true)){ player.pos.copy(to); return; } }
   player.pos.set(p.x,p.y+1,p.z);
 }
-function rideAlong(jump, dt){                                            // called instead of walking
+function rideAlong(jump, dt, mx=0, mz=0){                                            // called instead of walking
   const p = riding; if(p.gone || p.dying || !pigs().includes(p)){ riding = null; return false; }
-  if(!jump) letGo = true; else if(letGo){ getOff(); return false; }
-  const y = p.y+.28; player.pos.x = p.x; player.pos.z = p.z; player.pos.y += (y-player.pos.y)*Math.min(1,dt*12); if(Math.abs(y-player.pos.y)>1.5) player.pos.y = y; player.vy = 0; return true;
+  if(p.kind==='pig'){ if(!jump) letGo = true; else if(letGo){ getOff(); return false; } } else { rein.x = mx; rein.z = mz; if(!jump) letGo = true; rein.jump = jump && letGo; }
+  const y = p.y+seatOf(p); player.pos.x = p.x; player.pos.z = p.z; player.pos.y += (y-player.pos.y)*Math.min(1,dt*12); if(Math.abs(y-player.pos.y)>1.5) player.pos.y = y; player.vy = 0; return true;
 }
 
 /* what your hands do to one */
@@ -5966,20 +5973,22 @@ function aim(o, d, max){
 }
 function usePig(p){                                                      // "place" on a pig
   const id = hand===null ? held() : hand, done = () => { buzz(); save(); };
-  if(!acting && p.saddle && (p.led || p.taken) && id!==SHEARS && EGGS[id]!==p.kind && !bodyOf(p).food?.(id)) return tell('Somebody is riding it');
-  if(herded() && !(p.kind==='sheep' && !id) && !(p.saddle && id!==SHEARS && !bodyOf(p).food?.(id) && !EGGS[id])) return askLead('use', p, id);
+  if(!acting && (p.saddle || mountable(p)) && (p.led || p.taken) && id!==SHEARS && EGGS[id]!==p.kind && !bodyOf(p).food?.(id)) return tell('Somebody is riding it');
+  if(herded() && !(p.kind==='sheep' && !id) && !((p.saddle || mountable(p)) && ![SHEARS,SADDLE].includes(id) && !bodyOf(p).food?.(id) && !bodyOf(p).love?.(id) && !EGGS[id])) return askLead('use', p, id);
   if(EGGS[id]===p.kind && !small(p)){ addPig(p.x+.1,p.y,p.z+.1,{kind:p.kind, age:-PIGGY.grow, look:p.look}); return done(); }
-  if(bodyOf(p).food?.(id)){
+  const eats = bodyOf(p), loves = eats.love; if(eats.food?.(id) || loves?.(id)){
     if(small(p)){ p.age = Math.min(0,p.age*.9); puff(0,p,2); return done(); }
+    if(eats.tames && !(p.tame && loves?.(id))){ p.hp = Math.min(eats.health,p.hp+2); if(!p.tame) p.temper = Math.min(100,(p.temper||0)+(loves?.(id) ? 5 : 3)); puff(0,p,2); done(); return p.tame ? 0 : tell('It likes that, and you a little more', 1800); }
+    if(p.kind==='mule') return tell('Mules have no little ones');
     if(p.rest>0) return tell('It has just had a little one. Give it a few minutes', 2400); if(p.love>0) return; p.love = 30; p.hp = Math.min(bodyOf(p).health,p.hp+2); puff(0,p,6); return done();
   }
   if(id===SHEARS){                                                       // off comes the coat, or the saddle
     if(p.kind==='sheep' && !p.shorn && !small(p)){ p.shorn = true; puff(2,p,9); return done(); } if(p.saddle){ p.saddle = false; return done(); } return;
   }
   if(p.kind==='sheep' && !id && !p.counted){ p.counted = true; const n = ++flock; return tell(n+' sheep'+(n<3 ? '…' : n<10 ? '… yawn' : n===10 ? '… time to sleep' : '… zzz'), 2600); }       // with an empty hand you can count them
-  if(id===SADDLE && p.kind!=='pig') return tell('Saddles are not made for this one');
+  const a = bodyOf(p); if(id===SADDLE && !a.saddles) return tell('Saddles are not made for this one'); if(id===SADDLE && a.tames && !p.tame) return tell('It does not know you yet. Sit on it with empty hands first', 3200);
   if(id===SADDLE && !p.saddle){ if(small(p)) return tell('It is too small for a saddle'); p.saddle = true; return done(); }
-  if(p.saddle && !riding && !acting) getOn(p);
+  if(p.kind==='pig' ? p.saddle && !riding && !acting : mountable(p) && !riding && !acting) getOn(p);
 }
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
@@ -6024,13 +6033,12 @@ function keepApart(all, dt){
 }
 
 /* in a save: place, direction, health, age, skin, saddle, rest */
-const round = v => Math.round(v*100)/100, packPigs = () => pigs().filter(p => !p.dying).map(p => [round(p.x),round(p.y),round(p.z),round(p.yaw),p.hp,Math.round(p.age),p.look,p.saddle ? 1 : 0,Math.round(p.rest),kindNumber(p.kind),p.shorn ? 1 : 0]);
+const round = v => Math.round(v*100)/100, packPigs = () => pigs().filter(p => !p.dying).map(p => [round(p.x),round(p.y),round(p.z),round(p.yaw),p.hp,Math.round(p.age),p.look,p.saddle ? 1 : 0,Math.round(p.rest),kindNumber(p.kind),p.shorn ? 1 : 0,p.tame ? 1 : 0,p.gift|0]);
 function unpackPigs(data){
   riding = null; sparks.length = 0; world.pigs = []; world.herds = new Set(Array.isArray(data.herds) ? data.herds.filter(Number.isFinite) : []);
   if(Array.isArray(data.pigs)) for(const q of data.pigs) if(Array.isArray(q) && q.length>8 && q.every(Number.isFinite) && q[1]>=-1 && q[1]<=H+30){ const kind = KIND_LIST[q[9]||0], a = ANIMALS[kind]; if(!a) continue;
-    world.pigs.push(newPig(q[0],q[1],q[2],{kind, shorn:kind==='sheep' && !!q[10], yaw:q[3], hp:Math.max(1,Math.min(a.health,q[4])), age:Math.max(-PIGGY.grow,Math.min(0,q[5])), look:goodLook(kind,q[6]) ? q[6]|0 : 0, saddle:!!q[7] && kind==='pig', rest:Math.max(0,Math.min(PIGGY.rest,q[8]))})); }
+    world.pigs.push(newPig(q[0],q[1],q[2],{kind, shorn:kind==='sheep' && !!q[10], yaw:q[3], hp:Math.max(1,Math.min(a.health,q[4])), age:Math.max(-PIGGY.grow,Math.min(0,q[5])), look:goodLook(kind,q[6]) ? q[6]|0 : 0, saddle:!!q[7] && !!a.saddles, tame:!!q[11], gift:q[12]&4095, rest:Math.max(0,Math.min(PIGGY.rest,q[8]))})); }
 }
-const goodLook = (kind, l) => l>=0 && l<(HOW_MANY[kind]||1);
 /* ---------- drawing animals and other players ----------
    Everything with the same body and the same skin goes to the graphics chip in one go, whether it is one or a thousand: 28 numbers for each say where it stands and how
    it holds itself, and the joints are turned over there. */
@@ -6271,10 +6279,10 @@ function drawLoose(){
    It thinks 20 times a second. Every kind of animal has a list of goals, most urgent first. A goal can need the legs (MOVE), the head (LOOK) or JUMP:
    goals that need different things run side by side, so an animal can stroll and look at you at once; for the same thing the more urgent one wins.
    Once in two thoughts new goals get a chance to begin. A new animal only needs a line in ANIMALS and a body. */
-const MOVE = 1, LOOK = 2, JUMP = 4, TICK = .05;
+const MOVE = 1, LOOK = 2, JUMP = 4, TICK = .05, PAIRS = {horse:'donkey', donkey:'horse'};                    // these two have little ones together as well: mules
 const speedOf = (m, by) => { const s = ANIMALS[m.kind].speed*by; return s*s*.98/.454*20; };             // push against the grip of the ground: .25 comes to 2.7 blocks a second
 const apart = (a, b) => Math.hypot(a.x-b.x, a.z-b.z), chance = n => Math.random()<n, bodyOf = m => ANIMALS[m.kind];
-const handy = (m, all, far, fit) => { let best = null, d = far; for(const q of all) if(q!==m && q.kind===m.kind && !q.dying && Math.abs(q.y-m.y)<4 && fit(q)){ const a = apart(q,m); if(a<d){ d = a; best = q; } } return best; };
+const handy = (m, all, far, fit) => { let best = null, d = far; for(const q of all) if(q!==m && (q.kind===m.kind || PAIRS[m.kind]===q.kind) && !q.dying && Math.abs(q.y-m.y)<4 && fit(q)){ const a = apart(q,m); if(a<d){ d = a; best = q; } } return best; };
 function sees(m, to){                                                  // no solid block between the eyes
   const a = {x:m.x, y:m.y+bodyOf(m).tall*sizeOf(m)*.85, z:m.z}, d = [to.x-a.x,to.y-a.y,to.z-a.z], n = Math.ceil(Math.hypot(...d)*4);
   for(let i=1;i<n;i++){ const b = blockAt(Math.floor(a.x+d[0]*i/n),Math.floor(a.y+d[1]*i/n),Math.floor(a.z+d[2]*i/n)); if(b && !isFluid(b) && E.FORM[b]!==5) return false; } return true;
@@ -6322,16 +6330,19 @@ function calmDown(m){ for(const g of m.doing||[]) g.end?.(m); m.doing = new Set(
    A* over the cells one can stand in: up one block, down three. Each kind of ground has its own extra cost: water and what lies beside it, or beside lava or a cactus, 8.
    Lava and cactus themselves are closed. At most 256 cells are looked at, and nothing farther than 16 blocks. */
 const CACTUS = 45, airy = (x,y,z) => !blockAt(x,y,z);
-function stand(x,y,z){ for(let h=y+1;h>=y-3;h--){ if(!airy(x,h,z)) continue; const b = blockAt(x,h-1,z); if(isHot(b)||b===CACTUS||E.SHAPE[b]===2) return -1; if(b) return h; } return -1; }
+function stand(x,y,z,high=1){ for(let h=y+1;h>=y-3;h--){ if(!airy(x,h,z)) continue; const b = blockAt(x,h-1,z); if(isHot(b)||b===CACTUS||E.SHAPE[b]===2) return -1; if(b){ for(let k=1;k<high;k++) if(!airy(x,h+k,z)) return -1; return h; } } return -1; }
+// something wider than a block goes along the lines between them, two blocks at once: on the highest of the four, and none of them deep down
+function standWide(x,y,z,high){ let top = -1, low = 999; for(let a=0;a<2;a++) for(let b=0;b<2;b++){ const h = stand(x+a,y,z+b,1); if(h<0) return -1; top = Math.max(top,h); low = Math.min(low,h); } if(top-low>1) return -1; for(let a=0;a<2;a++) for(let b=0;b<2;b++) for(let k=0;k<high;k++) if(!airy(x+a,top+k,z+b)) return -1; return top; }
 function costOf(x,y,z){ if(isWet(blockAt(x,y-1,z))) return 8; for(let a=-1;a<2;a++) for(let b=-1;b<2;b++) if(a||b){ const k = blockAt(x+a,y,z+b), u = blockAt(x+a,y-1,z+b); if(isHot(k)||isHot(u)||k===CACTUS||isWet(u)) return 8; } return 0; }
 function wayTo(p, tx, tz, most=256){
-  const sx = Math.floor(p.x), sy = Math.floor(p.y+.4), sz = Math.floor(p.z), id = (x,y,z) => (x-sx+40)+(z-sz+40)*81+y*6561, open = [], got = new Map(), gap = (x,z) => Math.hypot(x+.5-tx,z+.5-tz), first = {x:sx,y:sy,z:sz,g:0,f:gap(sx,sz),d:gap(sx,sz),from:null};
+  const body = bodyOf(p), wide = body.half*sizeOf(p)>.5, mid = wide ? 1 : .5, high = Math.ceil(body.tall*sizeOf(p)-.02), on = wide ? standWide : stand; if(wide){ tx -= .5; tz -= .5; }
+  const sx = wide ? Math.round(p.x)-1 : Math.floor(p.x), sy = Math.floor(p.y+.4), sz = wide ? Math.round(p.z)-1 : Math.floor(p.z), id = (x,y,z) => (x-sx+40)+(z-sz+40)*81+y*6561, open = [], got = new Map(), gap = (x,z) => Math.hypot(x+.5-tx,z+.5-tz), first = {x:sx,y:sy,z:sz,g:0,f:gap(sx,sz),d:gap(sx,sz),from:null};
   open.push(first); got.set(id(sx,sy,sz),first); let best = first, n = 0;
   while(open.length && n++<most){
     let k = 0; for(let i=1;i<open.length;i++) if(open[i].f<open[k].f) k = i; const c = open[k]; open[k] = open[open.length-1]; open.pop(); c.shut = true; if(c.d<best.d) best = c; if(c.d<.8) break;
     const flat = [false,false,false,false];
     for(let i=0;i<8;i++){ const [a,b] = AROUND[i], x = c.x+a, z = c.z+b; if(i>3 && !(flat[i-4] && flat[(i-3)%4]) || Math.hypot(x-sx,z-sz)>16) continue;
-      const y = c.y>0 ? stand(x,c.y,z) : -1; if(y<0 || y>c.y && !airy(c.x,c.y+1,c.z)) continue; if(i<4) flat[i] = y===c.y; else if(y!==c.y) continue;
+      const y = c.y>0 ? on(x,c.y,z,high) : -1; if(y<0 || y>c.y && !airy(c.x,c.y+1,c.z)) continue; if(i<4) flat[i] = y===c.y; else if(y!==c.y) continue;
       const g = c.g+Math.hypot(a,b,y-c.y)+costOf(x,y,z), key = id(x,y,z), old = got.get(key); if(old && (old.shut || old.g<=g)) continue;
       if(old){ old.g = g; old.f = g+old.d; old.from = c; continue; } const d = gap(x,z), q = {x,y,z,g,d,f:g+d,from:c}; got.set(key,q); open.push(q); }
   }
@@ -6348,9 +6359,9 @@ function spotNear(m, far, high, grass){                                // ten ra
 /* ---- legs and neck ---- */
 function follow(m, dt){                                                // along the way; back comes the direction to go
   if(!m.way) return null; let c = m.way[0]; const reach = bodyOf(m).half*sizeOf(m)*.6;
-  while(c && Math.abs(c.x+.5-m.x)<reach+.1 && Math.abs(c.z+.5-m.z)<reach+.1 && Math.abs(c.y-m.y)<1.2){ m.way.shift(); m.late = 0; c = m.way[0]; }
+  const mid = bodyOf(m).half*sizeOf(m)>.5 ? 1 : .5; while(c && Math.abs(c.x+mid-m.x)<reach+.1 && Math.abs(c.z+mid-m.z)<reach+.1 && Math.abs(c.y-m.y)<1.2){ m.way.shift(); m.late = 0; c = m.way[0]; }
   if(!c || (m.late += dt)>Math.max(1.2, 4.5/speedOf(m,m.pace||1))){ m.way = null; return null; }        // three times as long as it should take: give up
-  return [c.x+.5-m.x, c.z+.5-m.z];
+  return [c.x+mid-m.x, c.z+mid-m.z];
 }
 const NECK = 75*RAD;
 function face(m, moving, dt){                                          // the head turns ten degrees a tick at most; the body comes after it when standing
@@ -6367,31 +6378,49 @@ function face(m, moving, dt){                                          // the he
    What each of them is like. speed, health and size are those of Java Edition: half is half its width, tall its height, size how much the model is scaled. kid: how big a little one is;
    head: how much bigger its head is, and where it sits (height, depth). food: what it follows and what makes two of them fall in love. The order of the goals is the order of urgency.
    Shapes are in bodies.js, skins in hides.js, movements in beasts.js. */
-const kindsOfFood = (...names) => { const s = new Set(names.map(n => typeof n==='string' ? number(n) : n)); return id => s.has(id); }, CLOVER = kindsOfFood('Wheat'), GRAIN = kindsOfFood('Wheat Seeds'), ROOTS = kindsOfFood('Carrot','Dandelion');
+const kindsOfFood = (...names) => { const s = new Set(names.map(n => typeof n==='string' ? number(n) : n)); return id => s.has(id); }, CLOVER = kindsOfFood('Wheat'), GRAIN = kindsOfFood('Wheat Seeds'), ROOTS = kindsOfFood('Carrot','Dandelion'), GOLD = kindsOfFood('Golden Carrot'), HAYLOFT = kindsOfFood('Hay Bale'), PRICKLY = kindsOfFood('Cactus'), FODDER = kindsOfFood('Wheat','Hay Bale','Carrot','Golden Carrot');
 Object.assign(GOALS, {
   // away from somebody: to a spot on the other side, faster while they are close
   shun:(far, slow, fast, who) => ({uses:MOVE, can(m,all){ const f = who(m,far,all); if(!f) return false; const s = awayFrom(m,f,16,7); if(!s || !goThere(m,s)) return false; m.fear = f; return true; }, start(m){ m.pace = slow; }, stay:m => !!m.way,
     tick(m){ m.pace = Math.hypot(m.fear.x-m.x,m.fear.z-m.z)<7 ? fast : slow; }, end(m){ m.way = null; m.fear = null; }}),
+  // camels kneel down for a rest of twenty seconds to a minute
+  kneel:() => ({uses:MOVE|JUMP, can:m => m.ground && !m.wet && chance(1/500), start(m){ m.way = null; m.sit = true; m.naps = dice(400,1200); }, stay:m => m.sit && !(m.sore>0) && !m.wet && --m.naps>0, end(m){ m.sit = false; }}),
+  // goats: a leap over to another ledge, up to five blocks away and five up
+  bound:() => ({uses:MOVE|JUMP, can(m){ if(!m.ground || m.wet || small(m) || !chance(1/500)) return false; for(let i=0;i<8;i++){ const a = dice(0,6.283), r = dice(2.2,5), x = Math.floor(m.x+Math.sin(a)*r), z = Math.floor(m.z+Math.cos(a)*r); for(let y=Math.floor(m.y)+4;y>=m.y-2;y--) if(!airy(x,y-1,z) && !isFluid(blockAt(x,y-1,z))){ if(airy(x,y,z) && airy(x,y+1,z)){ m.ledge = [x+.5,y,z+.5]; return true; } break; } } return false; },
+    start(m){ m.way = null; m.crouch = 24; }, stay:m => m.crouch>0 || m.sails, tick(m){ const [x,y,z] = m.ledge; m.eye = {x,y:y+.6,z}; if(--m.crouch!==0) return; const up = Math.max(0,y-m.y)+1.1, vy = Math.sqrt(40*up), t = (vy+Math.sqrt(Math.max(0,vy*vy-40*(y-m.y))))/20; m.yaw = Math.atan2(m.x-x,m.z-z); m.vx = (x-m.x)/t; m.vz = (z-m.z)/t; m.vy = vy; m.ground = false; m.sails = true; }, end(m){ m.crouch = 0; }}),
+  // and now and then one lowers its head and rams another animal, which flies a good way
+  ram:() => ({uses:MOVE|LOOK, can(m,all){ if(small(m) || !m.ground || (m.ramIn = (m.ramIn ?? dice(300,3000))-2)>0) return false; m.foe = all.find(q => q!==m && q.kind!=='goat' && !small(q) && !q.dying && q!==riding && Math.abs(q.y-m.y)<1.2 && apart(q,m)>3 && apart(q,m)<7 && sees(m,faceOf(q))); return !!m.foe; }, start(m){ m.way = null; m.ram = 1; m.aims = 24; },
+    stay:m => m.ram>0 && !m.foe.gone && !m.foe.dying, tick(m){ m.eye = faceOf(m.foe); if(m.aims>0){ if(--m.aims===0){ m.pace = 3; goThere(m,m.foe); if(!m.way) m.ram = 0; } return; } if(apart(m,m.foe)<bodyOf(m).half+bodyOf(m.foe).half+.5){ const l = apart(m,m.foe)||1; m.foe.vx = (m.foe.x-m.x)/l*13; m.foe.vz = (m.foe.z-m.z)/l*13; m.foe.vy = 5; m.foe.sails = true; m.foe.ground = false; m.foe.sore = 60; puff(1,m.foe,4); m.ram = 0; } else if(!m.way) m.ram = 0; }, end(m){ m.ram = 0; m.ramIn = dice(600,6000); m.foe = null; m.way = null; }}),
 });
 const people = (m, far) => { let best = null, d = far; for(const f of folkNear()){ const e = Math.hypot(f.x-m.x,f.y-m.y,f.z-m.z); if(e<d){ d = e; best = f; } } return best; };
 function awayFrom(m, f, far, high){                                      // ten random spots on the far side of it
   const a0 = Math.atan2(m.x-f.x,m.z-f.z), now = Math.hypot(m.x-f.x,m.z-f.z); for(let i=0;i<10;i++){ const a = a0+dice(-1.5,1.5), r = Math.sqrt(Math.random())*far, x = Math.floor(m.x+Math.sin(a)*r), z = Math.floor(m.z+Math.cos(a)*r); let y = Math.floor(m.y+.4);
     while(y>1 && airy(x,y-1,z)) y--; while(y<H-1 && !airy(x,y,z)) y++; if(Math.abs(y-m.y)>high) continue; const b = blockAt(x,y-1,z); if(!b || isFluid(b) || b===CACTUS || Math.hypot(x-f.x,z-f.z)<now) continue; return {x:x+.5,y,z:z+.5}; } return null;
 }
-Object.assign(ANIMALS.pig, {food:kindsOfFood('Carrot')}); Object.assign(ANIMALS.sheep, {food:CLOVER});
+const steedGoals = (by, food, flee) => [GOALS.float(), GOALS.panic(flee), GOALS.breed(1), GOALS.tempt(by,food), GOALS.parent(1), GOALS.graze(), GOALS.stroll(.7), GOALS.watch(6), GOALS.glance()];
+Object.assign(ANIMALS.pig, {seat:.28, saddles:true, food:kindsOfFood('Carrot')}); Object.assign(ANIMALS.sheep, {food:CLOVER});
 Object.assign(ANIMALS, {
   cow:{speed:.2, tall:1.4, half:.45, health:10, food:CLOVER, head:[2,20,-8], goals:[GOALS.float(), GOALS.panic(2), GOALS.breed(1), GOALS.tempt(1.25,CLOVER), GOALS.parent(1.25), GOALS.stroll(1), GOALS.watch(6), GOALS.glance()]},
   // chickens beat their wings and come down slowly, so no fall hurts them
   chicken:{speed:.25, tall:.7, half:.2, health:4, food:GRAIN, head:[2,8,-4], glides:true, goals:[GOALS.float(), GOALS.panic(1.4), GOALS.breed(1), GOALS.tempt(1,GRAIN), GOALS.parent(1.1), GOALS.stroll(1), GOALS.watch(6), GOALS.glance()]},
   // rabbits get about in hops, and run from people
+  /* To ride: steer (it goes where you point the stick, once it wears a saddle), seat (how high you sit), tames (it has to get to know you first, and throws you off until then) */
+  horse:{speed:.225, tall:1.6, half:.698, health:24, size:1.1, food:FODDER, love:GOLD, tames:true, saddles:true, steer:true, seat:.85, head:[1.1,25.8,-11.7], goals:steedGoals(1.25,GOLD,1.2)},
+  donkey:{speed:.175, tall:1.5, half:.698, health:22, size:.87, food:FODDER, love:GOLD, tames:true, saddles:true, steer:true, seat:.55, head:[1.1,25.8,-11.7], goals:steedGoals(1.25,GOLD,1.2)},
+  mule:{speed:.175, tall:1.6, half:.698, health:22, size:.92, food:FODDER, tames:true, saddles:true, steer:true, seat:.62, head:[1.1,25.8,-11.7], goals:steedGoals(1.25,GOLD,1.2)},
+  llama:{speed:.175, tall:1.87, half:.45, health:22, food:id => FODDER(id), love:HAYLOFT, tames:true, seat:.77, head:[1.5,12.8,-4.4], goals:[GOALS.float(), GOALS.panic(1.2), GOALS.breed(1), GOALS.tempt(1.25,HAYLOFT), GOALS.parent(1), GOALS.stroll(.7), GOALS.watch(6), GOALS.glance()]},
+  goat:{speed:.2, tall:1.3, half:.45, health:10, food:CLOVER, head:[1.2,8.4,1.2], goals:[GOALS.float(), GOALS.panic(2), GOALS.breed(1), GOALS.tempt(1.25,CLOVER), GOALS.parent(1.25), GOALS.ram(), GOALS.bound(), GOALS.stroll(1), GOALS.watch(6), GOALS.glance()]},
+  camel:{speed:.09, tall:2.375, half:.85, health:32, kid:.45, food:PRICKLY, saddles:true, steer:true, seat:1.65, goals:[GOALS.float(), GOALS.panic(4), GOALS.breed(1), GOALS.tempt(2.5,PRICKLY), GOALS.parent(2.5), GOALS.kneel(), GOALS.stroll(2), GOALS.watch(6), GOALS.glance()]},
   rabbit:{speed:.3, tall:.5, half:.2, health:3, size:.6, kid:.5, small:2/3, food:ROOTS, head:[1.4167,6.2,1.4], move:'hop', goals:[GOALS.float(), GOALS.panic(2.2), GOALS.breed(.8), GOALS.tempt(1,ROOTS), GOALS.shun(8,2.2,2.2,people), GOALS.stroll(.6), GOALS.watch(10), GOALS.glance()]},
 });
 // which of its looks one gets. where: 0 mild land, 1 warm, 2 cold; r: a random number
-const LOOKS_OF = {pig:w => w, cow:w => w, chicken:w => w, sheep:(w,r) => fleece(r), rabbit:(w,r) => w===2 ? r<.8 ? 1 : 3 : w===1 ? 4 : r<.5 ? 0 : r<.9 ? 5 : 2}, HOW_MANY = {pig:3, cow:3, chicken:3, rabbit:6, sheep:FLEECE.length};
-const lookFor = (kind, c, r) => LOOKS_OF[kind] ? LOOKS_OF[kind](pigLook(c), r) : 0;
+const LOOKS_OF = {pig:w => w, cow:w => w, chicken:w => w, sheep:(w,r) => fleece(r), rabbit:(w,r) => w===2 ? r<.8 ? 1 : 3 : w===1 ? 4 : r<.5 ? 0 : r<.9 ? 5 : 2, llama:(w,r) => r*4|0, horse:(w,r,q) => (r*7|0)|(q*5|0)<<3}, HOW_MANY = {pig:3, cow:3, chicken:3, rabbit:6, sheep:FLEECE.length, llama:4};
+const lookFor = (kind, c, r, q=Math.random()) => LOOKS_OF[kind] ? LOOKS_OF[kind](pigLook(c), r, q) : 0, goodLook = (kind, l) => kind==='horse' ? l>=0 && (l&7)<7 && l>>3<5 : l>=0 && l<(HOW_MANY[kind]||1);
+// what a horse was born with, how fast and how high: two numbers from 0 to 63, most of them in the middle
+const bent = () => Math.round((Math.random()+Math.random()+Math.random())*21), giftOf = kind => kind==='horse' ? bent()<<6|bent() : 0;
 
 /* Who lives where: for every kind of land (engine.js) the animals with their weights, and how many of them stand together. Pigs and sheep have places of their own (mobs.js) */
-const FARM = [['cow',8,4,4],['chicken',10,4,4]], WILD = [[...FARM,['rabbit',2,2,6]], [['rabbit',2,2,6],['cow',1,2,4],['chicken',1,2,4]], [['rabbit',2,2,3],['chicken',1,2,4]], [['rabbit',10,2,3],['cow',1,2,4]], [...FARM,['rabbit',4,2,3]], [['chicken',12,4,4],['cow',4,2,4]], [['rabbit',12,2,3]], [...FARM], [...FARM,['rabbit',2,2,3]], [['rabbit',4,2,3]], [...FARM]];
+const FARM = [['cow',8,4,4],['chicken',10,4,4]], WILD = [[...FARM,['rabbit',2,2,6],['horse',8,2,6],['donkey',2,1,3]], [['rabbit',2,2,6],['cow',1,2,4],['chicken',1,2,4]], [['rabbit',2,2,3],['chicken',1,2,4],['donkey',2,1,2]], [['rabbit',10,2,3],['cow',1,2,4]], [...FARM,['rabbit',4,2,3]], [['chicken',12,4,4],['cow',4,2,4]], [['rabbit',8,2,3],['camel',7,1,2]], [...FARM,['llama',7,4,6],['goat',6,1,3]], [...FARM,['rabbit',2,2,3],['horse',2,2,4]], [['rabbit',3,2,3],['goat',10,1,3]], [...FARM]];
 const landAt = (x, z) => { if(world.type!=='hills') return 0; const k = E.column(Math.floor(x),Math.floor(z)).kind; return k>=0 && k<11 ? k : 0; };
 function wildKind(c, rnd){                                               // for a chunk that may have a herd: who, and how many
   const l = WILD[landAt(c.cx*CS+8,c.cz*CS+8)].filter(w => OUT.includes(w[0])); let r = rnd()*l.reduce((a,w) => a+w[1],0); for(const w of l) if((r -= w[1])<0) return {kind:w[0], n:w[2]+Math.floor(rnd()*(w[3]-w[2]+1))}; return null;
@@ -6408,6 +6437,30 @@ const MOVERS = {
     p.vy = Math.max(-30,p.vy-20*dt); if(shift(p,p.vx*dt,p.vy*dt,p.vz*dt) && go && held2) p.bumped = true; stride(p, Math.hypot(p.x-x0,p.z-z0)/dt, dt);
   },
 };
+
+/* ---- on horseback ----
+   Whoever does not know you yet runs about wildly and throws you off; every time it gets a little more used to you, and food helps. Once tame it lets you sit, and with a saddle it goes where
+   you point: forwards at full speed, sideways at half, back at a quarter, and up a step without a jump. Holding "jump" gathers strength for a leap; a camel dashes instead. */
+const rein = {x:0, z:0, jump:false};
+const seatOf = p => bodyOf(p).seat||.28, mountable = p => !small(p) && (bodyOf(p).tames || bodyOf(p).steer), rideSpeed = p => 43*(p.kind==='horse' ? .1125+(p.gift>>6&63)/63*.225 : bodyOf(p).speed);
+function canter(p, dt){
+  const a = bodyOf(p); p.sit = false; if(a.tames && !p.tame) return buck(p,dt); if(!(a.steer && p.saddle && playing)){ p.pace = .7; if(!p.way && chance(dt/6)) goThere(p, spotNear(p,10,7,true)); walk(p, follow(p,dt), speedOf(p,p.pace), dt); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw; return; }
+  p.way = null; p.yaw += turnTo(p.yaw,yawOf(headQ))*Math.min(1,dt*9); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw; let f = -rein.z, s = rein.x*.5; if(f<0) f *= .25; const n = Math.min(1,Math.hypot(f,s)), c = Math.cos(p.yaw), d = Math.sin(p.yaw), x0 = p.x, z0 = p.z;
+  let v = rideSpeed(p)*n; if(p.kind==='camel') v += 4.3*Math.max(0,n-.7)/.3; if(p.wet) v *= .5; const l = Math.hypot(f,s)||1, gx = (-d*f+c*s)/l*v, gz = (-c*f-d*s)/l*v, grip = Math.min(1,dt*(p.ground ? 8 : p.dash>0 ? .6 : 1.6)); p.vx += (gx-p.vx)*grip; p.vz += (gz-p.vz)*grip; p.dash = Math.max(0,(p.dash||0)-dt); p.tired = Math.max(0,(p.tired||0)-dt);
+  if(rein.jump && !p.wet && p.ground && !p.tired){ p.charge = Math.min(1,(p.charge||0)+dt*2); if((p.shown = (p.shown||0)-dt)<=0){ p.shown = .08; tell((p.kind==='camel' ? 'Dash ' : 'Leap ')+Math.round(p.charge*100)+'%', 260); } }
+  else if(p.charge>0){ const k = p.charge>=.9 ? 1 : .4+.4*p.charge/.9; p.charge = 0; if(p.ground && !p.wet){ p.ground = false; if(p.kind==='camel'){ p.vx = -d*21*k; p.vz = -c*21*k; p.vy = 5.6*k; p.dash = .5; p.tired = 2.75; }
+    else { const x = (p.kind==='horse' ? .4+(p.gift&63)/63*.6 : .5)*k, h = -.18176*x**3+3.68971*x*x+2.1286*x-.34393; p.vy = Math.sqrt(40*Math.max(.35,h)); if(f>0){ p.vx += -d*4.5*k; p.vz += -c*4.5*k; } p.rear = .3; } buzz(); } }
+  p.vy = p.wet ? Math.min(1.6,p.vy+14*dt) : Math.max(-30,p.vy-20*dt); p.steps = 1.05; const hit = shift(p,p.vx*dt,p.vy*dt,p.vz*dt); p.steps = 0; if(hit){ p.vx *= .5; p.vz *= .5; if(p.wet) p.vy = 5.5; } stride(p, Math.hypot(p.x-x0,p.z-z0)/dt, dt);
+}
+function buck(p, dt){                                                    // about two and a half seconds until it has made up its mind
+  p.pace = 1.2; if(!p.way) goThere(p, spotNear(p,5,4)); walk(p, follow(p,dt), speedOf(p,1.2)*1.5, dt); p.headYaw = Math.sin(view.time*7)*.3; p.headPitch = .25*Math.sin(view.time*11); if(!chance(dt*.4)) return;
+  if(Math.random()*100<(p.temper||0)){ if(herded()) askLead('tame',p,0); p.tame = true; p.way = null; puff(0,p,8); buzz(); save(); return tell(bodyOf(p).steer ? 'It trusts you now! Put a saddle on it, and it goes where you want' : 'It trusts you now!', 4500); }
+  p.temper = (p.temper||0)+5; p.rear = .7; puff(1,p,7); getOff(); tell(p.temper<15 ? 'It threw you off. Climb on again: it has to get used to you' : 'Off again! It is getting used to you', 3200);
+}
+
+
+// twelve more marks for the other phones: what a horse was born with; for the rest, what it is doing
+const moreOf = p => p.kind==='horse' ? p.gift|0 : (p.ram>0 ? 1 : 0)|(p.rear>0 ? 2 : 0), readMore = (p, m) => { if(p.kind==='horse') p.gift = m; else { p.ram = m&1 ? 1 : 0; if(m&2) p.rear = .3; } };
 
 /* ---------- Minecraft Java texture packs ----------
    The player picks a .zip on this device. Only the pictures the game needs are read out of it; nothing is sent anywhere,
@@ -6695,10 +6748,11 @@ function packAnimals(a){
 }
 const SKINS_FOR = {tropical_fish:'tropA', pufferfish:'puffer0'};
 /* The other animals are dressed one after the other, after the blocks are there. A picture may be larger than the measurements in bodies.js, or, from an older version, lack its lower half */
+const foldedElse = (k, pack) => /^(horse|mark|donkey|mule)/.test(k) && pack.format>0 && pack.format<4 || k==='bat0' && pack.format<22;          // in older versions these were unfolded in another way
 async function dressBeasts(a, pack){
-  const canvas3 = document.createElement('canvas'), pen = canvas3.getContext('2d',{willReadFrequently:true}), done2 = new Map(); a.dressed = {}; for(const k in HIDE_FILES) if(pack.files['hide:'+k]) a.dressed[k] = 1;
+  const canvas3 = document.createElement('canvas'), pen = canvas3.getContext('2d',{willReadFrequently:true}), done2 = new Map(); a.dressed = {}; for(const k in HIDE_FILES) if(pack.files['hide:'+k] && !foldedElse(k,pack)) a.dressed[k] = 1;
   for(const k in HIDE_FILES){
-    const f = pack.files['hide:'+k], own = k.replace('tameWolf','wolf'), plan = PLANS[SKIN_SHAPE[own]]; if(!f || !plan) continue; if(/^(horse|mark|donkey|mule)/.test(k) && pack.format && pack.format<4 || k==='bat0' && pack.format<22){ delete a.dressed[k]; continue; }        // before that they were unfolded in another way
+    const f = pack.files['hide:'+k], own = k.replace('tameWolf','wolf'), plan = PLANS[SKIN_SHAPE[own]]; if(!f || !plan || !a.dressed[k]) continue;
     let im = done2.get(f.png); if(!im) try{ im = await createImageBitmap(new Blob([f.png],{type:'image/png'})); done2.set(f.png,im); }catch(e){ delete a.dressed[k]; continue; } if(art!==a && art!==OWN) return;
     const w = Math.min(im.width,256), h = Math.round(w*plan.h/plan.w), tall = Math.round(im.height*w/im.width); if(im.width<plan.w/2 || tall<h/2-1){ delete a.dressed[k]; continue; } canvas3.width = w; canvas3.height = h; pen.imageSmoothingEnabled = w<im.width; pen.clearRect(0,0,w,h); pen.drawImage(im,0,0,w,tall);
     a.skins[k] = {w, h, px:new Uint8Array(pen.getImageData(0,0,w,h).data)}; if(art===a && G.skins && G.skins[k]){ gl.deleteTexture(G.skins[k].tex); delete G.skins[k]; }
@@ -6878,6 +6932,7 @@ function channel(p, pc, ch){
   ch.onmessage = e => { if(typeof e.data!=='string' || e.data.length>200000) return; let m; try{ m = JSON.parse(e.data); }catch(q){ return; } p.heard = performance.now(); if(m && m.k==='bye') gone(p); else if(m) noted(p, m.j, m.n); };
 }
 async function dial(p){                                                  // the one with the smaller number calls, the other one waits
+  if(!window.RTCPeerConnection) return;                                  // no straight way here (an iPhone in Lockdown Mode): the meeting points pass everything on
   const s = p.s = 1+Math.random()*1e9|0, pc = newWay(p); p.next = performance.now()+12000; channel(p, pc, pc.createDataChannel('notes',{ordered:false, maxRetransmits:0}));
   try{ await pc.setLocalDescription(await pc.createOffer()); if(p.s===s) shout({k:'sdp', to:p.id, s, d:{type:pc.localDescription.type, sdp:pc.localDescription.sdp}}); }catch(e){}
 }
@@ -6919,7 +6974,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}, {"v": "261227112910", "name": "Cows, chickens and rabbits", "how": ["They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.", "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.", "Rabbits hop away from you, and chickens sail down from any height.", "Your texture pack dresses them."]}, {"v": "261227105858", "name": "590 new blocks", "how": ["Open all blocks: there are seven categories now, and a search.", "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.", "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.", "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."]}, {"v": "261227105257", "name": "Water and lava that flow", "how": ["Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.", "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.", "Let lava meet water: it turns to stone. And currents carry you along."]}, {"v": "261227104815", "name": "The game tells you when something is new", "how": ["While you play, a line says what is new, also in both eyes in Cardboard.", "Open the menu and press Update to get it. The game never restarts by itself while you play.", "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227121210", "name": "Horses, donkeys, llamas, goats and camels", "how": ["Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.", "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.", "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.", "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."]}, {"v": "261227115313", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227115309", "name": "AR on the iPhone", "how": ["Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.", "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.", "Missed the question about motion? A button in AR asks again."]}, {"v": "261227113804", "name": "White page mended", "how": ["The game starts again, also with animals or food in your block bar.", "Should a version ever fail to start again, it now goes on to the next one by itself."]}, {"v": "261227112910", "name": "Cows, chickens and rabbits", "how": ["They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.", "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.", "Rabbits hop away from you, and chickens sail down from any height.", "Your texture pack dresses them."]}, {"v": "261227105858", "name": "590 new blocks", "how": ["Open all blocks: there are seven categories now, and a search.", "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.", "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.", "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."]}, {"v": "261227105257", "name": "Water and lava that flow", "how": ["Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.", "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.", "Let lava meet water: it turns to stone. And currents carry you along."]}, {"v": "261227104815", "name": "The game tells you when something is new", "how": ["While you play, a line says what is new, also in both eyes in Cardboard.", "Open the menu and press Update to get it. The game never restarts by itself while you play.", "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -7223,14 +7278,14 @@ function herdNow(most){                                                  // the 
   let list = []; for(const p of nearby()){ if(p.gone) continue; let best = null, d = 64*64; for(const f of who){ const e = (f.x-p.x)**2+(f.z-p.z)**2; if(e<d){ d = e; best = f; } } if(best) list.push([d,p,best]); }
   const n = list.length; if(n>most){ list.sort((a,b) => a[0]-b[0]); const sure = Math.floor(most*.6), rest = list.slice(sure), k = net.turn%rest.length; net.turn = k+most-sure; list = [...list.slice(0,sure), ...rest.slice(k,k+most-sure), ...rest.slice(0,Math.max(0,k+most-sure-rest.length))]; }
   if(!net.pigN) for(const p of pigs()) net.pigN = Math.max(net.pigN,p.id||0); for(const [,p,f] of list){ if(!p.id) p.id = net.pigN = net.pigN%262143+1;
-    f.text += packAnimal(p, f.ox, f.oz, (p.ground ? 1 : 0)|(p.saddle ? 2 : 0)|(p.shorn ? 4 : 0)|(small(p) ? 8 : 0)|(p.hurt>0 ? 16 : 0)|(p.dying ? 32 : 0)|(p.love>0 ? 64 : 0)|(riding===p || p.led ? 128 : 0)|(p.bite>0 ? 256 : 0)); }
+    f.text += packAnimal(p, f.ox, f.oz, (p.ground ? 1 : 0)|(p.saddle ? 2 : 0)|(p.shorn ? 4 : 0)|(small(p) ? 8 : 0)|(p.hurt>0 ? 16 : 0)|(p.dying ? 32 : 0)|(p.love>0 ? 64 : 0)|(riding===p || p.led ? 128 : 0)|(p.bite>0 ? 256 : 0)|(p.tame ? 512 : 0)|(p.sit ? 1024 : 0)|(moreOf(p)&4095)<<12); }
   const H = who.filter(f => f.text).map(f => [f.ox,f.oz,f.text]); return {H, T:Math.round(performance.now()), n:list.length, full:n<=most ? 1 : 0, text:JSON.stringify(H)};
 }
 function takeHerd(f, {H, T, full, now}){
   const have = new Map(pigs().map(p => [p.id,p])), here = new Set(), was = f.heardOf||0; let moved = false;
   for(const g of H.slice(0,8)) if(Array.isArray(g) && isNum(g[0]) && isNum(g[1])) for(const q of readAnimals(g[2],g[0],g[1])){
     const m = q.marks, kind = q.kind; if(!ANIMALS[kind] || !goodLook(kind,q.look)) continue; let p = have.get(q.id); if(!p || p.kind!==kind || here.has(p)){ p = newPig(q.x,q.y,q.z,{kind, yaw:q.yaw}); p.id = q.id; have.set(q.id,p); }
-    Object.assign(p, {look:q.look, ground:!!(m&1), saddle:!!(m&2), shorn:!!(m&4), age:m&8 ? Math.min(p.age,-1)||-600 : 0, taken:!!(m&128), told:T}); if(m&16) p.hurt = .3; if(m&32) p.dying = p.dying||.001; if(m&64 && !(p.love>0)) puff(0,p,4); p.love = m&64 ? 1 : 0; if(m&256 && !p.bite) p.bite = 40;
+    readMore(p,m>>12); Object.assign(p, {look:q.look, ground:!!(m&1), tame:!!(m&512), sit:!!(m&1024), saddle:!!(m&2), shorn:!!(m&4), age:m&8 ? Math.min(p.age,-1)||-600 : 0, taken:!!(m&128), told:T}); if(m&16) p.hurt = .3; if(m&32) p.dying = p.dying||.001; if(m&64 && !(p.love>0)) puff(0,p,4); p.love = m&64 ? 1 : 0; if(m&256 && !p.bite) p.bite = 40;
     const path = p.path || (p.path = []), a = path[path.length-1], pt = {t:T, x:q.x, y:q.y, z:q.z, yaw:q.yaw, hy:q.headYaw, hp:q.headPitch}; if(a && (a.x!==pt.x || a.y!==pt.y || a.z!==pt.z || a.yaw!==pt.yaw)) moved = true; if(a && T-a.t>900) path.push({...a, t:T-450}); if((!a || T>a.t) && !(p.left>now)) path.push(pt); if(path.length>24) path.shift(); here.add(p); }
   for(const p of pigs()) if(!here.has(p)){ if(p===riding ? (p.missing = (p.missing||0)+1)<20 : !full && T-(p.told||0)<9000) here.add(p); else if(p.dying) puff(1,p,10); } if(riding) riding.missing = here.has(riding) && riding.told===T ? 0 : riding.missing;
   world.pigs = [...here]; f.heardOf = T; keepPace(f.herd, T, moved && was ? Math.max(was,T-900) : null, now);
@@ -7243,14 +7298,14 @@ function shadowPigs(dt){                                                 // on t
   sparkle(dt);
 }
 function carried(p, dt){                                                 // somebody else rides it: it is where the rider is
-  let m = null; for(const q of net.mates.values()) if(q.rides===p.id) m = q; if(!m || !p.id) return false; const x0 = p.x, z0 = p.z; p.x = m.x; p.y = m.y-.28; p.z = m.z; p.yaw += turnTo(p.yaw,m.rideYaw)*Math.min(1,dt*10); p.headYaw = p.headPitch = 0; if(dt) stride(p, Math.min(9,Math.hypot(p.x-x0,p.z-z0)/dt), dt); return true;
+  let m = null; for(const q of net.mates.values()) if(q.rides===p.id) m = q; if(!m || !p.id) return false; const x0 = p.x, z0 = p.z; p.x = m.x; p.y = m.y-seatOf(p); p.z = m.z; p.yaw += turnTo(p.yaw,m.rideYaw)*Math.min(1,dt*10); p.headYaw = p.headPitch = 0; if(dt) stride(p, Math.min(9,Math.hypot(p.x-x0,p.z-z0)/dt), dt); return true;
 }
 function askLead(what, p, id){ if(what!=='egg' && !p.id) return; if(what==='hit') p.hurt = .3; net.acts.push([++net.actN, what, what==='egg' ? 0 : p.id, id, ...(what==='egg' ? [round(p.x),round(p.y),round(p.z)] : [])]); if(net.acts.length>8) net.acts.shift(); buzz(); soon(); }
 function runActs(){
   const riders = new Map(); for(const p of group()){ const {s} = p, at = s.p; if(Array.isArray(s.r) && isInt(s.r[0],1,1e9)) riders.set(s.r[0], p.id);
     if(!Array.isArray(s.act)) continue; const had = net.done.get(p.id)||0; for(const a of s.act.slice(0,8)){ if(!Array.isArray(a) || !isInt(a[0],1,1e9) || a[0]<=(net.done.get(p.id)||0) || !isInt(a[3],0,65535)) continue; net.done.set(p.id,a[0]); strike(p.id); if(!Array.isArray(at)) continue; if(had===0 && a[0]>8) continue;
-      acting = true; hand = a[3]; try{ if(a[1]==='egg'){ if(EGGS[a[3]] && isNum(a[4]) && isNum(a[5],H+8) && isNum(a[6])) addPig(a[4],Math.max(0,a[5]),a[6],{kind:EGGS[a[3]]}); } else { const q = pigs().find(q => q.id===a[2]); if(q && Math.hypot(q.x-at[0],q.z-at[2])<14){ if(a[1]==='hit') harm(q,1,{x:at[0],z:at[2]}); else if(a[1]==='use') usePig(q); } } save(); }finally{ acting = false; hand = null; } } }
-  for(const p of pigs()){ const r = p.id && riders.get(p.id); p.led = r && p.saddle && riding!==p ? r : null; }
+      acting = true; hand = a[3]; try{ if(a[1]==='egg'){ if(EGGS[a[3]] && isNum(a[4]) && isNum(a[5],H+8) && isNum(a[6])) addPig(a[4],Math.max(0,a[5]),a[6],{kind:EGGS[a[3]]}); } else { const q = pigs().find(q => q.id===a[2]); if(q && Math.hypot(q.x-at[0],q.z-at[2])<14){ if(a[1]==='hit') harm(q,1,{x:at[0],z:at[2]}); else if(a[1]==='tame'){ if(mountable(q)) q.tame = true; } else if(a[1]==='use') usePig(q); } } save(); }finally{ acting = false; hand = null; } } }
+  for(const p of pigs()){ const r = p.id && riders.get(p.id); p.led = r && (p.saddle || mountable(p)) && riding!==p ? r : null; }
 }
 // everybody an animal could follow or be near to
 const folkNear = () => { const out = playing ? [{x:player.pos.x, y:player.pos.y, z:player.pos.z, held:held()}] : []; if(net.on && net.mode==='w') for(const m of net.mates.values()) out.push(m); return out; };
@@ -7774,7 +7829,7 @@ addEventListener('resize', () => { setTimeout(measure,30); setTimeout(measure,35
 const showField = () => { const a = document.activeElement; if(a?.classList?.contains('field')) a.scrollIntoView({block:'center'}); }; addEventListener('resize', () => setTimeout(showField,90)); document.addEventListener('focusin', () => setTimeout(showField,380));
 const ENTER = {
   news(){ drawNews(); kept('cbvr-news', String(BUILD)); menu.told = true; },
-  home(){ if(!menu.told && title.on){ menu.told = true; if(newsOf(NEWS, menu.knew, BUILD).length) setTimeout(() => { if(menu.page==='home') go('news'); }, 1100); } $('status').textContent = [padOn && 'Controller connected', gyroSeen && 'its motion works'].filter(Boolean).join(', '); }, pause(){ showFresh(); $('sHere').textContent = placeName(); $('resume').textContent = menu.began ? 'Resume' : 'Play'; }, play(){ describe(); },
+  home(){ if(!menu.told && title.on){ menu.told = true; if(newsOf(NEWS, menu.knew, BUILD).length) setTimeout(() => { if(menu.page==='home') go('news'); }, 1100); } if(!document.body.classList.contains('noGL')) $('status').textContent = [padOn && 'Controller connected', gyroSeen && 'its motion works'].filter(Boolean).join(', '); }, pause(){ showFresh(); $('sHere').textContent = placeName(); $('resume').textContent = menu.began ? 'Resume' : 'Play'; }, play(){ describe(); },
   worlds(){ describe(); $('resetMsg').textContent = ''; if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); }, slots(){ drawSlots(); say(''); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); }, backup(){ say(''); }, make(){ rollWorld(true); }, statues(){ $('arMsg').textContent = ''; },
   team(){ pageOf('team').querySelector('.body').append($('mates')); if(!team.open) openTeam(); }, skin(){ drawWardrobe(); $('skinMsg').textContent = ''; }, paint(){ startPaint(); }, help(){ if(!$('topics').firstChild) for(const d of document.querySelectorAll('[data-topic]')){ const b = document.createElement('button'); b.className = 'alt'; b.textContent = d.dataset.topic; b.onclick = () => { menu.topic = d.dataset.topic; go('topic'); }; $('topics').append(b); } },
   topic(){ const d = [...document.querySelectorAll('[data-topic]')].find(d => d.dataset.topic===menu.topic); if(!d) return; $('topic').textContent = d.textContent; pageOf('topic').querySelector('h2').textContent = menu.topic; }
@@ -7963,7 +8018,7 @@ function drawSign(S, t, dt){
   try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
   let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('gfx'); showSlider('sky');
   const mine = () => { try{ const d = JSON.parse(localStorage.getItem('cbvr2')); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
-  if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; window.cbvrUp = true; try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
+  if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; window.cbvrUp = true; try{ shell?.alive?.(); }catch(e){} try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
 })();
 startTogether();
 try{
