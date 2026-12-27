@@ -12,7 +12,7 @@ const linksAt = (x,y,z) => E.links((a,b,c) => whatIs(x+a,y+b,z+c)), carries = id
 // what the thing at x,y,z gives to its neighbour in the direction a,b,c; hard: only what goes right through a whole block
 function gives(x, y, z, a, b, c, hard){
   const id = whatIs(x,y,z), k = KIND9[id]; if(!k) return 0;
-  if(k===1){ if(!hard) return 15; const h = WAY[id]==='plate' || WAY[id]==='sensor' ? SIX[0] : GRIP[id]; return h && h[0]===a && h[1]===b && h[2]===c ? 15 : 0; }
+  if(k===1){ if(!hard) return 15; const h = WAY[id]==='plate' || WAY[id]==='sensor' || isPlant(id) ? SIX[0] : GRIP[id]; return h && h[0]===a && h[1]===b && h[2]===c ? 15 : 0; }
   if(k===2){ if(hard) return b>0 ? 15 : 0; const h = torchHold(id); return h[0]===a && h[1]===b && h[2]===c ? 0 : 15; }
   if(k===6){ const d = DIR6[watchOf(id)]; return d[0]===-a && d[1]===-b && d[2]===-c ? 15 : 0; }
   if(k<5){ const d = E.SIDES4[facing9(id)]; return b===0 && d[0]===a && d[1]===c ? k===3 ? 15 : wires.out.get(wireKey(x,y,z)) ?? 15 : 0; }
@@ -52,10 +52,10 @@ function wants9(x, y, z, id){                                            // what
 }
 const REDBLOCK = number('Block of Redstone');
 // what a comparator reads from what stands behind it: how much of a cake is left, how full a cauldron is, an eye in its frame, the light of an anchor; -1: nothing to read
-function weighs(x, y, z){ const id = blockAt(x,y,z), l = KIN.get(itemOf(id)), i = l ? l.indexOf(id) : 0; switch(WAY[id]){ case 'bite': return (7-i)*2; case 'pour': return KEEPS.get(id)?.level*(KEEPS.get(id)?.keeps==='lava' ? 3 : 1)||0; case 'eye': return i>3 ? 15 : 0; case 'charge': return [0,3,7,11,15][i]; } return -1; }
+function weighs(x, y, z){ const id = blockAt(x,y,z), l = KIN.get(itemOf(id)), i = l ? l.indexOf(id) : 0; switch(WAY[id]){ case 'bite': return (7-i)*2; case 'party': return 14; case 'pour': return KEEPS.get(id)?.level*(KEEPS.get(id)?.keeps==='lava' ? 3 : 1)||0; case 'eye': return i>3 ? 15 : 0; case 'charge': return [0,3,7,11,15][i]; } return -1; }
 const heldBack = (x, y, z, id) => { const d = facing9(id); return [d+1,d+3].some(s => { const [e,f] = E.SIDES4[s&3], k = KIND9[whatIs(x+e,y,z+f)]; return (k===3 || k===4) && gives(x+e,y,z+f,-e,0,-f)>0; }); };          // another repeater that pushes on its side holds a repeater as it is
 function sense9(x, y, z){                                                  // something near it has changed
-  const id = whatIs(x,y,z), w = PART9[id]; if(w===6) return workPiston(x,y,z); if(w>6) return; if(w===5){ const on = powered(x,y,z), n = wireKey(x,y,z), o = OPENS[id], was = wires.fed.has(n) ? wires.fed.get(n) : o ? !!o.open : WAY[id]==='switch' ? KIN.get(itemOf(id)).indexOf(id)===1 : false; wires.fed.set(n,on); if(on!==was) drive(x,y,z,on); return; }
+  const id = whatIs(x,y,z), w = PART9[id]; if(w===6) return workPiston(x,y,z); if(w>7) return railSense(x,y,z,w); if(w>6) return; if(w===5){ const on = powered(x,y,z), n = wireKey(x,y,z), o = OPENS[id], was = wires.fed.has(n) ? wires.fed.get(n) : o ? !!o.open : WAY[id]==='switch' ? KIN.get(itemOf(id)).indexOf(id)===1 : false; wires.fed.set(n,on); if(on!==was) drive(x,y,z,on); return; }
   const [on,v] = wants9(x,y,z,id); if(w===4){ if(on!==!!KIND9[id] || on && v!==(wires.out.get(wireKey(x,y,z)) ?? 15)) later(x,y,z,TICK9); return; } if(on!==!!KIND9[id] && !(w===3 && heldBack(x,y,z,id))) later(x,y,z,w===3 ? TICK9*(1+(KIN.get(itemOf(id)).indexOf(id)>>1&3)) : TICK9);
 }
 function flip9(x, y, z){                                                 // its moment has come

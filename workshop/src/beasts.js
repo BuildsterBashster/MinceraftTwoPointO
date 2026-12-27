@@ -199,21 +199,24 @@ function standBeast(p, x, y, z, k, roll=0, tip=0, sx=1, sy=1, sz=1){
   m[o] = a*c*s*sx; m[o+1] = (b*f-a*d*e)*s*sy; m[o+2] = (b*e+a*d*f)*s*sz; m[o+3] = x; m[o+4] = d*s*sx; m[o+5] = c*e*s*sy; m[o+6] = -c*f*s*sz; m[o+7] = y; m[o+8] = -b*c*s*sx; m[o+9] = (a*f+b*d*e)*s*sy; m[o+10] = (a*e-b*d*f)*s*sz; m[o+11] = z;
 }
 function drawBeast(p){                                                   // puts one of them on the list
-  const a = ANIMALS[p.kind], own = trueBody(p), k = own ? 1/(a.size||1) : scaleOf(p)*(p.kind==='horse' && formOf('horse'+(p.look&7),'')? 1/a.size : 1), t = view.time*20+(p.phase ?? (p.phase = Math.random()*999)), roll = p.dying ? Math.min(1,p.dying*2.2)**.5*Math.PI/2 : p.flop ? Math.PI/2 : p.hang ? Math.PI : 0; standsAt(p); let lift = 0, tip = p.tip||0, sx = 1, sy = 1; const lay = p.kind==='panda' && !p.dying ? layOf(p) : null; if(lay) tip = lay[0];
-  const bite = p.bite>0 ? Math.min(1,p.bite/5,(40-p.bite)/5) : 0; p.head += (bite-p.head)*.25; if(a.squash){ const s = (p.squish||0)/(bulk(p)*.5+1); sx = 1/(s+1); sy = s+1; } if(p.hang) lift = a.tall*k; else if(roll) lift = a.half*k*Math.sin(roll);
+  const a = ANIMALS[p.kind], own = trueBody(p), k = own ? 1/(a.size||1) : scaleOf(p)*(p.kind==='horse' && formOf('horse'+(p.look&7),'')? 1/a.size : 1), t = view.time*20+(p.phase ?? (p.phase = Math.random()*999)), roll = a.cart ? p.headPitch : p.dying ? Math.min(1,p.dying*2.2)**.5*Math.PI/2 : p.flop ? Math.PI/2 : p.hang ? Math.PI : 0; standsAt(p); let lift = 0, tip = p.tip||0, sx = 1, sy = 1; const lay = p.kind==='panda' && !p.dying ? layOf(p) : null; if(lay) tip = lay[0];
+  const bite = p.bite>0 ? Math.min(1,p.bite/5,(40-p.bite)/5) : 0; p.head += (bite-p.head)*.25; if(a.squash){ const s = (p.squish||0)/(bulk(p)*.5+1); sx = 1/(s+1); sy = s+1; } if(p.hang) lift = a.tall*k; else if(roll && !a.cart) lift = a.half*k*Math.sin(roll);
   const wob = a.move==='swim' && !p.dying && a.wobble ? 4.3*RAD*Math.sin(t*.6) : 0; p.yaw += wob; let middle = 0; if(!lay && (tip || roll>3)){ middle = a.tall*.5*k; }
   standBeast(p, SPOT[0]-view.x, SPOT[1]-view.y+lift, SPOT[2]-view.z, k*(a.size||1)*(p.puff===1 && p.kind==='pufferfish' ? .7 : 1), roll, tip, sx, sy, sx); p.yaw -= wob;
+  if(a.cart && roll){ const m = BONES.mat, o = ROOT*12, s = .375*Math.sin(roll); m[o+3] += Math.cos(p.yaw)*s; m[o+7] += .375*(1-Math.cos(roll)); m[o+11] -= Math.sin(p.yaw)*s; }          // on a slope it turns about its own middle
   if(middle && tip){ const m = BONES.mat, o = ROOT*12, h = middle/(k*(a.size||1))*16; m[o+3] -= m[o+1]*h; m[o+7] += middle-m[o+5]*h; m[o+11] -= m[o+9]*h; }          // it tips around its middle
   if(lay){ const m = BONES.mat, o = ROOT*12, h = lay[2]/(k*(a.size||1))*16; m[o+3] -= m[o+1]*h; m[o+7] += lay[1]-m[o+5]*h; m[o+11] -= m[o+9]*h; }
   const hurt = p.hurt>0 || p.dying ? .45 : 0, dim = a.glows ? van.on ? 255 : 1.25 : shadeOf(p); let shape = '', bones = 0, over = 0; for(const [s,skin,tint] of wears(p)){ if(s!==shape){ MOVES(s,p,t); bones = layBones(PLANS[s]); shape = s; } beastLayer(s,skin,tint,hurt,bones,tint===GLOWS ? van.on ? 255 : 1.2 : dim,over++); }
 }
-function drawBeasts(){
-  let any = false; for(const h of beastOrder) if(h.of===G && h.n) any = true; if(!any){ BONES.n = 0; return; }
+function drawBeasts(again){
+  if(!beastOrder.some(h => h.of===G && (again ? h.last : h.n))){ if(!again) BONES.n = 0; return; } if(!again) sendBones();
+  const u = use(prog('beast')); shiftOf(u,again); gl.activeTexture(gl.TEXTURE5); gl.disable(gl.CULL_FACE);
+  const list = clear => { for(const h of beastOrder) if(h.of===G && (again ? h.last : h.n) && !!h.clear===clear){ const s = skinOf(h.skin); if(!s){ h.n = h.last = 0; continue; } gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,s.wide,s.high); drawHeap(u,h,again); } }; gl.uniform1f(u.uSee,0); const some = beastOrder.some(h => h.of===G && h.clear && (again ? h.last : h.n)); list(false); if(!again) BONES.n = 0; gl.enable(gl.CULL_FACE);
+  if(some){ gl.uniform1f(u.uSee,1); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); list(true); gl.disable(gl.BLEND); }          // slimes, last of all
+}
+function sendBones(){
   const rows = Math.ceil(BONES.n/256); gl.activeTexture(gl.TEXTURE10); if(!G.bones || G.boneRows<rows){ if(G.bones) gl.deleteTexture(G.bones); G.boneRows = Math.max(4,rows*2); gl.bindTexture(gl.TEXTURE_2D, G.bones = gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,768,G.boneRows); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v); }
   gl.bindTexture(gl.TEXTURE_2D,G.bones); if(BONES.list.length<rows*3072){ const more = new Float32Array(rows*3072); more.set(BONES.list); BONES.list = more; } gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,768,rows,gl.RGBA,gl.FLOAT,BONES.list,0);
-  const u = use(prog('beast')); gl.activeTexture(gl.TEXTURE5); gl.disable(gl.CULL_FACE);
-  const list = clear => { for(const h of beastOrder) if(h.of===G && h.n && !!h.clear===clear){ const s = skinOf(h.skin); if(!s){ h.n = 0; continue; } gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,s.wide,s.high); drawHeap(u,h); } }; gl.uniform1f(u.uSee,0); list(false); BONES.n = 0; gl.enable(gl.CULL_FACE);
-  if(beastOrder.some(h => h.of===G && h.clear && h.n)){ gl.uniform1f(u.uSee,1); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); list(true); gl.disable(gl.BLEND); }          // slimes, last of all
 }
 
 /* ---- a little picture of one, for the inventory ---- the same shape with the same skin, seen from the front and a little from above, the farthest side first */

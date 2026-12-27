@@ -1,5 +1,69 @@
 [
  {
+  "v": "261227225910",
+  "name": "Minecarts to ride",
+  "how": [
+   "Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.",
+   "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.",
+   "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.",
+   "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."
+  ]
+ },
+ {
+  "v": "261227223515",
+  "name": "Rails that curve and climb",
+  "how": [
+   "Lay rails next to each other: they join by themselves, make curves, and climb up a block.",
+   "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.",
+   "Where three rails meet, power turns the curve the other way."
+  ]
+ },
+ {
+  "v": "261227221012",
+  "name": "Your own farm",
+  "how": [
+   "Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.",
+   "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.",
+   "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!",
+   "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."
+  ]
+ },
+ {
+  "v": "261227220952",
+  "name": "Saplings become trees",
+  "how": [
+   "Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.",
+   "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.",
+   "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."
+  ]
+ },
+ {
+  "v": "261227215404",
+  "name": "Cocoa, cakes with candles and more seagrass",
+  "how": [
+   "Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.",
+   "Put a candle in any colour on a whole cake.",
+   "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."
+  ]
+ },
+ {
+  "v": "261227214826",
+  "name": "Banners and heads",
+  "how": [
+   "Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.",
+   "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.",
+   "With a texture pack they look like in the pack."
+  ]
+ },
+ {
+  "v": "261227213936",
+  "name": "Animals cost a third less",
+  "how": [
+   "With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.",
+   "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."
+  ]
+ },
+ {
   "v": "261227212554",
   "name": "Walk with your own feet in Cardboard",
   "how": [

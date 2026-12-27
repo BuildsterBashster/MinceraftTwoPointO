@@ -23,7 +23,7 @@ function take(id){                                                      // into 
   away = false; breaking = false; changed();
 }
 function pickAimed(){                                                   // the block you look at
-  if(target && target.pig) return take(eggOf(target.pig.kind));
+  if(target && target.pig) return take(bodyOf(target.pig).cart ? MINECART : eggOf(target.pig.kind));
   const p = target && target.plant, k = p ? p.kind : 0, h = target && target.hit;
   const id = p ? plantId(k===VINE ? TIP : k===RAIL+1 ? RAIL : k<4 ? 1 : k<8 ? 7 : k) : h ? blockAt(h.x,h.y,h.z) : 0, one = E.ITEM[id] || id;
   if(one && NAMES[one]) take(one);

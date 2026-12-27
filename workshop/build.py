@@ -20,7 +20,7 @@ const $ = id => document.getElementById(id), BUILD = BUILDNUMBER;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 '''
-ORDER=['app','','math','','kinds','engine','','textures','stuff','film','','mobart','bodies','hides','','bloom','','gfx','','items','','world','tides','','vanilla','','saves','player','head','pad','aim','step','walk','draw','loop','input','bag','','track','','ar','','statues','garden','','mobs','mobdraw','beasts','cubes','','brain','zoo','air','wilds','night','gear','redstone','pistons','falls','boom','signs','','pack','','lineup','pace','direct','wire','mates','','skins','paint','','title','show','menu','packs','sight','turn','','boot']
+ORDER=['app','','math','','kinds','engine','','textures','stuff','film','','mobart','bodies','hides','','bloom','','gfx','','items','','world','tides','','vanilla','','saves','player','head','pad','aim','step','walk','draw','loop','input','bag','','track','','ar','','statues','garden','','mobs','mobdraw','beasts','cubes','','brain','zoo','air','wilds','night','gear','redstone','pistons','falls','boom','signs','grow','trees','rails','carts','','pack','','lineup','pace','direct','wire','mates','','skins','paint','','title','show','menu','packs','sight','turn','','boot']
 ORDER=[n for n in ORDER if not n or os.path.exists(R+SRC+'/'+n+'.js')]
 s=rd('src/page.html').replace('STYLE\n',rd('src/style.css').replace('FONTDATA',font),1)+HEAD+''.join(rd('src/'+n+'.js') if n else '\n' for n in ORDER)+'</script>\n</body>\n</html>\n'
 s=s.replace('BUILDNUMBER',BUILD); open(R+OUT,'w').write(s)

@@ -12,5 +12,5 @@ old=re.search(r'BUILD = (\d{12});',s).group(1); s=s.replace(old,v); assert s.cou
 open(R+'index.html','w').write(s); open(R+'version.txt','w').write(v+'\n'); open('/home/claude/vr/live.html','w').write(s)
 PY
 [ $? = 0 ] || exit 1
-git add index.html version.txt news.json before.html && { echo "$T"; echo; for l in "$@"; do echo "- $l"; done; echo; echo "Co-Authored-By: Claude <noreply@anthropic.com>"; } | git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -F - && git push -q origin main 2>&1 | grep -v "moved\|github.com"; S=$(git rev-parse HEAD); echo "pushed ${S:0:7} version $V"
+python3 /home/claude/vr/log.py; git add index.html version.txt news.json before.html history.json changes.html && { echo "$T"; echo; for l in "$@"; do echo "- $l"; done; echo; echo "Co-Authored-By: Claude <noreply@anthropic.com>"; } | git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -F - && git push -q origin main 2>&1 | grep -v "moved\|github.com"; S=$(git rev-parse HEAD); echo "pushed ${S:0:7} version $V"
 for i in $(seq 1 30); do r=$(gh api "repos/BuildsterBashster/MinceraftTwoPointO/actions/runs?head_sha=$S&per_page=1" --jq '.workflow_runs[0] | .status+" "+(.conclusion//"-")' 2>/dev/null); case "$r" in completed*) break;; esac; sleep 5; done; echo "pages: $r"; date

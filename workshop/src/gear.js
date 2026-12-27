@@ -82,9 +82,11 @@ function bendLeaves(){
 
 /* ---------- things that answer a touch ----------
    A cake gets smaller with every piece, a dragon egg jumps away, an end portal frame opens and shuts its eye, a respawn anchor glows more with every glowstone, an old egg cracks */
+const PARTY = new Map(KINDS.list.filter(o => o.way==='party').map(o => [number(o.candle),o.id]));
 function touchThing(c, b, l, i, bare){
   switch(WAY[b]){
-    case 'bite': changeBlock(c.x,c.y,c.z,l[i+1]||0); return true; case 'eye': if(!bare) return false; changeBlock(c.x,c.y,c.z,l[i^4]); return true; case 'crack': if(!bare) return false; changeBlock(c.x,c.y,c.z,l[(i+1)%3]); return true;
+    case 'bite': changeBlock(c.x,c.y,c.z,!i && PARTY.get(held()) || (WAY[l[i+1]]==='bite' ? l[i+1] : 0)); return true; case 'party': changeBlock(c.x,c.y,c.z,l[1]); return true;          // a candle goes onto a whole cake; the first piece takes it off again
+    case 'eye': if(!bare) return false; changeBlock(c.x,c.y,c.z,l[i^4]); return true; case 'crack': if(!bare) return false; changeBlock(c.x,c.y,c.z,l[(i+1)%3]); return true;
     case 'charge': if(held()!==number('Glowstone') || i>3) return false; changeBlock(c.x,c.y,c.z,l[i+1]); return true;
     case 'egg': for(let n=0;n<400;n++){ const r = () => Math.random()*15|0, x = c.x+r()-r(), z = c.z+r()-r(); let y = c.y+(Math.random()*7|0)-(Math.random()*7|0); if(y<1 || y>=H || !chunkAt(x,z)?.data || blockAt(x,y,z) || planted(x,y,z)>=0 || plotOnly() && !onCanvas({x,y,z})) continue; if(!plotOnly()) while(y>1 && !blockAt(x,y-1,z)) y--; if(!bodiless() && overlaps(player.pos,{x,y,z})) continue; const from = {x:c.x+.5,y:c.y,z:c.z+.5}; puff(1,{...from,look:0,kind:'pig',age:0},8); changeBlock(c.x,c.y,c.z,0); changeBlock(x,y,z,b); puff(1,{x:x+.5,y,z:z+.5,look:0,kind:'pig',age:0},8); return true; } return true; }
   return false;

@@ -953,7 +953,7 @@ function makeEngine(T){                                                    // T:
     }
     const verts=new Uint8Array((count[0]+count[1])*48);
     verts.set(bufs[0].subarray(0,count[0]*48)); verts.set(bufs[1].subarray(0,count[1]*48),count[0]*48);
-    let leafs=null; if(plants) for(let i=0;i<plants.length;i+=4){ const k=plants[i+3]&8191; if(k===20||k>31){ (leafs||(leafs=[])).push(plants[i],plants[i+1],plants[i+2],k); if(plants[i+1]>=top) top=Math.min(H,plants[i+1]+2); } }
+    let leafs=null; if(plants) for(let i=0;i<plants.length;i+=4){ const k=plants[i+3]&8191; if(k===20||k===21||k===22||k>31){ (leafs||(leafs=[])).push(plants[i],plants[i+1],plants[i+2],k); if(plants[i+1]>=top) top=Math.min(H,plants[i+1]+2); } }
     const lists=[null,null,null]; if(seas||molten||bits||leafs) partMesh(raw,bits,seas,molten,leafs,lists);
     return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top, parts:lists[0], sea:lists[1], glass:lists[2]};
   }
@@ -977,7 +977,7 @@ function makeEngine(T){                                                    // T:
   const sprouts=[];
   /* nth: how many of its kind follow above it (below it, if it hangs): the last one of a row can look different, see `end` in kinds.js */
   function sprout(k,nth=0){
-    const n0=nth>3?3:nth, name=n0?k+n0*1000:k; if(sprouts[name]) return sprouts[name]; const o=k===20?{look:'i',pics:[T.torch]}:T.plants[k-32], out=sprouts[name]=[]; if(!o) return out; let [p,p2]=o.pics; if(o.end&&!n0) p=o.end; if(o.spike) p=o.spike[n0];
+    const n0=nth>3?3:nth, name=n0?k+n0*1000:k; if(sprouts[name]) return sprouts[name]; const o=k===20?{look:'i',pics:[T.torch]}:k<32?{look:'=',pics:[T.rail],way:k-21}:T.plants[k-32], out=sprouts[name]=[]; if(!o) return out; let [p,p2]=o.pics; if(o.end&&!n0) p=o.end; if(o.spike) p=o.spike[n0];
     const quad=(pic,pts,uv,glow,one)=>{ const T2=FINE[pic]?32:16, c=[0,1,2,3].map(i=>[...pts[i].map(v=>Math.round((v+16)*5)),[uv[0],uv[2],uv[2],uv[0]][i],[T2-uv[3],T2-uv[3],T2-uv[1],T2-uv[1]][i], 1|((i===1||i===2)===uv[2]>uv[0]?2:0)|(i>1===uv[3]>uv[1]?4:0)]); out.push({pic,c,glow}); if(!one) out.push({pic,c:[c[1],c[0],c[3],c[2]],glow}); }, all=[0,0,16,16];
     const cross=(pic,y)=>{ for(const [a,b] of [[1,15],[15,1]]) quad(pic,[[a,y,1],[b,y,15],[b,y+16,15],[a,y+16,1]],all); }, spun=(q,n)=>{ let [x,y,z]=q; for(;n>0;n--) [x,z]=[16-z,x]; return [x,y,z]; };
     if(o.look==='m'){ for(const b of [...MODELS[o.model],...(o.crown&&o.crown[n0]!==undefined?MODELS[o.crown[n0]]:[])]) for(let f=0;f<6;f++){ const q=b[6]&&b[6][f]; if(!q||q.length<3) continue; const r=q[5]||0, at=(s,t)=>{ const c=r===0?T.corner[f](b,s,t):r===1?T.corner[f](b,1-t,s):r===2?T.corner[f](b,1-s,1-t):T.corner[f](b,t,1-s); return b[7]?leaned(b[7],c):c; }; quad(q[0],[at(0,1),at(1,1),at(1,0),at(0,0)],q.slice(1,5),SHINE[q[0]],1); out.at(-1).f=f; } }
@@ -988,6 +988,7 @@ function makeEngine(T){                                                    // T:
     else if(o.look==='|') quad(p,[[0,0,.8],[16,0,.8],[16,16,.8],[0,16,.8]].map(q=>spun(q,o.way)),all);
     else { const lean=o.look==='w', S=.38268, C=.92388, at=lean?(x,y,z)=>spun([8+x,3.5+C*y-S*z,S*y+C*z],o.way):(x,y,z)=>[x+8,y,z+8];                 // on a wall it stands off by 22.5 degrees
       for(const [y0,y1,v0,v1,glow] of [[0,8,8,16,0],[8,10,6,8,1]]) for(const [a,b,c2,d2] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]]) quad(p,[at(a,y0,b),at(c2,y0,d2),at(c2,y1,d2),at(a,y1,b)],[7,v0,9,v1],glow,1); quad(p,[at(-1,10,1),at(1,10,1),at(1,10,-1),at(-1,10,-1)],[7,6,9,8],1,1); quad(p,[at(-1,0,-1),at(1,0,-1),at(1,0,1),at(-1,0,1)],[7,13,9,15],0,1); }
+    for(const q of out){ const a=(q.f===undefined?3:q.f)>>1, u=(a+1)%3, v=(a+2)%3, mu=(q.c[0][u]+q.c[1][u]+q.c[2][u]+q.c[3][u])/4, mv=(q.c[0][v]+q.c[1][v]+q.c[2][v]+q.c[3][v])/4; q.b=q.c.map(c=>(c[u]>mu?8:0)|(c[v]>mv?16:0)); }          // which way each corner points: that way a face grows by half a pixel on the screen, so no gap shows between two of them
     return out;
   }
   // a box that leans: turned around one axis (0 x, 1 y, 2 z) by so many degrees, about a point
@@ -1019,7 +1020,7 @@ function makeEngine(T){                                                    // T:
     const enders=k=>k>31&&T.plants[k-32]&&(T.plants[k-32].end||T.plants[k-32].crown||T.plants[k-32].spike);
     if(leafs) for(let i=0;i<leafs.length;i+=4){ const x=leafs[i], y=leafs[i+1], z=leafs[i+2], p=idx(x,y,z), cover=V[p+PP]>1?252:0, tone=(W[p+PP]&8)|(W[p+PP]&16)<<2;
       const kind=leafs[i+3]; let nth=0; if(enders(kind)){ const d=T.plants[kind-32].look==='^'?-1:1; while(nth<2&&kindIn(x,y+(nth+1)*d,z)===kind) nth++; if(nth===2&&T.plants[kind-32].spike&&kindIn(x,y-d,z)!==kind) nth=3; }
-      for(const q of sprout(kind,nth)){ let o=room(0); const B=heaps[0].a; for(let e=0;e<4;e++,o+=20){ const c=q.c[e]; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=(q.f===undefined?3:q.f)|(e===1||e===2?8:0)|(e>1?16:0); B[o+4]=q.pic&255; B[o+5]=255; B[o+6]=cover; B[o+7]=0; B[o+8]=B[o+9]=16; B[o+10]=0; B[o+11]=tone|(q.pic>>8&3)<<4|q.pic>>10|(q.glow?128:0); B[o+12]=c[0]; B[o+13]=c[1]; B[o+14]=c[2]; B[o+15]=3; B[o+16]=c[3]; B[o+17]=c[4]; B[o+18]=FINE[q.pic]?3:1; B[o+19]=c[5]; } } }
+      for(const q of sprout(kind,nth)){ let o=room(0); const B=heaps[0].a; for(let e=0;e<4;e++,o+=20){ const c=q.c[e]; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=(q.f===undefined?3:q.f)|q.b[e]; B[o+4]=q.pic&255; B[o+5]=255; B[o+6]=cover; B[o+7]=0; B[o+8]=B[o+9]=16; B[o+10]=0; B[o+11]=tone|(q.pic>>8&3)<<4|q.pic>>10|(q.glow?128:0); B[o+12]=c[0]; B[o+13]=c[1]; B[o+14]=c[2]; B[o+15]=3; B[o+16]=c[3]; B[o+17]=c[4]; B[o+18]=FINE[q.pic]?3:1; B[o+19]=c[5]; } } }
     for(const [f,list,k0] of [[2,seas,1],[3,molten,0]]) if(list) for(const i of list){
       const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], own=highOf(d,f,i), tone=(W[i+PP]&8)|(W[i+PP]&16)<<2, high=(a,b)=>highOf(d,f,i+a+b*P);
       const mean=(h1,h2,a,b)=>{ if(own>=1||h1>=1||h2>=1) return 1; let t=0, n=0; const add=h=>{ if(h>=.8){ t+=h*10; n+=10; } else if(h>=0){ t+=h; n++; } }; if(h1>0||h2>0){ const h=high(a,b); if(h>=1) return 1; add(h); } add(own); add(h1); add(h2); return t/n; };

@@ -82,7 +82,7 @@ const work2 = {sum:0};                                                 // how lo
 function tick(now, dt){
   tune(now); applyQuality(); passTime(dt); passBloom(dt);
   stream($('fog').classList.contains('on') ? 40 : playing || lens.on ? 2 : 6);                    // behind the white nobody sees it stutter
-  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); reshape();
+  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); feelRails(); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); stepGrowth(dt); reshape();
   const inside = bigNow() ? 0 : blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
   const open = Math.min(farWish() && !title.on ? farWish()*CS : 1e9, Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0)); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));

@@ -226,9 +226,9 @@ void main(){
   color = vec4(c, 1.);
 }`;
 const V_BEAST = V_ALL + JOINTED + `
-uniform vec2 uSheet; out vec2 vTex; out mediump vec4 vCoat; out mediump vec3 vLight; out vec3 vRel;
+uniform vec2 uSheet; uniform vec3 uShift; out vec2 vTex; out mediump vec4 vCoat; out mediump vec3 vLight; out vec3 vRel;
 void main(){
-  vec3 rel, n; jointed(rel, n);
+  vec3 rel, n; jointed(rel, n); rel += uShift;
   float way = min(1., .4 + .6*(max(0., dot(n, vec3(.1617,.8085,-.5659))) + max(0., dot(n, vec3(-.1617,.8085,.5659)))));           // two lamps high up, one on each side
   vLight = lit(vec2(mod(iMore.x, 16.), floor(iMore.x/16.)))*way; vTex = aTex/uSheet; vCoat = iCoat; vRel = rel*uReach; gl_Position = uVP*vec4(rel, 1.);
 }`;

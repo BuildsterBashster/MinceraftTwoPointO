@@ -649,7 +649,7 @@ function updateShadow(){
   s.full = s.close = false; s.fresh.length = 0; stats.shadows++;
 }
 
-/* ---------- plants near the player, all in one draw ---------- (torches and all kinds from 32 on are drawn with the blocks, see sprout() in the engine) */
+/* ---------- plants near the player, all in one draw ---------- (torches, rails and all kinds from 32 on are drawn with the blocks, see sprout() in the engine) */
 let plantsDirty = true, plantReach = 40, plantOX = 0, plantOZ = 0;
 // picture + 32 x tone (+ 256 when the player put it up) + a random part that belongs to the place
 const plantCode = (kind, tone, x, z) => (kind&31)+tone*32+(kind>=E.OWN ? 256 : 0)+((x*7+z*13&31)+.5)/33;
@@ -660,7 +660,7 @@ function updatePlants(){
   plantOX = pcx*CS; plantOZ = pcz*CS;
   for(const c of chunks.values()){                             // wild ones as far as the quality allows; what the player put up is always there
     const a = c.cx-pcx, b = c.cz-pcz, m = Math.max(Math.abs(a),Math.abs(b)), wild = plantReach && m<=n, p = c.plants;
-    if(p && (wild || m<6 || room)) for(let i=0;i<p.length;i+=4){ const own = p[i+3]>=E.OWN, k = p[i+3]&8191; if(k===20 || k>31) continue; if(own||wild) list.push(a*CS+p[i], p[i+1], b*CS+p[i+2], plantCode(p[i+3], c.tones ? c.tones[p[i]+1+18*(p[i+2]+1)] : 0, c.cx*CS+p[i], c.cz*CS+p[i+2])); }
+    if(p && (wild || m<6 || room)) for(let i=0;i<p.length;i+=4){ const own = p[i+3]>=E.OWN, k = p[i+3]&8191; if(k===20 || k===21 || k===22 || k>31) continue; if(own||wild) list.push(a*CS+p[i], p[i+1], b*CS+p[i+2], plantCode(p[i+3], c.tones ? c.tones[p[i]+1+18*(p[i+2]+1)] : 0, c.cx*CS+p[i], c.cz*CS+p[i+2])); }
   }
   G.plantCount = list.length/4;
   gl.bindBuffer(gl.ARRAY_BUFFER, G.plants.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);

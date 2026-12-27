@@ -9,7 +9,7 @@ const ck = (cx,cz) => (cx+32768)*65536+(cz+32768);       // one number per chunk
 function setEdit(x,y,z,id){
   const k = ck(Math.floor(x/CS), Math.floor(z/CS));
   if(!edits.has(k)) edits.set(k, new Map());
-  edits.get(k).set(key(x,y,z), id); if(journal.of===edits) journal.list.push([x,y,z,id]);
+  edits.get(k).set(key(x,y,z), id); if(journal.of===edits) journal.list.push([x,y,z,id]); noteGrower(x,y,z,id);
 }
 const journal = {of:null, list:[], from:0, at:0, whole:false};            // what has been built since the whole world was saved last (saves.js)
 function editsFor(cx,cz){
@@ -150,11 +150,12 @@ function holds(kind,x,y,z){
   if(kind===PAD) return E.FORM[blockAt(x,y-1,z)]===2;
   if(kind===VINE||kind===TIP){ const up = plantAt(x,y+1,z); return filled(x,y+1,z) || !!up && (up.kind===VINE||up.kind===TIP); }
   const o = sproutOf(kind), more = d => o.more && plantAt(x,y+d,z)?.kind===kind;
-  if(o){ if(o.free) return true; if(o.rests) return o.rests.some(([a,b,c]) => solid(x+a,y+b,z+c) || !!sproutOf(plantAt(x+a,y+b,z+c)?.kind)?.sign); if(o.floats) return E.FORM[blockAt(x,y-1,z)]===2; if(o.grip) return gripped(o.grip,x,y,z); if(o.look==='|' || o.look==='w'){ const [a,b] = E.SIDES4[o.way]; return !!(E.JOINS[blockAt(x+a,y,z+b)]>>(o.way^2)&1); } if(o.look==='^') return solid(x,y+1,z) || more(1); if(more(-1)) return true; }
-  const under = blockAt(x,y-1,z); return solid(x,y-1,z) && (flatTop(under) || (kind===TORCH || o && o.look==='i') && (E.SHAPE[under]===2 || E.SHAPE[under]===3));      // a torch also stands on a fence and on a wall
+  if(o){ if(o.free) return true; if(o.rests) return o.rests.some(([a,b,c]) => solid(x+a,y+b,z+c) || !!sproutOf(plantAt(x+a,y+b,z+c)?.kind)?.sign); if(o.floats) return E.FORM[blockAt(x,y-1,z)]===2; if(o.grip) return gripped(o.grip,x,y,z) && (!o.bark || JUNGLE9.has(blockAt(x+o.grip[0],y,z+o.grip[2]))); if(o.look==='|' || o.look==='w'){ const [a,b] = E.SIDES4[o.way]; return !!(E.JOINS[blockAt(x+a,y,z+b)]>>(o.way^2)&1); } if(o.look==='^') return solid(x,y+1,z) || more(1); if(more(-1)) return true; }
+  if(o && o.rises && !solid(x+o.rises[0],y,z+o.rises[1])) return false; const under = blockAt(x,y-1,z); return solid(x,y-1,z) && (flatTop(under) || (kind===TORCH || o && o.look==='i') && (E.SHAPE[under]===2 || E.SHAPE[under]===3));      // a torch also stands on a fence and on a wall
 }
 const flatTop = b => !isBit(b) || !!(E.SHUT[b]&8) || E.SHUT[b]===55;       // flat and full on top: also the upper half of a slab, paths and fields
 // what is made of boxes and needs something to stand on or to hold on to
+const JUNGLE9 = new Set(['Jungle Log','Jungle Wood','Stripped Jungle Log','Stripped Jungle Wood'].flatMap(n => KIN.get(number(n))||[number(n)]));          // what cocoa grows on
 function gripped(g, x, y, z){ const b = blockAt(x+g[0],y+g[1],z+g[2]); return g[1]<0 ? solid(x,y-1,z) && flatTop(b) : g[1]>0 ? solid(x,y+1,z) && (!isBit(b) || !!(E.SHUT[b]&4)) : !!(E.JOINS[b]>>(E.SIDES4.findIndex(([a,c]) => a===g[0] && c===g[2])^2)&1); }           // is there something on that side that holds it?
 function firm(id, x, y, z){
   const way = WAY[id], g = GRIP[id]; if(g) return gripped(g,x,y,z); if(way==='leaf'){ const l = KIN.get(itemOf(id)), up = blockAt(x,y+1,z), down = blockAt(x,y-1,z); return (E.FORM[down]===1 || l.includes(down)) && (l.indexOf(id)<12 || WAY[up]==='leaf'); } if(way==='bed' || way==='head') return steady || !!twin(id,x,y,z); if(way==='cling'){ const d = KIN.get(itemOf(id)).indexOf(id)^2, [a,b] = E.SIDES4[d]; return !!(E.JOINS[blockAt(x+a,y,z+b)]>>(d^2)&1); }
@@ -169,7 +170,7 @@ function twin(id, x, y, z){
   const b = blockAt(to.x,to.y,to.z); return way==='bed' ? b===l[k] ? to : null : itemOf(b)===itemOf(id) ? to : null;
 }
 function dropOff(x, y, z){                                                 // something has changed here: what stood on it, hung from it or clung to it falls
-  for(const [a,b,c] of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){ const i = x+a, j = y+b, k = z+c, p = planted(i,j,k); if(p>=0){ if((b || p>31 && (SPROUTS[p-32].grip || SPROUTS[p-32].rests || /[|w]/.test(SPROUTS[p-32].look))) && !holds(p,i,j,k)) changeBlock(i,j,k,SPROUTS[p-32]?.wet ? WATER : 0); continue; } const id = blockAt(i,j,k); if(isBit(id) && (WAY[id] || LOOSE[id]) && !firm(id,i,j,k)) changeBlock(i,j,k,0); }
+  for(const [a,b,c] of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){ const i = x+a, j = y+b, k = z+c, p = planted(i,j,k); if(p>=0){ if((b || p>31 && (SPROUTS[p-32].grip || SPROUTS[p-32].rests || SPROUTS[p-32].rises || /[|w]/.test(SPROUTS[p-32].look))) && !holds(p,i,j,k)) changeBlock(i,j,k,SPROUTS[p-32]?.wet ? WATER : 0); continue; } const id = blockAt(i,j,k); if(isBit(id) && (WAY[id] || LOOSE[id]) && !firm(id,i,j,k)) changeBlock(i,j,k,0); }
 }
 function putBlock(x,y,z,id){                                             // into the cells and plants of the chunks it touches; the pictures follow in reshape()
   if(WAY[id]==='bell' || ringing.size) swinging(x,y,z,id); noticed(x,y,z,id); keepWords(x,y,z,id);
@@ -201,6 +202,6 @@ function reshape(all){ if(inBulk) return;                                       
 }
 function changeBlock(x,y,z,id){
   const was = quiet ? 0 : whatIs(x,y,z); noteChange(x,y,z,id); setEdit(x,y,z,id); tides.dry.delete(key(x,y,z)); putBlock(x,y,z,id); wake(x,y,z);
-  if(!quiet && !steady) dropOff(x,y,z); if(quiet){ if(wires.fed.size && PART9[id]===5) wires.fed.delete(wireKey(x,y,z)); } else if(was!==id){ watched(x,y,z); shaken(x,y,z); if(!wires.busy && nearWires(x,y,z)) stirWires([[x,y,z]]); }
+  if(!quiet && !steady) dropOff(x,y,z); if(quiet){ if(wires.fed.size && PART9[id]===5) wires.fed.delete(wireKey(x,y,z)); } else if(was!==id){ watched(x,y,z); shaken(x,y,z); if(was===MELON9 || was===PUMPKIN9) stemLooks(x,y,z); if(!wires.busy && nearWires(x,y,z)) stirWires([[x,y,z]]); }
   reshape(true); save();
 }

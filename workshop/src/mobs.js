@@ -59,6 +59,7 @@ function shift(p, dx, dy, dz){
 }
 
 function harm(p, n, from){
+  if(bodyOf(p).cart){ if(!from || p.gone) return false; if(p===riding) getOff(); hopOut(p); puff(1,p,7); p.gone = true; world.pigs = pigs().filter(q => q!==p); close.of = null; return true; }
   if(p.hurt>0 || p.dying) return false; p.hp -= n; p.hurt = .5; p.sore = 100; p.love = 0;
   if(from){ const a = p.x-from.x, b = p.z-from.z, l = Math.hypot(a,b)||1; p.vx = a/l*5; p.vz = b/l*5; if(p.ground) p.vy = 5; }
   if(p.hp<=0){ p.dying = .001; if(riding===p) getOff(); } return true;
@@ -70,11 +71,12 @@ function bear(p, q){ p.love = q.love = 0; p.rest = q.rest = PIGGY.rest; const ki
 
 /* one pig, one moment */
 function live(p, dt, all){
+  if(bodyOf(p).cart) return rollCart(p,dt);
   p.hurt = Math.max(0,p.hurt-dt); if(p.age<0 && !bodyOf(p).fiend) p.age = Math.min(0,p.age+dt); p.rest = Math.max(0,p.rest-dt);
   if(p.dying){ p.dying += dt; p.vy -= 20*dt; p.vx *= .9; p.vz *= .9; shift(p,p.vx*dt,Math.max(-.4,p.vy*dt),p.vz*dt); if(p.dying>1.1){ puff(1,p,10); p.gone = true; burst(p); } return; }
   const inBlock = blockAt(Math.floor(p.x),Math.floor(p.y+(bodyOf(p).move==='swim' || bodyOf(p).move==='jet' ? .15 : .35)*sizeOf(p)),Math.floor(p.z)); p.wet = isWet(inBlock); if(p.wet) p.sails = false; else if(p.soaked && p.ground && p.kind==='wolf') p.shake = 1.8; p.soaked = p.wet; if(p.shake>0 && (p.shake -= dt)<1.4 && chance(dt*14)) puff(1,p,1); if(p.rear>0) p.rear -= dt; if(isHot(inBlock) && p.kind!=='magma_cube') harm(p,4); if(p.dying) return;
   if(p.love>0){ p.love -= dt; if(chance(dt*1.6)) puff(0,p,1); }
-  if(riding===p) return ridden(p, dt);
+  if(p.inside && insideCart(p,dt)) return; if(riding===p) return ridden(p, dt);
   for(p.wait += dt; p.wait>=TICK; p.wait -= TICK) mind(p, all); if(p.kind==='camel') kneelTime(p,dt);
   const go = p.kind==='camel' && (p.sit || p.poseT<RISE) ? null : follow(p, dt), a = bodyOf(p); (MOVERS[a.move] || walk)(p, go, speedOf(p,p.pace), dt); if(a.glides) flutter(p,dt); face(p, !!go, dt);
 }
@@ -93,6 +95,7 @@ function stride(p, v, dt){ const to = Math.min(1,v/20*4*sizeOf(p)**-.5); p.swing
 
 /* riding: with a saddle on it you can sit on a pig, and a carrot on a stick makes it go where you look */
 function ridden(p, dt){
+  if(bodyOf(p).cart) return rollCart(p,dt);
   if(mountable(p) && p.kind!=='pig') return canter(p,dt);
   const lead = held()===STICK && playing; let v = 0;
   if(lead){ if(p.boost>0){ p.boost -= dt; v = PIGGY.ride*(1+1.15*Math.sin(Math.PI*Math.max(0,p.boost)/p.boostFor)); } else v = PIGGY.ride; const to = yawOf(headQ); p.yaw += turnTo(p.yaw,to)*Math.min(1,dt*6); p.way = null; }
@@ -100,7 +103,7 @@ function ridden(p, dt){
   const go = lead ? [-Math.sin(p.yaw),-Math.cos(p.yaw)] : follow(p,dt); walk(p, go, lead ? v : speedOf(p,1), dt); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw;
   if(p.wet && isWet(blockAt(Math.floor(p.x),Math.floor(p.y+1.1),Math.floor(p.z)))) getOff();
 }
-function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; const lies = p.sit && p.kind==='camel' && p.saddle; calmDown(p); p.sit = lies; const a = bodyOf(p); tell(p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
+function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; const lies = p.sit && p.kind==='camel' && p.saddle; calmDown(p); p.sit = lies; const a = bodyOf(p); tell(a.cart ? (p.kick ? 'Off you go, the way you look. ' : 'Push forwards to roll. ')+OFF() : p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
 const OFF = () => vr && !padOn ? 'Look down and tap to get off' : padOn ? 'Circle to get off' : riding && riding.kind!=='pig' ? 'Tap Get off to get off' : 'Jump to get off';
 function getOff(){
   const p = riding; if(!p) return; riding = null; player.vy = 0; if(herded()){ p.path = []; p.left = performance.now()+2500; }              // it waits here until the phone that leads the animals knows
@@ -108,7 +111,8 @@ function getOff(){
   player.pos.set(p.x,p.y+1,p.z);
 }
 function rideAlong(jump, dt, mx=0, mz=0){                                            // called instead of walking
-  const p = riding; if(p.gone || p.dying || !pigs().includes(p)){ riding = null; return false; }
+  const p = riding, cart = bodyOf(p).cart; if(p.gone || p.dying || !pigs().includes(p)){ if(cart) getOff(); riding = null; return false; }
+  if(cart){ rein.x = mx; rein.z = mz; if(!jump) letGo = true; else if(letGo){ getOff(); return false; } inSeat(p); return true; }
   if(p.kind==='pig'){ if(!jump) letGo = true; else if(letGo){ getOff(); return false; } } else { rein.x = mx; rein.z = mz; if(!jump) letGo = true; rein.jump = jump && letGo; }
   const y = p.y+seatOf(p); player.pos.x = p.x; player.pos.z = p.z; player.pos.y += (y-player.pos.y)*Math.min(1,dt*12); if(Math.abs(y-player.pos.y)>1.5) player.pos.y = y; player.vy = 0; return true;
 }
@@ -122,7 +126,7 @@ function aim(o, d, max){
   return {hit:null, place:null, plant:null, wet:null, dist:p.dist, pig:p.pig};
 }
 function usePig(p){                                                      // "place" on a pig
-  const id = hand===null ? held() : hand, done = () => { buzz(); save(); };
+  if(bodyOf(p).cart) return useCart(p); const id = hand===null ? held() : hand, done = () => { buzz(); save(); };
   if(!acting && (p.saddle || mountable(p)) && (p.led || p.taken) && id!==SHEARS && EGGS[id]!==p.kind && !bodyOf(p).food?.(id)) return tell('Somebody is riding it');
   if(herded() && !(p.kind==='sheep' && !id) && !((p.saddle || mountable(p)) && ![SHEARS,SADDLE].includes(id) && !bodyOf(p).food?.(id) && !bodyOf(p).love?.(id) && !EGGS[id])) return askLead('use', p, id);
   if(EGGS[id]===p.kind && !small(p) && bodyOf(p).kid!==0){ addPig(p.x+.1,p.y,p.z+.1,{kind:p.kind, age:-PIGGY.grow, look:p.look}); return done(); }
@@ -145,14 +149,14 @@ function usePig(p){                                                      // "pla
   if(p.kind==='pig' ? p.saddle && !riding && !acting : mountable(p) && !riding && !acting) getOn(p);
 }
 // some things are also seeds: what grows out of them, and whether it needs a field
-const plantOf = n => MORE_PLANTS+SPROUTS.findIndex(o => o.name===n), GROWS = Object.fromEntries([[WEED,'Seagrass'],[BERRIES,'Sweet Berry Bush'],[BAMBOO,'Bamboo Shoot'],[SEEDS,'Wheat Crops',1],[CARROT,'Carrots',1]].map(([id,n,field]) => [id,{plant:plantOf(n), field}])), FIELDS = new Set([number('Farmland'),number('Moist Farmland')]);
+const plantOf = n => MORE_PLANTS+SPROUTS.findIndex(o => o.name===n), sproutOf0 = c => MORE_PLANTS+SPROUTS.findIndex(o => o.crop===c && o.age===0), GROWS = Object.fromEntries([[WEED,plantOf('Seagrass')],[BERRIES,sproutOf0('berries')],[BAMBOO,plantOf('Bamboo Shoot')],[SEEDS,sproutOf0('wheat'),1],[CARROT,sproutOf0('carrots'),1],[POTATO,sproutOf0('potatoes'),1],[BEETSEEDS,sproutOf0('beetroots'),1],[MELONSEEDS,sproutOf0('melon_stem'),1],[PUMPKINSEEDS,sproutOf0('pumpkin_stem'),1],[TORCHSEEDS,sproutOf0('torchflower'),1],[PITCHERPOD,sproutOf0('pitcher'),1]].map(([id,plant,field]) => [id,{plant, field}])), FIELDS = new Set([number('Farmland'),number('Moist Farmland')]);
 function sow(id){
   const q = target && target.plant, stalk = plantOf('Bamboo Stalk'), kind = q ? plantId(q.kind) : 0; if(id===BAMBOO && q && (kind===stalk || kind===plantOf('Bamboo Shoot'))){ let y = q.y; if(kind!==stalk) changeBlock(q.x,y,q.z,stalk); while(planted(q.x,y,q.z)===kindOf(stalk)) y++; if(y<H && !blockAt(q.x,y,q.z) && planted(q.x,y,q.z)<0) changeBlock(q.x,y,q.z,stalk); return buzz(); }           // a shoot grows into a stalk, and that upwards
   const g = GROWS[id], c = g && spot(g.plant); if(!c) return; if(g.field && !FIELDS.has(blockAt(c.x,c.y-1,c.z))) return tell('This grows on farmland'); changeBlock(c.x,c.y,c.z,g.plant); buzz();
 }
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
-  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT){ strikeFire(); return true; }
+  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT){ strikeFire(); return true; } if(id===BONEMEAL){ boneMeal(); return true; } if(id>=HOE && id<=AXE){ useTool(id); return true; } if(id===MINECART){ putCart(); return true; }
   if(!isUse(id)) return false; if(GROWS[id]){ sow(id); return true; } const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
   if(blockAt(c.x,c.y,c.z)){ return true; } if(herded()){ askLead('egg',{x:c.x+.5,y:c.y+.01,z:c.z+.5},id); return true; } addPig(c.x+.5,c.y+.01,c.z+.5,{kind:EGGS[id], ...(chance(.05) && ANIMALS[EGGS[id]].kid!==0 ? {age:-PIGGY.grow} : {})}); buzz(); save(); return true;
 }
@@ -167,7 +171,9 @@ function lookNear(folk, dt){
   if((close.wait -= dt)>0 && close.of===world.pigs) return close.list; close.wait = .25; close.of = pigs();
   return close.list = pigs().length<40 ? pigs().slice() : pigs().filter(p => folk.some(f => Math.abs(p.x-f.x)<80 && Math.abs(p.z-f.z)<80));
 }
-function stepPigs(dt){
+let herdDue = 0;
+function stepPigs(dt){                                                   // 60 to 100 times a second is enough, however fast the screen is; only the one you sit on moves with every picture
+  herdDue += dt; if(!riding && herdDue<.0105 || !dt) return; dt = Math.min(.066,herdDue); herdDue = 0;
   if(!dt || lookOnly() || world.type==='statue' || world.type==='title' || inGarden()) return; if(busy()) return; if(herded()) return shadowPigs(dt); const folk = [player.pos,...(net.on ? net.mates.values() : [])];
   if((herdWait -= dt)<=0){ herdWait = 1; wildHerds(); wildWaters(); wildCaves(); }
   nightfall(dt, folk);
@@ -183,14 +189,14 @@ function stepPigs(dt){
 }
 function sparkle(dt){ for(let i=sparks.length-1;i>=0;i--){ const s = sparks[i]; s.y += s.up*dt; s.t -= dt; if(s.t<=0) sparks.splice(i,1); } }
 // nobody stands inside anybody else: neighbours are found in a grid, the pushes are added up, and each animal is moved once
-const gridOf = (all, wide) => { const cells = new Map(); for(const p of all){ if(p.dying) continue; const k = (Math.floor(p.x/wide)+32768)*65536+Math.floor(p.z/wide)+32768, c = cells.get(k); if(c) c.push(p); else cells.set(k,[p]); } return cells; };
+const gridOf = (all, wide) => { const cells = new Map(); for(const p of all){ if(p.dying || p.inside || bodyOf(p).cart) continue; const k = (Math.floor(p.x/wide)+32768)*65536+Math.floor(p.z/wide)+32768, c = cells.get(k); if(c) c.push(p); else cells.set(k,[p]); } return cells; };
 const roomOf2 = p => bodyOf(p).half*sizeOf(p);
 function keepApart(all, dt){
   const push = (p, q, room) => { const o = q || player.pos; if(Math.abs(o.y-p.y)>.9) return; let a = p.x-o.x, b = p.z-o.z; if(Math.abs(a)>=room || Math.abs(b)>=room) return; let d = Math.hypot(a,b); if(d>=room) return; if(d<.01){ a = .01; b = .007; d = .0122; }
     const f = Math.min(room-d,.5)*dt*4/d; p.px = (p.px||0)+a*f; p.pz = (p.pz||0)+b*f; if(q){ q.px = (q.px||0)-a*f; q.pz = (q.pz||0)-b*f; } };
   const cells = gridOf(all, 2); for(const [k,here] of cells){ for(let i=0;i<here.length;i++) for(let j=i+1;j<here.length;j++) push(here[i],here[j],roomOf2(here[i])+roomOf2(here[j]));
     for(const w of [65536,1,65537,65535]){ const next = cells.get(k+w); if(next) for(const p of here) for(const q of next) push(p,q,roomOf2(p)+roomOf2(q)); } }
-  for(const p of all){ if(p.dying) continue; if(p.perch>0 || p.nap>0 && p.kind==='bat'){ p.px = p.pz = 0; continue; } if(playing && p!==riding) push(p,null,bodyOf(p).half*sizeOf(p)+.3); if(!p.px && !p.pz) continue; const l = Math.max(1,Math.hypot(p.px,p.pz)/(dt*2.5)), a = p.px/l, b = p.pz/l; p.px = p.pz = 0; if(p===riding) continue;
+  for(const p of all){ if(p.dying || p.inside || bodyOf(p).cart) continue; if(p.perch>0 || p.nap>0 && p.kind==='bat'){ p.px = p.pz = 0; continue; } if(playing && p!==riding) push(p,null,bodyOf(p).half*sizeOf(p)+.3); if(!p.px && !p.pz) continue; const l = Math.max(1,Math.hypot(p.px,p.pz)/(dt*2.5)), a = p.px/l, b = p.pz/l; p.px = p.pz = 0; if(p===riding) continue;
     const {y, ground, vy} = p; shift(p,a,0,b); if(p.ox!==undefined){ p.ox += a; p.oz += b; } p.y = y; p.ground = ground; p.vy = vy; }
 }
 

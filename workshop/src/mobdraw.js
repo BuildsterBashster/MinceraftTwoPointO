@@ -2,13 +2,13 @@
    Everything with the same body and the same skin goes to the graphics chip in one go, whether it is one or a thousand: 28 numbers for each say where it stands and how
    it holds itself, and the joints are turned over there. */
 const PIG_VS = SHARED + JOINTED + `
-uniform mat4 uShade; uniform vec3 uAmbient, uSunlight; uniform highp sampler2DArrayShadow uMap; uniform vec4 uClose; uniform float uHaze; uniform vec2 uSheet;
+uniform mat4 uShade; uniform vec3 uAmbient, uSunlight; uniform highp sampler2DArrayShadow uMap; uniform vec4 uClose; uniform float uHaze; uniform vec2 uSheet; uniform vec3 uShift;      // uShift: how far you have moved since they were posed
 out highp vec2 vTex; out mediump vec4 vLight, vCoat; out mediump vec3 vSky;
 #ifdef BLOOM
 uniform vec3 uBeast[3], uAirs[8]; uniform vec2 uMist[8], uFar;${BLOOM_AIR}
 #endif
 void main(){
-  vec3 rel, n; jointed(rel, n); float dim = iMore.x;
+  vec3 rel, n; jointed(rel, n); rel += uShift; float dim = iMore.x;
   vec3 s = (uShade*vec4(rel + n*.12, 1.)).xyz; vec2 c = s.xy*uClose.xy + uClose.zw, m = abs(c - .5); bool near = max(m.x,m.y) < .49;
   float sunny = texture(uMap, vec4(near ? c : s.xy, near ? 0. : 1., s.z)), far = length(rel), q = far*uReach; q *= q;
   vLight = vec4((uAmbient*(.80 + .20*n.y) + uSunlight*sunny*max(0., dot(n,uSun))*(1.15 + .35*uLow))*dim, exp2(-q*(q*5.5 + uHaze)));
@@ -42,7 +42,10 @@ function heapOf(shape, stride, layout, each){
   return Object.assign(h, {wide, n:0, data:new Float32Array(wide*16), quads:shape.length*4/stride/4});
 }
 function onHeap(h, numbers){ if((h.n+1)*h.wide>h.data.length){ const d = new Float32Array(h.data.length*2); d.set(h.data); h.data = d; } h.data.set(numbers, h.n++*h.wide); }
-function drawHeap(u, h){ gl.bindVertexArray(h.vao); gl.bindBuffer(gl.ARRAY_BUFFER,h.list); gl.bufferData(gl.ARRAY_BUFFER, h.data.subarray(0,h.n*h.wide), gl.DYNAMIC_DRAW); onScreens(u, () => { gl.drawElementsInstanced(gl.TRIANGLES,h.quads*6,gl.UNSIGNED_SHORT,0,h.n); stats.draws++; stats.quads += h.quads*h.n; }); h.n = 0; }
+function drawHeap(u, h, again){                                            // again: what lies on the graphics chip from the last picture
+  gl.bindVertexArray(h.vao); if(!again){ gl.bindBuffer(gl.ARRAY_BUFFER,h.list); gl.bufferData(gl.ARRAY_BUFFER, h.data.subarray(0,h.n*h.wide), gl.DYNAMIC_DRAW); h.last = h.n; h.n = 0; }
+  onScreens(u, () => { gl.drawElementsInstanced(gl.TRIANGLES,h.quads*6,gl.UNSIGNED_SHORT,0,h.last); stats.draws++; stats.quads += h.quads*h.last; });
+}
 function skinTexture({w,h,px}){ const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,t); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,w>64 ? gl.LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE); return t; }
 function uploadSkins(skins){ for(const t of Object.values(G.skins||{})) gl.deleteTexture(t.tex); G.skins = Object.fromEntries(Object.entries(skins).filter(([k]) => !SKIN_SHAPE[k]).map(([k,s]) => [k, {tex:skinTexture(s), high:64*s.h/s.w}])); }
@@ -66,13 +69,21 @@ function findPigs(){
 function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
   if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||isWet(b)) return p.dim = .55; } return p.dim = 1;
 }
+/* On a screen that shows 120 pictures a second the animals are posed for every second one: they move 60 times a second at most anyway. In between the same poses are drawn once more, from where you are now */
+const herd = {at:[0,0,0], when:-9, key:''};
 function drawHerd(){                                                     // animals and players
+  const key = (vr ? 1 : 0)+(van.on ? 2 : 0)+(room ? 4 : 0)+(title.on ? 8 : 0)+(lost ? 16 : 0), again = !riding && !title.on && herd.g===G && herd.key===key && view.time>=herd.when && view.time-herd.when<.0105;
+  if(again) return drawHerdAgain(); herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; if(!wool && p.kind!=='pig' || small(p) && ownBody(p)){ drawBeast(p); continue; } posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
-  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseBeams(); titleFolk(); let u = null; gl.activeTexture(gl.TEXTURE5);
-  const all = clear => { for(const h of G.heaps.values()) if(h.n && !!h.clear===clear){ u = u || use(prog('pig')); gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h); } }; all(false);
-  if(beaming.length){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(u.uSee,0); }
-  drawBeasts();
+  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseBeams(); titleFolk(); gl.activeTexture(gl.TEXTURE5);
+  drawBodies(false); drawBeasts(false);
+}
+function drawHerdAgain(){ gl.activeTexture(gl.TEXTURE5); drawBodies(true); drawBeasts(true); }
+const shiftOf = (u, again) => again ? gl.uniform3f(u.uShift,herd.at[0]-view.x,herd.at[1]-view.y,herd.at[2]-view.z) : gl.uniform3f(u.uShift,0,0,0);
+function drawBodies(again){
+  let u = null; const all = clear => { for(const h of G.heaps.values()) if((again ? h.last : h.n) && !!h.clear===clear){ if(!u){ u = use(prog('pig')); shiftOf(u,again); } gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h,again); } }; all(false);
+  if(beaming.length){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); if(u) gl.uniform1f(u.uSee,0); }
 }
 // the surface below a place, at most five blocks down; -1 if there is none
 function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || isWet(k)) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
