@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227180747",
+  "name": "Buttons, levers and pressure plates",
+  "how": [
+   "Open all blocks, then Useful. Put a button, a lever or a pressure plate next to a door, a trapdoor, a gate or a lamp, or on the block beside it",
+   "Tap a lever or a button (L2 on the controller). A lever stays on, a button lets go by itself, and a plate works as long as somebody stands on it: you, a friend, a cow, a zombie",
+   "Iron doors and iron trapdoors open this way now",
+   "Put them on the floor, on walls or on the ceiling"
+  ]
+ },
+ {
   "v": "261227175837",
   "name": "Beds to sleep in",
   "how": [
@@ -105,16 +115,6 @@
    "Add packs takes several .zip files at once",
    "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it",
    "The x takes a pack off the list"
-  ]
- },
- {
-  "v": "261227141628",
-  "name": "Young animals and a new rabbit",
-  "how": [
-   "Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one",
-   "Rabbits have a new shape. They hop, and now and then they sit up and look around",
-   "Cows, hens, wolves, llamas, cats, turtles and goats have better coats",
-   "Texture packs from 26.1 on dress the young ones too"
   ]
  }
 ]

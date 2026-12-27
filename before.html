@@ -119,6 +119,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #open{--glint:transparent}
 #open{position:fixed;top:max(9px,var(--cutT));left:50%;--x:-50%;margin:0;padding:8px 15px;display:none;opacity:.82;z-index:2;font-size:18px}
 .incard #open{left:calc(50% + (var(--cutL) - var(--cutR))/2)}
+#dark{position:fixed;inset:0;background:#03050d;opacity:0;pointer-events:none}
 #touch{display:none;position:fixed;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #touch>*{position:absolute;pointer-events:auto;touch-action:none}
 #joy{left:20px;bottom:26px;width:124px;height:124px;--c:rgba(7,19,31,.42);background:var(--c);box-shadow:0 -4px var(--c),0 4px var(--c),4px 0 var(--c),-4px 0 var(--c),inset 0 3px rgba(255,255,255,.28)}
@@ -355,6 +356,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div data-topic="In the water">Cod, salmon and squid swim in most seas, tropical fish and pufferfish in the warm ones, glow squid deep down. Fish keep together and dart away from you; a pufferfish blows itself up. Dolphins come along when you swim, and leap out of the water. Turtles sit on beaches and follow seagrass, axolotls live in ponds in the green lands and like it as well. Frogs hop and croak in the swamps and follow slimeballs. Feed two of a kind and a little one comes. To keep some at home, make a pool with a bucket and take them from the inventory, under Animals.</div>
     <div data-topic="In the air">Bees live in meadows, forests and blossom groves. They look for flowers and hover over them until they are full of pollen, and then carry it home if there is a Bee Nest or a Beehive nearby: put one down. Hold any flower and they come to you; give one to each of two bees, and a little one comes. They never sting. Parrots of five colors live in the jungle, up in the trees. Wheat seeds make one yours, and then it flies along and sits down on your shoulder, even one on each side. Turn your head in Cardboard to look at it. It leaves when you fall or swim. Tap it with empty hands and it stays where it is. Bats hang from the ceilings of caves, upside down, and flutter off when you come close.</div>
     <div data-topic="Bears and pandas">Polar bears live in the snow. If one has a cub and you come close, it rises on its hind legs to look big, but it does nothing to you. Pandas live in the jungle, and no two kinds are alike: calm ones, lazy ones that lie on their back, playful ones that tumble, worried, grumpy and weak ones that sneeze, so that all the others jump, and once in a while a brown one. Give one bamboo, and it sits down and eats; give it to two, and a cub comes. Cubs tumble as well. Armadillos live in the red and sandy lands. When you rush at one or ride past, it curls up into a ball, peeps out now and then, and opens when all is quiet. So walk up slowly, or hold out a spider eye. Bamboo and spider eyes are in the inventory, under Tools.</div>
+    <div data-topic="Beds">Beds in sixteen colors are in the inventory, under Useful and under Colours. Put one down and it points the way you look; it needs two free blocks. Tap it (L2 on the controller) when it gets dark, and you lie down: the picture fades, and then it is morning. With friends in the world the night passes when everybody is in bed, and you see them lying there. Jump or walk to get up again. You cannot sleep by day or while a monster is near. The time of day has to be set to Changes, in the menu under Settings, Picture. And beds are good for jumping on.</div>
     <div data-topic="Monsters">With the Vanilla picture they come out when it gets dark: zombies, skeletons with a bow, spiders that climb walls, husks in the desert, strays in the snow, drowned in the water and slimes in the swamps. In dark caves some are there at any time. They come up to you, lift their arms or take aim, but nobody can hurt you here, and in the morning they are gone. They stay away from lamps and torches. A slime that you beat falls apart into smaller ones. In the inventory, under Animals, you find all of them, and those that you put down yourself stay by day too. You want none of them? Turn off "Monsters by night and in caves" in the menu, under Settings, Picture.</div>
     <div data-topic="AR statues">Stand the phone up for this; everything else is played with the phone on its side. Point at a table or the floor and tap to put the canvas down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Watch where you step. The camera picture never leaves your phone.</div>
     <div data-topic="Plate in Cardboard">Statues, then Build in Cardboard: your plate stands on a table before you, in a garden in small. Look at a place on it and tap to build. The sign on the left has your nine blocks, the one on the right the tools: turn the plate, change its size, break, save. My room takes the garden away and shows your own table through the camera, if your viewer leaves it free: look at the table, tap, and the plate stands there. Walk in makes you as small as a builder on it. To come back, look far up, tap and choose Table. With a controller the left stick moves you, the right one turns and sizes, ✕ goes up and ○ down, and pressing the left stick makes you small or big. To build with a friend, open the menu there, then Together: the friend can join in AR or in Cardboard.</div>
@@ -365,6 +367,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   </div>
 </div>
 <div id="fog" class="on"></div>
+<div id="dark"></div>
 <div id="touch">
   <div id="joy"><div id="knob"></div></div>
   <button id="bJump" class="act alt">Jump</button>
@@ -420,13 +423,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227173028){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227173028+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227173028) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261227175837){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227175837+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227175837) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227173028;
+const $ = id => document.getElementById(id), BUILD = 261227175837;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -599,9 +602,9 @@ function kindsOf(){
      each with what its six sides show: nothing for a side that simply shows its part of the picture; 0 for none; or picture, left, top, right, bottom, and quarters turned.
      way: what a thing does when you put it down, see laid() in aim.js */
   const models = [], keep = m => models.push(m)-1, SIXTH = ['w','e','d','u','n','s'];
-  const box = (x,y,z,X,Y,Z, skin) => { const b = [x,y,z,X,Y,Z]; if(skin){ const any = skin.a || (skin.p && [skin.p]); b.push(SIXTH.map((k,f) => { const v = skin[k]!==undefined ? skin[k] : f===2||f===3 ? skin.v!==undefined ? skin.v : any : skin.a!==undefined ? skin.a : any; return v===undefined ? null : v ? [pic(typeof v[0]==='string' ? v[0] : skin.p,mood), ...(typeof v[0]==='string' ? v.slice(1) : v)] : 0; })); } return b; };
+  const box = (x,y,z,X,Y,Z, skin, lean) => { const b = [x,y,z,X,Y,Z]; if(skin){ const any = skin.a || (skin.p && [skin.p]); b.push(SIXTH.map((k,f) => { const v = skin[k]!==undefined ? skin[k] : f===2||f===3 ? skin.v!==undefined ? skin.v : any : skin.a!==undefined ? skin.a : any; return v===undefined ? null : v ? [pic(typeof v[0]==='string' ? v[0] : skin.p,mood), ...(typeof v[0]==='string' ? v.slice(1) : v)] : 0; })); } if(lean) b[7] = lean; return b; };                    // lean: turned around an axis (0 x, 1 y, 2 z) by so many degrees, about the point x, y, z
   // a quarter turn to the right, seen from above
-  const turned = (m, n) => { let out = m; for(;n>0;n--) out = out.map(([x,y,z,X,Y,Z,s]) => { const b = [16-Z,y,x,16-z,Y,X]; if(s){ const q = (v,d) => v && v.length>2 ? [v[0],v[1],v[2],v[3],v[4],((v[5]||0)+d)&3] : v; b.push([s[5],s[4],q(s[2],3),q(s[3],1),s[0],s[1]]); } return b; }); return out; };
+  const turned = (m, n) => { let out = m; for(;n>0;n--) out = out.map(([x,y,z,X,Y,Z,s,l]) => { const b = [16-Z,y,x,16-z,Y,X]; if(s){ const q = (v,d) => v && v.length>2 ? [v[0],v[1],v[2],v[3],v[4],((v[5]||0)+d)&3] : v; b[6] = [s[5],s[4],q(s[2],3),q(s[3],1),s[0],s[1]]; } if(l) b[7] = [2-l[0], l[0]===2 ? -l[1] : l[1], 16-l[4], l[3], l[2]]; return b; }); return out; };
   const shape = (o, m) => add({form:4, shape:5, model:keep(m), ...o}), four = (o, m) => { const first = at; for(let d=0;d<4;d++) shape({...o, name:d ? undefined : o.name, item:first, way:o.way||'look'}, turned(m,d)); };
   const mats = [], mat = (name, from, more) => mats.push({name, from:idOf.get(from)||from, ...more});
   for(const w of ['Jungle','Acacia','Mangrove','Pale Oak','Crimson','Warped','Bamboo']) mat(w, w+' Planks'); mat('Bamboo Mosaic','Bamboo Mosaic'); mat('Mossy Cobblestone',51); mood = 7; mat('Smooth Stone','Smooth Stone',{only:1, side:'smooth_stone_slab_side'}); mat('Stone Brick','Stone Bricks'); mat('Mossy Stone Brick','Mossy Stone Bricks'); mat('Granite',34);
@@ -658,6 +661,14 @@ function kindsOf(){
   { const p = 'lightning_rod'; shape({name:'Lightning Rod'}, [box(6,12,6,10,16,10,{a:[p,0,0,4,4],v:[p,0,0,4,4]}),box(7,0,7,9,12,9,{a:[p,0,4,2,16],v:[p,0,4,2,6]})]); }
   for(const [n,p] of [['Azalea','azalea'],['Flowering Azalea','flowering_azalea']]) shape({name:n, soft:1}, [box(0,5,0,16,16,16,{a:[p+'_side',0,0,16,11],u:[p+'_top'],d:[p+'_top']}),box(7,0,7,9,5,9,{a:['azalea_plant',7,11,9,16],v:0})]);
   mood = 6; { const p = 'chest'; four({name:'Chest', way:'face'}, [box(1,0,1,15,14,15,{a:[p+'_side',1,2,15,16],n:[p+'_front',1,2,15,16],v:[p+'_top',1,1,15,15]}),box(7,7,0,9,11,1,{a:[p+'_front',7,0,9,2]})]); } mood = 7;
+
+  /* ---- beds ---- numbers from 3498 on: for every colour and each way they point the foot and the head, which stands one block further on. hand: how it lies in your hand, half as big */
+  at = 3498; mood = 6; for(const c of DYES){ const p = java(c)+'_bed_', first = at, N0 = 'bed_head_north', hw = p+'head_west', he = p+'head_east', fw = p+'foot_west', fe = p+'foot_east', fs = p+'foot_south';
+    const head = [box(0,3,0,16,9,16,{d:['bed_down',0,0,16,16],u:[p+'head_up',0,0,16,16],n:[N0,0,7,16,13],w:[hw,0,7,16,13],e:[he,0,7,16,13],s:0}),box(0,0,0,3,3,3,{d:[hw,6,13,9,16],n:[N0,13,13,16,16],s:[hw,3,13,6,16],w:[hw,0,13,3,16],e:[N0,10,13,13,16],u:0}),box(13,0,0,16,3,3,{d:[he,7,13,10,16],n:[N0,0,13,3,16],s:[he,10,13,13,16],w:[N0,3,13,6,16],e:[he,13,13,16,16],u:0})];
+    const foot = [box(0,3,0,16,9,16,{d:['bed_down',0,0,16,16],u:[p+'foot_up',0,0,16,16],s:[fs,0,7,16,13],w:[fw,0,7,16,13],e:[fe,0,7,16,13],n:0}),box(0,0,13,3,3,16,{d:[fw,7,13,10,16],n:[fw,10,13,13,16],s:[fs,0,13,3,16],w:[fw,13,13,16,16],e:[fs,3,13,6,16],u:0}),box(13,0,13,16,3,16,{d:[fe,6,13,9,16],n:[fe,3,13,6,16],s:[fs,13,13,16,16],w:[fs,10,13,13,16],e:[fe,0,13,3,16],u:0})];
+    const small = (m, z) => m.map(b => [3+b[0]*.62,5+b[1]*.62,z+b[2]*.62,3+b[3]*.62,5+b[4]*.62,z+b[5]*.62,b[6]]), hand = keep([...small(head,-2),...small(foot,7.92)]);
+    for(let d=0;d<4;d++) for(let k=0;k<2;k++) shape({name:d||k ? undefined : c+' Bed', item:first, way:'bed', half:k, hand}, turned(k ? head : foot,d)); }
+  mood = 7;
 
   /* ---- plants, fittings and what else takes up no room ---- numbers from 4096 on; kind 32 is the first, and kind 20 is the old torch. They are drawn with the blocks.
      look: x two crossed pictures, # four in a square, _ lies flat, = a rail, | clings to a wall, ^ hangs, i a torch, w a torch on a wall; way: 0 to 3, the side it clings to or the way it runs;
@@ -1654,28 +1665,30 @@ function makeEngine(T){                                                    // T:
       for(const [y0,y1,v0,v1,glow] of [[0,8,8,16,0],[8,10,6,8,1]]) for(const [a,b,c2,d2] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]]) quad(p,[at(a,y0,b),at(c2,y0,d2),at(c2,y1,d2),at(a,y1,b)],[7,v0,9,v1],glow,1); quad(p,[at(-1,10,1),at(1,10,1),at(1,10,-1),at(-1,10,-1)],[7,6,9,8],1,1); quad(p,[at(-1,0,-1),at(1,0,-1),at(1,0,1),at(-1,0,1)],[7,13,9,15],0,1); }
     return out;
   }
+  // a box that leans: turned around one axis (0 x, 1 y, 2 z) by so many degrees, about a point
+  const leaned=([axis,deg,ox,oy,oz],p)=>{ const a=deg*Math.PI/180, C=Math.cos(a), S=Math.sin(a), x=p[0]-ox, y=p[1]-oy, z=p[2]-oz; return axis===0?[ox+x,oy+C*y-S*z,oz+S*y+C*z]:axis===1?[ox+C*x+S*z,oy+y,oz-S*x+C*z]:[ox+C*x-S*y,oy+S*x+C*y,oz+z]; };
   function partMesh(d,cells,seas,molten,leafs,lists){
     for(const h of heaps) h.n=0;
     const at=(x,y,z)=>y<0?STONE:y>=H||x<-1||x>CS||z<-1||z>CS?0:d[idx(x,y,z)], known=new Map(), side=(x,y,z)=>k=>k<4?at(x+SIDES4[k][0],y,z+SIDES4[k][1]):at(x,y+1,z), room=k=>{ const h=heaps[k]; if((h.n+1)*80>h.a.length){ const big=new Uint8Array(h.a.length*2); big.set(h.a); h.a=big; } return h.n++*80; };
     const boxes=(id,x,y,z)=>{ const k=idx(x,y,z); let b=known.get(k); if(!b) known.set(k,b=shape(id,side(x,y,z))); return b; };
     let clear=0;                                                            // glass hides only glass of its own kind
-    const inside=(X,Y,Z)=>{ const x=Math.floor(X/16), y=Math.floor(Y/16), z=Math.floor(Z/16), id=at(x,y,z), f=FORM[id]; if(f===1) return true; if(f===5) return id===clear; if(f!==4) return false; const p=X-x*16, q=Y-y*16, r=Z-z*16; for(const b of boxes(id,x,y,z)) if(p>b[0]&&p<b[3]&&q>b[1]&&q<b[4]&&r>b[2]&&r<b[5]) return true; return false; };
-    const in3=p=>inside(p[0],p[1],p[2]), q=[0,0,0];
+    const inside=(X,Y,Z)=>{ const x=Math.floor(X/16), y=Math.floor(Y/16), z=Math.floor(Z/16), id=at(x,y,z), f=FORM[id]; if(f===1) return true; if(f===5) return id===clear; if(f!==4) return false; const p=X-x*16, q=Y-y*16, r=Z-z*16; for(const b of boxes(id,x,y,z)) if(!b[7]&&p>b[0]&&p<b[3]&&q>b[1]&&q<b[4]&&r>b[2]&&r<b[5]) return true; return false; };
+    const in3=p=>inside(p[0],p[1],p[2]), q=[0,0,0], on=[0,0,0];
     if(cells) for(const i of cells){
       const y=i/PP|0, z=(i%PP/P|0)-1, x=i%P-1; if(x<0||x>=CS||z<0||z>=CS) continue; const id=d[i], c0=[x*16,y*16,z*16], cover=V[i+PP]>1?252:0, tone=(W[i+PP]&8)|(W[i+PP]&16)<<2, k0=THIN[id]?2:0; clear=FORM[id]===5?id:0;
-      for(const b of boxes(id,x,y,z)) for(let f=0;f<6;f++){ const skin=b[6]?b[6][f]:null; if(skin===0) continue;
+      for(const b of boxes(id,x,y,z)){ const lean=b[7], fine=lean||b[0]%1||b[1]%1||b[2]%1||b[3]%1||b[4]%1||b[5]%1||b[0]<0||b[2]<0; for(let f=0;f<6;f++){ const skin=b[6]?b[6][f]:null; if(skin===0) continue;
         const a=f>>1, s=f&1?1:-1, u=(a+1)%3, v=(a+2)%3, plane=s>0?b[3+a]:b[a], w=b[3+u]-b[u], h=b[3+v]-b[v], P0=(pu,pv,out)=>{ q[a]=c0[a]+plane+s*out; q[u]=c0[u]+pu; q[v]=c0[v]+pv; return q; };
         if(y===0&&f===2&&!plane) continue; const flat=b[3+a]===b[a]; if(!w||!h) continue;
-        let shut=true; for(const [g,k] of [[.5,.5],[.08,.08],[.92,.08],[.08,.92],[.92,.92]]) if(!in3(P0(b[u]+w*g,b[v]+h*k,.5))){ shut=false; break; } if(shut) continue;       // nobody can see it
-        const rim=(pu,pv)=>in3(P0(pu,pv,.5))?2:in3(P0(pu,pv,-.5))?0:1, mu=b[u]+w/2, mv=b[v]+h/2, pic=skin?skin[0]:FACES[f][id], shine=GLOW[id]||SHINE[pic], edge=flat||shine?0:rim(b[u]-.5,mv)|rim(b[3+u]+.5,mv)<<2|rim(mu,b[v]-.5)<<4|rim(mu,b[3+v]+.5)<<6;
-        const lit=[0,1,2,3].map(k=>{ const cu=k===1||k===2, cv=k>1, pu=cu?b[3+u]:b[u], pv=cv?b[3+v]:b[v], du=cu?.7:-.7, dv=cv?.7:-.7, A=in3(P0(pu+du,pv-dv,.7))?1:0, C=in3(P0(pu-du,pv+dv,.7))?1:0, D=in3(P0(pu+du,pv+dv,.7))?1:0; return A&C?0:3-A-C-D; }), flip=lit[0]+lit[2]<lit[1]+lit[3]?1:0;
+        let shut=!lean; if(shut) for(const [g,k] of [[.5,.5],[.08,.08],[.92,.08],[.08,.92],[.92,.92]]) if(!in3(P0(b[u]+w*g,b[v]+h*k,.5))){ shut=false; break; } if(shut) continue;       // nobody can see it
+        const rim=(pu,pv)=>in3(P0(pu,pv,.5))?2:in3(P0(pu,pv,-.5))?0:1, mu=b[u]+w/2, mv=b[v]+h/2, pic=skin?skin[0]:FACES[f][id], shine=GLOW[id]||SHINE[pic], edge=flat||shine||lean?0:rim(b[u]-.5,mv)|rim(b[3+u]+.5,mv)<<2|rim(mu,b[v]-.5)<<4|rim(mu,b[3+v]+.5)<<6;
+        const lit=lean?[3,3,3,3]:[0,1,2,3].map(k=>{ const cu=k===1||k===2, cv=k>1, pu=cu?b[3+u]:b[u], pv=cv?b[3+v]:b[v], du=cu?.7:-.7, dv=cv?.7:-.7, A=in3(P0(pu+du,pv-dv,.7))?1:0, C=in3(P0(pu-du,pv+dv,.7))?1:0, D=in3(P0(pu+du,pv+dv,.7))?1:0; return A&C?0:3-A-C-D; }), flip=lit[0]+lit[2]<lit[1]+lit[3]?1:0;
         let o=room(k0); const B=heaps[k0].a, more=tone|pic>>8<<4|shine<<7, turn=(SPIN[f][id]||0)<<6;
         for(let e=0;e<4;e++,o+=20){ const k=s>0?(e+flip)&3:(4-e+flip)&3, cu=k===1||k===2?1:0, cv=k>1?1:0; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=f|cu<<3|cv<<4|turn; B[o+4]=pic&255; B[o+5]=lit[k]*85; B[o+6]=cover; B[o+7]=0; B[o+8]=w; B[o+9]=h; B[o+10]=edge; B[o+11]=more;
-          B[o+12+a]=plane; B[o+12+u]=cu?b[3+u]:b[u]; B[o+12+v]=cv?b[3+v]:b[v]; B[o+15]=1; B[o+16]=B[o+17]=B[o+18]=B[o+19]=0;
+          q[a]=plane; q[u]=cu?b[3+u]:b[u]; q[v]=cv?b[3+v]:b[v]; if(fine){ const c=lean?leaned(lean,q):q; B[o+12]=Math.round((c[0]+16)*5); B[o+13]=Math.round((c[1]+16)*5); B[o+14]=Math.round((c[2]+16)*5); B[o+15]=3; } else { B[o+12]=q[0]; B[o+13]=q[1]; B[o+14]=q[2]; B[o+15]=1; } B[o+16]=B[o+17]=B[o+18]=B[o+19]=0; on[a]=s>0?1:0; on[u]=cu; on[v]=cv;
           if(skin&&skin.length>1){                                          // this side says itself which part of the picture it shows: left, top, right, bottom, quarters turned to the right
-            const X=B[o+12]===b[3]&&b[3]!==b[0]?1:0, Y=B[o+13]===b[4]&&b[4]!==b[1]?1:0, Z=B[o+14]===b[5]&&b[5]!==b[2]?1:0, s0=f===0?Z:f===1?1-Z:f===4?1-X:X, t0=f===3?Z:f===2?1-Z:1-Y, r=skin[5]||0, p1=r===0?s0:r===1?t0:r===2?1-s0:1-t0, p2=r===0?t0:r===1?1-s0:r===2?1-t0:s0;
-            B[o+16]=skin[1]+(skin[3]-skin[1])*p1; B[o+17]=16-(skin[2]+(skin[4]-skin[2])*p2); B[o+18]=1; } }
-      }
+            const X=on[0]&&b[3]!==b[0]?1:0, Y=on[1]&&b[4]!==b[1]?1:0, Z=on[2]&&b[5]!==b[2]?1:0, s0=f===0?Z:f===1?1-Z:f===4?1-X:X, t0=f===3?Z:f===2?1-Z:1-Y, r=skin[5]||0, p1=r===0?s0:r===1?t0:r===2?1-s0:1-t0, p2=r===0?t0:r===1?1-s0:r===2?1-t0:s0;
+            B[o+16]=skin[1]+(skin[3]-skin[1])*p1; B[o+17]=16-(skin[2]+(skin[4]-skin[2])*p2); B[o+18]=1; B[o+19]=1|(skin[3]>skin[1]===p1>.5?2:0)|(skin[4]>skin[2]===p2>.5?0:4); } }
+      } }
     }
     if(leafs) for(let i=0;i<leafs.length;i+=4){ const x=leafs[i], y=leafs[i+1], z=leafs[i+2], p=idx(x,y,z), cover=V[p+PP]>1?252:0, tone=(W[p+PP]&8)|(W[p+PP]&16)<<2;
       for(const q of sprout(leafs[i+3])){ let o=room(0); const B=heaps[0].a; for(let e=0;e<4;e++,o+=20){ const c=q.c[e]; B[o]=x; B[o+1]=y; B[o+2]=z; B[o+3]=3|(e===1||e===2?8:0)|(e>1?16:0); B[o+4]=q.pic&255; B[o+5]=255; B[o+6]=cover; B[o+7]=0; B[o+8]=B[o+9]=16; B[o+10]=0; B[o+11]=tone|q.pic>>8<<4|(q.glow?128:0); B[o+12]=c[0]; B[o+13]=c[1]; B[o+14]=c[2]; B[o+15]=3; B[o+16]=c[3]; B[o+17]=c[4]; B[o+18]=1; B[o+19]=0; } } }
@@ -1818,7 +1831,7 @@ function makeEngine(T){                                                    // T:
     for(let p=0;p<d.length;p++){ const v=LAMP[d[p]]; if(v&&v>(L[p]&15)){ L[p]=L[p]&240|v; put(p); } }
     run(0); return L;
   }
-  return {ISLES,CS,H,P,SEA,WATER,SIDE,TOP,BOTTOM,idx,setSeed,column,flow,generate,mesh,distant,survey,start,TILE,shape,stuffOf,cellOf,MATS,SHAPED,FENCES,LAST,SIDES4,light,lampOf,SWALLOW,SHUT,N,FORM,FACES,SPIN,THIN,LEAFY,GREEN,LAMP,GLOW,SHAPE,VAR,STUFF,ITEM,JOINS,LEVEL,DEEP,DRENCHED,OWN,currentIn};
+  return {leaned,ISLES,CS,H,P,SEA,WATER,SIDE,TOP,BOTTOM,idx,setSeed,column,flow,generate,mesh,distant,survey,start,TILE,shape,stuffOf,cellOf,MATS,SHAPED,FENCES,LAST,SIDES4,light,lampOf,SWALLOW,SHUT,N,FORM,FACES,SPIN,THIN,LEAFY,GREEN,LAMP,GLOW,SHAPE,VAR,STUFF,ITEM,JOINS,LEVEL,DEEP,DRENCHED,OWN,currentIn};
 }
 
 /* ---------- block textures, painted once at start-up ----------
@@ -2219,6 +2232,12 @@ function paintMore(names){
   how(/^(\w+?)_trapdoor$/, w => { const age = /_copper$/.test(w), [o,p] = HATCHES[age ? 'copper' : w]; joiner(w,o,p,16,0); if(w==='spruce'||w==='dark_oak') for(const [a,b] of [[1,1],[13,1],[1,13],[13,13]]) rect(a,b,2,2,hex('6b7078')); if(age) worn(w.replace('copper','')); });
   // things that are seen through
   const open2 = c => fill(() => [...hex(c),0]);
+  /* beds: a wooden frame on short legs, a sheet and a pillow, and over it a quilt in its colour, stitched crosswise. The quilt hangs down over the sides */
+  const LINEN = ramp('b4bfca cfd8df e4eaee f3f6f8 ffffff'), quilt = (r, n) => (x,y) => { const a = (x+y)&7, b = (x-y)&7; return pick(r,(a===0||b===0 ? .1 : a===1||b===1 ? .82 : .5)+(n(x,y)-.5)*.16); };
+  how(/^bed_down$/, () => { again('oak_planks'); }); how(new RegExp('^'+C+'_bed_(head|foot)_up$'), (c,k) => { const r = tones(blend(hex(DYE[c]),hex(FLAT[c]),.35),.85), n = patch(1), q = quilt(r,n); fill((x,y) => k==='foot' ? x===0||x===15 ? r[1] : y===15 ? r[0] : y===14 ? r[3] : q(x,y)
+      : y>8 ? x===0||x===15 ? r[1] : q(x,y) : y>6 ? pick(LINEN,y===7 ? .95 : .3) : x>1&&x<14&&y>0&&y<6 ? pick(LINEN,y===1||x===2 ? .98 : y===5||x===13 ? .3 : .7+(n(x,y)-.5)*.2) : pick(LINEN,(y===6 ? .02 : .42)+(n(x,y)-.5)*.2)); });
+  const bedside = (c, from, legs) => { const r = c ? tones(blend(hex(DYE[c]),hex(FLAT[c]),.35),.85) : null, n = patch(1); open2(c ? DYE[c] : 'a87f45'); fill((x,y) => y<7 ? null : y<11 ? r && from(x) ? pick(r,(y===10 ? .02 : y===7 ? .8 : (x+y&3)===0 ? .3 : .5)+(n(x,y)-.5)*.14) : pick(LINEN,(y===10 ? .05 : .6)+(n(x,y)-.5)*.2) : y<13 ? pick(OAK,(y===11 ? .8 : .22)+(n(x,y)-.5)*.2) : legs.some(a => x>=a&&x<a+3) ? pick(OAK,(x%3===0 ? .75 : .4)+(n(x,y)-.5)*.2) : null); };
+  how(/^bed_head_north$/, () => bedside(null,null,[0,3,10,13])); how(new RegExp('^'+C+'_bed_head_(west|east)$'), (c,k) => bedside(c,k==='west' ? x => x>8 : x => x<7,k==='west' ? [0,3,6] : [7,10,13])); how(new RegExp('^'+C+'_bed_foot_(west|east|south)$'), (c,k) => bedside(c,() => true,k==='west' ? [7,10,13] : k==='east' ? [0,3,6] : [0,3,10,13]));
   how(/^iron_bars$/, () => { open2('8f959d'); for(let y=0;y<16;y++) for(const x of [2,7,12]){ dot(x,y,IRON[3]); dot(x+1,y,IRON[1]); } for(let x=0;x<16;x++) for(const y of [2,13]){ dot(x,y,IRON[4]); dot(x,y+1,IRON[1]); } }); how(/^ladder$/, () => { open2('9a743f'); const r = OAK; for(let y=0;y<16;y++){ dot(1,y,r[3]); dot(2,y,r[2]); dot(3,y,r[0]); dot(12,y,r[3]); dot(13,y,r[2]); dot(14,y,r[0]); } for(const y of [1,5,9,13]){ dash(0,y,16,r[4]); dash(0,y+1,16,r[1]); } });
   how(/^(soul_)?lantern$/, s => { open2('4a4e54'); const g = s ? ramp('1f8f9b 46d3d6 a4fbf6 eafffd') : ramp('d9741a ffb13b ffe07a fffbe0'); bits('0,2,6,7,3b4049 0,2,6,1,8f959d 0,8,6,1,2a2e35 0,9,6,6,4a4e54 0,9,6,1,6b7078 1,10,4,4,6b7078 1,10,4,1,8f959d 1,0,4,2,4a4e54 1,0,4,1,8f959d 11,1,1,2,6b7078 13,1,1,2,6b7078 12,1,1,1,8f959d 12,4,1,1,4a4e54 11,3,3,1,8f959d 11,6,1,2,6b7078 13,6,1,2,6b7078 12,6,1,1,8f959d 12,8,1,2,4a4e54 11,10,1,2,6b7078 13,10,1,2,6b7078 12,11,1,1,8f959d'); for(let y=3;y<8;y++) for(let x=1;x<5;x++) dot(x,y,g[y===5&&(x===2||x===3) ? 3 : y===3 ? 0 : x===1||x===4||y===7 ? 1 : 2]); });
   how(/^chain$/, () => { open2('4a4e54'); for(let k=0;k<4;k++){ const y = k*4; for(const [x,j,c] of k%2 ? [[1,0,3],[1,1,1],[1,2,1],[1,3,3]] : [[0,0,3],[0,1,2],[0,2,1],[1,-1,3],[1,3,0],[2,0,2],[2,1,1],[2,2,0]]) dot(x,y+j,IRON[c]); for(const [x,j,c] of k%2 ? [[3,0,3],[3,1,2],[3,2,1],[4,-1,3],[4,3,0],[5,0,2],[5,1,1],[5,2,0]] : [[4,0,3],[4,1,1],[4,2,1],[4,3,3]]) dot(x,y+j,IRON[c]); } }); how(/^end_rod$/, () => { open2('e9e2d2'); const r = ramp('c9bfae e9e2d2 fbf7ec ffffff'); for(let y=0;y<16;y++){ dot(0,y,r[y<2?3:2]); dot(1,y,r[y<2?2:1]); } rect(2,0,2,2,r[3]); rect(2,2,4,4,r[1]); rect(2,2,4,1,r[2]); rect(2,6,4,1,hex('8a7f9a')); });
@@ -2324,7 +2343,7 @@ void jointed(out vec3 rel, out vec3 n){
   int part = int(aPart), f = part & 7, j = part >> 3; bool head = j==1, arm = j==2 || j==3; float a = head ? iTurn.w : j>1 ? iLimbs[j-2] : 0.;
   float b = head ? iTurn.z : j==0 ? iStance.x : j==2 ? iReach.x : j==3 ? iReach.z : j==4 ? iStance.y : -iStance.y, e = j==2 ? iReach.y : j==3 ? iReach.w : j==4 ? -iStance.z : j==5 ? iStance.z : 0.;
   float cx = cos(a), sx = sin(a), cy = cos(b), sy = sin(b), cz = cos(e), sz = sin(e), ct = cos(iStance.x), st = sin(iStance.x), c0 = cos(iTurn.x), s0 = sin(iTurn.x), c1 = cos(iTurn.y), s1 = sin(iTurn.y), size = iAt.w*(head ? iMore.y : iMore.w);
-  mat3 L = mat3(cz,sz,0., -sz,cz,0., 0.,0.,1.)*mat3(cy,0.,-sy, sy*sx,cx,cy*sx, sy*cx,-sx,cy*cx), B = mat3(c0*c1,s1,-s0*c1, -c0*s1,c1,s0*s1, s0,0.,c0);
+  mat3 L = mat3(cz,sz,0., -sz,cz,0., 0.,0.,1.)*mat3(cy,0.,-sy, sy*sx,cx,cy*sx, sy*cx,-sx,cy*cx), B = iTurn.y>9. ? mat3(c0,0.,-s0, s0,0.,c0, 0.,-1.,0.) : mat3(c0*c1,s1,-s0*c1, -c0*s1,c1,s0*s1, s0,0.,c0);            // more than 9: lies on its back
   vec3 h = uHinge[j]; if(arm) h = vec3(ct*h.x + st*h.z, h.y, ct*h.z - st*h.x);                // the shoulders go along with the trunk
   rel = iAt.xyz + B*((h - vec3(0., head ? iMore.z : 0., 0.))*iAt.w/16. + L*aPos*size); n = B*(L*N[f]);
 }`;
@@ -2910,9 +2929,9 @@ function setSun(k, soft, warm=0){                             // warm: the light
 }
 /* Day for six minutes, then the sun goes down, stays on the horizon for a while and comes up again; some days are soft ones. It follows the clock, so everybody
    who plays together sees the same. */
-const DAYTIME = ['Changes','Clear day','Soft day','Sunset'], ROUND = 12*60e3; let dusk = -1, mild = 0;
+const DAYTIME = ['Changes','Clear day','Soft day','Sunset'], ROUND = 12*60e3; let dusk = -1, mild = 0, ahead = 0; try{ ahead = Number(localStorage.getItem('cbvr-ahead'))||0; }catch(e){}           // ahead: see gear.js
 const duskNow = t => { const m = t%ROUND/60e3; return m<6 ? 0 : m<7.5 ? (m-6)/1.5 : m<10.5 ? 1 : 1-(m-10.5)/1.5; }, mildNow = t => Math.imul(Math.floor((t+2.5*60e3)/ROUND),1274126177)>>>28<7 ? 1 : 0;
-function passTime(dt){ const v = Number($('sky').value), to = v===0 ? duskNow(Date.now()) : v===3 ? 1 : 0, m = v===0 ? mildNow(Date.now()) : v===2 ? 1 : 0, go = (a,b,s) => b>a ? Math.min(b,a+s) : Math.max(b,a-s); if(dusk<0){ dusk = to; mild = m; } dusk = go(dusk,to,dt*.4); mild = go(mild,m,dt*.4); }
+function passTime(dt){ const v = Number($('sky').value), to = v===0 ? duskNow(Date.now()+ahead) : v===3 ? 1 : 0, m = v===0 ? mildNow(Date.now()+ahead) : v===2 ? 1 : 0, go = (a,b,s) => b>a ? Math.min(b,a+s) : Math.max(b,a-s); if(dusk<0){ dusk = to; mild = m; } dusk = go(dusk,to,dt*.4); mild = go(mild,m,dt*.4); }
 const MOLTEN = {zenith:[.95,.36,.05], horizon:[.95,.36,.05], glow:[0,0,0], ambient:[1,.7,.4], sun:[0,0,0]};
 const DEEP = {zenith:[.05,.30,.56], horizon:[.05,.30,.56], glow:[0,0,0], ambient:[.50,.66,.80], sun:[.18,.22,.20]};
 
@@ -2967,7 +2986,7 @@ void main(){
   vec3 rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u);
   float dist = length(rel), layer = floor(aData.x*255. + .5) + 256.*float(aEdge.w>>4 & 3u), corner = aData.y; bool glow = aEdge.w>127u; vec2 grid = layer>68.5 ? uGrid2 : uGrid;
   vec2 uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);     // pictures read the right way round on every side
-  switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; } if(aUv.z==1u) uv = vec2(aUv.xy)/16.;                                 // a trunk that lies; a side that says itself what it shows
+  switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; } if(aUv.z==1u){ uv = vec2(aUv.xy)/16.; if(aUv.w>0u) uv -= vec2(int(aUv.w & 2u) - 1, int(aUv.w>>1 & 2u) - 1)*.0095; }                                 // a trunk that lies; a side that says itself what it shows
   if(aUv.z==2u){ float w = float(aUv.x - 1u)*.0251327; vec2 d = vec2(cos(w), sin(w)); uv = vec2(p.x*d.y - p.z*d.x, p.x*d.x + p.z*d.y); }                  // along the current
   if(layer==1. || layer==36. || layer==68.) uv.y -= (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);                           // stay half a pixel inside, or the turf of the row below shines through
   vTex = vec4(uv*grid.x, layer, LIGHT[f].x*mix(.46,1.,corner)*(1.-.30*aData.z));
@@ -3824,15 +3843,16 @@ const shelves = (() => {
   const copper = a => [a ? a+'Copper' : 'Block of Copper', a+'Chiseled Copper',a+'Copper Grate',...kit(a+'Cut Copper'),a+'Copper Door',a+'Copper Trapdoor',a+'Copper Bulb'];
   const order = [[...all(['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak','Mangrove','Cherry','Pale Oak','Bamboo','Crimson','Warped'],wood),...kit('Bamboo Mosaic'),
     ...all(list('Stone, Cobblestone, Mossy Cobblestone, Smooth Stone, Stone Bricks, Cracked Stone Bricks, Chiseled Stone Bricks, Mossy Stone Bricks, Granite, Polished Granite, Diorite, Polished Diorite, Andesite, Polished Andesite, Deepslate, Cobbled Deepslate, Chiseled Deepslate, Polished Deepslate, Deepslate Bricks, Cracked Deepslate Bricks, Deepslate Tiles, Cracked Deepslate Tiles, Tuff, Chiseled Tuff, Polished Tuff, Tuff Bricks, Chiseled Tuff Bricks, Bricks, Packed Mud, Mud Bricks, Block of Resin, Resin Bricks, Chiseled Resin Bricks, Sandstone, Chiseled Sandstone, Smooth Sandstone, Cut Sandstone, Red Sandstone, Chiseled Red Sandstone, Smooth Red Sandstone, Cut Red Sandstone, Prismarine, Prismarine Bricks, Dark Prismarine, Nether Bricks, Cracked Nether Bricks, Chiseled Nether Bricks, Red Nether Bricks, Basalt, Smooth Basalt, Polished Basalt, Blackstone, Gilded Blackstone, Chiseled Polished Blackstone, Polished Blackstone, Polished Blackstone Bricks, Cracked Polished Blackstone Bricks, End Stone, End Stone Bricks, Purpur Block, Purpur Pillar, Block of Quartz, Chiseled Quartz Block, Quartz Bricks, Quartz Pillar, Smooth Quartz Block, Calcite, Block of Coal, Block of Iron, Iron Bars, Iron Door, Iron Trapdoor, Heavy Weighted Pressure Plate, Chain, Block of Gold, Light Weighted Pressure Plate, Block of Redstone, Block of Emerald, Block of Lapis Lazuli, Block of Diamond, Block of Netherite, Block of Amethyst, Block of Raw Iron, Block of Raw Copper, Block of Raw Gold'),kit),...all(['','Exposed ','Weathered ','Oxidized '],copper)],
-    [...COLOURS.map(c => c+' Wool'),...COLOURS.map(c => c+' Carpet'),'Terracotta',...COLOURS.map(c => c+' Terracotta'),...COLOURS.map(c => c+' Concrete'),...COLOURS.map(c => c+' Concrete Powder'),...COLOURS.map(c => c+' Glazed Terracotta'),'Glass','Tinted Glass',...COLOURS.map(c => c+' Stained Glass'),'Glass Pane',...COLOURS.map(c => c+' Stained Glass Pane'),'Candle',...COLOURS.map(c => c+' Candle')],
+    [...COLOURS.map(c => c+' Wool'),...COLOURS.map(c => c+' Carpet'),...COLOURS.map(c => c+' Bed'),'Terracotta',...COLOURS.map(c => c+' Terracotta'),...COLOURS.map(c => c+' Concrete'),...COLOURS.map(c => c+' Concrete Powder'),...COLOURS.map(c => c+' Glazed Terracotta'),'Glass','Tinted Glass',...COLOURS.map(c => c+' Stained Glass'),'Glass Pane',...COLOURS.map(c => c+' Stained Glass Pane'),'Candle',...COLOURS.map(c => c+' Candle')],
     list("Grass Block, Snowy Grass Block, Podzol, Mycelium, Dirt Path, Dirt, Coarse Dirt, Rooted Dirt, Farmland, Moist Farmland, Mud, Clay, Gravel, Sand, Red Sand, Ice, Packed Ice, Blue Ice, Snow Block, Snow, Powder Snow, Moss Block, Moss Carpet, Pale Moss Block, Pale Moss Carpet, Water, Lava, Coal Ore, Iron Ore, Copper Ore, Gold Ore, Redstone Ore, Emerald Ore, Lapis Lazuli Ore, Diamond Ore, Deepslate Coal Ore, Deepslate Iron Ore, Deepslate Copper Ore, Deepslate Gold Ore, Deepslate Redstone Ore, Deepslate Emerald Ore, Deepslate Lapis Lazuli Ore, Deepslate Diamond Ore, Nether Gold Ore, Nether Quartz Ore, Ancient Debris, Dripstone Block, Pointed Dripstone, Hanging Dripstone, Obsidian, Crying Obsidian, Bedrock, Netherrack, Crimson Nylium, Warped Nylium, Soul Sand, Soul Soil, Magma Block, Bone Block, Mangrove Roots, Muddy Mangrove Roots, Oak Leaves, Spruce Leaves, Snowy Spruce Leaves, Birch Leaves, Jungle Leaves, Acacia Leaves, Dark Oak Leaves, Mangrove Leaves, Cherry Leaves, Pale Oak Leaves, Azalea Leaves, Flowering Azalea Leaves, Brown Mushroom Block, Red Mushroom Block, Mushroom Stem, Nether Wart Block, Warped Wart Block, Shroomlight, Oak Sapling, Spruce Sapling, Birch Sapling, Jungle Sapling, Acacia Sapling, Dark Oak Sapling, Mangrove Propagule, Cherry Sapling, Pale Oak Sapling, Azalea, Flowering Azalea, Brown Mushroom, Red Mushroom, Crimson Fungus, Warped Fungus, Short Grass, Fern, Short Dry Grass, Tall Dry Grass, Bush, Firefly Bush, Dead Bush, Dandelion, Poppy, Blue Orchid, Allium, Azure Bluet, Red Tulip, Orange Tulip, White Tulip, Pink Tulip, Oxeye Daisy, Cornflower, Lily of the Valley, Torchflower, Cactus Flower, Closed Eyeblossom, Open Eyeblossom, Pink Petals, Leaf Litter, Spore Blossom, Bamboo Shoot, Sugar Cane, Cactus, Crimson Roots, Warped Roots, Nether Sprouts, Weeping Vines, Twisting Vines, Vines, Tall Grass, Large Fern, Sunflower, Lilac, Rose Bush, Peony, Cave Vines, Hanging Roots, Glow Lichen, Lily Pad, Seagrass, Kelp, Dried Kelp Block, Tube Coral Block, Brain Coral Block, Bubble Coral Block, Fire Coral Block, Horn Coral Block, Dead Tube Coral Block, Dead Brain Coral Block, Dead Bubble Coral Block, Dead Fire Coral Block, Dead Horn Coral Block, Tube Coral, Brain Coral, Bubble Coral, Fire Coral, Horn Coral, Dead Tube Coral, Dead Brain Coral, Dead Bubble Coral, Dead Fire Coral, Dead Horn Coral, Sponge, Wet Sponge, Melon, Pumpkin, Carved Pumpkin, Jack o'Lantern, Hay Bale, Wheat Crops, Carrots, Potatoes, Beetroots, Nether Wart, Sweet Berry Bush, Bee Nest, Honeycomb Block, Slime Block, Honey Block, Ochre Froglight, Verdant Froglight, Pearlescent Froglight, Amethyst Cluster, Sculk, Cobweb"),
     list('Torch, Soul Torch, Redstone Torch, Lantern, Soul Lantern, End Rod, Sea Lantern, Redstone Lamp, Glowstone, Crafting Table, Stonecutter, Cartography Table, Fletching Table, Smithing Table, Grindstone, Loom, Furnace, Lit Furnace, Smoker, Blast Furnace, Campfire, Soul Campfire, Anvil, Composter, Note Block, Jukebox, Enchanting Table, Brewing Stand, Cauldron, Lodestone, Ladder, Scaffolding, Beehive, Lightning Rod, Flower Pot, Bookshelf, Chiseled Bookshelf, Lectern, Chest, Barrel, Target, TNT, Dispenser, Dropper, Observer, Hopper, Daylight Detector, Cake, Rail, Powered Rail, Detector Rail, Activator Rail, Spawner'),
     list('Bucket, Water Bucket, Lava Bucket, Shears, Saddle, Carrot on a Stick, Carrot, Golden Carrot, Wheat, Wheat Seeds, Bone, Raw Beef, Raw Cod, Sweet Berries, Seagrass, Slimeball, Bamboo, Spider Eye'), OUT.map(k => BEASTS[k])].map(l => l.map(number).filter(id => id!==undefined));
   const seen = new Set(), out = order.map(l => l.filter(id => !seen.has(id) && seen.add(id)));
   for(const id of [...NUMBER.values()].sort((a,b) => a-b)) if(id && !seen.has(id)) out[isUse(id) ? 4 : isPlant(id) ? 2 : isBit(id) ? 0 : 3].push(id);          // whatever is not named above still has a place
+  out[3].push(...COLOURS.map(c => number(c+' Bed')));                    // these stand on two shelves
   return out;
 })();
-const GOODS = [...shelves.flat(), 0], CATS = SHELVES.map(([name,icon],k) => ({name, icon, list:k===6 ? GOODS : [...shelves[k], 0]}));
+const GOODS = [...new Set(shelves.flat()), 0], CATS = SHELVES.map(([name,icon],k) => ({name, icon, list:k===6 ? GOODS : [...shelves[k], 0]}));
 const isBlock = id => id<PLANT || id>=128 && id<E.N;                    // stands in the grid of blocks; the other numbers are plants, fittings and things
 const isThing = id => Number.isInteger(id) && (id===0 || !!E.FORM[id] || isPlant(id) && (id<E.N ? !!NAMES[id] || id===PLANT+VINE || id===PLANT+RAIL+1 : id-MORE_PLANTS<SPROUTS.length));      // numbers that may stand in a save
 
@@ -3852,7 +3872,7 @@ const cut = (data, size, l, w, h=w, dark=0) => { const c = document.createElemen
 const pressed = new Map(); let pressedOf = null;                        // the pictures used last
 function picOf(l, dark=0){ if(pressedOf!==art){ pressed.clear(); pressedOf = art; } const k = l+':'+dark; let c = pressed.get(k); if(!c){ if(pressed.size>240) pressed.clear(); const more = l>68, set = more ? art.more : art.blocks; pressed.set(k, c = cut(set.data, set.size, more ? l-69 : l, set.size/set.grid, undefined, dark)); } return c; }
 const RAILED = [[6,0,0,10,16,4],[7,5,4,9,8,12],[7,11,4,9,14,12],[6,0,12,10,16,16]], WALLED = [[4,0,4,12,16,12],[5,0,0,11,13,4],[5,0,12,11,13,16]], WHOLE16 = [[0,0,0,16,16,16]];           // in your hand: a fence is two posts and the rails between them
-const boxesInHand = id => isBit(id) ? E.SHAPE[id]===2 ? RAILED : E.SHAPE[id]===3 ? WALLED : E.shape(id, () => 0) : WHOLE16;
+const HELD = new Map(KINDS.list.filter(o => o.hand!==undefined).map(o => [o.id,KINDS.models[o.hand]])), boxesInHand = id => HELD.get(id) || (isBit(id) ? E.SHAPE[id]===2 ? RAILED : E.SHAPE[id]===3 ? WALLED : E.shape(id, () => 0) : WHOLE16);
 const flatThing = id => !isBlock(id) || E.SHAPE[id]===4 || WAY[id]==='door' || WAY[id]==='cling', seenFrom = id => { const l = KIN.get(itemOf(id)); return l && WAY[id]==='face' ? l[2] : id; };              // what is shown as a flat picture; and which side of a furnace you see
 function drawIcon(id, c){
   const g = c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.globalAlpha = 1; g.clearRect(0,0,64,64);
@@ -3874,7 +3894,7 @@ const CORNER2 = [(b,s,t) => [b[0],b[4]-(b[4]-b[1])*t,b[2]+(b[5]-b[2])*s], (b,s,t
 const PART = [b => [b[2],16-b[4],b[5],16-b[1]], b => [16-b[5],16-b[4],16-b[2],16-b[1]], b => [b[0],16-b[5],b[3],16-b[2]], b => [b[0],b[2],b[3],b[5]], b => [16-b[3],16-b[4],16-b[0],16-b[1]], b => [b[0],16-b[4],b[3],16-b[1]]];
 function sideAt(id, b, f){
   const skin = b[6] ? b[6][f] : null; if(skin===0) return null; const own = !skin || skin.length<2, r = own ? E.SPIN[f][id] : skin[5]||0, part = own ? PART[f](b) : skin.slice(1,5); if(part[0]===part[2] || part[1]===part[3]) return null;
-  return {f, l:skin ? skin[0] : E.FACES[f][id], own, part, spot:(p,q) => r===0 ? CORNER2[f](b,p,q) : r===1 ? CORNER2[f](b,1-q,p) : r===2 ? CORNER2[f](b,1-p,1-q) : CORNER2[f](b,q,1-p)};
+  const spot = (p,q) => r===0 ? CORNER2[f](b,p,q) : r===1 ? CORNER2[f](b,1-q,p) : r===2 ? CORNER2[f](b,1-p,1-q) : CORNER2[f](b,q,1-p); return {f, l:skin ? skin[0] : E.FACES[f][id], own, part, spot:b[7] ? (p,q) => E.leaned(b[7],spot(p,q)) : spot};
 }
 const watery = dark => cut(art.water.data, art.water.size, art.water.order[0], art.water.size/art.water.grid, undefined, dark);
 /* seen from a corner above: box after box, the farthest first; of each its top and the two sides you can see */
@@ -4058,12 +4078,17 @@ function holds(kind,x,y,z){
 const flatTop = b => !isBit(b) || !!(E.SHUT[b]&8) || E.SHUT[b]===55;       // flat and full on top: also the upper half of a slab, paths and fields
 // what is made of boxes and needs something to stand on or to hold on to
 function firm(id, x, y, z){
-  const way = WAY[id]; if(way==='cling'){ const d = KIN.get(itemOf(id)).indexOf(id)^2, [a,b] = E.SIDES4[d]; return !!(E.JOINS[blockAt(x+a,y,z+b)]>>(d^2)&1); }
+  const way = WAY[id]; if(way==='bed') return steady || !!twin(id,x,y,z); if(way==='cling'){ const d = KIN.get(itemOf(id)).indexOf(id)^2, [a,b] = E.SIDES4[d]; return !!(E.JOINS[blockAt(x+a,y,z+b)]>>(d^2)&1); }
   if(way==='door') return OPENS[id].half ? itemOf(blockAt(x,y-1,z))===itemOf(id) || steady : solid(x,y-1,z); if(way==='hang' && E.LAMP[id]!==14) return KIN.get(itemOf(id)).indexOf(id) ? solid(x,y+1,z) : solid(x,y-1,z);
   return !LOOSE[id] || solid(x,y-1,z);
 }
 let steady = false;                                                     // while the two halves of a door are put up, one after the other
 const LOOSE = new Uint8Array(E.N); for(const o of KINDS.list) if(o.form===4 && (o.way==='heap' || o.way==='more' || o.id>=3328 && o.id<3360 || /Pressure Plate|^Cake/.test(o.name||''))) LOOSE[o.id] = 1;
+/* doors and beds take two cells: where the other half stands, or null if it is not there */
+function twin(id, x, y, z){
+  const way = WAY[id], l = KIN.get(itemOf(id)), i = l ? l.indexOf(id) : -1; let to = null, k = 0; if(way==='door'){ to = {x, y:y+(OPENS[id].half ? -1 : 1), z}; k = i^4; } else if(way==='bed'){ const [a,b] = E.SIDES4[i>>1], s = i&1 ? -1 : 1; to = {x:x+a*s, y, z:z+b*s}; k = i^1; } else return null;
+  const b = blockAt(to.x,to.y,to.z); return way==='bed' ? b===l[k] ? to : null : itemOf(b)===itemOf(id) ? to : null;
+}
 function dropOff(x, y, z){                                                 // something has changed here: what stood on it, hung from it or clung to it falls
   for(const [a,b,c] of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){ const i = x+a, j = y+b, k = z+c, p = planted(i,j,k); if(p>=0){ if((b || p>31 && /[|w]/.test(SPROUTS[p-32].look)) && !holds(p,i,j,k)) changeBlock(i,j,k,SPROUTS[p-32]?.wet ? WATER : 0); continue; } const id = blockAt(i,j,k); if(isBit(id) && (WAY[id] || LOOSE[id]) && !firm(id,i,j,k)) changeBlock(i,j,k,0); }
 }
@@ -4264,7 +4289,7 @@ function lightStep(){                                                    // once
 const DAYLIGHT = [0,.018,.038,.0604,.0856,.1141,.1467,.1844,.2282,.28,.3423,.4763,.5887,.7463,.9995,1], LAMPLIGHT = [0,.0423,.0783,.1169,.1633,.2185,.2812,.35,.4378,.5428,.6814,.8229,.95,1.24,1.56,2];
 const sunTurn = T => { const d = ((T/24000-.25)%1+1)%1; return (d*2+.5-Math.cos(d*Math.PI)/2)/3*2*Math.PI; };
 function hourNow(){                                                      // the clock of the other look, so everybody who plays together has evening at the same time; what is a long sunset there is the night here
-  if(room) return 9000; const v = Number($('sky').value); if(v) return [0,9000,13055,18000][v]; const m = Date.now()%ROUND/60e3;
+  if(room) return 9000; const v = Number($('sky').value); if(v) return [0,9000,13055,18000][v]; const m = (Date.now()+ahead)%ROUND/60e3;
   return m<6 ? 1000+m/6*10000 : m<7.5 ? 11000+(m-6)/1.5*3000 : m<10.5 ? 14000+(m-7.5)/3*8000 : 22000+(m-10.5)/1.5*3000;
 }
 function passHour(dt){
@@ -4304,7 +4329,7 @@ void main(){
   int f = int(aPos.w & 7u), a = f>>1, u = (a+1)%3, v = (a+2)%3; vec3 p = vec3(aPos.xyz) + (aBit.w==3u ? vec3(aBit.xyz)*.0125 - 1. : vec3(aBit.xyz)/(aBit.w==2u ? 144. : 16.)); vec2 c = vec2(float(aPos.w>>3 & 1u), float(aPos.w>>4 & 1u))*2. - 1.;
   vec3 grow = f<2 ? vec3(0,c) : f<4 ? vec3(c.y,0,c.x) : vec3(c,0), rel = p + uOff; rel.y -= .11*float(aPos.w>>5 & 1u);
   float layer = floor(aData.x*255. + .5) + 256.*float(aEdge.w>>4 & 3u), dist = length(rel); vec2 grid = layer>68.5 ? uGrid2 : uGrid, uv = f<2 ? vec2(f==1 ? -p.z : p.z, p.y) : f<4 ? vec2(p.x, -p.z) : vec2(f==4 ? -p.x : p.x, p.y);
-  switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; } if(aUv.z==1u) uv = vec2(aUv.xy)/16.; if(aUv.z==2u){ float w = float(aUv.x - 1u)*.0251327; vec2 d = vec2(cos(w), sin(w)); uv = vec2(p.x*d.y - p.z*d.x, p.x*d.x + p.z*d.y); }
+  switch(int(aPos.w>>6)){ case 1: uv = vec2(uv.y,-uv.x); break; case 2: uv = -uv; break; case 3: uv = vec2(-uv.y,uv.x); break; } if(aUv.z==1u){ uv = vec2(aUv.xy)/16.; if(aUv.w>0u) uv -= vec2(int(aUv.w & 2u) - 1, int(aUv.w>>1 & 2u) - 1)*.0095; } if(aUv.z==2u){ float w = float(aUv.x - 1u)*.0251327; vec2 d = vec2(cos(w), sin(w)); uv = vec2(p.x*d.y - p.z*d.x, p.x*d.x + p.z*d.y); }
   if(layer==1. || layer==36. || layer==68.) uv.y -= (f<2 ? c.x : c.y)*.5/(uGrid.x*uGrid.y);
   vTex = vec3(uv*grid.x, layer); vTone = layer<1.5 || layer==6. || layer==22. || layer==52. ? uTones[int(aEdge.w & 7u)] : vec3(1);
   vSpot = p + vec3(uBase.x, 0., uBase.y); vRel = rel*uReach; vN = ivec3(N[f]); vU = AXIS[u]; vV = AXIS[v]; vSide = vec2(SIDE2[f], aEdge.w>127u ? 1. : 0.);
@@ -4519,9 +4544,9 @@ function drawSlots(){
 }
 
 /* ---------- player ---------- */
-const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low:0, hop:false, rise:0};          // rise: how much of a step up your eyes still have to follow
+const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low:0, hop:false, rise:0, bed:null};          // rise: how much of a step up your eyes still have to follow
 /* sitting down: circle in Cardboard. You sink to the ground and stay there until you press it again, jump or walk off. low: how far down you are */
-const eyeHigh = () => bigNow() ? 0 : 1.6-.68*player.low-player.rise;                 // big in the garden the place is that of the eyes
+const eyeHigh = () => bigNow() ? 0 : player.bed ? .32 : 1.6-.68*player.low-player.rise;                 // big in the garden the place is that of the eyes
 function sitDown(on){ if(player.sit===on) return; player.sit = on; if(on){ walking = false; tell('Sitting. Press circle or walk to get up', 2600); } buzz(); }
 const filled = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isWet(b); }, solid = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isFluid(b); };
 /* What stands in the way. A full block fills its cell; slabs, stairs and fences are boxes in it, and a fence stops you up to half a block above itself. */
@@ -4540,7 +4565,7 @@ function inTheWay(x0,y0,z0,x1,y1,z1, seen){                             // does 
   return hit;
 }
 /* What some things do to you: slime throws you up again, soul sand and honey hold your feet, a cobweb holds all of you, and ladders and vines can be climbed */
-const BOUNCY = new Set([number('Slime Block')]), STICKY = new Set([number('Soul Sand'),number('Honey Block')]), WEB = kindOf(number('Cobweb')), CLIMBS = new Set([VINE,TIP,...['Vines','Weeping Vines','Twisting Vines'].flatMap(n => KIN.get(number(n)).map(kindOf))]);
+const BOUNCY = new Map([[number('Slime Block'),.96],...KINDS.list.filter(o => o.way==='bed').map(o => [o.id,.62])]), STICKY = new Set([number('Soul Sand'),number('Honey Block')]), WEB = kindOf(number('Cobweb')), CLIMBS = new Set([VINE,TIP,...['Vines','Weeping Vines','Twisting Vines'].flatMap(n => KIN.get(number(n)).map(kindOf))]);
 const BODY = [.3,1.7];                                                   // half as wide as this, and this high
 function overlaps(p, cell){
   const [R,T] = BODY; if(!cell) return inTheWay(p.x-R,p.y,p.z-R,p.x+R,p.y+T,p.z+R);
@@ -4554,7 +4579,7 @@ function move(axis, d){
   p[axis] += d;
   if(!overlaps(p)) return;
   if(axis==='y'){
-    if(d<0){ const g = groundFor(p.x-R,p.y,p.z-R,p.x+R,p.y+T,p.z+R,old); p.y = g<0 ? old : g; player.ground = true; if(player.vy<-4 && BOUNCY.has(blockAt(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z)))){ player.vy = -player.vy*.96; player.ground = false; return; } } else p.y = old;
+    if(d<0){ const g = groundFor(p.x-R,p.y,p.z-R,p.x+R,p.y+T,p.z+R,old); p.y = g<0 ? old : g; player.ground = true; const soft = player.vy<-4 && BOUNCY.get(blockAt(Math.floor(p.x),Math.floor(p.y-.05),Math.floor(p.z))); if(soft){ player.vy *= -soft; player.ground = false; return; } } else p.y = old;
     player.vy = 0;
   } else {
     if(player.ground){                                                   // up a slab or a stair in one go, up a whole block with a jump; a fence is too high for both
@@ -4749,7 +4774,7 @@ function laid(id, t){
   if(!l || l.length<2) return id;
   switch(WAY[id]){
     case 'axis': return l[n[1] ? 0 : n[0] ? 1 : 2]; case 'face': case 'turn': return l[look^2]; case 'cling': return l[to^2]; case 'across': return l[look&1]; case 'cross': return l[look&1^1]; case 'hang': return l[n[1]<0 ? 1 : 0];
-    case 'gate': return l[look*2]; case 'lid': return l[to*4+(high ? 2 : 0)]; case 'door': return l[(look^2)*8+(hingeAt(t.place,look,t.point) ? 2 : 0)]; }
+    case 'gate': case 'bed': return l[look*2]; case 'lid': return l[to*4+(high ? 2 : 0)]; case 'door': return l[(look^2)*8+(hingeAt(t.place,look,t.point) ? 2 : 0)]; }
   return l[0];
 }
 function hingeAt(c, look, p){                                            // true: on the right. Beside a wall, away from another door, or where you point
@@ -4766,7 +4791,7 @@ function closeSlab(id, t){
 // doors, hatches and gates open and shut; lamps go on and off with an empty hand
 function turnOver(c, bare){
   const b = blockAt(c.x,c.y,c.z), o = OPENS[b], l = KIN.get(itemOf(b)), i = l ? l.indexOf(b) : -1; if(plotOnly() && !onCanvas(c)) return false;
-  if(bare && WAY[b]==='switch'){ changeBlock(c.x,c.y,c.z,l[i^1]); return true; } if(!o || o.iron || i<0) return false;
+  if(WAY[b]==='bed') return lieDown(c); if(bare && WAY[b]==='switch'){ changeBlock(c.x,c.y,c.z,l[i^1]); return true; } if(!o || o.iron || i<0) return false;
   let to = i^1; if(WAY[b]==='gate' && !o.open){ const look = lookSide(); if((look&1)===(i>>1&1)) to = look*2+1; }                     // a gate opens away from you
   if(WAY[b]==='door'){ const y = c.y+(o.half ? -1 : 1), other = blockAt(c.x,y,c.z); steady = true; if(itemOf(other)===itemOf(b)) changeBlock(c.x,y,c.z,l[to^4]); steady = false; } changeBlock(c.x,c.y,c.z,l[to]); return true;
 }
@@ -4804,11 +4829,12 @@ function spot(id){
   if(!c || c.y<0 || c.y>=H || solid(c.x,c.y,c.z) || plotOnly() && !onCanvas(c)) return null;
   const way = WAY[id], here = blockAt(c.x,c.y,c.z);
   if(isPlant(id)){ const to = laid(id,{...target, place:c}), o = sproutOf(kindOf(to)); return holds(kindOf(to),c.x,c.y,c.z) && (o && o.wet ? here===WATER : id===PLANT+PAD || !isFluid(here)) ? c : null; }
-  if(way==='door' && (c.y+1>=H || solid(c.x,c.y+1,c.z) || !solid(c.x,c.y-1,c.z)) || !firm(laid(id,{...target, place:c}),c.x,c.y,c.z)) return null;
+  if(way==='door' && (c.y+1>=H || solid(c.x,c.y+1,c.z) || !solid(c.x,c.y-1,c.z)) || way!=='bed' && !firm(laid(id,{...target, place:c}),c.x,c.y,c.z)) return null;
+  if(way==='bed'){ const [a,b] = E.SIDES4[lookSide()], d = {x:c.x+a, y:c.y, z:c.z+b}, p = blockAt(d.x,d.y,d.z); if(p && !isFluid(p) || plotOnly() && !onCanvas(d) || !bodiless() && (pigIn(d) || mateIn(d))) return null; }          // its head needs a cell as well
   if(isBit(id)){ if(bodiless()) return c; const p = player.pos, [R,T] = BODY; return pigIn(c) || mateIn(c) || shapeAt(laid(id,target),c.x,c.y,c.z).some(q => c.x+q[0]/16<p.x+R && c.x+q[3]/16>p.x-R && c.z+q[2]/16<p.z+R && c.z+q[5]/16>p.z-R && c.y+q[1]/16<p.y+T && c.y+q[4]/16>p.y+.01) ? null : c; }
   return !bodiless() && !isFluid(id) && (overlaps(player.pos,c) || pigIn(c) || mateIn(c)) ? null : c;
 }
-const needOf = id => { const o = isPlant(id) ? sproutOf(kindOf(id)) : null; return NEEDS[isPlant(id) ? kindOf(id) : -1] || (WAY[id]==='door' ? 'A door needs a floor and two free blocks' : WAY[id]==='cling' ? 'A ladder leans on a block' : !o ? 'Plants stand on a block' : o.wet ? 'This grows under water' : o.look==='^' ? 'This hangs from a block above it' : o.look==='|' ? 'This clings to the side of a block' : o.look==='=' ? 'Rails lie on a block' : o.look==='i' ? 'A torch stands on a block or hangs on a wall' : 'Plants stand on a block'); };
+const needOf = id => { const o = isPlant(id) ? sproutOf(kindOf(id)) : null; return NEEDS[isPlant(id) ? kindOf(id) : -1] || (WAY[id]==='door' ? 'A door needs a floor and two free blocks' : WAY[id]==='cling' ? 'A ladder leans on a block' : WAY[id]==='bed' ? 'A bed needs two free blocks in a row' : !o ? 'Plants stand on a block' : o.wet ? 'This grows under water' : o.look==='^' ? 'This hangs from a block above it' : o.look==='|' ? 'This clings to the side of a block' : o.look==='=' ? 'Rails lie on a block' : o.look==='i' ? 'A torch stands on a block or hangs on a wall' : 'Plants stand on a block'); };
 const NEEDS = {[PAD]:'A lily pad floats on water', [TIP]:'A vine hangs from a block above it', [TORCH]:'A torch stands on a block', [RAIL]:'Rails lie on a block'};
 function place(){
   let id = held(); if(lookOnly()) return; if(busy()) return tell('One moment…');
@@ -4816,10 +4842,10 @@ function place(){
   if(target && target.hit && !target.pig && turnOver(target.hit,!id)) return buzz();
   if(!id) return; const joint = target && closeSlab(id,target); if(joint && (!plotOnly() || onCanvas(joint)) && (bodiless() || isBit(joint.id) || !overlaps(player.pos,joint))){ changeBlock(joint.x,joint.y,joint.z,joint.id); return buzz(); }
   const c = spot(id);
-  if(!c){ if(target && (isPlant(id) || WAY[id]==='cling' || WAY[id]==='door')) tell(needOf(id)); return; }
+  if(!c){ if(target && (isPlant(id) || /^(cling|door|bed)$/.test(WAY[id]))) tell(needOf(id)); return; }
   if(id===PLANT+RAIL && Math.abs(Math.sin(yawOf(headQ)))>.7071) id++;                                 // rails run the way you look
   if(id===PLANT+TIP && planted(c.x,c.y+1,c.z)===TIP) changeBlock(c.x,c.y+1,c.z,PLANT+VINE);
-  const put = laid(id,{...target, place:c}); if(WAY[id]==='door'){ steady = true; changeBlock(c.x,c.y+1,c.z,put+4); steady = false; } changeBlock(c.x,c.y,c.z,put); buzz();
+  const put = laid(id,{...target, place:c}); if(WAY[id]==='door'){ steady = true; changeBlock(c.x,c.y+1,c.z,put+4); steady = false; } else if(WAY[id]==='bed'){ const [a,b] = E.SIDES4[lookSide()]; steady = true; changeBlock(c.x+a,c.y,c.z+b,put+1); steady = false; } changeBlock(c.x,c.y,c.z,put); buzz();
 }
 function destroy(){
   if(!target || lookOnly()) return; if(busy()) return tell('One moment…');
@@ -4829,7 +4855,7 @@ function destroy(){
   if(!target.hit) return;
   const {x,y,z} = target.hit;
   if(y<1) return;
-  const b = blockAt(x,y,z); if(WAY[b]==='door'){ const y2 = y+(OPENS[b].half ? -1 : 1); if(itemOf(blockAt(x,y2,z))===itemOf(b)){ steady = true; changeBlock(x,y2,z,0); steady = false; } }           // both halves of a door
+  const b = blockAt(x,y,z), two = twin(b,x,y,z); if(two){ steady = true; changeBlock(two.x,two.y,two.z,0); steady = false; }           // both halves of a door or a bed
   changeBlock(x,y,z,0); buzz();                                         // water next to the hole flows in by itself (tides.js)
 }
 function buzz(){ if(acting) return;
@@ -4865,7 +4891,7 @@ function step(dt){
       if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
-      if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && riding) getOff(); else if(hit(1) && vr) sitDown(!player.sit);
+      if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && riding) getOff(); else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.sit);
       if(hit(10) && inGarden() && vr) changeStature();
       if(hit(2)) aimController = !aimController;
       if(hit(9)||hit(11)){ recenter(); aimHere(); }
@@ -4879,7 +4905,7 @@ function step(dt){
   if(showTouch!==touchShown){ touchShown = showTouch; $('touch').style.display = showTouch ? 'block' : 'none'; }
   const off = showTouch && !!riding && riding.kind!=='pig'; if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
   if(showBar!==barShown){ barShown = showBar; $('hold').style.display = showBar ? 'block' : 'none'; }
-  if(!playing){ if(!lens.on){ player.sit = false; player.low = 0; } return; }
+  nightShade(dt); if(!playing){ if(!lens.on){ player.sit = false; player.low = 0; } getUp(); return; }
   if(showTouch){
     mx += touch.x; mz += touch.y; jump = jump || touch.jump;
     touch.repeat -= dt;
@@ -4887,6 +4913,7 @@ function step(dt){
   }
   if(vr && walking && !padOn) mz = -1;
   if(player.sit && (!vr || riding || jump || Math.hypot(mx,mz)>.5)){ player.hop = jump; sitDown(false); } if(player.sit) mx = mz = 0;
+  if(player.bed){ if(jump || Math.hypot(mx,mz)>.5) getUp(); else return sleepOn(dt); }
   if(player.hop){ if(!jump) player.hop = false; jump = false; }           // the press that got you up does not make you jump as well
   player.low += ((player.sit ? 1 : 0)-player.low)*Math.min(1,dt*7); if(Math.abs(player.low-(player.sit ? 1 : 0))<.004) player.low = player.sit ? 1 : 0;
   player.rise = player.rise>.002 ? player.rise*Math.exp(-dt*13) : 0; const p = player.pos;
@@ -6265,10 +6292,15 @@ function usePig(p){                                                      // "pla
   if(id===SADDLE && !p.saddle){ if(small(p)) return tell('It is too small for a saddle'); p.saddle = true; return done(); }
   if(p.kind==='pig' ? p.saddle && !riding && !acting : mountable(p) && !riding && !acting) getOn(p);
 }
+// some things are also seeds: what grows out of them, and whether it needs a field
+const GROWS = Object.fromEntries([[WEED,'Seagrass'],[BERRIES,'Sweet Berry Bush'],[BAMBOO,'Bamboo Shoot'],[SEEDS,'Wheat Crops',1],[CARROT,'Carrots',1]].map(([id,n,field]) => [id,{plant:MORE_PLANTS+SPROUTS.findIndex(o => o.name===n), field}])), FIELDS = new Set([number('Farmland'),number('Moist Farmland')]);
+function sow(id){
+  const g = GROWS[id], c = g && spot(g.plant); if(!c) return; if(g.field && !FIELDS.has(blockAt(c.x,c.y-1,c.z))) return tell('This grows on farmland'); changeBlock(c.x,c.y,c.z,g.plant); buzz();
+}
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
   if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id);
-  if(!isUse(id)) return false; const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
+  if(!isUse(id)) return false; if(GROWS[id]){ sow(id); return true; } const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
   if(blockAt(c.x,c.y,c.z)){ return true; } if(herded()){ askLead('egg',{x:c.x+.5,y:c.y+.01,z:c.z+.5},id); return true; } addPig(c.x+.5,c.y+.01,c.z+.5,{kind:EGGS[id], ...(chance(.05) && ANIMALS[EGGS[id]].kid!==0 ? {age:-PIGGY.grow} : {})}); buzz(); save(); return true;
 }
 function hitPig(p){ if(herded()) return askLead('hit',p,0); if(harm(p,1,player.pos)){ buzz(); save(); } }
@@ -7135,6 +7167,31 @@ function comeOut(folk, night){                                           // one 
   for(let i=0;i<n;i++){ const X = x+.5+(i ? dice(-2,2) : 0), Z = z+.5+(i ? dice(-2,2) : 0); if(bumps(X,y+.02,Z,A.half*s,A.tall*s)) continue; addPig(X,y+.02,Z,{kind, look, yaw:dice(-3,3), roams:true, above, age:chance(.05) && A.kid!==0 ? -PIGGY.grow : 0}); }
   return true;
 }
+/* ---------- beds ----------
+   You can lie down when it gets dark and no monster is about. The picture fades, and when everybody who plays in this world lies in bed, it is morning. The time of day is
+   the same on every phone (ROUND in gfx.js); `ahead` says by how much the nights that were slept through have put it forward: the first of a group tells the others. */
+const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => van.on ? van.T>12500 && van.T<23500 : dusk>.6;
+const bedOf = p => { const x = Math.floor(p.x), y = Math.floor(p.y-.3), z = Math.floor(p.z), b = blockAt(x,y,z); return WAY[b]==='bed' ? {x, y, z, way:KIN.get(itemOf(b)).indexOf(b)>>1} : null; };       // the bed somebody lies in, by the place of the pillow
+const abed = () => { const all = net.on && net.mode==='w' ? [...net.mates.values()] : []; return [all.filter(m => m.sleeps).length+(player.bed ? 1 : 0), all.length+1]; };          // how many are in bed, and how many there are
+function lieDown(c){
+  const b = blockAt(c.x,c.y,c.z), i = KIN.get(itemOf(b)).indexOf(b), [a,e] = E.SIDES4[i>>1], h = i&1 ? c : {x:c.x+a, y:c.y, z:c.z+e}, p = player.pos, no = (t, ms=2800) => { tell(t,ms); return true; }; if(plotOnly() || !twin(b,c.x,c.y,c.z)) return false;
+  if(Number($('sky').value)) return no('It is always the same time of day here. Choose Changes under Settings, Picture', 4200); if(!bedtime()) return no('You can sleep when it gets dark'); if(riding) return no('Get off first');
+  if(pigs().some(m => FIEND(m.kind) && !m.dying && Math.abs(m.x-p.x)<8 && Math.abs(m.z-p.z)<8 && Math.abs(m.y-p.y)<5)) return no('Not now, a monster is near'); if(net.on && [...net.mates.values()].some(m => m.sleeps && Math.hypot(m.x-h.x-.5,m.z-h.z-.5)<.6)) return no('Somebody lies in this bed');
+  if(player.sit) sitDown(false); walking = false; Object.assign(sleeper, {t:0, said:0, done:false, from:p.clone()}); player.bed = {x:h.x, y:h.y, z:h.z, way:i>>1}; p.set(h.x+.5,h.y+.5625,h.z+.5); player.vy = 0; player.rise = 0; if(!vr && !sensing()){ player.yaw = Math.atan2(a,e); player.pitch = .25; }
+  tell(abed()[1]>1 ? 'Good night. When everybody is in bed, it gets morning' : 'Good night', 3000); return true;
+}
+function getUp(say){ const b = player.bed; if(!b) return; player.bed = null; player.vy = 0; player.hop = true; if(sleeper.from) player.pos.copy(sleeper.from); if(say) tell(say, 2400); }
+function setAhead(ms){ if(ms===ahead) return; ahead = ms; keep('cbvr-ahead', String(ms)); }
+function sleepOn(dt){                                                    // once in every picture while you lie in bed
+  const s = sleeper, b = player.bed, [n,all] = abed(); s.t += dt; if(!bedOf(player.pos)) return getUp();
+  if(s.t>3.6 && n<all && performance.now()-s.said>6000){ s.said = performance.now(); tell(n+' of '+all+' are in bed', 2600); }
+  if(s.t>3.6 && n===all && bedtime() && !s.done && !(net.on && net.mode==='w' && net.lead)){ s.done = true; const now = (Date.now()+ahead)%ROUND; setAhead(Math.round((ahead+(MORNING-now+ROUND)%ROUND)%(ROUND*64))); }
+  if(s.t>1 && !bedtime()) getUp('Good morning');
+}
+function nightShade(dt){                                                 // how dark your picture gets meanwhile
+  const s = sleeper, to = player.bed && playing ? 1 : 0; s.dark = to ? Math.min(1,s.dark+dt/3.2) : playing ? Math.max(0,s.dark-dt/.8) : 0; const v = Math.round(s.dark*92)/100; if(v!==s.shown){ s.shown = v; $('dark').style.opacity = v; }
+  if(net.on && net.mode==='w' && net.lead && !net.load){ const v = net.lead.s.o; setAhead(isInt(v,0,1e8) ? v : 0); }                       // the first of the group has the clock
+}
 
 /* ---------- Minecraft Java texture packs ----------
    The player picks a .zip on this device. Only the pictures the game needs are read out of it; nothing is sent anywhere,
@@ -7193,6 +7250,14 @@ function olderName(n){
 }
 for(const n of KINDS.pics) if(!/^chest_/.test(n)){ const o = olderName(n); PACK_FILES['+'+n] = o ? ['block/'+n,'blocks/'+o,'block/'+o,'blocks/'+n] : ['block/'+n]; }
 PACK_FILES.chest = ['entity/chest/normal'];
+/* Pictures of things that packs keep unfolded on one sheet, or did so once. For each the sheets it can come from, the best first: the file, how wide it is in pixels of an ordinary pack, which
+   parts of it go where (left, top, width and height there; left and top here; quarters turned to the right, 4 more: mirrored first), and the dye that takes the place of the red there */
+const UNFOLDED = {};
+{ const C = 'white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink'.split(' '), sheet = f => (PACK_FILES['sheet:'+f] = [f], 'sheet:'+f), put = (n, f, wide, parts, dye) => (UNFOLDED[n] || (UNFOLDED[n] = [])).push({from:sheet(f), wide, parts, dye});
+  const LEG = xs => xs.map(x => [53,3,3,3,x,13]), PARTS = {head_up:[[6,6,16,16,0,0]], foot_up:[[6,28,16,16,0,0]], head_west:[[0,6,6,16,0,7,3],...LEG([0,3,6])], head_east:[[22,6,6,16,0,7,1],...LEG([7,10,13])], foot_west:[[0,28,6,16,0,7,3],...LEG([7,10,13])], foot_east:[[22,28,6,16,0,7,1],...LEG([0,3,6])], foot_south:[[22,22,16,6,0,7,2],...LEG([0,3,10,13])]};
+  const EARLY = {head_up:['bed_head_top',3], foot_up:['bed_feet_top',3], head_west:['bed_head_side',4], head_east:['bed_head_side',0], foot_west:['bed_feet_side',4], foot_east:['bed_feet_side',0], foot_south:['bed_feet_end',0]};       // before 1.12 there were only red beds, on ordinary pictures
+  for(const c of C) for(const k in PARTS){ for(const o of c==='light_gray' ? ['light_gray','silver'] : [c]) put(c+'_bed_'+k,'entity/bed/'+o,64,PARTS[k]); put(c+'_bed_'+k,'blocks/'+EARLY[k][0],16,[[0,0,16,16,0,0,EARLY[k][1]]],c==='red' ? undefined : c); }
+  for(const o of ['red','white']) put('bed_head_north','entity/bed/'+o,64,[[6,0,16,6,0,7,2],...LEG([0,3,10,13])]); put('bed_head_north','blocks/bed_head_end',16,[[0,0,16,16,0,0]]); for(const o of ['red','white']) put('bed_down','entity/bed/'+o,64,[[28,6,16,16,0,0,2]]); }
 // what an older pack does not know yet takes the pattern of something alike, in the game's own colour
 const MORE_KIN = [[/^stripped_\w+_top$/,'cut'],[/^stripped_/,'oakPlanks'],[/_(log|stem)_top$|bamboo_block_top$/,'cut'],[/_(log|stem)$|bamboo_block$/,'bark'],[/_planks$|_mosaic$/,'oakPlanks'],[/_leaves$/,'leaves'],[/_door_top$/,'+oak_door_top'],[/_door_bottom$/,'+oak_door_bottom'],[/_trapdoor$/,'+oak_trapdoor'],[/_sapling$/,'+oak_sapling'],[/^(cracked_|mossy_)?(deepslate|tuff|polished_blackstone|mud|resin|quartz|end_stone)_(bricks|tiles)$/,'+stone_bricks'],[/^cracked_nether_bricks$|^red_nether_bricks$/,'+nether_bricks'],
   [/^cobbled_deepslate$|^blackstone$|^basalt_top$/,'cobble'],[/^(deepslate|tuff|calcite|smooth_basalt|dripstone_block|deepslate_top|blackstone_top)$/,'stone'],[/^polished_/,'+polished_andesite'],[/^(packed_)?mud$|^coarse_dirt$/,'dirt'],[/^(red_)?sandstone_top$/,'sandstoneTop'],[/copper$/,'copperBlock'],[/_concrete$/,'+white_concrete'],[/_concrete_powder$/,'+white_concrete_powder'],[/_(lapis|gold|iron|coal|diamond|emerald|redstone)_ore$/,null],[/^soul_soil$/,'+soul_sand']];
@@ -7246,7 +7311,7 @@ async function openZip(file){
 async function readPack(file){
   const zip = await openZip(file), found = new Map();
   for(const name of zip.names){
-    const m = /^(.*?)textures\/((?:blocks?|colormap|misc)\/[^/]+)\.png$/.exec(name) || /^(.*?)textures\/(entity\/(?:pig|sheep|chest|equipment\/pig_saddle)\/[^/]+)\.png$/.exec(name) || /^(.*?)(mob\/(?:pig|saddle|sheep|sheep_fur)|terrain)\.png$/.exec(name) || [/^(.*?)textures\/(entity\/[^.]+)\.png$/, /^(.*?)(mob\/[^/.]+)\.png$/, /^(.*?)textures\/(items?\/[^/.]+)\.png$/].map(r => r.exec(name)).find(q => q && (HIDE_NAMES.has(q[2]) || THING_NAMES.has(q[2])));
+    const m = /^(.*?)textures\/((?:blocks?|colormap|misc)\/[^/]+)\.png$/.exec(name) || /^(.*?)textures\/(entity\/(?:pig|sheep|chest|bed|equipment\/pig_saddle)\/[^/]+)\.png$/.exec(name) || /^(.*?)(mob\/(?:pig|saddle|sheep|sheep_fur)|terrain)\.png$/.exec(name) || [/^(.*?)textures\/(entity\/[^.]+)\.png$/, /^(.*?)(mob\/[^/.]+)\.png$/, /^(.*?)textures\/(items?\/[^/.]+)\.png$/].map(r => r.exec(name)).find(q => q && (HIDE_NAMES.has(q[2]) || THING_NAMES.has(q[2])));
     if(!m || (/assets\//.test(m[1]) && !/assets\/minecraft\/$/.test(m[1]))) continue;
     const old = found.get(m[2]); if(!old || name.length<old.length) found.set(m[2], name);
   }
@@ -7375,10 +7440,12 @@ async function buildPack(files, format=0){
   }
   /* the many other pictures: one each. A pack's own, or the pattern of something alike in the colour of the game's picture, or the game's picture */
   const M = Math.min(N, small ? 64 : 128), names = KINDS.pics, more = new Uint8Array(M*M*4*names.length), ownM = OWN.more, whole = new Set(KINDS.whole); let extra = 0;
+  const tint = n => { const o = names.indexOf(n)*ownM.size*ownM.size*4, c = [0,0,0], m = ownM.size*ownM.size; for(let i=0;i<m;i++) for(let k=0;k<3;k++) c[k] += ownM.data[o+i*4+k]/m; return c; };          // the colour of one of the game's pictures
   names.forEach((n,l) => {
     const role = '+'+n, o0 = l*ownM.size*ownM.size*4, mine = (x,y) => o0+((15-y)*ownM.size+x)*4; let px = null;                   // mine: a pixel of the game's picture, y from the top
     if(/^chest_/.test(n) && img.chest) px = chestSide(img.chest, n.slice(6), M, format, canvas2, pen);
     else if(img[role]){ px = still(role, M, first(role)); if(TINTED[n]!==undefined) dye(px, [GRASS,LEAF,[160,112,66]][TINTED[n]]); px = whole.has(l) ? solid(px, /_leaves$/.test(n) ? .42 : 0) : clean(px); }
+    if(!px && UNFOLDED[n]){ const q = UNFOLDED[n].find(q => img[q.from]); if(q){ px = unfolded(img[q.from], q, M, canvas2, pen); if(q.dye) redye(px, tint(q.dye+'_bed_foot_up')); } }
     if(px) extra++;
     else { const from = (MORE_KIN.find(([re]) => re.test(n))||[])[1]; if(from && img[from] && from!==role){
         px = still(from, M, first(from)); const c = [0,0,0]; let q = 0, sum = 0, k2 = 0; for(let y=0;y<16;y++) for(let x=0;x<16;x++){ const i = mine(x,y); if(ownM.data[i+3]>99){ for(let k=0;k<3;k++) c[k] += ownM.data[i+k]; q++; } } for(let k=0;k<3;k++) c[k] /= q||1;
@@ -7387,6 +7454,16 @@ async function buildPack(files, format=0){
   });
   for(const im of sheets.values()) im.close?.();
   return {more:{data:more,size:M,grid:1}, extra, blocks:{data,size:S,grid}, plants:{data:leafy,size:P,tall}, water, tones, skins, animals, things, sharp:N, count:main.length, kin};
+}
+
+function unfolded(im, {wide,parts}, M, c, g){
+  const k = im.width/wide, u = M/16; c.width = c.height = M; g.imageSmoothingEnabled = u<k; g.imageSmoothingQuality = 'high'; g.clearRect(0,0,M,M);
+  for(const [sx,sy,w,h,x,y,o=0] of parts){ const W = o&1 ? h : w, H2 = o&1 ? w : h; g.save(); g.translate((x+W/2)*u,(y+H2/2)*u); g.rotate((o&3)*Math.PI/2); if(o&4) g.scale(-1,1); g.drawImage(im,sx*k,sy*k,w*k,h*k,-w/2*u,-h/2*u,w*u,h*u); g.restore(); }
+  return g.getImageData(0,0,M,M).data;
+}
+function redye(px, c){                                                   // what is red there takes this colour
+  const red = i => px[i+3]>99 && px[i]>2*Math.max(px[i+1],px[i+2]), tone = i => px[i]*.3+px[i+1]*.59+px[i+2]*.11; let sum = 0, n = 0; for(let i=0;i<px.length;i+=4) if(red(i)){ sum += tone(i); n++; }
+  for(let i=0;i<px.length;i+=4) if(red(i)){ const t = Math.min(1.9, tone(i)*n/sum); for(let k=0;k<3;k++) px[i+k] = c[k]*t; } return px;
 }
 
 /* a chest is no block picture but an unfolded box: lid 14 x 5 x 14, below it 14 x 10 x 14, and a lock. Since 2019 (pack format 5) it lies upside down on its sheet */
@@ -7659,7 +7736,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227173028", "name": "Your texture pack on tools and food", "how": ["Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them", "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"]}, {"v": "261227171620", "name": "Monsters by night", "how": ["With the Vanilla picture they come out when it gets dark, and in caves at any time: zombies, skeletons, spiders, husks, strays, drowned, slimes, silverfish", "They walk up to you, strike at the air or take aim, but nobody can hurt you", "Spiders climb walls, slimes hop and fall apart into smaller ones", "All of them are in the inventory too, under Animals, and wear your texture pack", "You want none? Settings, Picture, Monsters"]}, {"v": "261227165630", "name": "Polar bears, pandas and armadillos", "how": ["Polar bears in the snow: one with a cub rises on its hind legs when you come close", "Pandas in the jungle: give one bamboo and it sits down and eats; lazy ones lie on their back, playful ones tumble, weak ones sneeze", "Armadillos in the red and sandy lands curl up when you rush at them, peep out and open again", "New in Tools: Bamboo and Spider Eye", "All of them wear your texture pack, cubs too"]}, {"v": "261227164222", "name": "Bees, parrots and bats", "how": ["Bees fly from flower to flower, fill up with pollen and bring it to a Bee Nest or Beehive", "Hold any flower and they come to you; two fed bees have a little one", "Parrots live in the jungle trees: wheat seeds make one yours, then it sits on your shoulder", "Bats hang upside down in caves and flutter off when you come close", "All of them wear your texture pack"]}, {"v": "261227155851", "name": "Frogs, axolotls and goats move like the real ones", "how": ["Frogs walk, leap, swim, and their throat swells when they croak", "Axolotls float, swim, lie on the ground and crawl over land, small ones too", "Goats lower their horns before they charge"]}, {"v": "261227153141", "name": "AR in Cardboard", "how": ["Statues, AR in Cardboard: both eyes see your own room through the camera, and your plate stands on your real table", "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools", "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back", "Your viewer has to leave the phone's camera free"]}, {"v": "261227151617", "name": "Your own plate in Cardboard", "how": ["Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody", "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in", "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big", "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"]}, {"v": "261227145315", "name": "The whole menu in Cardboard", "how": ["Main menu: Cardboard mode. From there on the phone can stay in the viewer", "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page", "Look at a button and tap. With a controller: arrows and cross, or look and press R2", "Typing works too, on keys that hang there. Only files and the camera need the flat screen"]}, {"v": "261227143518", "name": "Statues keep the new blocks", "how": ["A mistake turned the new blocks on a canvas into other ones after saving. That is mended", "Statues you built today with new blocks may show wrong ones: put those blocks in once more"]}, {"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}, {"v": "261227134815", "name": "Horses, foals and camels", "how": ["New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.", "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).", "Camels lie down and get up like the real thing. Climb on a lying one and ride off.", "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227175837", "name": "Beds to sleep in", "how": ["Open all blocks, then Useful: beds in 16 colours. Put one down and tap it when it gets dark (L2 on the controller). You lie down, the picture fades, and it is morning", "With friends in the world the night passes when everybody is in bed, and you see each other lying there", "The time of day has to be set to Changes: Settings, Picture. Beds are also good for jumping on", "Wheat seeds, carrots, sweet berries, seagrass and bamboo can be planted now"]}, {"v": "261227173028", "name": "Your texture pack on tools and food", "how": ["Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them", "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"]}, {"v": "261227171620", "name": "Monsters by night", "how": ["With the Vanilla picture they come out when it gets dark, and in caves at any time: zombies, skeletons, spiders, husks, strays, drowned, slimes, silverfish", "They walk up to you, strike at the air or take aim, but nobody can hurt you", "Spiders climb walls, slimes hop and fall apart into smaller ones", "All of them are in the inventory too, under Animals, and wear your texture pack", "You want none? Settings, Picture, Monsters"]}, {"v": "261227165630", "name": "Polar bears, pandas and armadillos", "how": ["Polar bears in the snow: one with a cub rises on its hind legs when you come close", "Pandas in the jungle: give one bamboo and it sits down and eats; lazy ones lie on their back, playful ones tumble, weak ones sneeze", "Armadillos in the red and sandy lands curl up when you rush at them, peep out and open again", "New in Tools: Bamboo and Spider Eye", "All of them wear your texture pack, cubs too"]}, {"v": "261227164222", "name": "Bees, parrots and bats", "how": ["Bees fly from flower to flower, fill up with pollen and bring it to a Bee Nest or Beehive", "Hold any flower and they come to you; two fed bees have a little one", "Parrots live in the jungle trees: wheat seeds make one yours, then it sits on your shoulder", "Bats hang upside down in caves and flutter off when you come close", "All of them wear your texture pack"]}, {"v": "261227155851", "name": "Frogs, axolotls and goats move like the real ones", "how": ["Frogs walk, leap, swim, and their throat swells when they croak", "Axolotls float, swim, lie on the ground and crawl over land, small ones too", "Goats lower their horns before they charge"]}, {"v": "261227153141", "name": "AR in Cardboard", "how": ["Statues, AR in Cardboard: both eyes see your own room through the camera, and your plate stands on your real table", "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools", "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back", "Your viewer has to leave the phone's camera free"]}, {"v": "261227151617", "name": "Your own plate in Cardboard", "how": ["Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody", "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in", "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big", "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"]}, {"v": "261227145315", "name": "The whole menu in Cardboard", "how": ["Main menu: Cardboard mode. From there on the phone can stay in the viewer", "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page", "Look at a button and tap. With a controller: arrows and cross, or look and press R2", "Typing works too, on keys that hang there. Only files and the camera need the flat screen"]}, {"v": "261227143518", "name": "Statues keep the new blocks", "how": ["A mistake turned the new blocks on a canvas into other ones after saving. That is mended", "Statues you built today with new blocks may show wrong ones: put those blocks in once more"]}, {"v": "261227142647", "name": "Keep several texture packs", "how": ["Settings, Textures: the packs you add stay on this phone, and one tap changes to another", "Add packs takes several .zip files at once", "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it", "The x takes a pack off the list"]}, {"v": "261227141628", "name": "Young animals and a new rabbit", "how": ["Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one", "Rabbits have a new shape. They hop, and now and then they sit up and look around", "Cows, hens, wolves, llamas, cats, turtles and goats have better coats", "Texture packs from 26.1 on dress the young ones too"]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -7911,14 +7988,14 @@ function compose(long, most){                                            // long
   const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i]; else if(wardrobe.fetch) s.need = [wardrobe.fetch.of, wardrobe.fetch.r, wardrobe.fetch.i, 'k']; const x = skinNote(); if(x!==null) s.x = x;
-  if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(net.mode==='w' && !net.load){ if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(riding.yaw)]; } return s;
+  if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(riding.yaw)]; } return s;
 }
 function beat(){                                                         // about ten times a second, and right after you have built something
   if(net.state!=='ok') return; watch(); if(!net.on) return comeBack(); net.lead = lead(); beatAt = performance.now();
   { const here = group(); if(here.some(p => p.s.c===net.c && before2(p,{id:net.me,s:net})<0)){ const i = TEAM.findIndex((_,i) => !here.some(p => p.s.c===i)); if(i>=0) net.c = i; } }       // two who came at the same moment
   if(net.load) gather(); else { listen(); if(net.mode==='w' && !net.lead) runActs(); } fetchSkins();
   heal(); if(!net.on) return; alignAll(); markTrail(beatAt); net.part = net.load || net.away ? null : serveOne(); const l = net.load;
-  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : 0,player.sit,yard.fly,yard.big>0,net.more]);          // what the others should know at once
+  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : 0,player.sit,!!player.bed,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
   net.lazy = JSON.stringify([[...net.seen],held(),whatAim()]); quickNote(); keepNote(); keepParcel(); askStore(); remember();
 }
 let beatAt = 0, soonT = 0;
@@ -8002,7 +8079,7 @@ function moveMates(dt){
   if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
     const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
-    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
     const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits; m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
     m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
     // the trunk turns to where the feet go, or to where the eyes look when building; the head runs ahead of it by at most 50 degrees
@@ -8024,7 +8101,8 @@ function poseMates(){
     POSE[4] = head ? m.yaw : m.body; POSE[5] = 0; POSE[6] = head ? 0 : turnTo(m.body,m.yaw); POSE[7] = m.tip; POSE[8] = left+lift; POSE[9] = right-lift; POSE[10] = step*1.4+1.4137*low; POSE[11] = -step*1.4+1.4137*low;
     POSE[15] = 0; POSE[16] = van.on ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
     POSE[20] = waist; POSE[21] = -bob; POSE[22] = waist*3; POSE[23] = bob-(t<1 ? blow*.4 : 0); POSE[24] = head ? 0 : waist; POSE[25] = .3142*low; POSE[26] = .0785*low;
-    const [skin,body] = looksLike(m); layer(body, skin, head ? 'head' : 'mate', PLAIN); if(m.held && !head){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); } }
+    const bed = m.sleeps && !head && bedOf(m); if(bed){ const [a,b] = E.SIDES4[bed.way]; POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = bed.x+.5-a*1.46-view.x; POSE[1] = bed.y+.6875-view.y; POSE[2] = bed.z+.5-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }           // on the back, the head on the pillow
+    const [skin,body] = looksLike(m); layer(body, skin, head ? 'head' : 'mate', PLAIN); if(m.held && !head && !bed){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); } }
 }
 function inHand(id){ const name = 'hand'+id; if(!BODIES[name]) BODIES[name] = handMesh(id); if(!G.skins[name]){ const s = handSkin(id); if(s) G.skins[name] = {tex:skinTexture(s), high:64*s.h/s.w}; } return name; }        // made when somebody holds it for the first time
 const mateAims = () => { const out = []; if(net.on && !lookOnly()) for(const m of net.mates.values()) if(m.aim && out.length<7) out.push([m.aim, TEAM[m.c].rgb]); return out; };
