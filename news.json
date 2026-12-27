@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227181712",
+  "name": "Bells, shulker boxes and more copper",
+  "how": [
+   "Open all blocks, then Useful. A bell swings when you tap it, or when a button or a lever beside it is pressed",
+   "Shulker boxes in all colours, chests of wood and of copper, ender chests",
+   "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green",
+   "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"
+  ]
+ },
+ {
   "v": "261227180747",
   "name": "Buttons, levers and pressure plates",
   "how": [
@@ -105,16 +115,6 @@
   "how": [
    "A mistake turned the new blocks on a canvas into other ones after saving. That is mended",
    "Statues you built today with new blocks may show wrong ones: put those blocks in once more"
-  ]
- },
- {
-  "v": "261227142647",
-  "name": "Keep several texture packs",
-  "how": [
-   "Settings, Textures: the packs you add stay on this phone, and one tap changes to another",
-   "Add packs takes several .zip files at once",
-   "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it",
-   "The x takes a pack off the list"
   ]
  }
 ]
