@@ -1,5 +1,13 @@
 [
  {
+  "v": "261227203324",
+  "name": "Lava, fire and lanterns that move",
+  "how": [
+   "Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water",
+   "A texture pack plays its own moving pictures, at its own pace"
+  ]
+ },
+ {
   "v": "261227201126",
   "name": "Slime and honey pull along",
   "how": [
@@ -110,17 +118,6 @@
   "how": [
    "Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them",
    "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"
-  ]
- },
- {
-  "v": "261227171620",
-  "name": "Monsters by night",
-  "how": [
-   "With the Vanilla picture they come out when it gets dark, and in caves at any time: zombies, skeletons, spiders, husks, strays, drowned, slimes, silverfish",
-   "They walk up to you, strike at the air or take aim, but nobody can hurt you",
-   "Spiders climb walls, slimes hop and fall apart into smaller ones",
-   "All of them are in the inventory too, under Animals, and wear your texture pack",
-   "You want none? Settings, Picture, Monsters"
   ]
  }
 ]
