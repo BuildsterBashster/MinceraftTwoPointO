@@ -131,14 +131,14 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #rate{position:absolute;left:12px;top:10px;font:400 18px/1 "Stepcut",system-ui,sans-serif;color:#fff;text-shadow:0 2px #07131f}
 #bag{display:none;position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:max(11px,var(--cutT));bottom:62px;width:min(860px,calc(100vw - 24px));box-sizing:border-box;padding:4px 8px 8px 12px;flex-direction:column;--c:rgba(12,24,40,.93);background:var(--c);box-shadow:0 -3px var(--c),0 3px var(--c),3px 0 var(--c),-3px 0 var(--c)}
 .bagging #bag{display:flex}.bagging #touch,.bagging #open{display:none!important}
-#bagTop{display:flex;align-items:center;justify-content:space-between}
+#bagTop{display:flex;align-items:center;gap:10px}#bagName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tabs{display:flex;gap:7px;margin:3px 0 9px 3px}#bagTop #tabs button{--face:rgba(43,103,144,.42);--rim:rgba(121,191,230,.5);--low:rgba(31,82,117,.6);--deep:3px;width:42px;height:39px;margin:0;padding:0}#bagTop #tabs button.on{--face:#2b6790;--rim:#79bfe6;outline-color:#ffd05f}#tabs canvas{width:32px;height:32px;margin:0 auto;pointer-events:none}#find{width:min(150px,26vw);margin:0 0 6px;padding:8px 10px}#find[hidden]{display:none}
 #bagName{font:400 18px/1.2 "Stepcut",system-ui,sans-serif;color:#ffd35c}
 #bagTop button{font-size:18px;padding:7px 13px 7px 15px;margin:4px 5px 11px;--deep:4px;--glint:transparent}
 #goods{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,42px);gap:5px;justify-content:center;align-content:start;padding:3px}
 #goods button{--face:rgba(43,103,144,.34);width:42px;height:42px;margin:0;padding:0;background:var(--face);box-shadow:inset 0 2px rgba(185,228,251,.2)}
 #goods button.mine{--face:rgba(43,103,144,.95)}#goods button.on{--face:#2b6790;outline-color:#ffd05f}
 #goods canvas{width:36px;height:36px;margin:0 auto;pointer-events:none}
-@media (orientation:portrait){#bar{--w:clamp(27px,calc((100vw - 14px)/10 - 5px),36px);bottom:196px}#tip{bottom:248px}.bagging #bar{bottom:18px}#bag{bottom:72px}}
+@media (orientation:portrait){#bagTop{flex-wrap:wrap}#tabs{order:4;width:100%;margin:0 0 9px 3px}#find{width:42vw}#bar{--w:clamp(27px,calc((100vw - 14px)/10 - 5px),36px);bottom:196px}#tip{bottom:248px}.bagging #bar{bottom:18px}#bag{bottom:72px}}
 /* AR */
 #arMsg{margin:0 3px;color:#ffd35c}#arMsg:empty{display:none}
 #arUI{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}.ar #arUI{display:block}.bagging #arUI{display:none}
@@ -287,6 +287,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-controls" data-title="Controls">
     <p class="note">Controller: <span id="sPad">press any button on it</span><br>Its motion: <span id="sGyro">not connected</span><br>Head tracking: <span id="sHead">starts when you play</span></p>
     <button id="hid" class="alt">Connect DualSense motion</button>
+    <label class="tick"><input id="autoJump" type="checkbox" checked> Auto-jump: walk up a block without pressing jump</label>
     <label class="tick"><input id="gyroLook" type="checkbox"> Flat screen: also look around by moving the phone</label>
     <p class="note"><span class="forApp">Pair the controller with the phone by Bluetooth and press a button on it. Its motion comes in by itself.</span><span class="notApp">On an Android phone the app of this game reads the motion by itself. Tap the button, and the way to it appears.</span> Press the touchpad to put the dot in the middle. Try all the buttons here; hold ○ to go back.</p>
   </section>
@@ -296,11 +297,11 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
       <tr><td>Right stick</td><td>Turn in steps (flat screen: also look up and down)</td></tr>
       <tr><td>R2 / L2</td><td>Break / place</td></tr>
       <tr><td>L1 / R1</td><td>Change block</td></tr>
-      <tr><td>△</td><td>All blocks (✕ takes one, △ closes)</td></tr>
+      <tr><td>△</td><td>All blocks (✕ takes one, L1 / R1 other categories, L2 / R2 place in the bar, △ closes)</td></tr>
       <tr><td>D-pad down</td><td>Empty hand, and back again</td></tr>
       <tr><td>D-pad up</td><td>Take the block you aim at</td></tr>
       <tr><td>✕</td><td>Jump (hold in water to swim up)</td></tr>
-      <tr><td>○</td><td>In Cardboard: sit down (press again, jump or walk to get up)</td></tr>
+      <tr><td>○</td><td>In Cardboard: sit down (press again, jump or walk to get up). In water: dive</td></tr>
       <tr><td>□</td><td>Aim with head or controller</td></tr>
       <tr><td>Touchpad, pressed</td><td>Puts the controller’s dot in the middle, and holds it there until you let go (in AR: saves the statue)</td></tr>
       <tr><td>Options</td><td>Straightens the view and the aim. Held for a second: quick save to slot 1</td></tr>
@@ -321,7 +322,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-help" data-title="Help"><nav id="topics"></nav></section>
   <section class="page" id="p-topic" data-title="Help"><div id="topic"></div></section>
   <div id="texts" hidden>
-    <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink; hold Jump to come up. Or use the Place, Break and Jump buttons on the aimed block.</div>
+    <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink slowly: hold Jump to come up, and swim against the edge to climb out. To dive, look down and swim. Or use the Place, Break and Jump buttons on the aimed block.</div>
     <div data-topic="Cardboard">Without a controller, a tap (the Cardboard button) uses what you hold. Look far down and tap: start or stop walking. Look far up and tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand.</div>
     <div data-topic="Controller">The buttons are under Settings, Buttons. You can also aim by pointing the controller, once its motion comes in: see Settings, Controls. In a browser that needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). The Android app of this game reads the motion by itself, from Android 12 on. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done.</div>
     <div data-topic="Building">A slab lies low or hangs high, whichever half you point at. A second one of the same kind fills the open half and makes a whole block. Stairs rise the way you look, turn corners by themselves and hang upside down under a ceiling. Fences join up with each other and with whole blocks. Nobody jumps over them, the animals neither.</div>
@@ -378,14 +379,14 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <p class="forClaude">Open this game on each phone, signed in to Claude. To let in somebody with their own Claude account, open Share, invite them as Editor and let them accept. An Editor can also change the game, so only invite people you trust.</p>
 </div>
 <div id="bag">
-  <div id="bagTop"><b id="bagName"></b><button id="bagDone" class="alt">Done</button></div>
+  <div id="bagTop"><div id="tabs"></div><b id="bagName"></b><input id="find" class="field" placeholder="Search" aria-label="Search the inventory" maxlength="24" autocomplete="off" spellcheck="false" hidden><button id="bagDone" class="alt">Done</button></div>
   <div id="goods"></div>
 </div>
 <button id="open" class="alt">Menu</button>
 <div id="sign" role="alertdialog" aria-labelledby="signHead" aria-describedby="signText"><div id="signCard"><canvas id="signPic"></canvas><b id="signHead"></b><p id="signText"></p><button id="signNo" class="alt"></button></div></div>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227020341;
+const $ = id => document.getElementById(id), BUILD = 261227025549;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -2912,6 +2913,10 @@ const GOODS = [1,29,28,2,49,7,20,50,9,30,31,32,  3,33,34,35,47,27,37,51,36,6,8,5
 const SLAB = 0, STAIRS = 2, isBit = id => id>=E.SHAPED, isUse = id => id>=PIG && !isBit(id), isPlant = id => id>=PLANT && id<PIG, bitOf = id => id>=E.FENCES ? 9 : (id-E.SHAPED)%10, plainBit = id => id>=E.FENCES ? id : id-bitOf(id)+(bitOf(id)<2 ? SLAB : STAIRS);
 const BITS = ['Oak','Cherry','Spruce','Birch','Dark Oak','Stone','Cobblestone','Brick','Sandstone','Andesite','Diorite']; BITS.forEach((n,m) => { for(let k=0;k<10;k++) NAMES[E.SHAPED+m*10+k] = n+(k<2 ? ' Slab' : ' Stairs'); if(m<5) NAMES[E.FENCES+m] = n+' Fence'; });
 GOODS.splice(GOODS.indexOf(5), 0, ...BITS.map((_,m) => E.SHAPED+m*10), ...BITS.map((_,m) => E.SHAPED+m*10+STAIRS), ...[0,1,2,3,4].map(m => E.FENCES+m));
+/* the categories of the inventory: name, the thing on its button, and what belongs in it */
+const SHELVES = [['Building',17],['Colours',52],['Nature',1],['Useful',84],['Animals',PIG],['All',0]], CLAY = [21,22,23,24,25,26,52], WILD = [1,29,28,2,49,7,20,50,9,30,31,32,36,5,12,41,14,56,39,43,16,45,46,WATER,LAVA,82,80];
+const shelfOf = id => !id ? 5 : isUse(id) ? 4 : isBit(id) ? 0 : CLAY.includes(id) ? 1 : id===84 || id===85 ? 3 : id===55 || id===46 ? 2 : isPlant(id) || WILD.includes(id) ? 2 : 0;
+const CATS = SHELVES.map(([name,icon],k) => ({name, icon, list:k===5 ? GOODS : [...GOODS.filter(id => shelfOf(id)===k), 0]}));
 const isBlock = id => id<PLANT || id>=128;                              // stands in the grid of blocks; the numbers between are plants, fittings and things
 const isThing = id => Number.isInteger(id) && (id>=0 && id<=PLANT+RAIL+1 && !(id>56 && id<=PLANT) || id>=E.SHAPED && id<=E.LAST);      // numbers that may stand in a save
 
@@ -3513,6 +3518,7 @@ function overlaps(p, cell){
   return cell.x>=Math.floor(p.x-R)&&cell.x<=Math.floor(p.x+R)&&cell.y>=Math.floor(p.y)&&cell.y<=Math.floor(p.y+T)&&cell.z>=Math.floor(p.z-R)&&cell.z<=Math.floor(p.z+R);
 }
 function groundFor(x0,y0,z0,x1,y1,z1, from){ let top = -1; inTheWay(x0,y0,z0,x1,y1,z1, t => { if(t<=from+.001 && t>top) top = t; }); return top; }        // the highest surface at or below `from` within this room
+const autoJump = () => $('autoJump').checked || vr && !padOn;               // in Cardboard without a controller there is nothing to jump with
 function move(axis, d){
   if(!d) return;
   const p = player.pos, old = p[axis], [R,T] = BODY;
@@ -3524,10 +3530,21 @@ function move(axis, d){
   } else {
     if(player.ground){                                                   // up a slab or a stair in one go, up a whole block with a jump; a fence is too high for both
       const y = p.y; p.y = y+.5626; if(!overlaps(p)){ const g = groundFor(p.x-R,y,p.z-R,p.x+R,y+T,p.z+R,y+.5626); p.y = g>y ? g : y; player.rise += p.y-y; return; }
-      p.y = y+1.01; const free = !overlaps(p); p.y = y; if(free) player.vy = 7;
+      p.y = y+1.01; const free = !overlaps(p); p.y = y; if(free && autoJump()) player.vy = 7;
     }
-    p[axis] = old;
+    p[axis] = old; player.edge = true;
   }
+}
+/* In water you sink slowly, rise while you hold jump, and dive where you look. Who swims against the edge of something gets lifted onto it, as long as it is no more than a
+   block above the water. Speeds in blocks per second: Java Edition adds a little every twentieth of a second and takes a fifth away again, which comes to these. */
+function surfaceAt(x, y, z){ let h = Math.floor(y); while(h<H-1 && blockAt(x,h+1,z)===blockAt(x,h,z)) h++; return h+.89; }
+function swim(dt, x, z, jump, sink, hot){                                // x, z: where you want to go
+  const p = player.pos, [R,T] = BODY, forward = Math.hypot(x,z)>.1, look = new V3(0,0,-1).applyQuaternion(headQ).y, a = Math.floor(p.x), b = Math.floor(p.z), under = blockAt(a,Math.floor(p.y+1.5),b)===(hot ? LAVA : WATER);
+  let to = jump ? hot ? .9 : 3.5 : sink ? -4.5 : hot ? -.8 : -.5; if(!jump && !sink && forward && !hot && (under ? Math.abs(look)>.15 : look<-.5)) to = look*3.4;
+  player.vy += (to-player.vy)*(1-(hot ? .5 : .8)**(dt*20));
+  if(!player.edge || !forward) return; const l = Math.hypot(x,z), dx = x/l*.32, dz = z/l*.32, top = surfaceAt(a,p.y+.4,b), reach = Math.min(p.y+2.4, Math.max(p.y+1.2, top+1.25)), g = groundFor(p.x-R+dx,p.y,p.z-R+dz,p.x+R+dx,reach+.05,p.z+R+dz, reach);
+  if(g<=p.y+.05 || g>top+(jump || autoJump() ? 1.25 : .4) || inTheWay(p.x-R+dx,g+.01,p.z-R+dz,p.x+R+dx,g+T,p.z+R+dz) || inTheWay(p.x-R,p.y,p.z-R,p.x+R,g+T,p.z+R)) return;
+  player.vy = Math.max(player.vy, Math.sqrt(40*(g-p.y+.12)));
 }
 /* ---------- head tracking ---------- */
 let orient = null;
@@ -3784,7 +3801,7 @@ function step(dt){
       if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
-      if(inGarden() && yard.fly) sink = b[1]; else if(hit(1) && vr && !riding) sitDown(!player.sit);
+      if(inGarden() && yard.fly || player.wet) sink = b[1]; else if(hit(1) && vr && !riding) sitDown(!player.sit);
       if(hit(2)) aimController = !aimController;
       if(hit(9)||hit(11)){ recenter(); aimHere(); }
       if(hit(8)) openMenu();
@@ -3810,13 +3827,14 @@ function step(dt){
   if(riding && rideAlong(jump, dt)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
   if(inGarden() && yardMove(dt, mx, mz, jump, sink)) return;
-  const wading = blockAt(Math.floor(p.x), Math.floor(p.y+.4), Math.floor(p.z)), swimming = wading===WATER || wading===LAVA; if(swimming && player.sit) sitDown(false);
+  const wading = blockAt(Math.floor(p.x), Math.floor(p.y+.4), Math.floor(p.z)), swimming = wading===WATER || wading===LAVA; player.wet = swimming; if(swimming && player.sit) sitDown(false);
   const yaw = yawOf(headQ), s = Math.sin(yaw), c = Math.cos(yaw), sp = (wading===LAVA?1.4:swimming?2.6:4.3)*dt;
-  move('x', (mx*c + mz*s)*sp);
-  move('z', (-mx*s + mz*c)*sp);
+  const tx = mx*c+mz*s, tz = -mx*s+mz*c; player.edge = false;
+  move('x', tx*sp);
+  move('z', tz*sp);
   const drift = wading===WATER && p.y<SEA && E.flow(p.x, p.z);                          // rivers carry you along
   if(drift){ move('x', drift[0]*dt); move('z', drift[1]*dt); }
-  if(swimming){ player.vy = Math.max(-2.5, player.vy - 7*dt); if(jump) player.vy = 3.2; }
+  if(swimming) swim(dt, tx, tz, jump, sink, wading===LAVA);
   else { player.vy = Math.max(-30, player.vy - 20*dt); if(jump && player.ground) player.vy = 7; }
   player.ground = false;
   move('y', player.vy*dt);
@@ -3961,6 +3979,7 @@ function showSlider(id){
   e.style.setProperty('--p', (v-e.min)/(e.max-e.min)); e.style.setProperty('--n', e.max-e.min);
   e.setAttribute('aria-valuetext', text); $(id+'Out').textContent = text;
 }
+$('autoJump').onchange = () => { try{ localStorage.setItem('cbvr-autojump', $('autoJump').checked ? '1' : '0'); }catch(e){} };
 for(const l of LOOKS) $('look-'+l).onclick = () => chooseLook(l);
 for(const id of ['dist','gfx','sky']){
   $(id).oninput = () => showSlider(id);
@@ -4082,40 +4101,52 @@ function pickAimed(){                                                   // the b
   if(one && NAMES[one]) take(one);
 }
 
-/* the inventory: a sheet of buttons on the flat screen, a board in front of you in Cardboard */
-const bag = {open:false, at:0, point:-1, wait:0, held:false, yaw:0, paint:'', pic:null};
-const goods = GOODS.map((id,i) => { const b = document.createElement('button'); b.append(icons.get(id)); b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.onclick = () => { bag.at = i; take(id); }; $('goods').append(b); return b; });
-function markGoods(){ goods.forEach((b,i) => { b.classList.toggle('on', padOn && i===bag.at); b.classList.toggle('mine', GOODS[i]===held()); }); $('bagName').textContent = NAMES[padOn ? GOODS[bag.at] : held()] || ''; }
-function openBag(){
-  if(lookOnly()) return; releaseTouch(); walking = false; bag.open = true; bag.at = Math.max(0, GOODS.indexOf(held())); bag.point = -1; bag.wait = .3; bag.held = true;
-  if(vr){ bag.yaw = yawOf(headQ); bag.paint = ''; return; }
-  document.body.classList.add('bagging'); $('tip').classList.remove('on'); markGoods();
+/* the inventory: a sheet of buttons on the flat screen, a board in front of you in Cardboard. Both show one category at a time (CATS in items.js) */
+const bag = {open:false, cat:0, at:0, top:0, point:-1, wait:0, held:false, yaw:0, paint:'', pic:null, find:''}, SEEK = CATS.length-1;
+let goods = [], shown = CATS[0].list;                                   // the buttons on the sheet, and what they stand for
+const goodOf = new Map(), good = id => { let b = goodOf.get(id); if(!b){ b = document.createElement('button'); b.append(icons.get(id)); b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.onclick = () => { bag.at = shown.indexOf(id); take(id); }; goodOf.set(id,b); } return b; };
+const tabs = CATS.map(({name,icon},k) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; b.className = 'tab alt'; b.append(c); b.title = name; b.setAttribute('aria-label', name); b.onclick = () => { openCat(k); $('bagName').textContent = name; }; $('tabs').append(b); return b; });
+function paintTabs(){ tabs.forEach((b,k) => { const g = b.firstChild.getContext('2d'); g.clearRect(0,0,64,64); if(k===SEEK) glass(g,0,0,64); else g.drawImage(icons.get(CATS[k].icon),0,0); }); }
+function glass(g, x, y, w){ g.strokeStyle = '#f1faff'; g.lineWidth = w*.11; g.beginPath(); g.arc(x+w*.42,y+w*.42,w*.24,0,7); g.stroke(); g.beginPath(); g.moveTo(x+w*.6,y+w*.6); g.lineTo(x+w*.82,y+w*.82); g.stroke(); }         // for the category with everything in it
+function openCat(k, id){                                              // one category; id: the thing the mark should stand on
+  bag.cat = (k+CATS.length)%CATS.length; const all = CATS[bag.cat].list, word = bag.cat===SEEK && !vr ? bag.find.trim().toLowerCase() : ''; shown = word ? all.filter(id => NAMES[id].toLowerCase().includes(word)) : all;
+  bag.at = Math.max(0, shown.indexOf(id===undefined ? held() : id)); bag.top = 0; tabs.forEach((b,i) => { b.classList.toggle('on', i===bag.cat); b.setAttribute('aria-pressed', i===bag.cat); }); $('find').hidden = bag.cat!==SEEK; bag.paint = '';
+  if(!vr){ goods = shown.map(good); $('goods').replaceChildren(...goods); $('goods').scrollTop = 0; markGoods(); if(bag.open && goods[bag.at]) goods[bag.at].scrollIntoView({block:'nearest'}); }
 }
-function closeBag(){ if(!bag.open) return; bag.open = false; document.body.classList.remove('bagging'); }
+$('find').oninput = () => { bag.find = $('find').value; openCat(SEEK); }; $('find').onkeydown = e => { if(e.key==='Enter') $('find').blur(); };
+function markGoods(){ goods.forEach((b,i) => { b.classList.toggle('on', padOn && i===bag.at); b.classList.toggle('mine', shown[i]===held()); }); $('bagName').textContent = NAMES[padOn ? shown[bag.at] : held()] || ''; }
+function openBag(){
+  if(lookOnly()) return; releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true;
+  const id = held(), here = CATS[bag.cat].list.includes(id) ? bag.cat : CATS.findIndex(c => c.list.includes(id)); openCat(id ? here : bag.cat, id);          // opens where the thing in your hand belongs
+  if(vr){ bag.yaw = yawOf(headQ); bag.paint = ''; return; }
+  paintTabs(); document.body.classList.add('bagging'); $('tip').classList.remove('on'); markGoods();
+}
+function closeBag(){ if(!bag.open) return; bag.open = false; document.body.classList.remove('bagging'); if(document.activeElement===$('find')) $('find').blur(); }
 $('more').onclick = () => bag.open ? closeBag() : openBag();
 $('bagDone').onclick = closeBag;
 
-// controller: stick or arrows move the mark, cross takes, triangle or circle closes
+// controller: stick or arrows move the mark, cross takes, L1 and R1 turn to another category, L2 and R2 choose the place in the bar, triangle or circle closes
 function bagStep(b, hit, axes, dt){
   const lean = v => Math.abs(v)>.5 ? Math.sign(v) : 0, x = (b[15]?1:0)-(b[14]?1:0) || lean(axes[0]||0), y = (b[13]?1:0)-(b[12]?1:0) || lean(axes[1]||0);
-  if(hit(4)) turnBar(-1);
-  if(hit(5)) turnBar(1);
+  if(hit(4)) return openCat(bag.cat-1); if(hit(5)) return openCat(bag.cat+1);
+  if(hit(6)) turnBar(-1); if(hit(7)) turnBar(1);
   if(hit(1)||hit(3)) return closeBag();
-  if(hit(0)||hit(6)||hit(7)) return vr ? bagPress(bag.at) : take(GOODS[bag.at]);
+  if(hit(0)){ const id = shown[bag.at]; if(id!==undefined) take(id); return; }
   if(!x && !y){ bag.wait = 0; bag.held = false; return; }
   if((bag.wait -= dt)>0) return;
   bag.wait = bag.held ? .1 : .34; bag.held = true;
-  let wide = 12; if(!vr){ const top = goods[0].offsetTop; wide = goods.findIndex(g => g.offsetTop!==top); if(wide<1) wide = goods.length; }
-  const n = GOODS.length, to = Math.min(bag.at,n-1) + x + y*wide; if(to>=0 && to<n) bag.at = to; else if(y>0) bag.at = n-1;
-  if(!vr){ markGoods(); goods[bag.at].scrollIntoView({block:'nearest'}); }
+  const n = shown.length; let wide = 12; if(!vr && n){ const top = goods[0].offsetTop; wide = goods.findIndex(g => g.offsetTop!==top); if(wide<1) wide = n; } if(!n) return;
+  const to = Math.min(bag.at,n-1) + x + y*wide; if(to>=0 && to<n) bag.at = to; else if(y>0) bag.at = n-1;
+  if(!vr){ markGoods(); goods[bag.at].scrollIntoView({block:'nearest'}); } else { const row = bag.at/12|0; if(row<bag.top) bag.top = row; if(row>=bag.top+BOARD.rows) bag.top = row-BOARD.rows+1; }
 }
 
-/* the board in Cardboard: rows of twelve fields, below them the nine places of the bar and, without a controller, the tool to break blocks */
-const BOARD = {w:1128, h:236+90*Math.ceil(GOODS.length/12), rows:Math.ceil(GOODS.length/12), cell:90, x:24, y:76, wide:2, away:1.5};
-const BAR0 = BOARD.rows*12, BREAKS = BAR0+9;
-function boardAt(px, py){                                              // which field: first the goods, from BAR0 on the bar, BREAKS, -1 none
-  const {cell,x,y} = BOARD, i = Math.floor((px-x)/cell), j = Math.floor((py-y)/cell), low = y+cell*BOARD.rows+18;
-  if(i>=0 && i<12 && j>=0 && j<BOARD.rows && i+j*12<GOODS.length) return i+j*12;
+/* the board in Cardboard: a row of categories, below it rows of twelve fields, and at the bottom the nine places of the bar and, without a controller, the tool to break blocks */
+const BOARD = {w:1128, h:76+92+90*6+18+90+16, rows:6, cell:90, x:24, y:168, tabs:72, tab:135, wide:2, away:1.5};
+const BAR0 = 2000, BREAKS = 2009, TAB0 = 2100, UPWARD = 2200, DOWNWARD = 2201, rowsOf = () => Math.ceil(shown.length/12);
+function boardAt(px, py){                                              // which field: first the goods, from BAR0 on the bar, BREAKS, from TAB0 on the categories, UPWARD and DOWNWARD, -1 none
+  const {cell,x,y,tab} = BOARD, i = Math.floor((px-x)/cell), j = Math.floor((py-y)/cell), low = y+cell*BOARD.rows+18, n = i+(j+bag.top)*12;
+  if(py>=BOARD.tabs && py<y){ const k = Math.floor((px-x)/tab); return k<0 || px>=x+cell*12 ? -1 : k<CATS.length ? TAB0+k : rowsOf()>BOARD.rows ? k===CATS.length ? UPWARD : DOWNWARD : -1; }
+  if(i>=0 && i<12 && j>=0 && j<BOARD.rows && n<shown.length) return n;
   if(py>=low && py<low+cell && i>=0 && i<9) return BAR0+i;
   return py>=low && py<low+cell && px>=x+cell*9+18 && px<x+cell*12 && !padOn ? BREAKS : -1;
 }
@@ -4128,22 +4159,26 @@ function boardLook(o, d){                                              // where 
 function bagPress(code){
   if(code<0) return closeBag();
   if(code===BREAKS){ breaking = true; closeBag(); tell('Break'); return; }
+  if(code===UPWARD || code===DOWNWARD){ bag.top = Math.max(0,Math.min(rowsOf()-BOARD.rows, bag.top+(code===UPWARD ? -3 : 3))); buzz(); return; }
+  if(code>=TAB0){ buzz(); return openCat(code-TAB0); }
   if(code>=BAR0){ slot = code-BAR0; away = false; breaking = false; return changed(); }
-  take(GOODS[code]); if(!padOn) closeBag();
+  take(shown[code]); if(!padOn) closeBag();
 }
 function paintBoard(){
-  const key = [bag.at,slot,away,bar,padOn,breaking,art.blocks.size].join(); if(G.bag && key===bag.paint) return; bag.paint = key;
+  const key = [bag.at,bag.cat,bag.top,slot,away,bar,padOn,breaking,art.blocks.size].join(); if(G.bag && key===bag.paint) return; bag.paint = key;
   if(!bag.pic){ bag.pic = document.createElement('canvas'); bag.pic.width = BOARD.w; bag.pic.height = BOARD.h; }
-  const g = bag.pic.getContext('2d'), {w,h,cell,x,y} = BOARD, low = y+cell*BOARD.rows+18; g.clearRect(0,0,w,h);
+  const g = bag.pic.getContext('2d'), {w,h,cell,x,y,tab} = BOARD, low = y+cell*BOARD.rows+18; g.clearRect(0,0,w,h);
   g.fillStyle = 'rgba(9,24,38,.9)'; g.fillRect(4,0,w-8,h); g.fillRect(0,4,w,h-8);
-  const field = (px,py,pw,on,pic) => { g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.34)'; g.fillRect(px+4,py+4,pw-8,cell-8); g.fillStyle = on ? '#79bfe6' : 'rgba(185,228,251,.16)'; g.fillRect(px+4,py+4,pw-8,3);
-    if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 5; g.strokeRect(px+4,py+4,pw-8,cell-8); } if(pic) g.drawImage(pic,px+12,py+12,cell-24,cell-24); };
-  GOODS.forEach((id,i) => field(x+i%12*cell, y+(i/12|0)*cell, cell, i===bag.at, icons.get(id)));
+  const field = (px,py,pw,on,pic,lit=on) => { g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.34)'; g.fillRect(px+4,py+4,pw-8,cell-8); g.fillStyle = on ? '#79bfe6' : 'rgba(185,228,251,.16)'; g.fillRect(px+4,py+4,pw-8,3);
+    if(lit){ g.strokeStyle = '#ffd05f'; g.lineWidth = 5; g.strokeRect(px+4,py+4,pw-8,cell-8); } if(pic) g.drawImage(pic,px+pw/2-cell/2+12,py+12,cell-24,cell-24); };
+  CATS.forEach((c,k) => { const px = x+k*tab; field(px, BOARD.tabs, tab, k===bag.cat, k===SEEK ? null : icons.get(c.icon), bag.at===TAB0+k); if(k===SEEK) glass(g, px+tab/2-33, BOARD.tabs+12, 66); });
+  if(rowsOf()>BOARD.rows) for(const [k,code] of [[CATS.length,UPWARD],[CATS.length+1,DOWNWARD]]){ const px = x+k*tab, can = code===UPWARD ? bag.top>0 : bag.top<rowsOf()-BOARD.rows, m = px+tab/2, s = code===UPWARD ? -1 : 1; field(px, BOARD.tabs, tab, false, null, bag.at===code); g.fillStyle = can ? '#f1faff' : 'rgba(241,250,255,.28)'; g.beginPath(); g.moveTo(m-20,BOARD.tabs+cell/2-9*s); g.lineTo(m+20,BOARD.tabs+cell/2-9*s); g.lineTo(m,BOARD.tabs+cell/2+15*s); g.fill(); }
+  shown.slice(bag.top*12,(bag.top+BOARD.rows)*12).forEach((id,i) => field(x+i%12*cell, y+(i/12|0)*cell, cell, i+bag.top*12===bag.at, icons.get(id)));
   bar.forEach((id,i) => field(x+i*cell, low, cell, bag.at===BAR0+i || i===slot && !away && !breaking, id ? icons.get(id) : null));
-  g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#ffd35c';
-  g.fillText(bag.at===BREAKS ? 'Break blocks' : bag.at>=BAR0 ? NAMES[bar[bag.at-BAR0]] : NAMES[GOODS[bag.at]], x+8, 42, 620);
-  g.textAlign = 'right'; g.font = '24px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; g.fillText(padOn ? 'Cross takes it, triangle closes' : 'Look at one and tap', w-x-8, 42, 450);
-  if(padOn) g.fillText('L1  R1', w-x-8, low+cell/2); else { field(x+cell*9+18, low, cell*3-18, bag.at===BREAKS||breaking); g.fillStyle = '#ffd2c2'; g.font = '36px Stepcut, sans-serif'; g.textAlign = 'center'; g.fillText('Break', x+cell*10.5+9, low+cell/2); }
+  g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#ffd35c'; const a = bag.at;
+  g.fillText(a===BREAKS ? 'Break blocks' : a===UPWARD ? 'Up' : a===DOWNWARD ? 'Down' : a>=TAB0 ? CATS[a-TAB0].name : a>=BAR0 ? NAMES[bar[a-BAR0]] : NAMES[shown[a]] || CATS[bag.cat].name, x+8, 38, 620);
+  g.textAlign = 'right'; g.font = '24px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; g.fillText(padOn ? 'L1 and R1: categories' : 'Look at one and tap', w-x-8, 38, 450);
+  if(padOn) g.fillText('L2  R2', w-x-8, low+cell/2); else { field(x+cell*9+18, low, cell*3-18, a===BREAKS||breaking); g.fillStyle = '#ffd2c2'; g.font = '36px Stepcut, sans-serif'; g.textAlign = 'center'; g.fillText('Break', x+cell*10.5+9, low+cell/2); }
   g.textAlign = 'left';
   if(!G.bag) G.bag = gl.createTexture();
   picture(G.bag, bag.pic);
@@ -6791,7 +6826,7 @@ function drawSign(S, t, dt){
   if(!ok){ document.body.classList.add('noGL'); showPage('home'); $('status').textContent = 'This browser cannot draw the game. It needs WebGL 2: update the browser, or try Chrome or Safari.'; $('vr').disabled = $('flat').disabled = true; fogDown(); return; }
   resize(); requestAnimationFrame(frame);
   recallPack().catch(()=>{});
-  try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
+  try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
   let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('gfx'); showSlider('sky');
   const mine = () => { try{ const d = JSON.parse(localStorage.getItem('cbvr2')); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
   if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
