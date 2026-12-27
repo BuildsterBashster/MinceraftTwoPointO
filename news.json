@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227193544",
+  "name": "Signs you can write on",
+  "how": [
+   "Open all blocks, then Useful: a Sign and a Hanging Sign of every wood",
+   "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done",
+   "Tap a sign to change it. Go round it to write on its back",
+   "Hanging Signs go under a block, beside a block, or under each other",
+   "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"
+  ]
+ },
+ {
   "v": "261227185701",
   "name": "Sensors, beacons, cauldrons and a dragon egg",
   "how": [
@@ -110,16 +121,6 @@
    "Frogs walk, leap, swim, and their throat swells when they croak",
    "Axolotls float, swim, lie on the ground and crawl over land, small ones too",
    "Goats lower their horns before they charge"
-  ]
- },
- {
-  "v": "261227153141",
-  "name": "AR in Cardboard",
-  "how": [
-   "Statues, AR in Cardboard: both eyes see your own room through the camera, and your plate stands on your real table",
-   "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools",
-   "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back",
-   "Your viewer has to leave the phone's camera free"
   ]
  }
 ]
