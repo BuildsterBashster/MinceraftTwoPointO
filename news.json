@@ -1,5 +1,13 @@
 [
  {
+  "v": "261227173028",
+  "name": "Your texture pack on tools and food",
+  "how": [
+   "Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them",
+   "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"
+  ]
+ },
+ {
   "v": "261227171620",
   "name": "Monsters by night",
   "how": [
@@ -107,15 +115,6 @@
    "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).",
    "Camels lie down and get up like the real thing. Climb on a lying one and ride off.",
    "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."
-  ]
- },
- {
-  "v": "261227125738",
-  "name": "Life in the water",
-  "how": [
-   "Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.",
-   "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.",
-   "All of them are in the inventory, under Animals."
   ]
  }
 ]
