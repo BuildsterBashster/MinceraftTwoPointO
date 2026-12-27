@@ -1,5 +1,33 @@
 [
  {
+  "v": "261227210132",
+  "name": "Faster and cooler",
+  "how": [
+   "Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing",
+   "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther",
+   "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot",
+   "The light of the Vanilla picture costs the graphics chip much less, and looks the same",
+   "Building no longer makes the picture stand still for a moment"
+  ]
+ },
+ {
+  "v": "261227210128",
+  "name": "Fire and TNT",
+  "how": [
+   "Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down",
+   "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off",
+   "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"
+  ]
+ },
+ {
+  "v": "261227210124",
+  "name": "Sand and gravel that fall",
+  "how": [
+   "Dig away what is under sand, gravel, concrete powder or an anvil: it falls",
+   "Pour water beside concrete powder: it turns into hard concrete"
+  ]
+ },
+ {
   "v": "261227203324",
   "name": "Lava, fire and lanterns that move",
   "how": [
@@ -90,34 +118,6 @@
    "Shulker boxes in all colours, chests of wood and of copper, ender chests",
    "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green",
    "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"
-  ]
- },
- {
-  "v": "261227180747",
-  "name": "Buttons, levers and pressure plates",
-  "how": [
-   "Open all blocks, then Useful. Put a button, a lever or a pressure plate next to a door, a trapdoor, a gate or a lamp, or on the block beside it",
-   "Tap a lever or a button (L2 on the controller). A lever stays on, a button lets go by itself, and a plate works as long as somebody stands on it: you, a friend, a cow, a zombie",
-   "Iron doors and iron trapdoors open this way now",
-   "Put them on the floor, on walls or on the ceiling"
-  ]
- },
- {
-  "v": "261227175837",
-  "name": "Beds to sleep in",
-  "how": [
-   "Open all blocks, then Useful: beds in 16 colours. Put one down and tap it when it gets dark (L2 on the controller). You lie down, the picture fades, and it is morning",
-   "With friends in the world the night passes when everybody is in bed, and you see each other lying there",
-   "The time of day has to be set to Changes: Settings, Picture. Beds are also good for jumping on",
-   "Wheat seeds, carrots, sweet berries, seagrass and bamboo can be planted now"
-  ]
- },
- {
-  "v": "261227173028",
-  "name": "Your texture pack on tools and food",
-  "how": [
-   "Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them",
-   "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"
   ]
  }
 ]
