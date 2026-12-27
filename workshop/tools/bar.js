@@ -1,0 +1,3 @@
+// does the page start when the block bar holds things such as buckets and animals?
+const {open}=require('/home/claude/vr/lib');
+(async()=>{ for(const bar of [[1,2,3,8193,5,6,7,8,9],[1,8258,8259,8260,120,124,8195,8194,8192],[121,122,123,125,126,84,300,1100,4100]]){ const [b,p]=await open({viewport:{width:832,height:384},title:true,before:`localStorage.setItem('cbvr-bar',JSON.stringify({bar:${JSON.stringify(bar)},slot:0}))`}); await p.waitForTimeout(1500); console.log(JSON.stringify(bar), await p.evaluate(()=>typeof menu==='object'?'starts, page '+menu.page:'dead').catch(e=>'DEAD '+e.message.slice(0,80)), p.errs.filter(e=>!/ReadPixels/.test(e)).slice(0,2).join(' | ')); await b.close(); } })();

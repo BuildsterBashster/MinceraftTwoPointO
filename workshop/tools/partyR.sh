@@ -1,0 +1,1 @@
+cd /home/claude/vr; for t in mp21 mp22 mp23 mp24 mp25 mp26 mp16 mp14 mp18; do echo "=== $t"; PAGE=$1 ZPORT=8323 timeout 420 node $t.js 2>&1 | grep -E "FAIL|BAD|GOOD|good|STOP" | cut -c1-300; done; echo "=== party done"

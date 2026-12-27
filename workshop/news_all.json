@@ -1,0 +1,381 @@
+[
+ {
+  "v": "261227212554",
+  "name": "Walk with your own feet in Cardboard",
+  "how": [
+   "For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.",
+   "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.",
+   "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!",
+   "Options on the controller sets your height anew. Settings, Controls switches it off."
+  ]
+ },
+ {
+  "v": "261227212522",
+  "name": "Up to 120 pictures a second in the app",
+  "how": [
+   "The old app was held at 60 by Android itself, because it called itself a game. App 1.1 no longer does, and asks for the fastest your screen can do.",
+   "Get it with the button “New app: get 1.1” in the main menu, and install it over the old app. Your worlds, statues and skins stay.",
+   "Settings, Picture: leave Frame rate on Unlimited. When the phone gets very hot, the game goes down to 60 by itself until it has cooled down."
+  ]
+ },
+ {
+  "v": "261227211721",
+  "name": "Cooler: the land is drawn in one go",
+  "how": [
+   "The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.",
+   "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."
+  ]
+ },
+ {
+  "v": "261227210132",
+  "name": "Faster and cooler",
+  "how": [
+   "Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing",
+   "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther",
+   "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot",
+   "The light of the Vanilla picture costs the graphics chip much less, and looks the same",
+   "Building no longer makes the picture stand still for a moment"
+  ]
+ },
+ {
+  "v": "261227210128",
+  "name": "Fire and TNT",
+  "how": [
+   "Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down",
+   "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off",
+   "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"
+  ]
+ },
+ {
+  "v": "261227210124",
+  "name": "Sand and gravel that fall",
+  "how": [
+   "Dig away what is under sand, gravel, concrete powder or an anvil: it falls",
+   "Pour water beside concrete powder: it turns into hard concrete"
+  ]
+ },
+ {
+  "v": "261227203324",
+  "name": "Lava, fire and lanterns that move",
+  "how": [
+   "Lava bubbles, campfires flicker, lanterns glimmer, prismarine changes its color, magma glows, sculk sparkles, and kelp and seagrass sway in the water",
+   "A texture pack plays its own moving pictures, at its own pace"
+  ]
+ },
+ {
+  "v": "261227201126",
+  "name": "Slime and honey pull along",
+  "how": [
+   "Put a Slime Block or a Honey Block in front of a Piston: it takes along everything that touches it, up to twelve blocks",
+   "Slime and honey do not stick to each other: so two things can slide past each other",
+   "With a Sticky Piston it all comes back as well. Good for big doors, lifts and moving machines"
+  ]
+ },
+ {
+  "v": "261227200558",
+  "name": "Pistons and observers",
+  "how": [
+   "Open all blocks, then Redstone: Piston, Sticky Piston and Observer",
+   "Put a Piston down: it points at you, or up and down when you look steeply. Give it power with a lever beside it, or with dust that runs into it",
+   "It pushes up to twelve blocks. A Sticky Piston takes the last one back with it. Good for secret doors",
+   "Stand on a Piston that points up, and it lifts you",
+   "An Observer gives a short push out of its back whenever something changes in front of its face"
+  ]
+ },
+ {
+  "v": "261227195613",
+  "name": "Redstone: dust, repeaters and comparators",
+  "how": [
+   "Open all blocks: Redstone has a page of its own now, with the red dust on it",
+   "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps",
+   "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer",
+   "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it",
+   "Repeaters and dust in a ring make lamps blink"
+  ]
+ },
+ {
+  "v": "261227193544",
+  "name": "Signs you can write on",
+  "how": [
+   "Open all blocks, then Useful: a Sign and a Hanging Sign of every wood",
+   "Put one down and a page opens: four lines, sixteen colors, and letters that can glow. Tap Done",
+   "Tap a sign to change it. Go round it to write on its back",
+   "Hanging Signs go under a block, beside a block, or under each other",
+   "Friends in your world can read them and write too. In Cardboard you write on keys that hang in front of you"
+  ]
+ },
+ {
+  "v": "261227185701",
+  "name": "Sensors, beacons, cauldrons and a dragon egg",
+  "how": [
+   "Open all blocks, then Useful. A Sculk Sensor feels steps: put a lamp or a door beside it and walk by",
+   "A Beacon on nine blocks of iron or gold sends a beam into the sky. Stained glass in the beam gives it a color",
+   "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece",
+   "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it",
+   "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"
+  ]
+ },
+ {
+  "v": "261227184548",
+  "name": "The newest blocks: poplar, sulfur, cinnabar and ice",
+  "how": [
+   "Open all blocks, then Building and Wood: everything of poplar wood, sulfur, cinnabar, calcite, and bricks of snow and packed ice",
+   "Stairs and slabs of wool and concrete in all 16 colours, and shelves of every wood",
+   "A Straw Bed is for one night only: it is gone in the morning. Brittle Ice cracks when you stand on it, so keep going",
+   "Icicles, sulfur spikes and dripstone grow longer when you add more, from the floor and from the ceiling. An Ice Crystal gives a little light",
+   "Your texture pack is read again by itself, so it dresses all blocks of today"
+  ]
+ },
+ {
+  "v": "261227183340",
+  "name": "Flowers in pots, corals and dripleaves",
+  "how": [
+   "Open all blocks, then Nature. Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand",
+   "Sea pickles glow under water, coral fans hold on to walls, eggs, petals and pickles pile up to four, frogspawn floats",
+   "Stand on a Big Dripleaf: it bends and lets you fall",
+   "Amethyst buds, resin and sculk veins stick to every side of a block. Bamboo grows when you add more",
+   "The shadows of plants, grids and windows have their real shape now"
+  ]
+ },
+ {
+  "v": "261227181712",
+  "name": "Bells, shulker boxes and more copper",
+  "how": [
+   "Open all blocks, then Useful. A bell swings when you tap it, or when a button or a lever beside it is pressed",
+   "Shulker boxes in all colours, chests of wood and of copper, ender chests",
+   "Lanterns, chains, bars, torches and lightning rods of copper in its four ages. The copper ones burn green",
+   "End rods, lightning rods and shulker boxes can stick out of a wall and hang from the ceiling"
+  ]
+ },
+ {
+  "v": "261227180747",
+  "name": "Buttons, levers and pressure plates",
+  "how": [
+   "Open all blocks, then Useful. Put a button, a lever or a pressure plate next to a door, a trapdoor, a gate or a lamp, or on the block beside it",
+   "Tap a lever or a button (L2 on the controller). A lever stays on, a button lets go by itself, and a plate works as long as somebody stands on it: you, a friend, a cow, a zombie",
+   "Iron doors and iron trapdoors open this way now",
+   "Put them on the floor, on walls or on the ceiling"
+  ]
+ },
+ {
+  "v": "261227175837",
+  "name": "Beds to sleep in",
+  "how": [
+   "Open all blocks, then Useful: beds in 16 colours. Put one down and tap it when it gets dark (L2 on the controller). You lie down, the picture fades, and it is morning",
+   "With friends in the world the night passes when everybody is in bed, and you see each other lying there",
+   "The time of day has to be set to Changes: Settings, Picture. Beds are also good for jumping on",
+   "Wheat seeds, carrots, sweet berries, seagrass and bamboo can be planted now"
+  ]
+ },
+ {
+  "v": "261227173028",
+  "name": "Your texture pack on tools and food",
+  "how": [
+   "Buckets, shears, saddles, carrots, bones and all the other things now look the way your texture pack draws them",
+   "In the inventory, in the bar and in your hand. Nothing to set up: the pack you use is read again by itself"
+  ]
+ },
+ {
+  "v": "261227171620",
+  "name": "Monsters by night",
+  "how": [
+   "With the Vanilla picture they come out when it gets dark, and in caves at any time: zombies, skeletons, spiders, husks, strays, drowned, slimes, silverfish",
+   "They walk up to you, strike at the air or take aim, but nobody can hurt you",
+   "Spiders climb walls, slimes hop and fall apart into smaller ones",
+   "All of them are in the inventory too, under Animals, and wear your texture pack",
+   "You want none? Settings, Picture, Monsters"
+  ]
+ },
+ {
+  "v": "261227165630",
+  "name": "Polar bears, pandas and armadillos",
+  "how": [
+   "Polar bears in the snow: one with a cub rises on its hind legs when you come close",
+   "Pandas in the jungle: give one bamboo and it sits down and eats; lazy ones lie on their back, playful ones tumble, weak ones sneeze",
+   "Armadillos in the red and sandy lands curl up when you rush at them, peep out and open again",
+   "New in Tools: Bamboo and Spider Eye",
+   "All of them wear your texture pack, cubs too"
+  ]
+ },
+ {
+  "v": "261227164222",
+  "name": "Bees, parrots and bats",
+  "how": [
+   "Bees fly from flower to flower, fill up with pollen and bring it to a Bee Nest or Beehive",
+   "Hold any flower and they come to you; two fed bees have a little one",
+   "Parrots live in the jungle trees: wheat seeds make one yours, then it sits on your shoulder",
+   "Bats hang upside down in caves and flutter off when you come close",
+   "All of them wear your texture pack"
+  ]
+ },
+ {
+  "v": "261227155851",
+  "name": "Frogs, axolotls and goats move like the real ones",
+  "how": [
+   "Frogs walk, leap, swim, and their throat swells when they croak",
+   "Axolotls float, swim, lie on the ground and crawl over land, small ones too",
+   "Goats lower their horns before they charge"
+  ]
+ },
+ {
+  "v": "261227153141",
+  "name": "AR in Cardboard",
+  "how": [
+   "Statues, AR in Cardboard: both eyes see your own room through the camera, and your plate stands on your real table",
+   "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools",
+   "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back",
+   "Your viewer has to leave the phone's camera free"
+  ]
+ },
+ {
+  "v": "261227151617",
+  "name": "Your own plate in Cardboard",
+  "how": [
+   "Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody",
+   "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in",
+   "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big",
+   "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"
+  ]
+ },
+ {
+  "v": "261227145315",
+  "name": "The whole menu in Cardboard",
+  "how": [
+   "Main menu: Cardboard mode. From there on the phone can stay in the viewer",
+   "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page",
+   "Look at a button and tap. With a controller: arrows and cross, or look and press R2",
+   "Typing works too, on keys that hang there. Only files and the camera need the flat screen"
+  ]
+ },
+ {
+  "v": "261227143518",
+  "name": "Statues keep the new blocks",
+  "how": [
+   "A mistake turned the new blocks on a canvas into other ones after saving. That is mended",
+   "Statues you built today with new blocks may show wrong ones: put those blocks in once more"
+  ]
+ },
+ {
+  "v": "261227142647",
+  "name": "Keep several texture packs",
+  "how": [
+   "Settings, Textures: the packs you add stay on this phone, and one tap changes to another",
+   "Add packs takes several .zip files at once",
+   "Add a folder: pick the folder with your packs once, zipped or unpacked, and choose from everything in it",
+   "The x takes a pack off the list"
+  ]
+ },
+ {
+  "v": "261227141628",
+  "name": "Young animals and a new rabbit",
+  "how": [
+   "Every young animal has its own body and coat now: calves, piglets, lambs, chicks, kittens, cubs and more. Feed two grown ones to get one",
+   "Rabbits have a new shape. They hop, and now and then they sit up and look around",
+   "Cows, hens, wolves, llamas, cats, turtles and goats have better coats",
+   "Texture packs from 26.1 on dress the young ones too"
+  ]
+ },
+ {
+  "v": "261227134815",
+  "name": "Horses, foals and camels",
+  "how": [
+   "New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.",
+   "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).",
+   "Camels lie down and get up like the real thing. Climb on a lying one and ride off.",
+   "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."
+  ]
+ },
+ {
+  "v": "261227125738",
+  "name": "Life in the water",
+  "how": [
+   "Dive into the sea: cod, salmon, squid, tropical fish, pufferfish, dolphins. Dolphins swim along with you and leap.",
+   "Turtles are on beaches, axolotls in ponds in the green lands, frogs in the swamps.",
+   "All of them are in the inventory, under Animals."
+  ]
+ },
+ {
+  "v": "261227122400",
+  "name": "Wolves, foxes, cats and ocelots",
+  "how": [
+   "Use a bone on a wolf, or raw cod on a cat, a few times: then it is yours. It comes along wherever you go.",
+   "Tap your pet with empty hands and it sits, tap again and it gets up.",
+   "Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.",
+   "The food is under Tools. Your texture pack dresses them, as far as it has them."
+  ]
+ },
+ {
+  "v": "261227121210",
+  "name": "Horses, donkeys, llamas, goats and camels",
+  "how": [
+   "Climb on a wild horse with empty hands and hold on: it throws you off until it trusts you. Then put a saddle on it and steer with the stick.",
+   "Hold Jump and let go for a leap. A camel only needs a saddle, and dashes.",
+   "Get off with the button, circle on the controller, or in Cardboard by looking down and tapping.",
+   "Two tame horses with golden carrots have a foal, a horse and a donkey a mule. All of them live in the wild, or take them from the inventory."
+  ]
+ },
+ {
+  "v": "261227115313",
+  "name": "AR on the iPhone",
+  "how": [
+   "Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.",
+   "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.",
+   "Missed the question about motion? A button in AR asks again."
+  ]
+ },
+ {
+  "v": "261227115309",
+  "name": "AR on the iPhone",
+  "how": [
+   "Open the game in Safari, tap Statues, then Build in AR. Tap Allow twice: once for motion, once for the camera.",
+   "Point at a table and tap to put the canvas down. Together works too, with iPhones and Android phones mixed.",
+   "Missed the question about motion? A button in AR asks again."
+  ]
+ },
+ {
+  "v": "261227113804",
+  "name": "White page mended",
+  "how": [
+   "The game starts again, also with animals or food in your block bar.",
+   "Should a version ever fail to start again, it now goes on to the next one by itself."
+  ]
+ },
+ {
+  "v": "261227112910",
+  "name": "Cows, chickens and rabbits",
+  "how": [
+   "They live in the wild now, each in its own kind of land. Or open all blocks, Animals, and put some down.",
+   "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.",
+   "Rabbits hop away from you, and chickens sail down from any height.",
+   "Your texture pack dresses them."
+  ]
+ },
+ {
+  "v": "261227105858",
+  "name": "590 new blocks",
+  "how": [
+   "Open all blocks: there are seven categories now, and a search.",
+   "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.",
+   "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.",
+   "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."
+  ]
+ },
+ {
+  "v": "261227105257",
+  "name": "Water and lava that flow",
+  "how": [
+   "Open all blocks, then Useful: there are three buckets. Pour out water or lava anywhere, and take it up again with the empty one.",
+   "Water runs 7 blocks far, lava 3 and slower. Both run over edges and down hills, and dry up when you take the source away.",
+   "Let lava meet water: it turns to stone. And currents carry you along."
+  ]
+ },
+ {
+  "v": "261227104815",
+  "name": "The game tells you when something is new",
+  "how": [
+   "While you play, a line says what is new, also in both eyes in Cardboard.",
+   "Open the menu and press Update to get it. The game never restarts by itself while you play.",
+   "If a version does not work on your phone, you can go back: Help, What's new, Play the version before."
+  ]
+ }
+]

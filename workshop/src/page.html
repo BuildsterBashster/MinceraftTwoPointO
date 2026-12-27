@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cardboard Blocks VR</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="A 3D block-building game for Google Cardboard VR, touch and gamepad (DualSense with motion). Explore big generated islands (blossom groves, red rock, ice peaks, jungle, dunes, swamp) with rivers, waterfalls and glowing caves, and place and break blocks from a creative inventory. Pigs and sheep roam. Several players can build together. AR mode: build statues on a small canvas in your room, and walk inside at life size. Bright pixel-art look with sunlight, rim-lit edges, shadows and far views. Loads Minecraft Java texture packs from a zip. Voxel sandbox, similar to Minecraft creative mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+STYLE
+</style>
+</head>
+<body>
+<div id="menu">
+  <section class="page" id="p-tap"><h1>Cardboard Blocks VR</h1><button id="tap" class="main">Tap to start</button></section>
+  <section class="page" id="p-home">
+    <h1>Cardboard Blocks VR</h1>
+    <nav>
+      <button data-go="play" class="main">Play</button>
+      <button id="lensIn" class="alt row"><canvas data-pic="card"></canvas><span>Cardboard mode</span></button>
+      <button data-go="worlds" class="alt"><canvas data-pic="1"></canvas><span>Worlds</span></button>
+      <button data-go="statues" class="alt"><canvas data-pic="8"></canvas><span>Statues</span></button>
+      <button data-go="team" class="alt"><canvas data-pic="pals"></canvas><span id="team">Together</span></button>
+      <button data-go="skin" class="alt"><canvas data-pic="face"></canvas><span>Skin</span></button>
+      <button data-go="settings" class="alt"><canvas data-pic="gear"></canvas><span>Settings</span></button>
+      <button data-go="help" class="alt"><canvas data-pic="ask"></canvas><span>Help</span></button>
+      <button id="lensOut" class="alt row"><canvas data-pic="flat"></canvas><span>Flat screen</span></button>
+      <button id="pApp" class="alt row" hidden><canvas data-pic="flat"></canvas><span>New app: get 1.1</span></button>
+    </nav>
+    <p id="status"></p>
+  </section>
+  <section class="page" id="p-pause">
+    <h1>Cardboard Blocks VR</h1>
+    <p class="note" id="sHere"></p>
+    <button id="pNew" class="main" hidden></button>
+    <nav>
+      <button id="resume" class="main">Resume</button>
+      <button data-go="slots" class="alt"><canvas data-pic="8"></canvas><span>Save</span></button><button id="pKeep" class="alt"><canvas data-pic="8"></canvas><span>Save</span></button>
+      <button data-go="team" class="alt"><canvas data-pic="pals"></canvas><span id="team2">Together</span></button>
+      <button data-go="skin" class="alt"><canvas data-pic="face"></canvas><span>Skin</span></button>
+      <button data-go="settings" class="alt"><canvas data-pic="gear"></canvas><span>Settings</span></button>
+      <button data-go="help" class="alt"><canvas data-pic="ask"></canvas><span>Help</span></button>
+      <button id="pView" class="alt"><canvas data-pic="card" class="unlens"></canvas><canvas data-pic="flat" class="inlens"></canvas><span class="unlens">Cardboard</span><span class="inlens">Flat</span></button>
+      <button id="toTitle" class="alt row">Main menu</button>
+    </nav>
+    <div id="netMsg" role="status"></div>
+  </section>
+
+  <section class="page" id="p-play" data-title="Play">
+    <p class="note">Your world: <span id="sWorld"></span></p>
+    <button id="vr" class="main">Cardboard</button>
+    <button id="flat" class="main alt">Flat screen</button>
+    <div id="lost"></div>
+  </section>
+
+  <section class="page" id="p-worlds" data-title="Worlds">
+    <p class="note">Your world: <span id="sWorld2"></span></p>
+    <nav>
+      <button data-go="make" class="alt"><canvas data-pic="12"></canvas><span>New world</span></button>
+      <button data-go="slots" class="alt"><canvas data-pic="8"></canvas><span>Saved</span></button>
+      <button data-go="backup" class="alt"><canvas data-pic="17"></canvas><span>Backup</span></button>
+      <button id="reset" class="alt">Start over</button>
+    </nav>
+    <p class="note" id="resetMsg" role="status"></p>
+  </section>
+  <section class="page" id="p-make" data-title="New world">
+    <div class="pick three" id="kinds"><button id="newIsles"><canvas data-pic="12"></canvas>Islands</button><button id="newHills" class="alt"><canvas data-pic="1"></canvas>Landscape</button><button id="newFlat" class="alt"><canvas data-pic="2"></canvas>Flat</button></div>
+    <div class="line"><input id="seed" class="field" placeholder="Seed: any word, or empty" aria-label="Seed" maxlength="40" autocomplete="off" spellcheck="false"><button id="roll" class="alt" aria-label="Another world">Roll</button></div>
+    <button id="make" class="main">Create world</button>
+    <p class="note" id="makeMsg" role="status"></p>
+  </section>
+  <section class="page" id="p-slots" data-title="Saved worlds">
+    <p class="note">Your world saves itself after every block. In a slot you keep a copy of it.</p>
+    <div id="slots"></div>
+    <div id="msg" role="status"></div>
+  </section>
+  <section class="page" id="p-backup" data-title="Backup">
+    <p class="note">One file with your world, all your statues and your skins, to keep or to take to another phone.</p>
+    <nav><button id="export" class="alt">Download</button><button id="import" class="alt">Load a file</button></nav>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <div id="msg2" role="status"></div>
+  </section>
+
+  <section class="page" id="p-statues" data-title="Statues">
+    <button id="ar" class="main unlens">Build in AR</button>
+    <button id="desk" class="main alt">Build in Cardboard</button>
+    <button id="deskAR" class="alt">AR in Cardboard</button>
+    <nav>
+      <button id="shelfOpen" class="alt">My statues</button>
+      <button id="small" class="alt">Walk on it</button>
+    </nav>
+    <div id="arMsg" role="status"></div>
+    <p class="note"><span class="unlens">In AR a small plate stands in your room, seen through the camera. </span>In Cardboard it stands on a table before you, in a garden in small. AR in Cardboard shows your own room through the camera, for viewers that leave it free. Walk on it makes you as small as a builder on the plate.</p>
+  </section>
+
+  <section class="page" id="p-team" data-title="Together"></section>
+
+  <section class="page" id="p-skin" data-title="Skin">
+    <div id="closet"></div>
+    <nav>
+      <button id="skinPaint">Paint</button>
+      <button id="skinLoad" class="alt">Upload</button>
+      <button id="skinDrop" class="alt">Delete</button>
+      <button id="skinSave" class="alt notApp">Download</button>
+    </nav>
+    <input id="skinFile" type="file" accept="image/png,image/*" hidden>
+    <p class="note" id="skinMsg" role="status"></p>
+  </section>
+  <section class="page" id="p-paint">
+    <div id="pTop"><button class="back alt" aria-label="Done">Done</button><button id="pUndo" class="alt tool" aria-label="Undo"></button><button id="pRedo" class="alt tool" aria-label="Redo"></button></div>
+    <div id="pLayer" class="pick"><button id="pBody">Body</button><button id="pOver" class="alt">On top</button></div>
+    <div id="pTools"></div>
+    <div id="pMore"><button id="pBoth" class="alt">Both sides</button><button id="pApart" class="alt">Apart</button><button id="pArms" class="alt">Thin arms</button></div>
+    <div id="pColor"><canvas id="pBox" width="128" height="96"></canvas><canvas id="pHue" width="128" height="8"></canvas><div id="pSwatch"></div></div>
+  </section>
+
+  <section class="page" id="p-settings" data-title="Settings">
+    <nav>
+      <button data-go="picture" class="alt"><canvas data-pic="8"></canvas><span>Picture</span></button>
+      <button data-go="controls" class="alt"><canvas data-pic="pad"></canvas><span>Controls</span></button>
+      <button data-go="pack" class="alt"><canvas data-pic="6"></canvas><span>Textures</span></button>
+      <button data-go="buttons" class="alt"><canvas data-pic="ask"></canvas><span>Buttons</span></button>
+    </nav>
+  </section>
+  <section class="page" id="p-picture" data-title="Picture">
+    <div class="pick"><button id="look-artwork">Artwork</button><button id="look-vanilla" class="alt">Vanilla</button></div>
+    <div class="slide"><label for="sky">Time of day</label><output id="skyOut" for="sky"></output><input id="sky" type="range" min="0" max="3" step="1" value="0"></div>
+    <div class="slide"><label for="gfx">Graphics</label><output id="gfxOut" for="gfx"></output><input id="gfx" type="range" min="0" max="3" step="1" value="0"></div>
+    <div class="slide"><label for="dist">Render distance</label><output id="distOut" for="dist"></output><input id="dist" type="range" min="0" max="12" step="1" value="0"></div>
+    <div class="slide"><label for="sim">Simulation distance</label><output id="simOut" for="sim"></output><input id="sim" type="range" min="0" max="7" step="1" value="0"></div>
+    <div class="slide"><label for="cap">Frame rate</label><output id="capOut" for="cap"></output><input id="cap" type="range" min="0" max="2" step="1" value="0"></div>
+    <label class="tick"><input id="fiends" type="checkbox" checked> Monsters by night and in caves (they never hurt you)</label>
+    <label class="tick"><input id="boomOn" type="checkbox" checked> TNT breaks blocks</label>
+    <label class="tick"><input id="showFps" type="checkbox"> Show frame rate</label>
+  </section>
+  <section class="page" id="p-controls" data-title="Controls">
+    <p class="note">Controller: <span id="sPad">press any button on it</span><br>Its motion: <span id="sGyro">not connected</span><br>Head tracking: <span id="sHead">starts when you play</span></p>
+    <button id="hid" class="alt">Connect DualSense motion</button>
+    <label class="tick"><input id="autoJump" type="checkbox" checked> Auto-jump: walk up a block without pressing jump</label>
+    <label class="tick"><input id="gyroLook" type="checkbox"> Flat screen: also look around by moving the phone</label>
+    <div id="feetRow" hidden><label class="tick"><input id="ownFeet" type="checkbox" checked> Cardboard: walk with your own feet. The camera follows your steps</label><p class="note">Runs on <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> (ARCore), which is provided by Google and governed by the Google Privacy Policy. What the camera sees is neither shown nor kept.</p></div>
+    <p class="note"><span class="forApp">Pair the controller with the phone by Bluetooth and press a button on it. Its motion comes in by itself.</span><span class="notApp">On an Android phone the app of this game reads the motion by itself. Tap the button, and the way to it appears.</span> Press the touchpad to put the dot in the middle. Try all the buttons here; hold ○ to go back.</p>
+  </section>
+  <section class="page" id="p-buttons" data-title="Buttons">
+    <table>
+      <tr><td>Left stick</td><td>Walk</td></tr>
+      <tr><td>Right stick</td><td>Turn in steps (flat screen: also look up and down)</td></tr>
+      <tr><td>R2 / L2</td><td>Break / place</td></tr>
+      <tr><td>L1 / R1</td><td>Change block</td></tr>
+      <tr><td>△</td><td>All blocks (✕ takes one, L1 / R1 other categories, L2 / R2 place in the bar, △ closes)</td></tr>
+      <tr><td>D-pad down</td><td>Empty hand, and back again</td></tr>
+      <tr><td>D-pad up</td><td>Take the block you aim at</td></tr>
+      <tr><td>✕</td><td>Jump (hold in water to swim up)</td></tr>
+      <tr><td>○</td><td>In Cardboard: sit down (press again, jump or walk to get up). In water: dive</td></tr>
+      <tr><td>□</td><td>Aim with head or controller</td></tr>
+      <tr><td>Touchpad, pressed</td><td>Puts the controller’s dot in the middle, and holds it there until you let go (in AR: saves the statue)</td></tr>
+      <tr><td>Options</td><td>Straightens the view and the aim. Held for a second: quick save to slot 1</td></tr>
+      <tr><td>Create</td><td>Menu</td></tr>
+      <tr><td>In the menu</td><td>Arrows or left stick, ✕ picks, ○ goes back, right stick scrolls. In Cardboard you can also look at something and press ✕ or R2</td></tr>
+      <tr><td>Cardboard button</td><td>Place a block</td></tr>
+      <tr><td>In the statue garden</td><td>✕ twice: fly, then ✕ up and ○ down. ✕ twice again: stop</td></tr>
+      <tr><td>Before the plate in Cardboard</td><td>Left stick: move. Right stick: turn and size. ✕ up, ○ down. Left stick pressed: small, and big again</td></tr>
+      <tr><td>In AR</td><td>Right stick turns and sizes the statue, Options moves the canvas</td></tr>
+    </table>
+  </section>
+  <section class="page" id="p-pack" data-title="Textures">
+    <p class="note">Java Edition packs fit, old and new, as a .zip. They stay on this phone: tap one to change to it.<span hidden>In use: <span id="sPack">the game's own look</span></span></p>
+    <nav><button id="packLoad" class="alt">Add packs</button><button id="packDir" class="alt" hidden>Add a folder</button></nav>
+    <input id="packFile" type="file" multiple accept=".zip,.jar,application/zip,application/x-zip-compressed,application/octet-stream" hidden>
+    <div id="packMsg" role="status"></div><div id="packs"></div>
+  </section>
+
+  <section class="page" id="p-help" data-title="Help"><button data-go="news" class="alt">What’s new</button><nav id="topics"></nav></section>
+  <section class="page" id="p-news" data-title="What’s new"><div id="news"></div><button data-go="play" id="newsPlay" class="main">Play</button><button id="goBefore" class="alt" hidden>Play the version before</button></section>
+  <section class="page" id="p-topic" data-title="Help"><div id="topic"></div></section>
+  <section class="page" id="p-sign" data-title="Sign"><div id="signLines"></div><div id="signInks"></div><div id="signEnd"><label class="tick"><input id="signGlow" type="checkbox"> Glowing</label><button id="signDone" class="main">Done</button></div></section>
+  <div id="texts" hidden>
+    <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink slowly: hold Jump to come up, and swim against the edge to climb out. To dive, look down and swim. Or use the Place, Break and Jump buttons on the aimed block.</div>
+    <div data-topic="Cardboard">Without a controller, a tap (the Cardboard button) uses what you hold. Look far down and tap: start or stop walking. Look far up and tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand. The menu is there as well: Menu in the top corner of the blocks, or Create on a controller. It hangs in front of you with all its pages; look at a button and tap. Tap beside it, and it comes to where you look. Cardboard mode in the main menu begins with it, so the phone can stay in the viewer.</div>
+    <div data-topic="Walking in Cardboard">In the Android app, from version 1.1 on, your real steps count: put the phone into the viewer, leave the cameras on its back free, and walk. A metre in your room is one block, so one step is one step. Lean to look round a corner, go down on your knees to look or crawl under something low, and jump to jump. In front of a wall you stop in the game, even if your room goes on, and when you walk on against a step you go up it. The stick and the buttons still work as well, for longer ways. Sitting down lowers you as well; Options on the controller makes the height you are at now your normal one. Make room around you, and stop when you are not sure what is there. The room must not be too dark. The camera takes some power: under Settings, Controls you can switch it off.</div>
+    <div data-topic="Controller">The buttons are under Settings, Buttons. You can also aim by pointing the controller, once its motion comes in: see Settings, Controls. In a browser that needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). The Android app of this game reads the motion by itself, from Android 12 on. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done.</div>
+    <div data-topic="Smooth and cool">Under Settings, Picture. Render distance says how many chunks of 16 blocks you see, as in Minecraft: 2 is close, 32 is far. The nearest chunks are there with everything, the ones behind them in plain blocks. Simulation distance says how near animals and monsters have to be to think and move; the others stand still and cost nothing. Frame rate, Unlimited, shows as many pictures a second as your screen can. All of them need power, so if the phone gets hot, choose 60, or a shorter render distance. “Show frame rate” tells you how fast the game runs.</div>
+    <div data-topic="Building">A slab lies low or hangs high, whichever half you point at. A second one of the same kind fills the open half and makes a whole block. Stairs rise the way you look, turn corners by themselves and hang upside down under a ceiling. Fences join up with each other and with whole blocks. Nobody jumps over them, the animals neither.</div>
+    <div data-topic="Doors, ladders">Doors, trapdoors and gates open and close with a tap or the place button. Iron ones open only with a button, a lever, a pressure plate or redstone. Put a ladder or vines on a wall and walk against it, or hold Jump, to climb. Trunks, chains and pillars lie down when you put them against a wall. Chests, furnaces and pumpkins look at you. Torches and lanterns hang where you point. Tap the same thing again to add candles, sea pickles or layers of snow.</div>
+    <div data-topic="Water and lava">Three buckets are under Tools: pour out water or lava, and take it up again with the empty one. Water runs 7 blocks far, lava 3 and slower. Both fall over edges and dry up when their source is gone. Where they meet, stone comes about. Currents carry you; hold Jump to come up, and swim against the edge to climb out.</div>
+    <div data-topic="Sand that falls">Sand, gravel, concrete powder, anvils and the Dragon Egg stay up only as long as there is something under them. Dig it away, and the whole column comes down. They sink through water and squash grass, but break on a torch, a flower or half a slab. Concrete powder turns into hard concrete as soon as water touches it: pour water beside it, or drop it into a lake. On your statues everything stays where you put it.</div>
+    <div data-topic="Pigs">Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
+    <div data-topic="Sheep">They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
+    <div data-topic="More animals">Every land has its own: cows and chickens in the green, rabbits nearly everywhere, white ones in the snow and golden ones in the desert. Cows follow wheat, chickens follow seeds, rabbits follow carrots and dandelions, but run from you when your hands are empty. Feed two of a kind and a little one comes. Chickens sail down from any height without a scratch. Goats leap from ledge to ledge and sometimes ram the others. To put animals down yourself, open all blocks and choose Animals; the food is under Tools.</div>
+    <div data-topic="Riding">Horses, donkeys and mules have to get to know you: climb on with empty hands and hold on. They throw you off a few times, and wheat or carrots help. Once hearts appear, put a saddle on and steer with the stick. They climb a whole block by themselves; hold Jump and let go for a leap. A camel only needs a saddle, and dashes instead of leaping. When it lies, climb on and ride off: it takes a moment to get up. A llama carries you wherever it likes. Get off with the button, with circle on the controller, or in Cardboard by looking down and tapping. Two tame horses with golden carrots have a foal, a horse and a donkey a mule.</div>
+    <div data-topic="Pets">Hold a bone and use it on a wolf: every third time it becomes yours and gets a red collar. For a cat it is raw cod. Your pets come along wherever you go, and suddenly stand beside you when they were left behind. Tap one with empty hands and it sits, tap again and it gets up. Raw beef for two wolves or cod for two cats, and a little one comes. Wild cats, ocelots and foxes run from people, so hold out some food. Foxes sleep by day, creep up on rabbits and jump. Nobody gets hurt.</div>
+    <div data-topic="In the water">Cod, salmon and squid swim in most seas, tropical fish and pufferfish in the warm ones, glow squid deep down. Fish keep together and dart away from you; a pufferfish blows itself up. Dolphins come along when you swim, and leap out of the water. Turtles sit on beaches and follow seagrass, axolotls live in ponds in the green lands and like it as well. Frogs hop and croak in the swamps and follow slimeballs. Feed two of a kind and a little one comes. To keep some at home, make a pool with a bucket and take them from the inventory, under Animals.</div>
+    <div data-topic="In the air">Bees live in meadows, forests and blossom groves. They look for flowers and hover over them until they are full of pollen, and then carry it home if there is a Bee Nest or a Beehive nearby: put one down. Hold any flower and they come to you; give one to each of two bees, and a little one comes. They never sting. Parrots of five colors live in the jungle, up in the trees. Wheat seeds make one yours, and then it flies along and sits down on your shoulder, even one on each side. Turn your head in Cardboard to look at it. It leaves when you fall or swim. Tap it with empty hands and it stays where it is. Bats hang from the ceilings of caves, upside down, and flutter off when you come close.</div>
+    <div data-topic="Bears and pandas">Polar bears live in the snow. If one has a cub and you come close, it rises on its hind legs to look big, but it does nothing to you. Pandas live in the jungle, and no two kinds are alike: calm ones, lazy ones that lie on their back, playful ones that tumble, worried, grumpy and weak ones that sneeze, so that all the others jump, and once in a while a brown one. Give one bamboo, and it sits down and eats; give it to two, and a cub comes. Cubs tumble as well. Armadillos live in the red and sandy lands. When you rush at one or ride past, it curls up into a ball, peeps out now and then, and opens when all is quiet. So walk up slowly, or hold out a spider eye. Bamboo and spider eyes are in the inventory, under Tools.</div>
+    <div data-topic="Beds">Beds in sixteen colors are in the inventory, under Useful and under Colours. Put one down and it points the way you look; it needs two free blocks. Tap it (L2 on the controller) when it gets dark, and you lie down: the picture fades, and then it is morning. With friends in the world the night passes when everybody is in bed, and you see them lying there. Jump or walk to get up again. You cannot sleep by day or while a monster is near. The time of day has to be set to Changes, in the menu under Settings, Picture. And beds are good for jumping on.</div>
+    <div data-topic="The newest blocks">Poplar wood with everything that belongs to it, sulfur, cinnabar, calcite, bricks of snow and of packed ice, shelves of every wood, and stairs and slabs of wool and concrete in all colors. Brittle Ice cracks while you stand on it and breaks after a few seconds, or at once when you jump down onto it. Sulfur Spikes, Icicles and Pointed Dripstone grow longer when you put more of them at the end, up from the floor or down from the ceiling, and Ice Crystals stick to every side of a block. A Straw Bed is good for one night. A small Shelf Mushroom on a wall becomes a large one when you add another.</div>
+    <div data-topic="Sensors, beacons, cauldrons">A Sculk Sensor feels steps: when you, a friend or an animal walks within eight blocks of it, it wakes up for a moment and works like a button, so a lamp or a door beside it answers. The calibrated one feels steps up to sixteen blocks away. A Beacon on nine blocks of iron, gold, emerald, diamond or netherite sends a beam into the sky, and stained glass in the beam gives it its color; a stone above it puts it out. A Cauldron takes water, lava and Powder Snow, and an empty bucket gets them back. Tap a Respawn Anchor with Glowstone in your hand, and its lamps light up one by one. Tap a Cake to eat a piece, an End Portal Frame to open its eye, an old egg to crack it. And a Dragon Egg jumps away when you touch it.</div>
+    <div data-topic="Redstone">Redstone has a page of its own in the inventory. Redstone Dust carries the power of a lever, a button or a pressure plate along the ground, up to fifteen blocks far, and up and down steps. A line pushes on what lies at its end: a lamp, a door, or a block with a lamp behind it. A Repeater makes weak power strong again and passes it on a moment later; tap it to make that moment longer. A Redstone Torch goes out when the block it sits on gets power. A Comparator reads what stands behind it, like the pieces left of a cake; tap it, and it subtracts what comes from the side. Repeaters and dust in a ring keep blinking.</div>
+    <div data-topic="Pistons and observers">Pistons are on the Redstone page of the inventory. One that you put down points at you, also up or down when you look steeply. When it gets power, from a lever beside it or from dust that runs into it, it pushes up to twelve blocks one place on. A Sticky Piston takes the last one back with it. Whoever stands there is pushed aside, and whoever stands on top goes up, so you can build lifts and secret doors. Chests, signs and obsidian cannot be pushed; plants, torches and doors break. Slime Blocks and Honey Blocks take along everything that touches them, except each other. An Observer watches the block before its face, and gives a short push out of its back whenever something changes there.</div>
+    <div data-topic="Fire and TNT">Flint and Steel is under Tools and under Redstone. Point it at the ground or at the side of wood and tap: a small fire burns for a few seconds. It never burns anything down. On Netherrack and on Magma Blocks it burns on for ever, on Soul Sand it is blue. Point it at TNT, or give the TNT power with a lever, a button or redstone: it blinks, swells up, and after four seconds it goes off, breaks what is around it and lights other TNT nearby. Obsidian holds, and under water nothing breaks. Nobody gets hurt, but if you stand too close you fly through the air. To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture.</div>
+    <div data-topic="Signs">Signs of every wood are in the inventory, under Useful. One that you put on the ground looks at you, from any of sixteen sides; on a wall it lies flat. A Hanging Sign goes under a block, beside a block, or under another sign. A page opens where you write four lines, choose a color and let the letters glow. Tap a sign to change it, and go round it to write on its back. In Cardboard you write on keys that hang in front of you. Friends in your world can read it, and write as well.</div>
+    <div data-topic="Garden and sea">Tap a Flower Pot with a flower, a sapling, a cactus or bamboo in your hand, and it goes into the pot; with empty hands you take it out again. Sea Pickles, Turtle Eggs, Pink Petals, Wildflowers and leaves can be put on top of each other up to four times. Sea Pickles glow under water, and corals and Coral Fans live only there; they hold on to the floor and to walls. Amethyst buds, Resin Clumps and Sculk Veins stick to every side of a block. Put Bamboo on a Bamboo Shoot and it grows into a stalk, higher with every piece. Stand on a Big Dripleaf and it bends and lets you fall, and a moment later it is flat again. Frogspawn floats on water. Chorus Plants join up with each other. Look for them in the inventory, under Nature.</div>
+    <div data-topic="Bells and boxes">Tap a Bell and it swings; a button, a lever or a pressure plate next to it makes it swing as well. Put it on the floor, under a block, on a wall or between two walls: its beams follow. Shulker Boxes in all colors, End Rods and Lightning Rods stand on the floor, hang from the ceiling or stick out of a wall, whichever side you point at. Chests come in wood and in copper of four ages, and Ender Chests glow a little. There are lanterns, chains, bars and torches of copper too; they burn green. All of them are in the inventory, under Useful.</div>
+    <div data-topic="Buttons and levers">Buttons, levers and pressure plates open doors, trapdoors and gates, and switch on lamps: whatever is beside them, and whatever is beside the block they sit on. Iron doors and iron trapdoors open only this way. Tap a lever to turn it over (L2 on the controller): on stays on. A button lets go by itself, a wooden one a bit later than one of stone. A pressure plate works as long as somebody stands on it: you, a friend, a cow or a zombie. Redstone torches and blocks of redstone always give power, and a copper bulb changes over at every push. You can put buttons and levers on the floor, on walls and on the ceiling. They are in the inventory, under Useful.</div>
+    <div data-topic="Monsters">With the Vanilla picture they come out when it gets dark: zombies, skeletons with a bow, spiders that climb walls, husks in the desert, strays in the snow, drowned in the water and slimes in the swamps. In dark caves some are there at any time. They come up to you, lift their arms or take aim, but nobody can hurt you here, and in the morning they are gone. They stay away from lamps and torches. A slime that you beat falls apart into smaller ones. In the inventory, under Animals, you find all of them, and those that you put down yourself stay by day too. You want none of them? Turn off "Monsters by night and in caves" in the menu, under Settings, Picture.</div>
+    <div data-topic="AR statues">Stand the phone up for this; everything else is played with the phone on its side. Point at a table or the floor and tap to put the canvas down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Watch where you step. The camera picture never leaves your phone.</div>
+    <div data-topic="Plate in Cardboard">Statues, then Build in Cardboard: your plate stands on a table before you, in a garden in small. Look at a place on it and tap to build. The sign on the left has your nine blocks, the one on the right the tools: turn the plate, change its size, break, save. My room takes the garden away and shows your own table through the camera, if your viewer leaves it free: look at the table, tap, and the plate stands there. Walk in makes you as small as a builder on it. To come back, look far up, tap and choose Table. With a controller the left stick moves you, the right one turns and sizes, ✕ goes up and ○ down, and pressing the left stick makes you small or big. To build with a friend, open the menu there, then Together: the friend can join in AR or in Cardboard.</div>
+    <div data-topic="Playing together">One player opens a world or an AR canvas and shares the link. The other opens it, or types the code under Together. The phones then talk straight to each other, quickest on the same Wi-Fi. To find each other they use free public servers, and if there is no straight way, those pass everything on. What is sent is scrambled with the code, so only give it to people you want to play with. In AR, in the same room: everyone taps the table once, then Line up. The first player marks two points on the table, like two corners of a book, and the others mark the same two in the same order. Then the statue stands in one spot for all of you. If it drifts, tap Line up and mark again.</div>
+    <div data-topic="Tiny builder">One of you opens an AR canvas: Together, then Open my canvas. The other taps Together in this menu, then In Cardboard next to that canvas. That player stands in a garden in front of the statue, as small as a builder in it, and the AR phone shows the little figure on the table. Both can build. This is the only place where you can fly: press ✕ twice, then ✕ goes up and ○ down, and ✕ twice again stops it. Without a controller, look down and tap twice, and you fly where you look.</div>
+    <div data-topic="Skins">Under Skin you pick who you are for your friends. Paint opens the editor: one finger on the figure paints, beside it turns the figure, two fingers come closer. Body is the skin itself, On top is a second layer for hair, hats and jackets. Apart pulls the arms and legs away, so you reach every side. Upload takes the usual skin picture of a player, 64 × 64 points. Your skins stay on your phone; only who plays with you gets the one you wear.</div>
+    <div data-topic="Shaders">Artwork has a sun that casts shadows, light edges and haze. Vanilla is the plain light of the classic block game: daylight and torches spread from block to block and get weaker with every step, corners are darker, and there are real nights with stars and a moon. Put up torches, or it stays dark.</div>
+  </div>
+</div>
+<div id="fog" class="on"></div>
+<div id="dark"></div>
+<div id="touch">
+  <div id="joy"><div id="knob"></div></div>
+  <button id="bJump" class="act alt">Jump</button>
+  <button id="bPlace" class="act">Place</button>
+  <button id="bBreak" class="act hot">Break</button>
+  <button id="bOff" class="act alt" style="display:none">Get off</button>
+</div>
+<div id="hold">
+  <div id="rate"></div>
+  <div id="tip" role="status"></div>
+  <div id="bar"><button id="more" class="alt" aria-label="All blocks" title="All blocks"></button></div>
+</div>
+<div id="arUI">
+  <button id="arShelf" class="alt">Statues</button>
+  <button id="arSave" class="alt">Save</button>
+  <button id="arTeam" class="alt">Together</button>
+  <button id="arLine">Line up</button>
+  <button id="arMark">Mark 1</button>
+  <button id="arSkip" class="alt">Skip</button>
+  <div id="arCross"></div>
+  <button id="arBuild" class="alt">Build</button>
+  <button id="arSteps" class="alt"></button>
+  <button id="arLamp" class="alt" style="display:none">Light</button>
+  <button id="arMove" class="alt">Move</button>
+  <button id="arLay">Put it here</button>
+  <div id="arHint" role="status"></div>
+  <button id="arFeel" style="display:none">Turn on motion</button>
+</div>
+<div id="shelf" role="dialog" aria-label="My statues">
+  <div id="shelfTop"><b>My statues</b><button id="shelfNew">New canvas</button><button id="shelfDone" class="alt">Done</button></div>
+  <div id="sizes" hidden><span>How many blocks wide?</span></div>
+  <div id="shelfMsg" role="status"></div>
+  <div id="cards"></div>
+</div>
+<div id="mates" role="dialog" aria-label="Play together">
+  <div id="teamTop"><b>Play together</b><button id="teamDone" class="alt">Done</button></div>
+  <div id="teamMsg" role="status"></div>
+  <div id="teamWhy"></div>
+  <div id="teamList"></div>
+  <div id="teamCode"><div id="codeMine"></div><button id="codeShare">Share the link</button><div id="codeRow"><input id="codeField" class="field" placeholder="Friend’s code" aria-label="Code from a friend" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="codeGo" class="alt">Connect</button></div><div id="codeSay" role="status"></div></div>
+  <button id="teamGo"></button>
+  <button id="teamNew" class="alt">Choose new marks</button>
+  <p class="forClaude">Open this game on each phone, signed in to Claude. To let in somebody with their own Claude account, open Share, invite them as Editor and let them accept. An Editor can also change the game, so only invite people you trust.</p>
+</div>
+<div id="bag">
+  <div id="bagTop"><div id="tabs"></div><b id="bagName"></b><input id="find" class="field" placeholder="Search" aria-label="Search the inventory" maxlength="24" autocomplete="off" spellcheck="false" hidden><button id="bagDone" class="alt">Done</button></div>
+  <div id="goods"></div>
+</div>
+<button id="open" class="alt">Menu</button>
+<div id="fault" role="alertdialog" hidden><b>The picture stopped</b><p>That is a mistake in this version of the game. Your world is safe. Send Claude a picture of this:</p><code id="faultText"></code><div><button id="faultAgain">Try again</button><button id="faultBefore" class="alt">Play the version before</button></div></div>
+<div id="sign" role="alertdialog" aria-labelledby="signHead" aria-describedby="signText"><div id="signCard"><canvas id="signPic"></canvas><b id="signHead"></b><p id="signText"></p><button id="signNo" class="alt"></button></div></div>

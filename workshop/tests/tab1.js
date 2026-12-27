@@ -1,0 +1,7 @@
+// pictures of the plate on its table in Cardboard: node tab1.js
+const {open,settle}=require('./lib'); (async()=>{ const [b,p]=await open({viewport:{width:832,height:384},hasTouch:true,isMobile:true,https:true,deviceScaleFactor:2}); await p.waitForTimeout(800);
+ await p.evaluate(()=>{ stance.free=true; work.of=0; work.d=''; work.n=16; toTable(); }); await p.waitForFunction(()=>playing&&bigNow(),null,{timeout:9000}); await p.waitForTimeout(600); await settle(p).catch(()=>{});
+ await p.evaluate(()=>{ const n=number; for(const [x,y,z,id] of [[6,1,6,n('Oak Log')],[9,1,6,n('Oak Log')],[6,2,6,n('Oak Log')],[9,2,6,n('Oak Log')],[6,3,6,n('Oak Planks')],[7,3,6,n('Oak Planks')],[8,3,6,n('Oak Planks')],[9,3,6,n('Oak Planks')],[7,1,9,n('Red Wool')],[8,1,9,n('Lantern')],[12,1,3,n('Pumpkin')],[3,1,11,n('Poppy')],[4,1,12,n('Copper Block')||8]]) if(id) changeBlock(x,y,z,id); player.pitch=-.5; }); await p.waitForTimeout(3500); await p.screenshot({path:'a_t1.png'});
+ await p.evaluate(()=>{ player.pitch=-.93; player.yaw=.25; }); await p.waitForTimeout(1200); await p.screenshot({path:'a_t2.png'});
+ await p.evaluate(()=>{ aroundTable(60*RAD); sizeTable(1.4); player.pitch=-.42; }); await p.waitForTimeout(1500); await p.screenshot({path:'a_t3.png'}); console.log(await p.evaluate(()=>JSON.stringify({pos:player.pos.toArray(),big:yard.big,at:yard.at,per:scene.per,errs:faults.n})));
+ const e=[...new Set(p.errs.filter(e=>!/ReadPixels/.test(e)))]; console.log('errors',e.slice(0,5)); await b.close(); })().catch(e=>{console.log('STOP',e.message.slice(0,1500));process.exit(1)});

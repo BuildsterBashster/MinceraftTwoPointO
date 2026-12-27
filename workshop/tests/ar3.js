@@ -1,0 +1,4 @@
+const {start}=require('./cam');
+(async()=>{ const {b,p,film}=await start('room_640',{width:800,height:370}); await p.waitForTimeout(500); await p.tap('#ar'); await p.waitForFunction(()=>ar.on);
+  for(let n=0;n<=60;n++){ await p.evaluate(n=>cam.step(n),n); if(n===24){ await p.evaluate(()=>layDown()); } if(n%10===0){ await p.waitForTimeout(200); console.log(n,JSON.stringify(film.frames[n].real.p.map(v=>+v.toFixed(2))),await p.evaluate(n=>{ const q=turnAt(performance.now()), Rs=cam.film.frames[n].Rs; return JSON.stringify({t:ar.pose.t.map(v=>+v.toFixed(2)),mode:ar.mode,good:ar.good,turns:turns.length,W:ar.track.W,H:ar.track.H,sensorErr:q&&(Math.acos(Math.min(1,(q.R.reduce((a,v,i)=>a+v*Rs[i],0)-1)/2))/RAD).toFixed(2),spin:q&&q.spin.toFixed(2),view:[view.x,view.y,view.z].map(v=>v.toFixed(1)).join()}); },n)); } }
+  await b.close(); })().catch(e=>{console.log('STOPPED',e.message.slice(0,700));process.exit(1)});

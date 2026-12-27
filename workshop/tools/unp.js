@@ -1,0 +1,1 @@
+const {open}=require('/home/claude/vr/lib'); (async()=>{ const [b,p]=await open({viewport:{width:600,height:300}}); console.log(await p.evaluate(()=>UNPAINTED.join(' '))); console.log(p.errs.slice(0,3).join('|')); await b.close(); })();
