@@ -43,6 +43,18 @@ button.lit,input.lit,a.lit{outline-color:#ffd05f!important;outline-offset:4px}#m
   .page{left:12px;right:12px;width:auto;top:auto;bottom:max(14px,var(--cutB));max-height:58vh}#p-home,#p-pause{width:auto;left:18px;right:18px}.box{max-height:58vh}
   #menu{background:linear-gradient(0deg,rgba(6,16,27,.80),rgba(6,16,27,.30) 60%,rgba(6,16,27,.10))}#menu nav button{min-height:44px}
 }
+/* the first page in a browser: one tap, and the game has the whole screen */
+#p-tap,#menu #p-tap{left:0;right:0;width:auto;top:auto;bottom:max(20px,var(--cutB));max-height:none;align-items:center}
+#menu #tap{background:none;box-shadow:none;outline:0;color:#fff;font-size:30px;padding:10px 26px;text-shadow:0 3px #07131f,3px 0 #07131f,-3px 0 #07131f,0 -3px #07131f,3px 3px #07131f,-3px 3px #07131f,0 6px #07131f,3px 6px #07131f,-3px 6px #07131f;animation:tap 1.5s ease-in-out infinite}
+@keyframes tap{50%{transform:translateY(-5px);color:#ffe27a}}
+/* the cardboard sign that asks to turn the phone (turn.js) */
+#sign{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:rgba(7,19,31,.56);transition:background .35s,opacity .3s}#sign.on{display:flex}#sign.bye{background:rgba(7,19,31,.18)}#sign.off{opacity:0}
+#signCard{--c:#d3a36c;--e:#8c5b2c;flex:none;position:relative;box-sizing:border-box;width:282px;padding:20px 14px 5px;text-align:center;color:#4b2a10;will-change:transform;background:linear-gradient(rgba(255,240,208,.55),rgba(255,240,208,.55)) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,rgba(100,58,20,.10) 0 3px,transparent 3px 10px),var(--c);box-shadow:0 -4px var(--c),0 4px var(--e),4px 0 var(--c),-4px 0 var(--c),0 -7px #07131f,0 9px #07131f,7px 0 #07131f,-7px 0 #07131f,4px -4px #07131f,-4px -4px #07131f,4px 6px #07131f,-4px 6px #07131f}
+#signCard::before{content:"";position:absolute;left:50%;top:-15px;width:104px;height:26px;margin-left:-52px;background:repeating-linear-gradient(90deg,rgba(255,246,220,.30) 0 4px,transparent 4px 8px),rgba(238,214,164,.93);box-shadow:-4px 0 0 -3px rgba(238,214,164,.93),0 2px rgba(75,42,16,.28)}
+#signPic{width:250px;height:136px;margin:0 auto 5px;pointer-events:none}#signHead{display:block;font:400 30px/1 "Stepcut",system-ui,sans-serif;color:#3d1f08}#signText{margin:7px 4px 9px;font-size:15px;line-height:1.34;font-weight:600;color:#5d3512}
+#signNo{font-size:18px;padding:6px 12px;margin:0 0 11px;--deep:4px;--face:#b98149;--rim:#e2b683;--low:#a06b36;--side:#6d431b;--txt:#331a06;--glint:transparent}@media (hover:hover){#signNo:hover{--face:#c89058!important}}#sign.bye #signNo{visibility:hidden}
+#sign i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;box-shadow:0 0 0 2px #07131f,inset 0 3px rgba(255,255,255,.4);animation:bit .9s cubic-bezier(.15,.7,.4,1) forwards}@keyframes bit{60%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.signed #arUI,.signed #hold,.signed #touch,.signed #open{visibility:hidden}
 /* the editor: tools at the edges, the figure in the middle */
 #p-paint{inset:0;width:auto;max-height:none}#p-paint>*{position:absolute}#p-paint{display:none}#p-paint.on{display:block}
 #pTop{left:max(14px,var(--cutL));top:max(12px,var(--cutT));display:flex;gap:12px}#menu .tool{padding:0;width:42px;min-height:39px;justify-content:center}#menu #pTop .back{min-height:39px;--face:#ffbf34;--rim:#ffeaa9;--low:#e79a1a;--side:#a85f0a;--txt:#3a1f02}
@@ -131,18 +143,21 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #arMsg{margin:0 3px;color:#ffd35c}#arMsg:empty{display:none}
 #arUI{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}.ar #arUI{display:block}.bagging #arUI{display:none}
 #arUI button{position:absolute;margin:0;pointer-events:auto;font-size:18px;padding:8px 13px 8px 15px;--glint:transparent;opacity:.88}
-#arShelf{left:50%;--x:-50%;top:max(9px,var(--cutT))}#arSave{right:max(14px,var(--cutR));top:max(9px,var(--cutT))}#arUI #arLamp{right:max(14px,var(--cutR));top:68px}#arLamp.on{--face:#ffbf34;--rim:#ffeaa9;--low:#e79a1a;--side:#a85f0a;--txt:#3a1f02}
+#arShelf{left:50%;--x:-50%;top:max(9px,var(--cutT))}#arSave{right:max(14px,var(--cutR));top:max(9px,var(--cutT))}#arUI #arLamp{right:max(14px,var(--cutR));top:calc(max(9px,var(--cutT)) + 59px)}#arLamp.on{--face:#ffbf34;--rim:#ffeaa9;--low:#e79a1a;--side:#a85f0a;--txt:#3a1f02}
 .ar #open{left:max(14px,var(--cutL));--x:0px}
 #arUI #arMove{left:20px;bottom:34px;display:none;padding:14px 16px}#arUI #arLay{left:50%;--x:-50%;bottom:34px;font-size:24px;padding:13px 18px 13px 20px;opacity:1;--glint:#fff6d6}
 .laid:not(.plain) #arMove{display:block!important}.laid #arLay{display:none}
-#arHint{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:88vw;padding:6px 13px 7px;font:400 18px/1.25 "Stepcut",system-ui,sans-serif;color:#fff;background:rgba(7,19,31,.62);text-align:center}#arHint:empty{display:none}
+#arHint{position:absolute;left:50%;top:calc(max(9px,var(--cutT)) + 53px);transform:translateX(-50%);width:max-content;max-width:88vw;padding:6px 13px 7px;font:400 18px/1.25 "Stepcut",system-ui,sans-serif;color:#fff;background:rgba(7,19,31,.62);text-align:center}#arHint:empty{display:none}
 #arUI #arBuild{display:none;right:max(14px,var(--cutR));top:max(9px,var(--cutT))}.walkin #arBuild{display:block!important}.walkin.laid:not(.plain) #arSteps{display:block!important}#arUI #arSteps{display:none;right:max(20px,var(--cutR));bottom:34px;padding:14px 16px}.walkin #arSave,.walkin #bar{display:none!important}
 #arUI #arTeam{left:20px;bottom:104px}.walkin #arTeam{display:none}#arUI #arLine{display:none;left:128px;bottom:34px;padding:14px 14px}.grouped.laid:not(.walkin):not(.plain):not(.marking) #arLine{display:block!important}
 #arMark,#arSkip,#arCross{display:none}.marking #arMark,.marking #arSkip,.marking #arCross{display:block}#arUI #arMark{left:50%;--x:-50%;bottom:34px;font-size:24px;padding:13px 20px;opacity:1}#arUI #arSkip{right:20px;bottom:34px;padding:14px 16px}.marking #arLine,.marking #arTeam,.marking #arShelf,.marking #arSave,.marking #arMove{display:none!important}
 #arCross{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);background:linear-gradient(#fff,#fff) 50% 0/3px 17px,linear-gradient(#fff,#fff) 50% 100%/3px 17px,linear-gradient(#fff,#fff) 0 50%/17px 3px,linear-gradient(#fff,#fff) 100% 50%/17px 3px;background-repeat:no-repeat;filter:drop-shadow(0 0 2px #07131f) drop-shadow(0 0 1px #07131f)}
-body>#mates{display:none;position:fixed;z-index:5;inset:0;padding:max(9px,var(--cutT)) 14px 24px;box-sizing:border-box;background:#0a1826;overflow-y:auto;touch-action:pan-y}.page #mates{display:flex;flex-direction:column;align-items:stretch;gap:12px}.page #mates>*{margin:0}.page #teamTop{display:none}.page #teamCode{gap:13px}.own .page #teamCode{display:flex;flex-direction:column}.page #codeMine,.page #codeSay{margin:0}.page #teamMsg{font-size:15px;line-height:1.4}.page .mate{margin:0}.teaming #mates{display:block}.teaming #touch,.teaming #hold,.teaming #arUI,.teaming #open{display:none!important}
-body>#mates>*{max-width:620px;margin-left:auto;margin-right:auto}#teamTop{display:flex;align-items:center;gap:8px}#teamTop b{flex:1;font:400 24px/1.1 "Stepcut",system-ui,sans-serif;color:#ffd35c}#mates p{color:#b9d6e8;font-size:14px;line-height:1.38;margin:14px auto 0}#teamGo{display:block}
-#teamMsg{color:#fff;font-size:17px;margin:4px auto 10px}#teamMsg:empty,#netMsg:empty,#teamWhy:empty{display:none}#teamWhy{color:#9fb6cc;font-size:13px;margin:0 3px 10px}#netMsg{color:#ffe08a;margin:6px 3px}#teamCode,.forOwn{display:none}.own #teamCode{display:block;margin:2px 0 6px}.own .forOwn{display:block}.own .forClaude{display:none}#codeMine{font:400 34px/1.2 "Stepcut",system-ui,sans-serif;color:#ffd05f;letter-spacing:3px;margin:6px 3px}#codeMine:empty,#codeSay:empty{display:none}#codeRow{display:flex;gap:10px;align-items:center}#codeRow input{flex:1;min-width:0;text-transform:uppercase}#codeSay{color:#ffe08a;margin:6px 3px;overflow-wrap:anywhere}.mate.two{flex-wrap:wrap}.mate.two b{flex:1 1 200px}.mate{display:flex;align-items:center;gap:12px;padding:8px 12px;margin:0 0 9px;background:rgba(43,103,144,.26);min-height:44px}.mate i{width:20px;height:20px;flex:none}.mate b{flex:1;min-width:0;font:400 18px/1.25 "Stepcut",system-ui,sans-serif;color:#fff}.mate button{margin:2px 3px 6px;font-size:18px;padding:8px 14px}
+/* playing together: a page of the menu, and in AR or while you build a small panel in the middle */
+#mates{display:flex;flex-direction:column;align-items:stretch;gap:12px}#mates>*{margin:0}body>#mates{--c:rgba(9,24,40,.93);display:none;position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 34px));max-height:calc(100vh - 26px);box-sizing:border-box;padding:10px 14px 16px;background:var(--c);box-shadow:0 -3px var(--c),0 3px var(--c),3px 0 var(--c),-3px 0 var(--c);overflow-y:auto;touch-action:pan-y}.teaming>#mates{display:flex}
+.teaming #touch,.teaming #hold,.teaming #arUI,.teaming #open{display:none!important}.page #teamTop{display:none}#teamTop{display:flex;align-items:center;gap:8px}#teamTop b{flex:1;font:400 24px/1.1 "Stepcut",system-ui,sans-serif;color:#ffd35c}#mates button{margin:0;font-size:18px;padding:8px 12px;min-height:39px;--deep:4px;--glint:transparent}
+#mates p{color:#b9d6e8;font-size:14px;line-height:1.38}#teamMsg{color:#fff;font-size:15px;line-height:1.4}#teamMsg:empty,#netMsg:empty,#teamWhy:empty,#teamList:empty{display:none}#teamWhy{color:#9fb6cc;font-size:13px}#netMsg{color:#ffe08a;margin:6px 3px}#teamCode{display:none}.own #teamCode{display:flex;flex-direction:column;gap:13px}.own .forClaude{display:none}
+#codeMine{font:400 34px/1.2 "Stepcut",system-ui,sans-serif;color:#ffd05f;letter-spacing:3px}#codeMine:empty,#codeSay:empty{display:none}#codeRow{display:flex;gap:14px;align-items:center}#codeRow input{flex:1;min-width:0;text-transform:uppercase}#codeSay{color:#ffe08a;font-size:14px;overflow-wrap:anywhere}
+#teamList{display:flex;flex-direction:column;gap:10px}.mate.two{flex-wrap:wrap}.mate.two b{flex:1 1 200px}.mate{display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(43,103,144,.26);min-height:36px}.mate i{width:20px;height:20px;flex:none}.mate b{flex:1;min-width:0;font:400 18px/1.25 "Stepcut",system-ui,sans-serif;color:#fff}
 /* the shelf with your statues */
 #shelf{display:none;position:fixed;z-index:4;inset:0;padding:max(9px,var(--cutT)) 12px 0;box-sizing:border-box;flex-direction:column;background:#0a1826}.shelving #shelf{display:flex}.shelving #touch,.shelving #hold,.shelving #arUI,.shelving #open{display:none!important}
 #shelfTop{display:flex;align-items:center;gap:8px;max-width:900px;width:100%;margin:0 auto}#shelfTop b{flex:1;font:400 24px/1.1 "Stepcut",system-ui,sans-serif;color:#ffd35c}#shelfTop button{font-size:18px;padding:9px 13px 9px 15px;margin:4px 3px 12px;--deep:4px;--glint:transparent}
@@ -159,6 +174,7 @@ body>#mates>*{max-width:620px;margin-left:auto;margin-right:auto}#teamTop{displa
 </head>
 <body>
 <div id="menu">
+  <section class="page" id="p-tap"><h1>Cardboard Blocks VR</h1><button id="tap" class="main">Tap to start</button></section>
   <section class="page" id="p-home">
     <h1>Cardboard Blocks VR</h1>
     <nav>
@@ -311,7 +327,7 @@ body>#mates>*{max-width:620px;margin-left:auto;margin-right:auto}#teamTop{displa
     <div data-topic="Building">A slab lies low or hangs high, whichever half you point at. A second one of the same kind fills the open half and makes a whole block. Stairs rise the way you look, turn corners by themselves and hang upside down under a ceiling. Fences join up with each other and with whole blocks. Nobody jumps over them, the animals neither.</div>
     <div data-topic="Pigs">Small herds live on the grass, and the Pig in the inventory puts one down. They follow a carrot. Give a carrot to two grown pigs and a little one arrives. Put a saddle on one, then tap it to ride; hold a carrot on a stick to steer by looking, and use it for a burst of speed. Shears take the saddle off. Jump to get off (in Cardboard without a controller: look down and tap).</div>
     <div data-topic="Sheep">They graze in small flocks and come in six colours; pink is very rare. They follow wheat, and two fed with wheat have a lamb. Shears take off the coat, and grazing brings it back. Cannot sleep? Tap them with an empty hand to count them.</div>
-    <div data-topic="AR statues">Point at a table or the floor and tap to put the canvas down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Watch where you step. The camera picture never leaves your phone.</div>
+    <div data-topic="AR statues">Stand the phone up for this; everything else is played with the phone on its side. Point at a table or the floor and tap to put the canvas down. Then tap to build and hold to break. Walk around it, or drag with one finger to turn it and with two to move it or change its size. Save puts it with your statues. Under My statues, Walk in shows one in life size in your own room: stand where you have space, tap the floor, and it grows from there. Then really walk up to it and in. The Steps button sets how far one of your steps carries you. Watch where you step. The camera picture never leaves your phone.</div>
     <div data-topic="Playing together">One player opens a world or an AR canvas and shares the link. The other opens it, or types the code under Together. The phones then talk straight to each other, quickest on the same Wi-Fi. To find each other they use free public servers, and if there is no straight way, those pass everything on. What is sent is scrambled with the code, so only give it to people you want to play with. In AR, in the same room: everyone taps the table once, then Line up. The first player marks two points on the table, like two corners of a book, and the others mark the same two in the same order. Then the statue stands in one spot for all of you. If it drifts, tap Line up and mark again.</div>
     <div data-topic="Tiny builder">One of you opens an AR canvas: Together, then Open my canvas. The other taps Together in this menu, then In Cardboard next to that canvas. That player stands in a garden in front of the statue, as small as a builder in it, and the AR phone shows the little figure on the table. Both can build. This is the only place where you can fly: press ✕ twice, then ✕ goes up and ○ down, and ✕ twice again stops it. Without a controller, look down and tap twice, and you fly where you look.</div>
     <div data-topic="Skins">Under Skin you pick who you are for your friends. Paint opens the editor: one finger on the figure paints, beside it turns the figure, two fingers come closer. Body is the skin itself, On top is a second layer for hair, hats and jackets. Apart pulls the arms and legs away, so you reach every side. Upload takes the usual skin picture of a player, 64 × 64 points. Your skins stay on your phone; only who plays with you gets the one you wear.</div>
@@ -366,19 +382,20 @@ body>#mates>*{max-width:620px;margin-left:auto;margin-right:auto}#teamTop{displa
   <div id="goods"></div>
 </div>
 <button id="open" class="alt">Menu</button>
+<div id="sign" role="alertdialog" aria-labelledby="signHead" aria-describedby="signText"><div id="signCard"><canvas id="signPic"></canvas><b id="signHead"></b><p id="signText"></p><button id="signNo" class="alt"></button></div></div>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227010517;
-setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens, the white goes away
+const $ = id => document.getElementById(id), BUILD = 261227020341;
+const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
    The app shows this same page and adds what a browser cannot do: it reads the motion of the controller (Android gives that to apps, not to pages), keeps a copy of its own
    of everything that is saved, and knows the phone's ways to turn the screen, save a file and share a link. In a browser "shell" is null and nothing here does anything. */
-const shell = window.cbvrApp || null, inApp = {mode:-1, cut:'', ask:0, note:'', since:0, pull:null, pressed:0, bits:0, sticks:'', seen:false, had:-1e9, hole:[0,0,0,0], turned:0};
+const shell = window.cbvrApp || null, inApp = {mode:-1, way:-1, cut:'', ask:0, note:'', since:0, pull:null, pressed:0, bits:0, sticks:'', seen:false, had:-1e9, hole:[0,0,0,0], turned:0};
 // Cardboard keeps clear of the camera hole, like Chrome does on the whole screen: the lenses then stand in front of the same places in the app and in the browser
 const cardRoom = () => { const [t,r,b,l] = inApp.hole; return [innerWidth-l-r, innerHeight-t-b]; };
 if(shell){
-  document.documentElement.classList.add('inapp');
+  document.documentElement.classList.add('inapp'); try{ shell.mode(inApp.way = 2); }catch(e){}          // on its side from the first moment
   try{                                                                   // Android's page storage goes to disk in its own time, sometimes minutes later. The app writes at once, so its copy is never the older one
     for(const k of shell.names().split('\n')) if(k){ const v = shell.kept(k); if(typeof v==='string' && localStorage.getItem(k)!==v) localStorage.setItem(k, v); }
     const {setItem, removeItem} = Storage.prototype, ours = (s,k) => s===localStorage && String(k).startsWith('cbvr');
@@ -392,8 +409,8 @@ window.cbvrBack = () => { if(bag.open) closeBag(); else if(team.open) closeTeam(
    flags: 1 a controller is there, 2 with a motion sensor, 4 its touchpad is pressed, 8 the app itself saw buttons or sticks move.
    motion: six whole numbers for every reading: 1 pull or 4 turning, time since the last one by the controller's clock and by the phone's (in millionths of a second), and x, y, z */
 function shellStep(){
-  const now = performance.now(), m = !playing ? 0 : ar.on ? 3 : vr ? 2 : 1;
-  if(m!==inApp.mode){ shell.mode(inApp.mode = m); document.documentElement.classList.toggle('inplay', m>0); document.documentElement.classList.toggle('incard', m===2); inApp.ask = 0; inApp.turned = now; }
+  const now = performance.now(), m = !playing ? 0 : ar.on ? 3 : vr ? 2 : 1, w = m===3 ? (stance.free || ar.way==='plain' ? 2 : 3) : m || now-title.awake<180000 ? 2 : 0;        // for the app 2 is "on its side", 3 "as the phone is held", and 0 lets the screen go dark in a menu that was left alone
+  if(m!==inApp.mode || w!==inApp.way){ if(w!==inApp.way) shell.mode(inApp.way = w); inApp.mode = m; document.documentElement.classList.toggle('inplay', m>0); document.documentElement.classList.toggle('incard', m===2); inApp.ask = 0; inApp.turned = now; }
   if(now>=inApp.ask){ inApp.ask = now+(now-inApp.turned<3000 ? 100 : 400); const c = shell.cut(); if(c!==inApp.cut){ inApp.cut = c; inApp.hole = c.split(',').map(v => Number(v)||0); inApp.hole.forEach((v,i) => document.documentElement.style.setProperty('--cut'+'TRBL'[i], v+'px')); if(vr) resize(); } }
   const [flags,bits,sticks,list] = shell.pad().split(';'), f = Number(flags); inApp.bits = Number(bits); inApp.sticks = sticks; inApp.seen = !!(f&8); inApp.pressed = f&4 ? inApp.pressed || now : 0;
   if(list){ const v = list.split(',').map(Number); for(let i=0;i+5<v.length;i+=6){
@@ -3854,11 +3871,13 @@ function askLoad(now){
   };
   ping.port2.postMessage(0);
 }
+// the islands behind the menu run at full speed only while somebody is there
+const lively = now => titleShows() && (now-title.awake<40000 || title.fly || title.launch || paint.on);
 function tune(now){
-  frames++;
+  if(!playing && !lively(now)){ frames = 0; since = now; return; } frames++;
   if(now-since < 2000) return;
   fps = Math.round(frames*1000/(now-since)); frames = 0; since = now; $('rate').textContent = $('showFps').checked ? fps+' fps' : '';
-  if(GFX[$('gfx').value] || !playing || queue.length || done.length || settle-- > 0) return;
+  if(GFX[$('gfx').value] || !playing && !title.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
   if(fps < full*.82){
     calm = 0;
     // some phones hold every page at 30 to save power. The graphics chip then has time to spare, and lowering the picture would not help
@@ -3895,27 +3914,29 @@ function frame(now){
   refresh += (Math.min(50, now-lastRaf)-refresh)*.05; lastRaf = now;
   if(ar.on){ moveMates(Math.min(.1,(now-last)/1000)); if(net.mates.size && now-ar.drawn>30) ar.fresh = true; last = now; return arFrame(now); }
   // 60 pictures a second are enough: fast screens skip every other one, and the menu needs far fewer. Phones stay cool.
-  if(refresh<10 && now-last<12.5 || !playing && now-last<(!titleShows() ? 48 : now-title.awake<40000 || title.fly || title.launch || paint.on ? 0 : 30)) return;
+  if(refresh<10 && now-last<12.5 || !playing && now-last<(!titleShows() ? 48 : lively(now) ? 0 : 30)) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
   tick(now, dt);
 }
 function tick(now, dt){
   tune(now); applyQuality(); passTime(dt); passBloom(dt);
-  stream(playing && !$('fog').classList.contains('on') ? 2 : 6); title.dt = dt; step(dt); moveMates(dt); stepPigs(dt);
+  stream($('fog').classList.contains('on') ? 40 : playing ? 2 : 6);                    // behind the white nobody sees it stutter
+  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt);
   const inside = blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = inside===WATER ? 1 : inside===LAVA ? 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
   const open = Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));
   view.reach = title.on ? 190 : view.under===2 ? 1.6 : view.under ? (van.on ? 44 : 22) : haze;
+  if(allWhite()){ if(title.on){ title.t += dt; stepIsles(dt); } return; }                                 // nothing to see: all the time goes into getting the land ready
   draw(now/1000);
-  if(playing && !GFX[$('gfx').value] && !lost) askLoad(now);
+  if((playing || title.on && lively(now)) && !GFX[$('gfx').value] && !lost) askLoad(now);
 }
 addEventListener('resize', resize);
 
 /* ---------- menu and input ---------- */
-function openMenu(){ const canvas2 = ar.on || inGarden(); leaveAR(); leaveGarden(); closeShelf(); shutTeam(); closeBag(); playing = false; walking = false; releaseTouch(); touchShown = false; $('touch').style.display='none'; $('menu').style.display=''; $('open').style.display='none'; menu.vr = vr; vr = false; resize(); if(canvas2 && !net.on){ enterTitle('work'); menu.trail = ['home']; showPage('statues', true); } else { title.place = 'home'; showPage('pause', true); } newerPage(); }
+function openMenu(){ const canvas2 = ar.on || inGarden(); leaveAR(); leaveGarden(); closeShelf(); shutTeam(); closeBag(); playing = false; letSleep(); walking = false; releaseTouch(); touchShown = false; $('touch').style.display='none'; $('menu').style.display=''; $('open').style.display='none'; menu.vr = vr; vr = false; resize(); if(canvas2 && !net.on){ enterTitle('work'); menu.trail = ['home']; showPage('statues', true); } else { title.place = 'home'; showPage('pause', true); } if(title.on) newerPage(); }
 async function start(useVR){
   leaveTitle(); shutTeam(); menu.began = true; document.body.classList.remove('leaving','titled');
-  vr = useVR; playing = true; resize(); $('menu').style.display='none'; $('open').style.display = 'block';
+  vr = useVR; playing = true; stayAwake(); resize(); $('menu').style.display='none'; $('open').style.display = 'block';
   walking = false; breaking = false; closeBag();
   if(inGarden()) tell(padOn ? 'Press cross twice to fly' : vr ? 'Look down + tap: walk. Twice: fly' : 'Tap Jump twice to fly', 6000);
   else if(vr){ tell('Look down + tap: walk', 4000);
@@ -3926,11 +3947,7 @@ async function enter(useVR){
   // iPhone asks for sensor access, and only straight from a tap
   try{ if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){}
   try{ const p = window.claude && await window.claude.use('permissions'); if(p) await p.request(['motion']); }catch(e){}
-  if(!shell && (useVR || isTouch)){ try{ await document.documentElement.requestFullscreen(); }catch(e){} }          // the app is full screen anyway, and turns by itself
-  if(!shell && useVR){
-    try{ await screen.orientation.lock('landscape'); }catch(e){}
-    try{ await navigator.wakeLock.request('screen'); }catch(e){}
-  }
+  if(!shell && (useVR || isTouch)){ try{ if(!onWhole()) await document.documentElement.requestFullscreen(); }catch(e){} try{ await screen.orientation.lock('landscape'); }catch(e){} }          // the app is full screen anyway, and turns by itself (turn.js)
   takeOff(() => { headOffset = null; start(useVR); });
   setTimeout(()=>{ if(!orient) $('sHead').textContent = 'no sensor data here (drag or right stick to look)'; }, 4500);
 }
@@ -4503,7 +4520,7 @@ function layCanvas(){                                                  // a clot
 async function startAR(){
   if(ar.busy || ar.on) return; leaveGarden(); ar.busy = true; if(net.on && net.mode==='w') leaveGroup(true); const note = t => { $('arMsg').textContent = t; }; note('');
   try{
-    if(ar.own && await openPhone()) return;
+    await uprightFirst(); if(ar.own && await openPhone()) return;
     try{ if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){}
     if(!navigator.mediaDevices?.getUserMedia){ note('This browser gives no camera to a page opened this way. Here is a plain backdrop instead.'); return beginAR('plain'); }
     try{                                                               // where the page has to ask first, a yes loads it anew: say so afterwards
@@ -4513,7 +4530,7 @@ async function startAR(){
     note('Starting the camera…');
     try{ await openCamera(); note(''); beginAR('camera'); }
     catch(e){ stopCamera(); note(e.name==='NotFoundError' ? 'No camera found. Here is a plain backdrop instead.' : 'The camera is not available here, so this is a plain backdrop. Allow the camera for this page to see your room.'); beginAR('plain'); }
-  } finally { ar.busy = false; }
+  } finally { ar.busy = false; if(!ar.on || ar.way==='plain') holdPhone('side'); }
 }
 async function openCamera(){
   const v = ar.video = document.createElement('video'); v.muted = v.playsInline = v.autoplay = true; v.setAttribute('playsinline','');
@@ -4539,14 +4556,14 @@ function beginAR(way){
   vr = false; playing = true; walking = breaking = false; openCanvas(); const wish = shelf.list.find(s => s.id===ar.wish); ar.wish = 0; if(wish) showBig(wish); const g = ar.join; ar.join = ''; if(g) setTimeout(() => ar.on && joinGroup(g), 0);
   document.body.classList.add('ar'); document.body.classList.toggle('xr', way==='phone'); document.body.classList.toggle('plain', way==='plain'); $('menu').style.display = 'none'; $('open').style.display = 'block'; resize(); arButtons();
   if(way==='camera') ar.video.requestVideoFrameCallback ? ar.video.requestVideoFrameCallback(cameraFrame) : 0;
-  if(!shell && way!=='phone' && isTouch) document.documentElement.requestFullscreen?.().catch(()=>{});
+  if(way!=='phone' && !onWhole()) takeScreen(); if(way!=='plain') askTurn('up');
   try{ navigator.wakeLock?.request('screen').then(l => { ar.awake = l; }, ()=>{}); }catch(e){}
   if(way==='plain') tell(ar.show ? 'Walking in needs the camera. Here it is in small' : 'Drag to turn, pinch for size', 5000);
 }
 function leaveAR(){
   if(!ar.on) return; stopMarks(); closeBag(); closeShelf(); saveNow(); if(net.on) leaveGroup(true); ar.on = false; ar.show = null; room = null; stopCamera(); ar.awake?.release?.().catch(()=>{}); ar.awake = null;
   const s = ar.session; ar.session = null; if(s) s.end().catch(()=>{}); fingers.clear(); stepBack();
-  document.body.classList.remove('ar','xr','plain','laid','walkin'); for(const id of ['touch','hold']) $(id).style.display = 'none'; touchShown = barShown = false; resize();
+  document.body.classList.remove('ar','xr','plain','laid','walkin'); for(const id of ['touch','hold']) $(id).style.display = 'none'; touchShown = barShown = false; afterAR(); resize();
 }
 function arButtons(){                                                  // which of them make sense right now
   document.body.classList.toggle('laid', ar.laid); document.body.classList.toggle('walkin', !!ar.show); const use = ar.laid && !ar.show && !ar.marking, t = use && isTouch && !padOn; if(t!==touchShown){ touchShown = t; $('touch').style.display = t ? 'block' : 'none'; }
@@ -4718,11 +4735,11 @@ function slide(dx,dy){ const {R,t} = ar.pose, far = Math.hypot(...ar.at.map((v,i
   ar.at = ar.at.map((v,i)=>v+m[i]); if(ar.off) ar.off = ar.off.map((v,i)=>v+m[i]); }
 for(const type of ['pointerup','pointercancel']) addEventListener(type, e => {
   const f = fingers.get(e.pointerId); if(!f) return; fingers.delete(e.pointerId); clearTimeout(f.timer); two = null;
-  if(type==='pointerup' && ar.on && !f.held && f.moved<12){ if(!shell && isTouch && ar.way!=='phone' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); ar.laid ? arAct(f.x,f.y,f.button===2) : layDown(); } });
+  if(type==='pointerup' && ar.on && !f.held && f.moved<12){ ar.laid ? arAct(f.x,f.y,f.button===2) : layDown(); } });
 canvas.addEventListener('wheel', e => { if(ar.on){ resizeCanvas(Math.exp(-e.deltaY*.0012)); ar.fresh = true; } }, {passive:true});
 
 function arPad(dt){                                                    // the controller: triggers build and break, right stick turns and sizes
-  const pad = readPad(), was = padOn; padOn = !!pad; if(was!==padOn) arButtons(); if(!pad){ prevButtons = []; return; } const b = pad.buttons, hit = i => b[i] && !prevButtons[i];
+  const pad = readPad(), was = padOn; padOn = !!pad; if(was!==padOn) arButtons(); if(!pad){ prevButtons = []; return; } const b = pad.buttons, hit = i => b[i] && !prevButtons[i]; if(stance.sign){ prevButtons = b; return; }
   if(bag.open) bagStep(b, hit, pad.axes, dt);
   else if(!ar.laid){ if(hit(0)||hit(6)||hit(7)) layDown(); }
   else if(ar.marking){ if(hit(0)||hit(6)||hit(7)) markHere(); }
@@ -5745,7 +5762,7 @@ function lineTick(){                                                     // once
   for(const p of [...line.peers.values()]){ const quiet = now-p.heard; if(quiet>(p.open ? 9000 : 25000)){ if(p.open){ shutWay(p); p.next = now; } else { gone(p); continue; } } if(!p.open && now>p.next && wire.me<p.id && (!p.pc || now-p.since>9000)) dial(p); }
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
-   number of the newest version, at the start and in the menu, and goes there once by itself, never while somebody plays. */
+   number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
 let newAsked = -1e9;
 async function newerPage(){
   if(!line.on || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -6260,7 +6277,16 @@ function pointUnder(cx, cy, over=paint.over){
     best = {t:t0, n:(V+H2-1-Math.max(0,Math.min(H2-1,Math.floor(along(F)*H2))))*64+U+Math.max(0,Math.min(W-1,Math.floor(along(B)*W)))}; });
   return best ? best.n : -1;
 }
-function dabTexture(){ const t = G.skins.paint; if(!t) return; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,t.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,64,gl.RGBA,gl.UNSIGNED_BYTE,paint.px); }
+/* While you paint, every point is a small field with a fine edge, and the empty ones of the upper layer show as a net: so you see where the points are. */
+const FIELD = 8, NET = [150,205,240]; let shownPx = null;
+function field(n, out, at, row){                                         // one point as 8 x 8, written to a place in a picture
+  const {px} = paint, o = n*4, on = px[o+3]>127, net = !on && (paint.slim ? USED_THIN : USED)[n]===2; for(let y=0;y<FIELD;y++) for(let x=0;x<FIELD;x++){ const q = (at+y*row+x)*4, edge = !x || !y; if(on){ for(let c=0;c<3;c++) out[q+c] = edge ? px[o+c]*.84+(px[o]+px[o+1]+px[o+2]<150 ? 26 : 0) : px[o+c]; out[q+3] = 255; } else { for(let c=0;c<3;c++) out[q+c] = NET[c]; out[q+3] = net && edge ? 255 : 0; } }
+}
+function dabTexture(){
+  const W = 64*FIELD, t = G.skins.paint, all = !t || !shownPx, list = []; if(!all) for(let n=0;n<4096;n++){ const o = n*4; if(shownPx[o]!==paint.px[o] || shownPx[o+1]!==paint.px[o+1] || shownPx[o+2]!==paint.px[o+2] || shownPx[o+3]!==paint.px[o+3]) list.push(n); } shownPx = paint.px.slice();
+  if(all || list.length>160){ const out = new Uint8Array(W*W*4); for(let n=0;n<4096;n++) field(n, out, (n>>6)*FIELD*W+(n&63)*FIELD, W); if(t) gl.deleteTexture(t.tex); G.skins.paint = {tex:skinTexture({w:W, h:W, px:out}), high:64}; return; }
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,t.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); const out = new Uint8Array(FIELD*FIELD*4); for(const n of list){ field(n, out, 0, FIELD); gl.texSubImage2D(gl.TEXTURE_2D,0,(n&63)*FIELD,(n>>6)*FIELD,FIELD,FIELD,gl.RGBA,gl.UNSIGNED_BYTE,out); }
+}
 function dab(n){                                                         // one point, with the tool in hand
   const {px,stroke} = paint, one = n => { if(n===undefined || stroke.seen.has(n)) return; stroke.seen.add(n); const o = n*4, over = USED[n]===2; let c = paint.color;
     if(paint.tool==='rub') c = over ? null : [...paint.first.subarray(o,o+3)]; else if(paint.tool==='shade'){ if(!px[o+3]) return; const k = .90+Math.random()*.2; c = [0,1,2].map(i => Math.max(0,Math.min(255,Math.round(px[o+i]*k+(k-1)*18)))); }
@@ -6299,7 +6325,7 @@ function paintUp(e){ if(!paint.fingers.delete(e.pointerId)) return; if(e.pointer
 /* ---- opening and keeping ---- */
 function startPaint(){
   const s = nowSkin(), at = wardrobe.at, base = s ? s.px : art.skins[myLook()[0]].px; Object.assign(paint, {on:true, of:s ? s.id : '', px:base.slice(), first:base.slice(), slim:s ? s.slim : 0, undo:[], redo:[], changed:false, zoom:1, high:0, apartTo:0, over:false, tool:'pen', stroke:null}); paint.fingers.clear();
-  if(G.skins.paint) gl.deleteTexture(G.skins.paint.tex); G.skins.paint = {tex:skinTexture({w:64,h:64,px:paint.px}), high:64}; if(!paint.recent.length){ const seen = new Map(); for(let i=0;i<4096;i++) if(paint.px[i*4+3]){ const h = hexOf([...paint.px.subarray(i*4,i*4+3)]); seen.set(h,(seen.get(h)||0)+1); } paint.recent = [...seen].sort((a,b) => b[1]-a[1]).slice(0,8).map(q => q[0]); } drawSwatches(); showPaint(); showColor();
+  shownPx = null; dabTexture(); if(!paint.recent.length){ const seen = new Map(); for(let i=0;i<4096;i++) if(paint.px[i*4+3]){ const h = hexOf([...paint.px.subarray(i*4,i*4+3)]); seen.set(h,(seen.get(h)||0)+1); } paint.recent = [...seen].sort((a,b) => b[1]-a[1]).slice(0,8).map(q => q[0]); } drawSwatches(); showPaint(); showColor();
 }
 async function endPaint(){                                               // what you painted is always kept: in your skin, or as a new one when you started from somebody else's
   if(!paint.on) return; endStroke(); paint.on = false; paint.fingers.clear(); paint.zoom = 1; paint.high = 0; paint.apartTo = 0; if(!paint.changed) return; const s = paint.of && ownSkin(paint.of); let ok = true; if(s){ ok = await changeSkin(s, paint.px, paint.slim); wear(s.id); } else await addSkin(paint.px.slice(), paint.slim); drawWardrobe(); tell(ok ? 'Your skin is saved' : 'This browser has no room left for the skin', 1800);
@@ -6325,12 +6351,12 @@ const room4menu = () => { const [l,t,r,b] = menu.room, w = innerWidth, h = inner
 const stageAt = () => title.on ? [-4,66,58] : [Math.round(player.pos.x)+.5, 150, Math.round(player.pos.z)+.5];             // skins are tried on high up in the air: over the islands, or over your own world
 function viewOf(name){
   const p = PLACES[name] || PLACES.home, {sx,sy,fx,fy} = room4menu(), aspect = innerWidth/innerHeight, lens = wideScreen() ? p.lens : p.lens*1.3, ty = Math.tan(lens/2*RAD), tx = ty*aspect, s = p.stage ? stageAt() : [0,0,0], zoom = p.stage ? paint.zoom : 1;
-  const d = Math.max(p.w/2/(tx*fx), p.h/2/(ty*fy))/zoom, q = new Q().setYXZ(p.tilt, p.turn, 0), f = new V3(0,0,-1).applyQuaternion(q), up = p.stage ? paint.high : 0;
+  const d = Math.max(p.w*(wideScreen() ? 1 : 1.1)/2/(tx*fx), p.h/2/(ty*fy))*(p.stage ? 1+.32*paint.apart : 1)/zoom, q = new Q().setYXZ(p.tilt, p.turn, 0), f = new V3(0,0,-1).applyQuaternion(q), up = p.stage ? paint.high : 0;
   return {eye:new V3(p.at[0]+s[0]-f.x*d, p.at[1]+s[1]+up-f.y*d, p.at[2]+s[2]-f.z*d), q, lens, slide:[sx,sy], d, tx, ty, fx, fy};
 }
 /* ---- coming and going ---- */
 function enterTitle(page){
-  if(ar.on) leaveAR(); if(net.on) leaveGroup(true); if(!title.on){ stepOut('title'); title.on = true; player.yaw = player.pitch = 0; } title.herd = []; title.fly = null; title.launch = null; title.show = {}; describe(); title.awake = performance.now(); flyTo(page||'home', true); lookHome();
+  if(ar.on) leaveAR(); if(net.on) leaveGroup(true); if(!title.on){ stepOut('title'); title.on = true; player.yaw = player.pitch = 0; player.pos.set(8,8,8); } title.herd = []; title.fly = null; title.launch = null; title.show = {}; describe(); title.awake = performance.now(); flyTo(page||'home', true); lookHome();
 }
 function leaveTitle(){ if(!title.on) return; title.on = false; document.body.classList.remove('titled'); title.launch = null; stepBack(); E.setSeed(world.seed, world.gen); describe(); }
 // does something with your own world while the islands stand in its place: a new one, a save, a backup
@@ -6345,13 +6371,15 @@ function flyTo(name, now){
   const from = {eye:title.eye.clone(), q:title.q.clone(), lens:title.fov, slide:title.slide.slice()}, to = viewOf(name), far = from.eye.distanceTo(to.eye); title.place = name; title.awake = performance.now();
   title.fly = now || still2 ? null : {t:0, long:Math.min(1.9,.75+far*.011), from, side:Math.random()<.5 ? -1 : 1, far}; if(title.on && title.me && !PLACES[name].stage) settleMe(name);
 }
+const heldQ = new Q();
 function cameraNow(dt){
   const to = viewOf(title.place), f = title.fly, T = title; let eye = to.eye, q = to.q, lens = to.lens, slide = to.slide;
   if(f){ f.t += dt/f.long; const k = soft(f.t), arc = Math.sin(Math.PI*k); if(f.t>=1) T.fly = null; else {
     const way = to.eye.clone().sub(f.from.eye), side = way.clone().cross(UP).normalize(), swing = Math.min(16,f.far*.2)*f.side; eye = f.from.eye.clone().lerp(to.eye,k).addScaledVector(side,arc*swing); eye.y += arc*Math.min(12,f.far*.13); q = f.from.q.clone().slerp(to.q,k); q.multiply(new Q().setFromAxisAngle(FORWARD, -arc*f.side*Math.min(.22,f.far*.004)));
     lens = f.from.lens+(to.lens-f.from.lens)*k+arc*Math.min(24,f.far*.4); slide = [0,1].map(i => f.from.slide[i]+(to.slide[i]-f.from.slide[i])*k); } }
   // the picture breathes a little, follows the finger and the way the phone is held: so you see that it has depth
-  T.loose = ease(T.loose??1, paint.on ? 0 : 1, dt, paint.on ? 12 : 3); const t = T.t, near = still2 ? 0 : Math.min(1,to.d/16)*T.loose;                // but while you paint it stands still if(orient && !vr){ const a = orient.gamma||0, b = orient.beta||0, turned = Math.abs(screenAngle())===90, x = turned ? b : a, y = turned ? a : b, w = T.tilt || (T.tilt = [x,y]); for(const [i,v] of [[0,x],[1,y]]){ let d = v-w[i]; if(d>180) d -= 360; if(d<-180) d += 360; w[i] = ease(w[i], w[i]+d, dt, .7); T.pull[i] = ease(T.pull[i], Math.max(-1,Math.min(1,d/14)), dt, 8); } }
+  T.loose = ease(T.loose??1, paint.on ? 0 : 1, dt, paint.on ? 12 : 3); const t = T.t, near = still2 ? 0 : Math.min(1,to.d/16)*T.loose;                // but while you paint it stands still
+  if(orient && !vr){ sensorQuat(heldQ); const w = T.tilt || (T.tilt = heldQ.clone()), d = w.clone().invert().multiply(heldQ), s = d.w<0 ? -8 : 8; w.slerp(heldQ, 1-Math.exp(-dt*.7)); for(const [i,v] of [[0,d.y],[1,d.x]]) T.pull[i] = ease(T.pull[i], Math.max(-1,Math.min(1,-v*s)), dt, 8); }        // as if you look into it through a window
   if(!menu.drag) for(const i of [0,1]) T.sway[i] = ease(T.sway[i], 0, dt, .5);
   const sx = T.aim[0]*.55+T.pull[0]*1.5+Math.sin(t*.31)*.35+T.sway[0], sy = T.aim[1]*.3-T.pull[1]*.8+Math.sin(t*.23+1)*.2+T.sway[1], right = new V3(1,0,0).applyQuaternion(q), up = new V3(0,1,0).applyQuaternion(q);
   eye = eye.clone().addScaledVector(right,sx*near).addScaledVector(up,sy*near); q = q.clone(); if(!f){ const a = new Q().setYXZ(-sy*near/to.d*.7, sx*near/to.d*.7, 0); q.multiply(a); }
@@ -6449,7 +6477,7 @@ function showRing(k, t){
 /* off you go: you turn around, run up, and jump through. The camera comes after, and in the white of the cloud your world is put in place */
 function flyIn(L, dt){
   L.t += dt; const m = title.me, [gx,gz,gy] = E.ISLES.gate, run = L.t-L.wait; m.wait = 0; if(run>0){ if(m.do!=='run'){ m.do = 'run'; m.at = title.t; m.swing = 1; m.low = 0; L.from = [m.x,m.z]; m.y = gy; } const k = clamp01(run/.62), x = L.from[0]+(gx-L.from[0])*k, z = L.from[1]+(gz+.4-L.from[1])*k; m.body = m.yaw = Math.atan2(-(gx-L.from[0]),-(gz+.4-L.from[1])); m.stride += dt*20*1.05; m.x = x; m.z = z; m.leap = k>.45 ? Math.sin((k-.45)/.55*Math.PI*.5)*4.4 : 0; if(k>=1) m.gone = true; }
-  L.dive = clamp01((run-.34)/.62); if(run>.62 && !L.white){ L.white = true; fogUp(); } if(run>1.02 && !L.done){ L.done = true; L.land(); }
+  L.dive = clamp01((run-.34)/.62); const land = () => { if(!L.done){ L.done = true; L.land(); } }; if(run>.62 && !L.white){ L.white = true; fogUp(); setTimeout(land, 2500); } if(run>1.02) land();
 }
 
 /* ---- the workbench: a small copy of a world, seen from above ----
@@ -6527,7 +6555,7 @@ const MARK = glyph('?'); function showAsk(k, t){ const F = frameOf(4.4,34+7.2+Ma
 /* ---- where skins are tried on ---- */
 function onStage(){
   const T = title, [x,y,z] = stageAt(), k = bounce(T.show.stage), t = T.t; if(!T.model) T.model = newGuy({hinge:'apart'}); const m = T.model; T.spin = ease(T.spin,T.spinTo,T.dt,14); paint.apart = ease(paint.apart,paint.apartTo,T.dt,9); for(let j=0;j<6;j++) for(let i=0;i<3;i++) HINGES.apart[j*3+i] = HINGES.mate[j*3+i]+SPREAD[j][i]*paint.apart;
-  if(paint.on){ if(!G.skins.paint) G.skins.paint = {tex:skinTexture({w:64,h:64,px:paint.px}), high:64}; m.do = 'pose'; m.skin = 'paint'; m.body2 = paint.slim ? 'slim' : 'mate'; if(!paint.over) m.body2 += 'Under'; } else { if(m.do==='pose') m.do = ''; [m.skin,m.body2] = myLook(); if(!m.do && t-m.at>5.5) doing(m, ['wave','jump','spin','cheer'][Math.random()*4|0]); }
+  if(paint.on){ if(!G.skins.paint) dabTexture(); m.do = 'pose'; m.skin = 'paint'; m.body2 = paint.slim ? 'slim' : 'mate'; if(!paint.over) m.body2 += 'Under'; } else { if(m.do==='pose') m.do = ''; [m.skin,m.body2] = myLook(); if(!m.do && t-m.at>5.5) doing(m, ['wave','jump','spin','cheer'][Math.random()*4|0]); }
   m.x = x; m.y = y; m.z = z; m.wait = 0; const turn = Math.PI*.94+T.spin; m.body = turn; m.yaw = paint.on ? turn : turn+Math.max(-.7,Math.min(.7,-T.aim[0]*.7)); m.tip = paint.on ? 0 : T.aim[1]*.3; standing(m); void z; void k;
 }
 function showStage(k, t){
@@ -6545,7 +6573,7 @@ function looseThings(){
 /* ---------- the menu ----------
    A handful of small pages, one at a time. Each belongs to a place on the islands (title.js), where the camera flies when it opens. While you play, the menu lies over
    your own world instead. Fingers, mouse, keys and the controller all move through it. */
-const SIGHTS = {home:'home', play:'gate', worlds:'map', make:'map', slots:'map', backup:'map', statues:'work', team:'fire', skin:'skin', paint:'skin', settings:'gear', picture:'all', controls:'pad', buttons:'pad', pack:'pack', help:'ask', topic:'ask', pause:'home'};
+const SIGHTS = {tap:'home', home:'home', play:'gate', worlds:'map', make:'map', slots:'map', backup:'map', statues:'work', team:'fire', skin:'skin', paint:'skin', settings:'gear', picture:'all', controls:'pad', buttons:'pad', pack:'pack', help:'ask', topic:'ask', pause:'home'};
 const menu = {page:'', trail:[], began:false, vr:false, lit:null, byPad:false, hold:0, held:'', room:[0,0,0,0], drag:null, kind:'isles', seed:0, topic:''}, basePage = () => title.on ? 'home' : 'pause', pageOf = n => $('p-'+n);
 for(const p of document.querySelectorAll('.page[data-title]')){
   const box = document.createElement('div'), head = document.createElement('header'), back = document.createElement('button'), h = document.createElement('h2'), body = document.createElement('div'); box.className = 'box'; body.className = 'body'; back.className = 'back alt'; back.textContent = 'Back'; h.textContent = p.dataset.title;
@@ -6577,8 +6605,10 @@ setInterval(() => { if(menu.page==='home' && !playing) ENTER.home(); }, 700);
 const go = name => showPage(name);
 function goBack(){ if(menu.page===basePage()) return false; let to = menu.trail.pop(); while(to && !pageOf(to)) to = menu.trail.pop(); if(to==='home' && !title.on || to==='pause' && title.on) to = ''; showPage(to||basePage(), true); return true; }
 // how much of the picture the open page covers, so that the camera can put its subject beside it
-function measure(){ const p = pageOf(menu.page), W = innerWidth, H2 = innerHeight; if(!p) return; if(menu.page==='paint'){ menu.room = wideScreen() ? [132,0,214,0] : [0,104,0,322]; return; } const r = (p.querySelector('.box')||p.querySelector('nav')||p).getBoundingClientRect(); menu.room = wideScreen() ? [Math.min(W*.55,r.right+10),0,0,0] : [0,0,0,Math.min(H2*.6,Math.max(H2*.3,H2-r.top+6))]; }
+function measure(){ const p = pageOf(menu.page), W = innerWidth, H2 = innerHeight; if(!p) return; if(menu.page==='tap'){ menu.room = [0,0,0,58]; return; } if(menu.page==='paint'){ menu.room = wideScreen() ? [132,0,214,0] : [0,104,0,322]; return; } const r = (p.querySelector('.box')||p.querySelector('nav')||p).getBoundingClientRect(); menu.room = wideScreen() ? [Math.min(W*.55,r.right+10),0,0,0] : [0,0,0,Math.min(H2*.6,Math.max(H2*.3,H2-r.top+6))]; }
 addEventListener('resize', () => { setTimeout(measure,30); setTimeout(measure,350); }); document.fonts?.ready.then(measure);
+// a phone on its side has little room beside its keyboard: what you type in stays in view
+const showField = () => { const a = document.activeElement; if(a?.classList?.contains('field')) a.scrollIntoView({block:'center'}); }; addEventListener('resize', () => setTimeout(showField,90)); document.addEventListener('focusin', () => setTimeout(showField,380));
 const ENTER = {
   home(){ $('status').textContent = [padOn && 'Controller connected', gyroSeen && 'its motion works'].filter(Boolean).join(', '); }, pause(){ $('sHere').textContent = placeName(); $('resume').textContent = menu.began ? 'Resume' : 'Play'; }, play(){ describe(); },
   worlds(){ describe(); $('resetMsg').textContent = ''; if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); }, slots(){ drawSlots(); say(''); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); }, backup(){ say(''); }, make(){ rollWorld(true); }, statues(){ $('arMsg').textContent = ''; },
@@ -6588,15 +6618,16 @@ const ENTER = {
 const placeName = () => net.on && world.shared ? 'You are in '+(net.lead ? TEAM[net.lead.s.c].name+'’s' : 'a friend’s')+' world' : 'Your world: '+worldName(ownWorld());
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-go]'); if(b) return go(b.dataset.go); if(e.target.closest?.('.back')) goBack(); });
 addEventListener('keydown', e => { if(e.key==='Escape' && !playing && !shelf.open) goBack(); });
-$('toTitle').onclick = () => { if(net.on) leaveGroup(true); saveNow(); fogUp(); setTimeout(() => { enterTitle('home'); showPage('home', true); setTimeout(fogDown, 260); }, 330); };
+$('toTitle').onclick = () => { if(net.on) leaveGroup(true); saveNow(); fogUp(); setTimeout(() => { enterTitle('home'); showPage('home', true); newerPage(); setTimeout(fogDown, 260); }, 330); };
 $('resume').onclick = () => { if(menu.began) enter(menu.vr); else go('play'); };
 
 /* ---- white, while one world takes the place of another ---- */
-function fogUp(){ $('fog').classList.add('on'); }
+let fogAt = -1e9; const allWhite = () => $('fog').classList.contains('on') && performance.now()-fogAt>360;
+function fogUp(){ if(!$('fog').classList.contains('on')) fogAt = performance.now(); $('fog').classList.add('on'); }
 function fogDown(){ $('fog').classList.remove('on'); }
 function fogUntilThere(){ const t0 = performance.now(), look = () => { if(performance.now()-t0>7000 || blockReady() && queue.length<12 && done.length<6) return setTimeout(fogDown, 90); setTimeout(look, 45); }; setTimeout(look, 160); }
 // at the very start the white stays until the first island is there, and then everything comes flying in
-function curtain(){ const t0 = performance.now(), look = () => { if(title.on && !(blockAt(0,33,4) && queue.length<90) && performance.now()-t0<6000) return setTimeout(look,40); if(title.on && title.place==='home'){ title.show.logo = 0; if(title.me){ title.me.spot = null; title.me.come = false; } } setTimeout(fogDown,60); }; look(); }
+function curtain(){ const t0 = performance.now(), look = () => { if(title.on && !(blockAt(0,33,4) && queue.length<90) && performance.now()-t0<6000) return setTimeout(look,40); if(title.on && title.place==='home'){ title.show.logo = 0; if(title.me){ title.me.spot = null; title.me.come = false; } } clearTimeout(whiteEnds); setTimeout(fogDown,60); }; look(); }
 /* from the islands into the game: fly to the ring, jump through it, and come out in your world */
 function takeOff(then){
   if(!title.on) return then(); if(title.launch) return; const far = title.place!=='gate'; if(far) flyTo('gate'); title.awake = performance.now(); document.body.classList.add('leaving'); title.launch = {t:0, wait:(far && title.fly ? title.fly.long*.8 : .05), dive:0, land:() => { document.body.classList.remove('leaving'); then(); fogUntilThere(); }};
@@ -6633,7 +6664,7 @@ const SWATCHES = '1b1512 4a2f1d 7a4a28 a8683a c98f5f e7b88f f6d9bd ffffff 2b2f3a
 for(const t of TOOLS){ const b = document.createElement('button'), c = document.createElement('canvas'); b.className = 'alt tool'; b.id = 'tool-'+t; b.title = b.ariaLabel = {pen:'Pencil',fill:'Fill',shade:'Shade',pick:'Pick a colour',rub:'Rubber'}[t]; drawPic(c,t); b.append(c); b.onclick = () => { paint.tool = t; showPaint(); }; $('pTools').append(b); }
 for(const [id,pic] of [['pUndo','undo'],['pRedo','redo']]){ const c = document.createElement('canvas'); drawPic(c,pic); $(id).append(c); }
 $('pUndo').onclick = () => undoPaint(-1); $('pRedo').onclick = () => undoPaint(1); $('pBody').onclick = () => { paint.over = false; showPaint(); }; $('pOver').onclick = () => { paint.over = true; showPaint(); }; $('pBoth').onclick = () => { paint.both = !paint.both; showPaint(); }; $('pApart').onclick = () => { paint.apartTo = paint.apartTo ? 0 : 1; showPaint(); };
-$('pArms').onclick = () => { paint.undo.length = paint.redo.length = 0; paint.slim = paint.slim ? 0 : 1; paint.px = armsTo(paint.px, paint.slim); paint.first = armsTo(paint.first, paint.slim); paint.changed = true; dabTexture(); showPaint(); };
+$('pArms').onclick = () => { paint.undo.length = paint.redo.length = 0; paint.slim = paint.slim ? 0 : 1; paint.px = armsTo(paint.px, paint.slim); paint.first = armsTo(paint.first, paint.slim); paint.changed = true; shownPx = null; dabTexture(); showPaint(); };
 function showPaint(){
   for(const t of TOOLS) $('tool-'+t).classList.toggle('alt', t!==paint.tool); for(const [id,on] of [['pBody',!paint.over],['pOver',paint.over],['pBoth',paint.both],['pApart',!!paint.apartTo],['pArms',!!paint.slim]]){ $(id).classList.toggle('alt', !on); $(id).setAttribute('aria-pressed', on); } $('pUndo').disabled = !paint.undo.length; $('pRedo').disabled = !paint.redo.length; }
 function drawSwatches(){ const box = $('pSwatch'); box.textContent = ''; for(const h of [...paint.recent, ...SWATCHES].slice(0,48)){ const b = document.createElement('button'); b.style.setProperty('--dye', '#'+h.replace('#','')); b.title = b.ariaLabel = '#'+h.replace('#',''); b.onclick = () => { takeColor(toRgb(h.replace('#',''))); if(paint.tool==='pick' || paint.tool==='rub' || paint.tool==='shade') paint.tool = 'pen'; showPaint(); }; box.append(b); } }
@@ -6674,6 +6705,84 @@ function menuPad(b, hit, axes, dt){
   const rx = dead(axes[2]), ry = dead(axes[3]); if(rx||ry){ title.awake = performance.now(); if(title.place==='skin') title.spinTo += rx*dt*4; else { title.sway[0] = Math.max(-5,Math.min(5,title.sway[0]+rx*dt*9)); title.sway[1] = Math.max(-1.6,Math.min(2.6,title.sway[1]-ry*dt*5)); } }
   if(hit(0)){ const e = menu.lit && pickable().includes(menu.lit) ? menu.lit : shelf.open ? null : pageOf(menu.page).querySelector('.main'); if(!e) stepTo(0,1); else { e.click(); buzz(); } } if(hit(1)) shelf.open ? closeShelf() : goBack(); if((hit(9) || hit(8)) && !title.on && menu.began && !shelf.open) enter(menu.vr); if(menu.page==='skin' && (hit(4) || hit(5))){ const all = ['',...Array.from({length:9},(_,i) => 'c'+i),...wardrobe.list.map(s => s.id)]; wear(all[(all.indexOf(wardrobe.at)+(hit(5) ? 1 : all.length-1))%all.length]); buzz(); }
 }
+/* ---------- which way up ----------
+   Everything is played with the phone on its side; only AR is better upright. The app turns the screen by itself. Chrome lets a page do that only on the whole screen, and
+   only from a tap, so in a browser the game begins with one: "Tap to start". At the start of AR a cardboard sign asks to stand the phone up. It hangs level like a real one,
+   because the motion sensor tells where down is, and it goes away once the phone stands. Where a page cannot turn the screen, the same sign asks for the other direction. */
+const handheld = isTouch && Math.min(screen.width, screen.height)<620, onWhole = () => !!document.fullscreenElement, stance = {way:'side', free:false, can:true, busy:false, picking:-1e9, sign:null, said:{}, left:-1e9, awake:null};
+async function takeScreen(){
+  if(shell || !handheld || stance.busy || !onWhole() && navigator.userActivation?.isActive===false) return false; stance.busy = true;
+  try{ if(!onWhole()) await document.documentElement.requestFullscreen({navigationUI:'hide'}); }catch(e){ return false; } finally { stance.busy = false; }
+  return holdPhone(stance.way);
+}
+async function holdPhone(way){                                          // 'side' or 'up'. In the app shellStep does this
+  stance.way = way; if(shell || !handheld || !onWhole()) return false;
+  try{ await screen.orientation.lock(way==='up' ? 'portrait' : 'landscape'); return true; }catch(e){ if(e.name==='NotSupportedError' || e.name==='TypeError') stance.can = false; return false; }
+}
+const uprightFirst = () => shell || !handheld || stance.free ? null : Promise.race([holdPhone('up'), new Promise(r => setTimeout(r,1100))]);      // Chrome's own AR keeps the screen the way it is when it starts
+function afterAR(){ dropSign(); stance.left = performance.now(); if(!shell && handheld) onWhole() ? holdPhone('side') : (stance.way = 'side'); }
+// whoever has left the whole screen gets it back with the next tap. Not when that tap opens a list of files, for which the browser wants the tap to itself
+document.addEventListener('click', e => { if(e.target.type==='file'){ stance.picking = performance.now(); return; } if(!shell && handheld && stance.can && !onWhole() && performance.now()-stance.picking>700 && !e.target.closest?.('a,label')) takeScreen(); });
+addEventListener('pointerup', e => { if(playing && e.pointerType==='touch' && !shell && handheld && stance.can && !onWhole()) takeScreen(); });
+document.addEventListener('fullscreenchange', () => { if(!onWhole() && performance.now()-stance.left<1500 && navigator.userActivation?.isActive) takeScreen(); });          // the end of Chrome's own AR also ends the whole screen
+$('menu').addEventListener('click', () => { if(menu.page==='tap') openUp(); });
+async function openUp(){ showPage('home', true); await takeScreen(); setTimeout(() => { if(title.on && !playing && !wideScreen()) askTurn('side'); }, 600); }
+async function stayAwake(){ if(shell || !playing || stance.awake || document.hidden) return; try{ const l = stance.awake = await navigator.wakeLock.request('screen'); l.addEventListener('release', () => { if(stance.awake===l) stance.awake = null; }); }catch(e){} }
+const letSleep = () => { stance.awake?.release?.().catch(()=>{}); stance.awake = null; };
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ title.awake = performance.now(); stayAwake(); } }); document.addEventListener('input', () => { title.awake = performance.now(); });
+// in the app a swipe from the edge arrives here and not at Android: in the menu it means "back", like everywhere on the phone
+if(shell){ let from = null; addEventListener('pointerdown', e => { from = !playing && e.isPrimary && (e.clientX<24 || e.clientX>innerWidth-24) ? {id:e.pointerId, x:e.clientX, y:e.clientY} : null; }, true); addEventListener('pointerup', e => { const f = from; from = null; if(!f || f.id!==e.pointerId || playing) return; const d = (e.clientX-f.x)*(f.x<innerWidth/2 ? 1 : -1); if(d>56 && Math.abs(e.clientY-f.y)<d) window.cbvrBack(); }, true); }
+
+/* how far the phone is turned away from standing upright, in degrees, to the left counts up. null: it lies flat, or nobody knows */
+function leanOf(){
+  if(ar.on && ar.way==='phone' && ar.mode==='on'){ const x = ar.pose.R[3], y = ar.pose.R[4]; return Math.hypot(x,y)<.34 ? null : Math.atan2(x,y)/RAD+screenAngle(); }
+  if(!orient || orient.beta===null) return null; const b = orient.beta*RAD, c = (orient.gamma||0)*RAD, x = -Math.cos(b)*Math.sin(c), y = Math.sin(b); return Math.hypot(x,y)<.34 ? null : Math.atan2(x,y)/RAD;
+}
+const wrapped = a => ((a+180)%360+360)%360-180;
+
+/* ---- the sign ---- */
+const ASKS = {
+  up:[['This side up!','Stand your phone up. Nobody builds a statue lying down.'],['Timber!','Your phone fell over. Stand it up and we can build.'],['Whoa, sideways!','Stand your phone up before the sheep slide off.'],['Psst, up here!','Statues like it tall. Stand your phone up.']],
+  side:[['Too much sky!','Turn your phone on its side, there is more island to see.'],['Timber!','Lay your phone on its side: these islands are wide.']]
+}, CHEERS = ['Much better!','There we go!','Ta-da!','Nailed it!'];
+function askTurn(way){
+  if(stance.sign || stance.free || !handheld) return; const up = way==='up', lean = leanOf(); if(up ? lean!==null && Math.abs(lean)<26 : wideScreen()) return;      // it is that way already
+  const n = stance.said[way] = ((stance.said[way] ?? (Math.random()*4|0))+1)%ASKS[way].length, guy = document.createElement('canvas'), now = performance.now(); guy.width = 48; guy.height = 96; try{ portrait(guy, skinPoints(), nowSkin()?.slim); }catch(e){ console.error(e); }
+  stance.sign = {way, up, guy, t0:now, last:now, lean:lean===null ? undefined : lean, side:lean<0 ? -1 : 1, turned:screenAngle(), ang:lean===null ? 0 : wrapped(lean-screenAngle()), vel:still2 ? 0 : 150, ok:0, bye:0, live:0, hop:0,
+    cubes:['#f7b733','#c23a34','#2f6fd0','#7fcf4f','#f787bd'].map((ink,i) => ({ink, x:(i%2 ? 9 : -9)+i, y:-30+i*11, u:0, v:0, r:i*1.3}))};
+  [$('signHead').textContent, $('signText').textContent] = ASKS[way][n]; $('signNo').textContent = !up ? 'Stay upright' : ar.way==='phone' ? 'Skip' : 'Stay sideways'; $('sign').className = 'on'; document.body.classList.add('signed'); stepSign();
+}
+function dropSign(){ if(!stance.sign) return; stance.sign = null; $('sign').className = ''; document.body.classList.remove('signed'); for(const b of document.querySelectorAll('#sign i')) b.remove(); }
+$('signNo').onclick = () => { const s = stance.sign; if(!s || s.bye) return; if(!(s.up && ar.way==='phone')){ stance.free = true; if(s.up) holdPhone('side'); } dropSign(); ar.since = performance.now(); };
+function stepSign(){
+  const S = stance.sign; if(!S) return; const now = performance.now(), dt = Math.min(.05,(now-S.last)/1000), t = (now-S.t0)/1000, lean = leanOf(), angle = screenAngle(), card = $('signCard'); S.last = now;
+  if(lean!==null){ S.lean = lean; if(Math.abs(lean)>45 && Math.abs(lean)<135) S.side = lean<0 ? -1 : 1; } if(angle!==S.turned){ S.ang = wrapped(S.ang-(angle-S.turned)); S.turned = angle; }             // the screen itself has turned: the sign hangs as before
+  const there = !S.up ? wideScreen() : S.lean===undefined ? t>(wideScreen() ? 9 : 5) : Math.abs(S.lean)<26 || ar.way==='phone' && t>25; S.ok = there ? S.ok+dt : 0;
+  if(!S.bye && S.ok>.22 && t>.7){                                       // it stands: a cheer, and the sign flies off
+    S.bye = now; buzz(); navigator.vibrate?.(24); $('signHead').textContent = CHEERS[Math.random()*4|0]; $('signText').textContent = S.up ? ar.show ? 'Now look for some free floor.' : 'Now look for a table.' : 'Off we go.'; $('sign').classList.add('bye');
+    if(!still2) for(let i=0;i<26;i++){ const b = document.createElement('i'), a = Math.random()*6.283, d = 110+Math.random()*190; b.style.cssText = `--x:${Math.cos(a)*d|0}px;--y:${Math.sin(a)*d-40|0}px;--r:${Math.random()*900-450|0}deg;background:${S.cubes[i%5].ink};animation-duration:${.7+Math.random()*.5}s`; $('sign').append(b); }
+  }
+  const gone = S.bye ? (now-S.bye)/1000 : 0; if(gone>1.45){ dropSign(); ar.since = now; return; } if(gone>1.05) $('sign').classList.add('off');
+  const want = S.lean===undefined ? 0 : wrapped(S.lean-angle), d = wrapped(want-S.ang); if(still2) S.ang = want; else { S.vel += (d*72-S.vel*6.4)*dt; S.ang = wrapped(S.ang+S.vel*dt); }          // on its nail it swings a little
+  const fall = still2 ? 1 : bounce(t/.5), up2 = gone>1.05 && !still2 ? (gone-1.05)/.4 : 0, fit = Math.min(1, Math.min(innerWidth,innerHeight)/330); card.style.transform = `rotate(${S.ang.toFixed(2)}deg) translateY(${((fall-1)*420-up2*up2*520).toFixed(1)}px) scale(${fit.toFixed(3)})`;
+  drawSign(S, t, dt); let went = false; const next = () => { if(!went){ went = true; stepSign(); } }; requestAnimationFrame(next); setTimeout(next, 40);        // Chrome's own AR may hold back the page's own beat
+}
+// a phone like yours, with you in it and some loose blocks. It shows what to do, and as soon as you turn the real one it turns along
+function drawSign(S, t, dt){
+  const c = $('signPic'), k = Math.min(3,devicePixelRatio||1), W = 250, T3 = 136, g = c.getContext('2d'); if(c.width!==Math.round(W*k)){ c.width = Math.round(W*k); c.height = Math.round(T3*k); } g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,W,T3);
+  const lying = -S.side*90, p = t%3.5, back = q => 1+2.6*(q-1)**3+1.6*(q-1)**2, thud = q => q<.55 ? (q/.55)**2 : 1-.16*Math.sin((q-.55)/.45*Math.PI)*(1-(q-.55)/.45); let from = S.up ? lying : 0, to = S.up ? 0 : lying, demo = p<.8 ? from+Math.sin(p*21)*5*Math.min(1,p*2) : p<1.35 ? from+(to-from)*(S.up ? back((p-.8)/.55) : thud((p-.8)/.55)) : p<2.9 ? to : to+(from-to)*(S.up ? thud((p-2.9)/.6) : back((p-2.9)/.6));
+  const moved = S.lean===undefined ? 0 : S.up ? Math.abs(Math.abs(S.lean)-90) : Math.abs(S.lean); S.live = ease(S.live, moved>11 || S.bye ? 1 : 0, dt, 9); const real = S.lean===undefined ? to : S.bye && S.up ? S.lean*Math.max(0,1-(performance.now()-S.bye)/300)*-1 : -S.lean, a = (demo+wrapped(real-demo)*S.live)*RAD, glad = S.bye || (S.live>.5 ? Math.abs(wrapped(a/RAD-to))<24 : p>1.35 && p<2.9);
+  g.fillStyle = 'rgba(84,44,14,.86)'; for(const x of [27,223]){ const y = 34-(still2 ? 0 : Math.abs(Math.sin(t*4.2))*7); g.beginPath(); for(const [u,v] of [[0,0],[21,26],[8,26],[8,60],[-8,60],[-8,26],[-21,26]]) g.lineTo(x+u,y+v); g.fill(); g.fillRect(x-21,101,42,6); }          // the arrows that stand on every box
+  g.save(); g.translate(W/2,T3/2); g.rotate(a); const plate = (x,y,w,h,r,ink) => { g.fillStyle = ink; g.beginPath(); g.roundRect ? g.roundRect(x,y,w,h,r) : g.rect(x,y,w,h); g.fill(); }; plate(-34,-61,68,122,11,'#07131f'); plate(-31,-58,62,116,9,'#54677c'); plate(-28.5,-55.5,57,111,7,'#07131f'); plate(-26,-53,52,106,5,'#8fd3f7'); g.clip();
+  const turn = S.up ? 0 : S.side*Math.PI/2, [w,h] = S.up ? [26,53] : [53,26], ground = h-17, all = a+turn; g.rotate(turn); const sky = g.createLinearGradient(0,-h,0,h); sky.addColorStop(0,'#5fb0f5'); sky.addColorStop(1,'#d9f3ff'); g.fillStyle = sky; g.fillRect(-w,-h,w*2,h*2);
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(-w+5,-h+15,18,6); g.fillRect(-w+10,-h+11,9,4); g.fillRect(w-20,-h+26,15,5); g.fillStyle = '#8a5a34'; g.fillRect(-w,ground,w*2,20); g.fillStyle = '#5f9e36'; g.fillRect(-w,ground,w*2,6); g.fillStyle = '#8fdc55'; g.fillRect(-w,ground,w*2,3);
+  const gx = Math.sin(all)*420, gy = Math.cos(all)*420, B = S.cubes, r = 5.4; for(let n=0;n<3;n++){ const q = dt/3; for(const b of B){ b.u = (b.u+gx*q)*(1-q*.6); b.v = (b.v+gy*q)*(1-q*.6); b.x += b.u*q; b.y += b.v*q; }          // the blocks tumble to wherever down is
+    for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const m = B[i], o = B[j], x = o.x-m.x, y = o.y-m.y, l = Math.hypot(x,y)||.01; if(l<r*2.1){ const f = (r*2.1-l)/2, ux = x/l, uy = y/l, s = (o.u-m.u)*ux+(o.v-m.v)*uy; m.x -= ux*f; m.y -= uy*f; o.x += ux*f; o.y += uy*f; if(s<0){ m.u += ux*s*.7; m.v += uy*s*.7; o.u -= ux*s*.7; o.v -= uy*s*.7; } } }
+    for(const b of B){ if(b.x<-w+r){ b.x = -w+r; b.u = Math.abs(b.u)*.36; b.v *= .985; } if(b.x>w-r){ b.x = w-r; b.u = -Math.abs(b.u)*.36; b.v *= .985; } if(b.y<-h+r){ b.y = -h+r; b.v = Math.abs(b.v)*.36; b.u *= .985; } if(b.y>ground-r){ b.y = ground-r; b.v = -Math.abs(b.v)*.36; b.u *= .985; } b.r += b.u*q/r; } }
+  const cube = b => { g.save(); g.translate(b.x,b.y); g.rotate(Math.abs(b.u)+Math.abs(b.v)<9 ? Math.round(b.r/(Math.PI/2))*Math.PI/2 : b.r); g.fillStyle = '#07131f'; g.fillRect(-6.2,-6.2,12.4,12.4); g.fillStyle = b.ink; g.fillRect(-5,-5,10,10); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(-5,-5,10,2.2); g.restore(); };
+  B.slice(0,3).forEach(cube); const beat = glad && !still2 ? Math.abs(Math.sin(t*8.5)) : 0; S.hop = ease(S.hop, beat, dt, 26); g.save(); g.translate(0,ground+1-S.hop*(S.bye ? 15 : 10)); g.rotate(glad ? Math.sin(t*8.5)*.09 : Math.sin(t*13)*.13); g.scale(1+(.5-S.hop)*.09,1-(.5-S.hop)*.09); g.imageSmoothingEnabled = false; const tall = S.up ? 44 : 30; g.drawImage(S.guy,-tall/4,-tall,tall/2,tall); g.restore(); B.slice(3).forEach(cube);
+  g.restore();
+}
 
 /* ---------- start-up: carry on the last world, or bring over the older flat one ---------- */
 (function boot(){
@@ -6685,7 +6794,7 @@ function menuPad(b, hit, axes, dt){
   try{ $('dist').value = localStorage.getItem('cbvr-dist') || '1'; $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
   let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('gfx'); showSlider('sky');
   const mine = () => { try{ const d = JSON.parse(localStorage.getItem('cbvr2')); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
-  if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; try{ enterTitle('home'); showPage(said ? 'statues' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
+  if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
 })();
 startTogether();
 try{
