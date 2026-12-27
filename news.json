@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227145315",
+  "name": "The whole menu in Cardboard",
+  "how": [
+   "Main menu: Cardboard mode. From there on the phone can stay in the viewer",
+   "Pause while playing: Create on the controller, or look up, tap, and choose Menu. It hangs in front of you with every page",
+   "Look at a button and tap. With a controller: arrows and cross, or look and press R2",
+   "Typing works too, on keys that hang there. Only files and the camera need the flat screen"
+  ]
+ },
+ {
   "v": "261227143518",
   "name": "Statues keep the new blocks",
   "how": [
@@ -100,16 +110,6 @@
    "Cows follow wheat, chickens follow seeds, rabbits follow carrots. The food is under Tools. Feed two of a kind and a little one comes.",
    "Rabbits hop away from you, and chickens sail down from any height.",
    "Your texture pack dresses them."
-  ]
- },
- {
-  "v": "261227105858",
-  "name": "590 new blocks",
-  "how": [
-   "Open all blocks: there are seven categories now, and a search.",
-   "All kinds of wood with stairs, slabs, fences, doors and trapdoors. Stone, bricks, copper, ores, glass, 16 colours, workbenches, lamps, plants.",
-   "Doors, trapdoors and gates open with a tap. Ladders and vines: walk against them to climb. Slime throws you up again.",
-   "The buckets are under Tools now. Your texture pack dresses the new blocks too, as far as it knows them."
   ]
  }
 ]
