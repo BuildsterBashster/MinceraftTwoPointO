@@ -1,5 +1,15 @@
 [
  {
+  "v": "261227175837",
+  "name": "Beds to sleep in",
+  "how": [
+   "Open all blocks, then Useful: beds in 16 colours. Put one down and tap it when it gets dark (L2 on the controller). You lie down, the picture fades, and it is morning",
+   "With friends in the world the night passes when everybody is in bed, and you see each other lying there",
+   "The time of day has to be set to Changes: Settings, Picture. Beds are also good for jumping on",
+   "Wheat seeds, carrots, sweet berries, seagrass and bamboo can be planted now"
+  ]
+ },
+ {
   "v": "261227173028",
   "name": "Your texture pack on tools and food",
   "how": [
@@ -105,16 +115,6 @@
    "Rabbits have a new shape. They hop, and now and then they sit up and look around",
    "Cows, hens, wolves, llamas, cats, turtles and goats have better coats",
    "Texture packs from 26.1 on dress the young ones too"
-  ]
- },
- {
-  "v": "261227134815",
-  "name": "Horses, foals and camels",
-  "how": [
-   "New coats for horses, donkeys, mules and camels, much closer to the original. Markings now show on every horse.",
-   "Foals and camel calves have bodies of their own. Get one with golden carrots (horses) or cactus (camels).",
-   "Camels lie down and get up like the real thing. Climb on a lying one and ride off.",
-   "Texture packs: horses work with old packs (1.9 to 1.12) too, and the young ones with the newest packs."
   ]
  }
 ]
