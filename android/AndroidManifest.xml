@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.buildsterbashster.cardboardblocks"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
 
     <!-- playing together, and fetching newer versions of the game -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- AR; only asked for when you start it -->
+    <!-- AR and walking in Cardboard; only asked for when you start it -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- the little buzz of the controller, and its motion at full speed -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -20,19 +20,35 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
 
+    <!-- walking with your own feet in Cardboard: is Google Play Services for AR on the phone? -->
+    <queries>
+        <package android:name="com.google.ar.core" />
+    </queries>
+
+    <!-- No appCategory="game" here: since Android 15 games are held at 60 pictures a second unless they draw to a surface of their own -->
     <application
         android:label="@string/app"
         android:icon="@mipmap/icon"
         android:theme="@style/Game"
-        android:appCategory="game"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/backup"
         android:fullBackupContent="@xml/backup_older"
         android:hasFragileUserData="true"
         android:hardwareAccelerated="true"
+        android:extractNativeLibs="true"
         android:usesCleartextTraffic="false">
 
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <!-- Google Play Services for AR: the game also runs without it -->
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <meta-data android:name="com.google.ar.core.min_apk_version" android:value="210910000" />
+        <activity
+            android:name="com.google.ar.core.InstallActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />
 
         <activity
             android:name=".MainActivity"

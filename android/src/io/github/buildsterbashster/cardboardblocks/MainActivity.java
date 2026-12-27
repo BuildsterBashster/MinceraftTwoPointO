@@ -3,16 +3,21 @@ package io.github.buildsterbashster.cardboardblocks;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.os.SystemClock;
+import android.provider.DocumentsContract;
+import android.view.Display;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -41,13 +46,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 /**
  * The game on the whole screen, and around it what a page in a browser cannot do.
  * The rules of the game are all in the page, so that the page can change them without a new app.
  */
 public final class MainActivity extends Activity {
     private static final String HOST = "buildsterbashster.github.io", PATH = "/MinceraftTwoPointO/", SITE = "https://" + HOST + PATH;
-    private static final int DARK = 0xff10141c, PICK_FILE = 1, ASK_CAMERA = 2;
+    private static final int DARK = 0xff10141c, PICK_FILE = 1, ASK_CAMERA = 2, PICK_FOLDER = 3, ASK_WALK = 4;
     private static final int MENU = 0, CARDBOARD = 2;       // 1 is the flat screen, 3 is AR
 
     private FrameLayout root;
@@ -55,11 +63,15 @@ public final class MainActivity extends Activity {
     private Pages pages;
     private Kept kept;
     private Pad pad;
+    private Walk walk;
     private volatile int mode = MENU;
     private volatile String cut = "0,0,0,0";                // how far the camera hole reaches into the picture: top, right, bottom, left
     private ValueCallback<Uri[]> picking;
     private PermissionRequest asking;
     private long opened;
+    private volatile boolean alive;                         // the game has said that it runs
+    private int rate;                                       // the pictures a second the game asks for, 0: as many as the screen can show
+    private volatile String screen = "60";                  // how often the screen shows a new picture now, and at best
 
     @Override
     protected void onCreate(Bundle state) {
@@ -70,6 +82,7 @@ public final class MainActivity extends Activity {
             @Override public InputStream open(String name) throws IOException { return getAssets().open(name); }
         });
         pad = new Pad(this);
+        walk = new Walk(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(DARK);
         setContentView(root);
@@ -78,6 +91,7 @@ public final class MainActivity extends Activity {
             @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) { return fit(in); }
         });
         openGame(codeIn(getIntent()));
+        pace(0);
         Trouble.tell(this);
     }
 
@@ -112,6 +126,29 @@ public final class MainActivity extends Activity {
         root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.requestFocus();
         web.loadUrl(SITE + code);
+        watch(web, 0);
+    }
+
+    /** A version of the game with a mistake in it could stay white for good, because the page itself asks for newer ones. So the app looks after it: no sign of life means another copy. */
+    private void watch(final WebView mine, final int tries) {
+        alive = false;
+        root.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (alive || web != mine || isFinishing()) return;
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        final boolean other = pages.rescue();
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                if (alive || web != mine || isFinishing()) return;
+                                if (other) mine.loadUrl(SITE);
+                                if (other || tries < 20) watch(mine, tries + 1);
+                            }
+                        });
+                    }
+                }).start();
+            }
+        }, 20000);
     }
 
     private void message(String text) {
@@ -154,6 +191,41 @@ public final class MainActivity extends Activity {
         hideBars();
     }
 
+    /**
+     * Android shows 60 pictures a second unless somebody asks for more. So the game asks: for the way of the screen that has the same size and the most pictures a second,
+     * or, to keep the phone cool, for the one that has just enough. The phone may still say no, when it saves power or is hot.
+     */
+    private void pace(int most) {
+        rate = most;
+        try {
+            Display d = getWindowManager().getDefaultDisplay();
+            Display.Mode is = d.getMode(), best = null;
+            float top = 0;
+            for (Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() != is.getPhysicalWidth() || m.getPhysicalHeight() != is.getPhysicalHeight()) continue;
+                float hz = m.getRefreshRate();
+                top = Math.max(top, hz);
+                if (best == null) { best = m; continue; }
+                float had = best.getRefreshRate();
+                if (most == 0 ? hz > had : hz >= most - 1 ? hz < had || had < most - 1 : hz > had && had < most - 1) best = m;
+            }
+            screen = Math.round(d.getRefreshRate()) + " " + Math.round(top);
+            if (best == null) return;
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            if (p.preferredDisplayModeId != best.getModeId()) {
+                p.preferredDisplayModeId = best.getModeId();
+                getWindow().setAttributes(p);
+            }
+            float want = most == 0 ? best.getRefreshRate() : Math.min(most, best.getRefreshRate());
+            if (web != null) ask(View.class, web, "setRequestedFrameRate", float.class, want);                 // from Android 15 on every part of a window can ask for itself
+            ask(android.view.Window.class, getWindow(), "setFrameRatePowerSavingsBalanced", boolean.class, most != 0);
+        } catch (RuntimeException e) { /* then it stays as it is */ }
+    }
+
+    private static void ask(Class<?> of, Object it, String name, Class<?> kind, Object value) {
+        try { of.getMethod(name, kind).invoke(it, value); } catch (Exception e) { /* an older Android */ }
+    }
+
     private void hideBars() {
         WindowInsetsController c = getWindow().getInsetsController();
         if (c == null) return;
@@ -168,17 +240,21 @@ public final class MainActivity extends Activity {
         super.onStart();
         if (web != null) web.onResume();
         pad.start();
+        walk.sleep(false);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         hideBars();
+        pace(rate);
+        walk.sleep(false);
     }
 
     @Override
     protected void onStop() {
         pad.stop();
+        walk.sleep(true);
         if (web != null) web.onPause();                     // the page notices that and saves
         super.onStop();
     }
@@ -191,6 +267,7 @@ public final class MainActivity extends Activity {
             web = null;
         }
         pad.end();
+        walk.end();
         super.onDestroy();
     }
 
@@ -255,15 +332,66 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int what, int how, Intent data) {
         super.onActivityResult(what, how, data);
-        if (what != PICK_FILE || picking == null) return;
         Uri u = how == RESULT_OK && data != null ? data.getData() : null;
-        picking.onReceiveValue(u == null ? null : new Uri[]{u});
+        if (what == PICK_FOLDER) { folderPicked(u); return; }
+        if (what != PICK_FILE || picking == null) return;
+        ClipData many = how == RESULT_OK && data != null ? data.getClipData() : null;
+        Uri[] all = u == null ? null : new Uri[]{u};
+        if (many != null && many.getItemCount() > 0) {
+            all = new Uri[many.getItemCount()];
+            for (int i = 0; i < all.length; i++) all[i] = many.getItemAt(i).getUri();
+        }
+        picking.onReceiveValue(all);
         picking = null;
+    }
+
+    /** A folder with texture packs: the game may look into it from now on, also the next time. */
+    private void folderPicked(Uri u) {
+        String name = "";
+        if (u != null) {
+            try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (RuntimeException e) { /* then only until the app is closed */ }
+            String id = DocumentsContract.getTreeDocumentId(u);                                 // "primary:Download/packs"
+            name = id.substring(Math.max(id.lastIndexOf('/'), id.lastIndexOf(':')) + 1);
+        }
+        if (web != null) web.evaluateJavascript("window.cbvrFolder && cbvrFolder(" + (u == null ? "null" : JSONObject.quote(u.toString())) + "," + JSONObject.quote(name.isEmpty() ? "Folder" : name) + ")", null);
+    }
+
+    /** What lies in a folder: name, whether it is a folder itself, how to reach it, its size. Null if the game may not look into it any more. */
+    private String listFolder(String at) {
+        Uri u = Uri.parse(at);
+        if (!"content".equals(u.getScheme())) return null;
+        JSONArray all = new JSONArray();
+        Cursor c = null;
+        try {
+            String id = u.getPathSegments().contains("document") ? DocumentsContract.getDocumentId(u) : DocumentsContract.getTreeDocumentId(u);
+            c = getContentResolver().query(DocumentsContract.buildChildDocumentsUriUsingTree(u, id), new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE}, null, null, null);
+            if (c == null) return null;
+            while (c.moveToNext() && all.length() < 5000) all.put(new JSONArray().put(c.getString(1)).put(DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))).put(DocumentsContract.buildDocumentUriUsingTree(u, c.getString(0)).toString()).put(c.getLong(3)));
+            return all.toString();
+        } catch (RuntimeException e) {                      // moved, deleted, or no longer allowed
+            return null;
+        } finally { if (c != null) c.close(); }
+    }
+
+    /** One file out of such a folder, for the page. */
+    private WebResourceResponse fileFor(Uri asked) {
+        String at = asked.getQueryParameter("u");
+        try {
+            Uri u = Uri.parse(at == null ? "" : at);
+            InputStream in = "content".equals(u.getScheme()) ? getContentResolver().openInputStream(u) : null;
+            if (in != null) return new WebResourceResponse("application/octet-stream", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), in);
+        } catch (IOException e) { /* gone */ } catch (RuntimeException e) { /* not allowed */ }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", Collections.<String, String>emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
     }
 
     @Override
     public void onRequestPermissionsResult(int what, String[] names, int[] said) {
         super.onRequestPermissionsResult(what, names, said);
+        if (what == ASK_WALK) {
+            if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) walk.want(true);
+            else walk.refused();
+            return;
+        }
         if (what != ASK_CAMERA || asking == null) return;
         PermissionRequest r = asking;
         asking = null;
@@ -276,6 +404,7 @@ public final class MainActivity extends Activity {
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             if (!ours(r.getUrl())) return null;
             String path = r.getUrl().getPath();
+            if (path.equals(PATH + "__file")) return fileFor(r.getUrl());
             Pages.Answer a = pages.answer(path.length() > PATH.length() ? path.substring(PATH.length()) : "");
             if (a == null) return null;
             Map<String, String> head = Collections.singletonMap("Cache-Control", "no-store");
@@ -308,6 +437,7 @@ public final class MainActivity extends Activity {
             if (picking != null) picking.onReceiveValue(null);
             picking = back;
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            if (p != null && p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
             try {
                 startActivityForResult(i, PICK_FILE);
             } catch (ActivityNotFoundException e) {
@@ -340,7 +470,9 @@ public final class MainActivity extends Activity {
 
     /** What the page can ask for. It calls this from a thread of its own. */
     public final class Bridge {
-        @JavascriptInterface public int version() { return 1; }
+        @JavascriptInterface public int version() { return 3; }
+
+        @JavascriptInterface public void alive() { alive = true; }
 
         @JavascriptInterface public String pad() { return pad.read(); }
 
@@ -352,6 +484,34 @@ public final class MainActivity extends Activity {
             runOnUiThread(new Runnable() { @Override public void run() { if (web != null) play(now); } });
         }
 
+        /** Follow the phone through the room, or stop doing that. where() says what came of it. */
+        @JavascriptInterface public void walk(final boolean yes) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (yes && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.CAMERA}, ASK_WALK);
+                    else walk.want(yes);
+                }
+            });
+        }
+
+        @JavascriptInterface public String where() { return walk.read(); }
+
+        /** The most pictures a second that make sense now; 0 for as many as the screen can show. */
+        @JavascriptInterface public void rate(final int most) {
+            runOnUiThread(new Runnable() { @Override public void run() { pace(most); } });
+        }
+
+        /** How many pictures a second the screen shows now, and how many it can: "60 120". */
+        @JavascriptInterface public String screen() {
+            try { screen = Math.round(getWindowManager().getDefaultDisplay().getRefreshRate()) + screen.substring(Math.max(0, screen.indexOf(' '))); } catch (RuntimeException e) { /* the last answer */ }
+            return screen;
+        }
+
+        /** How hot the phone is, by its own word: 0 not at all, 1 and 2 warm, 3 and more so hot that it slows itself down. */
+        @JavascriptInterface public int heat() {
+            try { return (Integer) PowerManager.class.getMethod("getCurrentThermalStatus").invoke(getSystemService(POWER_SERVICE)); } catch (Exception e) { return 0; }
+        }
+
         @JavascriptInterface public String names() { return kept.names(); }
 
         @JavascriptInterface public String kept(String name) { return kept.read(name); }
@@ -359,6 +519,19 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void keep(String name, String text) { kept.write(name, text); }
 
         @JavascriptInterface public void drop(String name) { kept.write(name, null); }
+
+        /** Android shows its folders; the one that was picked comes back through cbvrFolder() in the page. */
+        @JavascriptInterface public void folder() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    try { startActivityForResult(i, PICK_FOLDER); } catch (ActivityNotFoundException e) { folderPicked(null); }
+                }
+            });
+        }
+
+        @JavascriptInterface public String list(String at) { return listFolder(at); }
 
         /** Puts a file into the Downloads of the phone. */
         @JavascriptInterface public boolean save(String name, String text) {

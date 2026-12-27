@@ -26,7 +26,8 @@ final class Pages {
     private final Source inside;
     private final File page, mark, next;
     private final Object fetching = new Object();
-    private volatile long have;
+    private volatile long have, bad;                        // bad: a version that did not start
+    private final long inApp;
     private volatile boolean fetched;
 
     Pages(String site, File dir, Source inside) {
@@ -39,6 +40,7 @@ final class Pages {
         long first = 0, later = 0;
         try { first = number(inside.open("version.txt")); } catch (IOException e) { /* cannot be */ }
         try { if (page.length() > 100000) later = number(new FileInputStream(mark)); } catch (IOException e) { /* nothing was fetched yet */ }
+        inApp = first;
         fetched = later > first;
         have = fetched ? later : first;
         if (!fetched) { mark.delete(); page.delete(); }     // the app itself brings a newer one along
@@ -59,11 +61,27 @@ final class Pages {
         return null;
     }
 
+    /** The page on the screen does not start. Fetches a newer one if there is one; if not, the one that came with the app is used until then. True if there is something else to show now. */
+    boolean rescue() {
+        long was = have;
+        look();
+        if (have > was) return true;
+        synchronized (fetching) {
+            if (!fetched) return false;
+            bad = have;
+            have = inApp;
+            fetched = false;
+            mark.delete();
+            page.delete();
+            return true;
+        }
+    }
+
     private void look() {
         synchronized (fetching) {
             try {
                 long there = number(new ByteArrayInputStream(get(site + "version.txt?" + System.currentTimeMillis(), 100)));
-                if (there <= have) return;
+                if (there <= have || there == bad) return;
                 byte[] all = get(site + "index.html?v=" + there, 32 << 20);
                 String text = new String(all, "UTF-8");
                 if (!text.contains("BUILD = " + there + ";") || !text.trim().endsWith("</html>")) return;       // half of it, or still the old one: another time
