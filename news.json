@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227185701",
+  "name": "Sensors, beacons, cauldrons and a dragon egg",
+  "how": [
+   "Open all blocks, then Useful. A Sculk Sensor feels steps: put a lamp or a door beside it and walk by",
+   "A Beacon on nine blocks of iron or gold sends a beam into the sky. Stained glass in the beam gives it a color",
+   "A Cauldron takes water, lava and Powder Snow. Tap a Cake to eat it, piece by piece",
+   "A Respawn Anchor lights up with Glowstone, an End Portal Frame opens its eye, and the Dragon Egg jumps away when you touch it",
+   "Also new: Crafter, Vault, Trial Spawner, Decorated Pot, Conduit, Heavy Core, Reinforced Deepslate, Budding Amethyst"
+  ]
+ },
+ {
   "v": "261227184548",
   "name": "The newest blocks: poplar, sulfur, cinnabar and ice",
   "how": [
@@ -109,16 +120,6 @@
    "Look at the table and tap to put the plate down, then look and tap to build. The two signs beside it have your blocks and the tools",
    "While building at the plate in the garden, My room on the right sign changes over, and Garden changes back",
    "Your viewer has to leave the phone's camera free"
-  ]
- },
- {
-  "v": "261227151617",
-  "name": "Your own plate in Cardboard",
-  "how": [
-   "Statues, Build in Cardboard: your plate stands on a table before you, all by yourself. No need to join anybody",
-   "Look at a place on it and tap. The sign on the left has your blocks, the one on the right the tools: turn, size, break, walk in",
-   "With a controller: left stick moves you, right stick turns and sizes, left stick pressed makes you small or big",
-   "Menu, Together opens your plate for a friend, who can join in AR or in Cardboard"
   ]
  }
 ]
