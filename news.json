@@ -1,5 +1,16 @@
 [
  {
+  "v": "261227195613",
+  "name": "Redstone: dust, repeaters and comparators",
+  "how": [
+   "Open all blocks: Redstone has a page of its own now, with the red dust on it",
+   "Lay Redstone Dust from a lever or a button to a lamp or a door. The power runs fifteen blocks far, and up and down steps",
+   "A Repeater makes it strong again and passes it on a moment later. Tap it to make that moment longer",
+   "A Redstone Torch goes out when its block gets power. A Comparator reads a cake or a cauldron behind it",
+   "Repeaters and dust in a ring make lamps blink"
+  ]
+ },
+ {
   "v": "261227193544",
   "name": "Signs you can write on",
   "how": [
@@ -112,15 +123,6 @@
    "Parrots live in the jungle trees: wheat seeds make one yours, then it sits on your shoulder",
    "Bats hang upside down in caves and flutter off when you come close",
    "All of them wear your texture pack"
-  ]
- },
- {
-  "v": "261227155851",
-  "name": "Frogs, axolotls and goats move like the real ones",
-  "how": [
-   "Frogs walk, leap, swim, and their throat swells when they croak",
-   "Axolotls float, swim, lie on the ground and crawl over land, small ones too",
-   "Goats lower their horns before they charge"
   ]
  }
 ]
