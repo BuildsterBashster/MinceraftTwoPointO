@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228072514",
+  "name": "People in the villages",
+  "how": [
+   "Every bed in a village has somebody now: farmers, a smith, a librarian, a baker, shepherds, fishers, the watch, and children. Go to a village and tap one: everybody has a name and something to say.",
+   "By day they go to work, talk to each other and meet at the well at noon. When it gets dark they walk home, shut the door and go to bed.",
+   "Villages that you have found already get their people too. One more is in the inventory, under Animals."
+  ]
+ },
+ {
   "v": "261228071040",
   "name": "Villages",
   "how": [
@@ -99,15 +108,6 @@
    "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.",
    "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.",
    "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."
-  ]
- },
- {
-  "v": "261228042018",
-  "name": "Real shadows in Cinematic",
-  "how": [
-   "In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.",
-   "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.",
-   "The edges of all shadows are smoother now."
   ]
  }
 ]
