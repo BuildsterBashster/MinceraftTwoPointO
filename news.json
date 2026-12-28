@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228042018",
+  "name": "Real shadows in Cinematic",
+  "how": [
+   "In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.",
+   "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.",
+   "The edges of all shadows are smoother now."
+  ]
+ },
+ {
   "v": "261228040428",
   "name": "Cinematic shaders",
   "how": [
@@ -104,15 +113,6 @@
    "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.",
    "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!",
    "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."
-  ]
- },
- {
-  "v": "261227220952",
-  "name": "Saplings become trees",
-  "how": [
-   "Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.",
-   "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.",
-   "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."
   ]
  }
 ]

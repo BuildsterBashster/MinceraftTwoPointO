@@ -1,5 +1,14 @@
 [
 {
+"v": "261228042018",
+"name": "Real shadows in Cinematic",
+"how": [
+"In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.",
+"You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.",
+"The edges of all shadows are smoother now."
+]
+},
+{
 "v": "261228040428",
 "name": "Cinematic shaders",
 "how": [
