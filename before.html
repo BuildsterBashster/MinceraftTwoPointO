@@ -147,6 +147,8 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #goods{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,42px);gap:5px;justify-content:center;align-content:start;padding:3px}
 #goods button{--face:rgba(43,103,144,.34);width:42px;height:42px;margin:0;padding:0;background:var(--face);box-shadow:inset 0 2px rgba(185,228,251,.2)}
 #goods button.mine{--face:rgba(43,103,144,.95)}#goods button.on{--face:#2b6790;outline-color:#ffd05f}
+#cells,#cellHint{display:none}.boxing #goods,.boxing #tabs,.boxing #find{display:none!important}.boxing #bag{top:auto;width:auto;padding:6px 14px 10px}.boxing #cells{display:grid;grid-template-columns:repeat(9,44px);gap:5px;justify-content:center;padding:2px 3px 6px}.boxing #cellHint{display:block;margin:2px 4px 2px;text-align:center;font-size:14px;color:#cfe4f2}
+#cells button{--face:rgba(43,103,144,.34);width:44px;height:44px;margin:0;padding:0;background:var(--face);box-shadow:inset 0 2px rgba(185,228,251,.2)}#cells button.on,#bar button.aim{--face:#2b6790;outline:3px solid #ffd05f}#cells canvas{width:38px;height:38px;margin:0 auto;pointer-events:none}
 #goods canvas{width:36px;height:36px;margin:0 auto;pointer-events:none}
 @media (orientation:portrait){#bagTop{flex-wrap:wrap}#tabs{order:4;width:100%;margin:0 0 9px 3px}#find{width:42vw}#bar{--w:clamp(27px,calc((100vw - 14px)/10 - 5px),36px);bottom:196px}#tip{bottom:248px}.bagging #bar{bottom:18px}#bag{bottom:72px}}
 /* AR */
@@ -440,6 +442,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <div id="bag">
   <div id="bagTop"><div id="tabs"></div><b id="bagName"></b><input id="find" class="field" placeholder="Search" aria-label="Search the inventory" maxlength="24" autocomplete="off" spellcheck="false" hidden><button id="bagDone" class="alt">Done</button></div>
   <div id="goods"></div>
+  <div id="cells"></div><p id="cellHint"></p>
 </div>
 <button id="open" class="alt">Menu</button>
 <div id="fault" role="alertdialog" hidden><b>The picture stopped</b><p>That is a mistake in this version of the game. Your world is safe. Send Claude a picture of this:</p><code id="faultText"></code><div><button id="faultAgain">Try again</button><button id="faultBefore" class="alt">Play the version before</button></div></div>
@@ -448,13 +451,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228031753){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228031753+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228031753) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228033106){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228033106+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228033106) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228031753;
+const $ = id => document.getElementById(id), BUILD = 261228033106;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -1753,7 +1756,7 @@ function makeEngine(T){                                                    // T:
     for(const o of T.list) if(o.way==='gate') JOINS[o.id]=(o.id-o.item>>1)&1?5:10; }
   const SIDE=FACES[0], TOP=FACES[3], BOTTOM=FACES[2];
   const bufs=[new Uint8Array(1<<16),new Uint8Array(1<<13)], pos=[0,0,0], FULL=3|3<<5|3<<10|3<<15;
-  function mesh(raw,tones,plants){
+  function mesh(raw,tones,plants,skip){                                    // skip: cells that are drawn by somebody else just now
     const deep=3;
     // V: 1 = solid, 16 = open but under a roof or tree. W: how deep under water. Both have a spare layer below and above.
     // Everything that is no full block and no calm water is made apart: things made of boxes, and water and lava that slope. S: these cells of water are skipped here
@@ -1835,7 +1838,7 @@ function makeEngine(T){                                                    // T:
     const verts=new Uint8Array((count[0]+count[1])*48);
     verts.set(bufs[0].subarray(0,count[0]*48)); verts.set(bufs[1].subarray(0,count[1]*48),count[0]*48);
     let leafs=null; if(plants) for(let i=0;i<plants.length;i+=4){ const k=plants[i+3]&8191; if(k===20||k===21||k===22||k>31){ (leafs||(leafs=[])).push(plants[i],plants[i+1],plants[i+2],k); if(plants[i+1]>=top) top=Math.min(H,plants[i+1]+2); } }
-    const lists=[null,null,null]; if(seas||molten||bits||leafs) partMesh(raw,bits,seas,molten,leafs,lists);
+    const lists=[null,null,null]; if(skip&&bits) bits=bits.filter(i=>!skip.includes(i)); if(seas||molten||bits||leafs) partMesh(raw,bits,seas,molten,leafs,lists);
     return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top, parts:lists[0], sea:lists[1], glass:lists[2]};
   }
   /* ---- water and lava with their slopes ----
@@ -2980,7 +2983,11 @@ const SHAPES = {
   minecart:'64,32;bottom 0,2,0,-1.5708|0,10:-10,-8,-1:20,16,2;front 9,2,0,0,1.5708|0,0:-8,1,-1:16,8,2;back -9,2,0,0,-1.5708|0,0:-8,1,-1:16,8,2;left 0,2,-7,0,3.14159|0,0:-8,1,-1:16,8,2;right 0,2,7|0,0:-8,1,-1:16,8,2',
   boat:'128,64;hull 0,0,0,0,-1.5708,0;bottom<hull 0,3,1,-1.5708,0,0|0,0:-14,-7,-3:28,16,3;back<hull 15,2,4,0,1.5708,0|0,19:-5,1,-1:18,6,2;front<hull -15,2,0,0,-1.5708,0|0,27:-8,1,-1:16,6,2;right<hull 0,2,-9,0,3.14159,0|0,35:-14,1,-1:28,6,2;left<hull 0,2,9|0,43:-14,1,-1:28,6,2;oarL<hull -3,11,9,0,0,.19635|62,0:-1,-2,-5:2,2,18|62,0:.001,-3,8:1,6,7;oarR<hull -3,11,-9,0,3.14159,.19635|62,20:-1,-2,-5:2,2,18|62,20:-1.001,-3,8:1,6,7',
   raft:'128,64;hull 0,0,0,0,-1.5708,0;bottom<hull 0,8.1,1,-1.5708,0,0|0,0:-14,-9,-4:28,20,4|0,0:-14,-7,-8:28,16,4;oarL<hull -3,10,9,0,0,.19635|0,24:-1,-2,-5:2,2,18|0,24:.001,-3,8:1,6,7;oarR<hull -3,10,-9,0,3.14159,.19635|40,24:-1,-2,-5:2,2,18|40,24:-1.001,-3,8:1,6,7',
-  boatPatch:'128,64;hull 0,0,0,0,-1.5708,0;patch<hull 0,9,1,-1.5708,0,0|0,0:-14,-7,-3:28,16,3'
+  boatPatch:'128,64;hull 0,0,0,0,-1.5708,0;patch<hull 0,9,1,-1.5708,0,0|0,0:-14,-7,-3:28,16,3',
+  // chests, as they are unfolded today and as they were before 1.15, and shulker boxes
+  trunk:'64,64;hull -8,0,-8,0,0,3.14159;base<hull 0,0,0|0,19:-15,-10,1:14,10,14;lid<hull 0,-9,1|0,0:-15,-5,0:14,5,14;lock<lid 0,0,0|0,0:-9,-2,14:2,4,1',
+  trunkOld:'64,64;hull -8,0,8,0,3.14159,0;base<hull 0,0,0|0,19:-15,0,1:14,10,14;lid<hull 0,9,15|0,0:-15,0,-14:14,5,14;lock<lid 0,0,0|0,0:-9,-2,-15:2,4,1',
+  shell:'64,64;hull 0,0,0,0,3.14159,0;base<hull 0,0,0|0,28:-8,0,-8:16,8,16;lid<hull 0,0,0|0,0:-8,4,-8:16,12,16'
 };
 const OLDLEGS = 'hindL -4,15,11|78,29:-1.5,-7,-2.5:4,9,5;kneeHL<hindL 0,-7,0|78,43:-1,-5,-1.5:3,5,3|78,51:-1.5,-8.1,-2:4,3,4;hindR 4,15,11|96,29:-2.5,-7,-2.5:4,9,5;kneeHR<hindR 0,-7,0|96,43:-2,-5,-1.5:3,5,3|96,51:-2.5,-8.1,-2:4,3,4;foreL -4,15,-8|44,29:-1.1,-7,-2.1:3,8,4;kneeFL<foreL 0,-7,0|44,41:-1.1,-5,-1.6:3,5,3|44,51:-1.6,-8.1,-2.1:4,3,4;foreR 4,15,-8|60,29:-1.9,-7,-2.1:3,8,4;kneeFR<foreR 0,-7,0|60,41:-1.9,-5,-1.6:3,5,3|60,51:-2.4,-8.1,-2.1:4,3,4';
 /* The young that have a body of their own, as in the newest versions of Java Edition. A pack from before that has no picture for it: then they are small copies of the big ones, as they were then */
@@ -3199,6 +3206,12 @@ function tellHides(){                                                    // what
       if(post) return pick(T,q.t+(out9 ? .1 : -.1)); if(seam) return P[out9 ? 1 : 0]; if((q.u+q.w)%14===joint) return P[out9 ? 1 : 0]; if((q.u+q.w)%14===joint+1 && (q.v===0 || q.v===3)) return T[1]; if(out9 && q.n==='front' && q.v<2 && q.X<2) return pick(C,q.t+.2); return pick(P,q.t+(q.v===0 || q.v===3 ? .16 : 0)-(out9 ? 0 : .22)); }); });
     const B = tones5('ccaf52'), N9 = tones5('8f7a34'), TIE = S('7a5a3a 8d6b47 a07d55'), TIP = tones5('6d8f3a'); out.boat9 = coat('raft', q => { if(q.n.startsWith('oar')) return sweep(q,B,N9,TIP); if(q.g===4 || q.g===5){ const row = q.v%4; if(q.b===0 && (q.u===5 || q.u===22 || q.u===6 || q.u===21)) return pick(TIE,q.t+(row===3 ? -.4 : .1)); if((q.u+(q.v>>2)*5)%11===0) return N9[row===3 ? 0 : 2]; return row===3 ? B[0] : row===0 ? pick(B,q.t+.25) : pick(B,q.t-(row===2 ? .1 : 0)); }
       if(q.g<2){ const a = q.u%4, b = q.v%4; return a===3 ? B[0] : (a===1 && b>0 && b<3) ? N9[0] : pick(B,q.t); } return q.v===0 ? pick(B,q.t+.2) : q.v===q.h-1 ? B[0] : (q.u%11===4 ? N9[2] : pick(B,q.t)); }); }
+  /* chests and shulker boxes: the same pictures as on the blocks, so nothing changes when a lid begins to move. Only their inside is new: dark, darkest in the middle */
+  const dotAt = (name, x, y) => { const s = OWN.more.size, l = KINDS.pics.indexOf(name), i = ((s-1-Math.max(0,Math.min(15,Math.floor(y))))*s+Math.max(0,Math.min(15,Math.floor(x)))+l*s*s)*4, d = OWN.more.data; return [d[i],d[i+1],d[i+2]]; };
+  const boxed = (kind, name, edge, wall) => coat(kind, q => { const x = q.x+8, z = q.z+8, side = q.f===5 ? x : q.f===4 ? 16-x : q.f===0 ? z : 16-z, face = q.f===5 && kind==='trunk' ? name+'_front' : name+'_side'; if(q.n==='lock') return dotAt(name+'_front',7+q.u%2,q.v%2);
+    const inner = q.n==='lid' ? q.f===2 : q.f===3; if(inner){ const e = Math.min(x,z,16-x,16-z)-edge; return e<1 ? dim(dotAt(face,1,wall),.95) : dim(dotAt(face,Math.min(14,2+(q.u*5+q.v*3)%12),wall),Math.max(.16,(q.n==='lid' ? .5 : .42)-e*.035+(q.t-.5)*.06)); }
+    if(q.f===3) return dotAt(name+'_top',x,z); if(q.f===2) return kind==='trunk' ? dim(dotAt(name+'_top',x,z),.8) : dotAt(name+'_bottom',x,z); const plate = kind==='trunk' && q.f===5 && side>5.9 && side<10.1 && q.y>5.9 && q.y<12.1; return dotAt(plate ? name+'_side' : face,side,16-q.y); });          // behind the lock there is only wood
+  ['chest','ender_chest','trapped_chest','copper_chest','exposed_copper_chest','weathered_copper_chest','oxidized_copper_chest'].forEach((n,i) => { out['trunk'+i] = boxed('trunk',n,1,9); }); ['','white_','light_gray_','gray_','black_','brown_','red_','orange_','yellow_','lime_','green_','cyan_','light_blue_','blue_','purple_','magenta_','pink_'].forEach((c,i) => { out['shell'+i] = boxed('shell',c+'shulker_box',0,8); });
   // calves, piglets, lambs, chicks
   COW.forEach((s,i) => { const [F,P,M,K,H] = s.split('|').map(t => t && S(t)); out['cow'+i+'b'] = coat('calf', q => { const v = calm(q,.5,.45,3)+.06;
     if(q.n==='head'){ if(q.b===3) return q.g===4 ? q.b2>.6 ? pick(M,.95) : q.b2>-.5 && q.X>1 ? K[0] : pick(M,q.t) : pick(M,q.t+.1); if(q.b>0) return q.g===4 && q.b2<5 && q.b2>4 ? pick(K,.9) : pick(F,v-.1); if(q.g===4){ if(at(q,2,1.57)) return W2; if(at(q,1,1.57)) return D; if(P && q.X<1.2 && q.b2>2.4) return pick(P,q.t); } if(P && q.g===3 && q.X<1.2) return pick(P,q.t); return pick(F,v); }
@@ -4507,7 +4520,7 @@ function job(c){ return {cx:c.cx, cz:c.cz, rev:c.rev, epoch, seed:world.seed, ge
 function buildNow(c){
   E.setSeed(world.seed, world.gen);
   const g = E.generate(c.cx,c.cz,flatLand(),editsFor(c.cx,c.cz));
-  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones, c.plants)); if(van.on) lightChunk(c); stirChunk(c); rouse(c);
+  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones, c.plants, c.hid)); if(van.on) lightChunk(c); stirChunk(c); rouse(c);
 }
 function stream(budget){
   const pcx = Math.floor(player.pos.x/CS), pcz = Math.floor(player.pos.z/CS);
@@ -4653,7 +4666,7 @@ function putBlock(x,y,z,id){                                             // into
 }
 let inBulk = 0;                                                          // while many things change at once, they are drawn anew only at the end
 function reshape(all){ if(inBulk) return;                                                  // draws anew what has changed; after a flood only as much at a time as fits
-  const t0 = performance.now(); for(const c of chunks.values()) if(c.stale && c.data){ c.stale = false; upload(c, E.mesh(c.data, c.tones, c.plants)); if(!all && performance.now()-t0>5) return; }
+  const t0 = performance.now(); for(const c of chunks.values()) if(c.stale && c.data){ c.stale = false; upload(c, E.mesh(c.data, c.tones, c.plants, c.hid)); if(!all && performance.now()-t0>5) return; }
 }
 function changeBlock(x,y,z,id){
   const was = quiet ? 0 : whatIs(x,y,z); noteChange(x,y,z,id); setEdit(x,y,z,id); tides.dry.delete(key(x,y,z)); putBlock(x,y,z,id); wake(x,y,z);
@@ -5421,7 +5434,7 @@ function hangBelow(id, s){ const o = isPlant(id) && sproutOf(kindOf(id)); if(!o 
 function place(){
   let id = held(); if(lookOnly()) return; if(busy()) return tell('One moment…'); { const s = target && !target.pig && target.plant && sproutOf(target.plant.kind)?.sign ? target.plant : null; if(s && (!plotOnly() || onCanvas(s))) return hangBelow(id,s) || writeOn(s) ? buzz() : undefined; } if(target && target.hit && !target.pig && (potIt(target.hit,id) || pourIt(target.hit,id))) return buzz();
   if(plotOnly()){ if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT) return strikeFire(); if(id===BONEMEAL) return boneMeal(); if(id>=HOE && id<=AXE) return useTool(id); if(isUse(id)) return tell(id===MINECART || id>=BOAT && id<BOAT+10 ? 'You ride in your worlds, not on the canvas' : 'Animals stay in your worlds, not on the canvas', 2200); } else { if(target && target.pig) return usePig(target.pig); if(useThing(id)) return; }
-  if(target && target.hit && !target.pig && turnOver(target.hit,!id)) return buzz();
+  if(target && target.hit && !target.pig && (openBox(target.hit) || turnOver(target.hit,!id))) return buzz();
   if(!id || rowOn(id)) return; const joint = target && closeSlab(id,target); if(joint && (!plotOnly() || onCanvas(joint)) && (bodiless() || isBit(joint.id) || isPlant(joint.id) || !overlaps(player.pos,joint))){ changeBlock(joint.x,joint.y,joint.z,joint.id); return buzz(); }
   const c = spot(id);
   if(!c){ if(target && (isPlant(id) || /^(cling|door|bed)$/.test(WAY[id]))) tell(needOf(id)); return; }
@@ -5711,7 +5724,7 @@ const work2 = {sum:0};                                                 // how lo
 function tick(now, dt){
   tune(now); applyQuality(); passTime(dt); passBloom(dt);
   stream($('fog').classList.contains('on') ? 40 : playing || lens.on ? 2 : 6);                    // behind the white nobody sees it stutter
-  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); feelRails(); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); stepGrowth(dt); reshape();
+  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); feelRails(); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); stepGrowth(dt); stepLids(dt); reshape();
   const inside = bigNow() ? 0 : blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
   const open = Math.min(farWish() && !title.on ? farWish()*CS : 1e9, Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0)); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));
@@ -5868,8 +5881,8 @@ function markBar(){
     b.title = NAMES[bar[n]]; b.setAttribute('aria-label', NAMES[bar[n]]); b.classList.toggle('on', n===slot && !away); });
   $('bPlace').classList.toggle('idle', !held());
 }
-function changed(){ markBar(); if(playing) tell(NAMES[held()]); if(bag.open) markGoods(); try{ localStorage.setItem('cbvr-bar', JSON.stringify({bar, slot})); }catch(e){} }
-function tapSlot(n){ if(n===slot && !bag.open) away = !away; else { slot = n; away = false; } breaking = false; changed(); }       // a second tap empties the hand
+function changed(){ markBar(); if(playing) tell(NAMES[held()]); if(bag.open && !bag.box) markGoods(); try{ localStorage.setItem('cbvr-bar', JSON.stringify({bar, slot})); }catch(e){} }
+function tapSlot(n){ if(bag.box) return moveOver(ROOMS+n); if(n===slot && !bag.open) away = !away; else { slot = n; away = false; } breaking = false; changed(); }       // a second tap empties the hand
 function turnBar(d){ slot = (slot+9+d)%9; away = false; breaking = false; changed(); }
 function take(id){                                                      // into the place in use, unless the bar has it already
   const n = bar.indexOf(id); if(n>=0) slot = n; else bar[slot] = id;
@@ -5883,7 +5896,7 @@ function pickAimed(){                                                   // the b
 }
 
 /* the inventory: a sheet of buttons on the flat screen, a board in front of you in Cardboard. Both show one category at a time (CATS in items.js) */
-const bag = {open:false, cat:0, at:0, top:0, point:-1, wait:0, held:false, yaw:0, paint:'', pic:null, find:''}, SEEK = CATS.length-1;
+const bag = {open:false, box:null, cat:0, at:0, top:0, point:-1, wait:0, held:false, yaw:0, paint:'', pic:null, find:''}, SEEK = CATS.length-1;
 let goods = [], shown = CATS[0].list;                                   // the buttons on the sheet, and what they stand for
 const goodOf = new Map(), good = id => { let b = goodOf.get(id); if(!b){ b = document.createElement('button'); b.append(iconSoon(id)); b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.onclick = () => { bag.at = shown.indexOf(id); take(id); }; goodOf.set(id,b); } return b; };
 const tabs = CATS.map(({name,icon},k) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; b.className = 'tab alt'; b.append(c); b.title = name; b.setAttribute('aria-label', name); b.onclick = () => { openCat(k); $('bagName').textContent = name; }; $('tabs').append(b); return b; });
@@ -5897,18 +5910,18 @@ function openCat(k, id){                                              // one cat
 $('find').oninput = () => { bag.find = $('find').value; openCat(SEEK); }; $('find').onkeydown = e => { if(e.key==='Enter') $('find').blur(); };
 function markGoods(){ goods.forEach((b,i) => { b.classList.toggle('on', padOn && i===bag.at); b.classList.toggle('mine', shown[i]===held()); }); $('bagName').textContent = NAMES[padOn ? shown[bag.at] : held()] || ''; }
 function openBag(){
-  if(lookOnly()) return; releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true;
+  if(lookOnly()) return; if(bag.box) closeBag(); releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true;
   const id = held(), here = CATS[bag.cat].list.includes(id) ? bag.cat : CATS.findIndex(c => c.list.includes(id)); openCat(id ? here : bag.cat, id);          // opens where the thing in your hand belongs
   if(vr){ bag.yaw = yawOf(headQ); bag.low = bigNow() || ar.eyes ? -.4 : -.1;             // before a plate one looks down anyway
     bag.paint = ''; return; }
   paintTabs(); document.body.classList.add('bagging'); $('tip').classList.remove('on'); markGoods();
 }
-function closeBag(){ if(!bag.open) return; bag.open = false; document.body.classList.remove('bagging'); if(document.activeElement===$('find')) $('find').blur(); }
-$('more').onclick = () => bag.open ? closeBag() : openBag();
+function closeBag(){ if(!bag.open) return; bag.open = false; if(bag.box){ bag.box = null; bag.paint = ''; slots.forEach(b => b.classList.remove('aim')); soon9(); } document.body.classList.remove('bagging','boxing'); if(document.activeElement===$('find')) $('find').blur(); }
+$('more').onclick = () => bag.open && !bag.box ? closeBag() : openBag();
 $('bagDone').onclick = closeBag;
 
 // controller: stick or arrows move the mark, cross takes, L1 and R1 turn to another category, L2 and R2 choose the place in the bar, triangle or circle closes
-function bagStep(b, hit, axes, dt){
+function bagStep(b, hit, axes, dt){ if(bag.box) return boxStep(b, hit, axes, dt);
   const lean = v => Math.abs(v)>.5 ? Math.sign(v) : 0, x = (b[15]?1:0)-(b[14]?1:0) || lean(axes[0]||0), y = (b[13]?1:0)-(b[12]?1:0) || lean(axes[1]||0);
   if(hit(4)) return openCat(bag.cat-1); if(hit(5)) return openCat(bag.cat+1);
   if(hit(6)) turnBar(-1); if(hit(7)) turnBar(1);
@@ -5925,7 +5938,7 @@ function bagStep(b, hit, axes, dt){
 /* the board in Cardboard: a row of categories, below it rows of twelve fields, and at the bottom the nine places of the bar and, without a controller, the tool to break blocks */
 const BOARD = {w:1128, h:76+92+90*6+18+90+16, rows:6, cell:90, x:24, y:168, tabs:72, tab:108, wide:2, away:1.5};
 const BAR0 = 2000, BREAKS = 2009, TAB0 = 2100, UPWARD = 2200, DOWNWARD = 2201, TO_MENU = 2202, TO_TABLE = 2203, rowsOf = () => Math.ceil(shown.length/12);
-function boardAt(px, py){                                              // which field: first the goods, from BAR0 on the bar, BREAKS, from TAB0 on the categories, UPWARD and DOWNWARD, -1 none
+function boardAt(px, py){ if(bag.box) return boxAt(px,py);                                              // which field: first the goods, from BAR0 on the bar, BREAKS, from TAB0 on the categories, UPWARD and DOWNWARD, -1 none
   const {cell,x,y,tab} = BOARD, i = Math.floor((px-x)/cell), j = Math.floor((py-y)/cell), low = y+cell*BOARD.rows+18, n = i+(j+bag.top)*12;
   if(py<BOARD.tabs) return px>=BOARD.w-x-172 ? TO_MENU : px>=BOARD.w-x-352 && inGarden() && !yard.big ? TO_TABLE : -1;
   if(py<y){ const k = Math.floor((px-x)/tab); return k<0 || px>=x+cell*12 ? -1 : k<CATS.length ? TAB0+k : rowsOf()>BOARD.rows ? k===CATS.length ? UPWARD : DOWNWARD : -1; }
@@ -5939,7 +5952,7 @@ function boardLook(o, d){                                              // where 
   const t = mid.clone().sub(o).dot(f)/along, p = o.clone().addScaledVector(d,t).sub(mid);
   return {code:boardAt((p.dot(right)/BOARD.wide+.5)*BOARD.w, (.5-p.y/high)*BOARD.h), dist:t};
 }
-function bagPress(code){
+function bagPress(code){ if(bag.box) return boxPress(code);
   if(code<0) return closeBag();
   if(code===TO_MENU){ closeBag(); return openMenu(); } if(code===TO_TABLE) return changeStature();
   if(code===BREAKS){ breaking = true; closeBag(); tell('Break'); return; }
@@ -5948,7 +5961,7 @@ function bagPress(code){
   if(code>=BAR0){ slot = code-BAR0; away = false; breaking = false; return changed(); }
   take(shown[code]); if(!padOn) closeBag();
 }
-function paintBoard(){
+function paintBoard(){ if(bag.box) return paintBox();
   const key = [bag.at,bag.cat,bag.top,slot,away,bar,padOn,breaking,art.blocks.size,inGarden() && !yard.big].join(); if(G.bag && key===bag.paint) return; bag.paint = key;
   if(!bag.pic){ bag.pic = document.createElement('canvas'); bag.pic.width = BOARD.w; bag.pic.height = BOARD.h; }
   const g = bag.pic.getContext('2d'), {w,h,cell,x,y,tab} = BOARD, low = y+cell*BOARD.rows+18; g.clearRect(0,0,w,h);
@@ -7112,7 +7125,7 @@ function drawHerd(){                                                     // anim
   herd.again = again; if(again) return drawHerdAgain(); herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; if(!wool && p.kind!=='pig' || small(p) && ownBody(p)){ drawBeast(p); continue; } posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
-  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseBeams(); titleFolk(); gl.activeTexture(gl.TEXTURE5);
+  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseLids(); poseBeams(); titleFolk(); gl.activeTexture(gl.TEXTURE5);
   drawBodies(false); drawBeasts(false);
 }
 function drawHerdAgain(){ gl.activeTexture(gl.TEXTURE5); drawBodies(true); drawBeasts(true); }
@@ -7188,6 +7201,8 @@ const MOVES = (() => {
       if(r>0){ const k = .5*sin(now*.5); X('hindR',-k); X('hindL',k); X('foreR',k); X('foreL',-k); bend(2.05,r); } },
     snack:() => { const e = sin(now*.6); go('snack',0,-.2*e,.6*e); Y('snack',.5); X('snack',.25); },
     llama:p => { look(p); four(p); }, goat:p => { look(p); four(p); down(p,6,-2); const r = follow(p,'horns',p.ram>0 ? 1 : 0,4.5); if(r>.01){ const i = has.head; rot[i*3] *= 1-r; rot[i*3+1] *= 1-r; pose('head',37*r,0,0,0,-2*r,-1.2*r); } },
+    // a chest: the lid goes up quickly and then ever more slowly; a shulker box lifts its lid by half a block and turns it
+    trunk:p => { X('lid',-(1-(1-p.open)**3)*PI/2); }, shell:p => { go('lid',0,-8*p.open,0); Y('lid',PI*1.5*p.open); },
     boat:p => { for(const [n,i] of [['oarL',0],['oarR',1]]){ const f = p.oars ? p.oars[i] : 0, y = PI/4*sin(1-f); X(n,-PI/3+PI/8*(1-sin(f))); Y(n,i ? PI-y : y); } },          // the oars: down and back through the water, up and forwards through the air
     camel:p => { const calf = has.hump===undefined && has.tail2===undefined && has.reinL===undefined, k = calf ? .54 : 1, t = p.poseT??9, D = PI/180, own = (now/20+(p.phase||0))%4, a = p.stride*.419, w = min(1,p.swing*2.5); look(p); if(has.reinL!==undefined && p!==riding && !p.led){ hide('reinL'); hide('reinR'); }
       // at rest: ears up, now and then a double flick, the tail hangs and sways
@@ -7284,7 +7299,7 @@ const MOVES = (() => {
     slime:() => {}, magma_cube:p => { const s = max(0,p.squish||0); for(let i=0;i<8;i++) go('s'+i,0,-(4-i)*s*1.7,0); },
     silverfish:p => { for(let i=0;i<7;i++){ const a = now*.9+i*.15*PI, k = abs(i-2); Y('s'+i,cos(a)*PI*.05*(1+k)); go('s'+i,sin(a)*PI*.2*k,0,0); if(i===2) Y('c0',cos(a)*PI*.05); if(i===4){ Y('c1',cos(a)*PI*.15); go('c1',sin(a)*PI*.4,0,0); } if(i===1){ Y('c2',cos(a)*PI*.1); go('c2',sin(a)*PI*.2,0,0); } } },
   };
-  for(const [k,v] of Object.entries({raft:'boat',lambWool:'lamb',donkey:'horse',horseSaddle:'horse',donkeyOld:'horseOld',horseOldSaddle:'horseOld',camelSaddle:'camel',camelCalf:'camel',pandaCub:'panda',armadillito:'armadillo',drowned:'zombie',pufferBig:'puffer',strayCoat:'skeleton',bow:'skeleton',drownedCoat:'zombie',zombieKid:'zombie',kidCoat:'zombie',magmaOld:'magma_cube'})) M[k] = M[v];
+  for(const [k,v] of Object.entries({raft:'boat',trunkOld:'trunk',lambWool:'lamb',donkey:'horse',horseSaddle:'horse',donkeyOld:'horseOld',horseOldSaddle:'horseOld',camelSaddle:'camel',camelCalf:'camel',pandaCub:'panda',armadillito:'armadillo',drowned:'zombie',pufferBig:'puffer',strayCoat:'skeleton',bow:'skeleton',drownedCoat:'zombie',zombieKid:'zombie',kidCoat:'zombie',magmaOld:'magma_cube'})) M[k] = M[v];
   const moves = (shape, p, t) => { const plan = PLANS[shape]; has = plan.has; now = t; plan.parts.forEach((q,i) => { rot[i*3] = q.turn[0]; rot[i*3+1] = q.turn[1]; rot[i*3+2] = q.turn[2]; off[i*3] = q.at[0]; off[i*3+1] = q.at[1]; off[i*3+2] = q.at[2]; big[i*3] = big[i*3+1] = big[i*3+2] = 1; });
     M[shape]?.(p); if(!small(p) || YOUNG_SHAPES.has(shape)) return; const L = LEGGY[shape]; if(L){ for(const n of ['foreR','foreL','hindR','hindL']){ big[has[n]*3+1] = L[0]; off[has[n]*3+1] += L[1]; } for(const n of ['body','tail']) if(plan.parts[has[n]].up<0) off[has[n]*3+1] += L[2]; } const k = L ? L[3] : ANIMALS[p.kind].head, i = has.head; if(k && i!==undefined){ size('head',k[0]); if(plan.parts[i].up<0){ off[i*3] = plan.parts[i].at[0]*k[0]+off[i*3]-plan.parts[i].at[0]; off[i*3+1] += k[1]-plan.parts[i].at[1]; off[i*3+2] += k[2]-plan.parts[i].at[2]; } } };
   moves.sunk = p => { const t = p.poseT??9; return p.sit ? bow(DOWN.sink,min(t,KNEEL))/16 : t<RISE ? bow(UP.sink,t)/16 : 0; }; return moves;
@@ -8020,7 +8035,7 @@ const torchHold = id => { const i = TORCHES.indexOf(id)%5; return i ? GRIPS4[i-1
 const linksAt = (x,y,z) => E.links((a,b,c) => whatIs(x+a,y+b,z+c)), carries = id => id<E.N && !!E.CONDUCT[id];
 // what the thing at x,y,z gives to its neighbour in the direction a,b,c; hard: only what goes right through a whole block
 function gives(x, y, z, a, b, c, hard){
-  const id = whatIs(x,y,z), k = KIND9[id]; if(!k) return 0;
+  const id = whatIs(x,y,z), k = KIND9[id]; if(!k) return id && itemOf(id)===TRAPS && (!hard || b<0) ? lookedInto(x,y,z) : 0;
   if(k===1){ if(!hard) return 15; const h = WAY[id]==='plate' || WAY[id]==='sensor' || isPlant(id) ? SIX[0] : GRIP[id]; return h && h[0]===a && h[1]===b && h[2]===c ? 15 : 0; }
   if(k===2){ if(hard) return b>0 ? 15 : 0; const h = torchHold(id); return h[0]===a && h[1]===b && h[2]===c ? 0 : 15; }
   if(k===6){ const d = DIR6[watchOf(id)]; return d[0]===-a && d[1]===-b && d[2]===-c ? 15 : 0; }
@@ -8256,7 +8271,7 @@ function packWords(e=edits){ return e.words && e.words.size ? [...e.words].map((
 function unpackWords(l, down=0){ const m = new Map(); if(Array.isArray(l)) for(const q of l.slice(0,20000)){ if(!Array.isArray(q) || ![q[0],q[1],q[2]].every(Number.isInteger)) continue; const w = goodWords(q[3]); if(w && !noWords(w)) m.set(q[0]+','+(q[1]-down)+','+q[2], w); } return m; }
 // in the text a statue is kept as, the words come last, behind a "!"
 const wordTail = l => l && l.length ? ',!'+encodeURIComponent(JSON.stringify(l)) : '', statueWords = (d, down) => { const m = /,!(.+)$/.exec(String(d||'')); try{ return unpackWords(m ? JSON.parse(decodeURIComponent(m[1])) : null, down); }catch(e){ return new Map(); } };
-function keepWords(x, y, z, id){ const m = edits.words; if(m && m.size && m.has(x+','+y+','+z) && !(isPlant(id) && sproutOf(kindOf(id))?.sign)){ m.delete(x+','+y+','+z); written.due = 0; } }        // something else stands there now
+function keepWords(x, y, z, id){ const m = edits.words; if(m && m.size && m.has(x+','+y+','+z) && !(isPlant(id) && sproutOf(kindOf(id))?.sign) && !boxOf(id)){ m.delete(x+','+y+','+z); written.due = 0; } }        // something else stands there now
 function setWords(x, y, z, w){ w = goodWords(w); if(!w) return; journal.whole = true; const m = wordsOf(edits), k = x+','+y+','+z; if(noWords(w)) m.delete(k); else m.set(k,w); written.due = 0; }
 
 /* ---- writing ---- */
@@ -8623,6 +8638,76 @@ function putBoat(id){
   let x = eye.x+d.x*t, z = eye.z+d.z*t; if(!(t>0) || Math.floor(x)!==c.x || Math.floor(z)!==c.z){ x = c.x+.5; z = c.z+.5; } const fits = (a,b) => !bumps(a,low+.01,b,HULL9-.02,DECK9-.02); if(!fits(x,z)){ let ok = false; for(const [a,b] of [[c.x+.5,c.z+.5],[c.x+.7,z],[c.x+.3,z],[x,c.z+.7],[x,c.z+.3],[c.x+1,c.z+1],[c.x,c.z+1],[c.x+1,c.z],[c.x,c.z]]) if(!ok && fits(a,b)){ x = a; z = b; ok = true; } if(!ok) return tell('A boat needs more room', 2200); }
   buzz(); if(herded()) return askLead('egg',{x, y:low+.01, z},id); addPig(x,low+.01,z,{kind:'boat', look:id-BOAT, yaw:yawOf(headQ)}); save();
 }
+/* ---------- chests, barrels and shulker boxes that open ----------
+   What lies in one is kept like the words on a sign, beside the blocks (edits.words): 27 places, each three letters long, the number of the thing in the system of 36. So it is saved, shared with friends and
+   gone with the box. Ender chests all hold the same, in every world on this phone. While somebody looks into a box its lid is up: then the land is drawn without it (chunk.hid), and in its place stands a
+   model whose lid moves as in Java Edition, half a second up and half a second down. lids: the boxes that are open or closing, place -> how far */
+const BOXKINDS = new Map(['Chest','Ender Chest','Trapped Chest','Copper Chest','Exposed Copper Chest','Weathered Copper Chest','Oxidized Copper Chest'].map((n,i) => [number(n),{skin:'trunk'+i, shape:'trunk'}]).concat(['','White ','Light Gray ','Gray ','Black ','Brown ','Red ','Orange ','Yellow ','Lime ','Green ','Cyan ','Light Blue ','Blue ','Purple ','Magenta ','Pink '].map((c,i) => [number(c+'Shulker Box'),{skin:'shell'+i, shape:'shell'}]),[[number('Barrel'),{}]]));
+const ENDER = number('Ender Chest'), TRAPS = number('Trapped Chest'), boxOf = id => BOXKINDS.get(itemOf(id)), ROOMS = 27, lids = new Map(), turnOfBox = id => { const l = KIN.get(itemOf(id)); return l ? Math.max(0,l.indexOf(id)) : 0; };
+const unpackBox = t => Array.from({length:ROOMS}, (_,i) => { const n = parseInt(String(t||'').slice(i*3,i*3+3),36); return n>0 && NAMES[n] ? n : 0; }), packBox = l => l.some(Boolean) ? l.map(n => (n||0).toString(36).padStart(3,'0')).join('') : '';
+const insideOf = (x,y,z) => { if(itemOf(blockAt(x,y,z))===ENDER){ let t = ''; try{ t = localStorage.getItem('cbvr-ender'); }catch(e){} return unpackBox(t); } const w = edits.words && edits.words.get(x+','+y+','+z); return unpackBox(w && w[0]); };
+function fillBox(x, y, z, l){
+  if(itemOf(blockAt(x,y,z))===ENDER){ try{ localStorage.setItem('cbvr-ender', packBox(l)); }catch(e){} return; } const w = [packBox(l),'',0,0]; setWords(x,y,z,w); noteChange(x,y,z,blockAt(x,y,z),w); save();
+}
+/* somebody uses one: true if it was a box. A full block on a chest keeps it shut, and a shulker box needs room for its lid */
+function openBox({x,y,z}){
+  const id = blockAt(x,y,z), b = boxOf(id); if(!b || plotOnly() || acting) return false; const l = lids.get(x+','+y+','+z); if(b.shape==='trunk' && carries(blockAt(x,y+1,z))){ tell('Something stands on the lid', 1800); return true; }
+  if(b.shape==='shell' && !l){ const [i,j,k] = SHELLWAY[turnOfBox(id)]; if(inTheWay(x+Math.max(0,i)*1+(i<0 ? -.5 : 0)+.01, y+(j>0 ? 1 : j<0 ? -.5 : 0)+.01, z+(k>0 ? 1 : k<0 ? -.5 : 0)+.01, x+(i>0 ? 1.5 : i<0 ? 0 : 1)-.01, y+(j>0 ? 1.5 : j<0 ? 0 : 1)-.01, z+(k>0 ? 1.5 : k<0 ? 0 : 1)-.01)){ tell('Its lid has no room', 1800); return true; } }
+  closeBag(); bag.box = {x,y,z,id,of:edits,k:x+','+y+','+z,name:NAMES[itemOf(id)],list:insideOf(x,y,z)}; releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true; bag.at = 0; bag.paint = ''; soon9();
+  if(vr){ bag.yaw = yawOf(headQ); bag.low = -.1; return true; } paintTabs(); document.body.classList.add('bagging','boxing'); $('tip').classList.remove('on'); markBox(); return true;
+}
+const soon9 = () => { if(net.on) soon(); };
+const SHELLWAY = [[0,1,0],[0,-1,0],[0,0,1],[-1,0,0],[0,0,-1],[1,0,0]];     // the way each of the six kinds of a shulker box opens
+// one tap moves a thing over: out of the box into your bar, or out of the bar into the box
+function moveOver(n){
+  const q = bag.box, l = q.list; if(n<0) return; if(n<ROOMS){ const id = l[n]; if(!id) return; let to = bar[slot] ? bar.indexOf(0) : slot; if(to<0) to = slot; l[n] = bar[to]; bar[to] = id; slot = to; away = breaking = false; }
+  else { const i = n-ROOMS, id = bar[i]; if(!id){ slot = i; away = false; return changed(), markBox(); } const to = l.indexOf(0); if(to<0) return tell('It is full', 1500); l[to] = id; bar[i] = 0; } fillBox(q.x,q.y,q.z,l); buzz(); changed(); $('tip').classList.remove('on'); markBox();
+}
+function markBox(){
+  const q = bag.box; if(!q || vr) return; const cells = $('cells'); if(!cells.firstChild) for(let i=0;i<ROOMS;i++){ const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; b.append(c); b.onclick = () => { bag.at = i; moveOver(i); }; cells.append(b); }
+  [...cells.children].forEach((b,i) => { const id = q.list[i], g = b.firstChild.getContext('2d'); g.clearRect(0,0,64,64); if(id) g.drawImage(iconOf(id),0,0); b.title = id ? NAMES[id] : 'Empty'; b.setAttribute('aria-label', b.title); b.classList.toggle('on', padOn && bag.at===i); });
+  slots.forEach((b,i) => b.classList.toggle('aim', padOn && bag.at===ROOMS+i)); $('bagName').textContent = padOn && (bag.at<ROOMS ? q.list[bag.at] : bar[bag.at-ROOMS]) ? NAMES[bag.at<ROOMS ? q.list[bag.at] : bar[bag.at-ROOMS]] : q.name; $('cellHint').textContent = padOn ? 'Cross moves a thing between the box and your bar. Circle closes.' : 'Tap a thing to move it between the box and your bar.';
+}
+// with every picture: is the box still there, did somebody else change what lies in it
+function watchBox(){
+  const q = bag.box; if(!q) return; if(!bag.open || q.of!==edits || blockAt(q.x,q.y,q.z)!==q.id || Math.hypot(player.pos.x-q.x-.5,player.pos.y+1-q.y,player.pos.z-q.z-.5)>9) return closeBag(); const now = insideOf(q.x,q.y,q.z); if(now.join()!==q.list.join()){ q.list = now; bag.paint = ''; markBox(); }
+}
+function boxStep(b, hit, axes, dt){                                      // with a controller: three rows of the box, below them the bar
+  const lean = v => Math.abs(v)>.5 ? Math.sign(v) : 0, x = (b[15]?1:0)-(b[14]?1:0) || lean(axes[0]||0), y = (b[13]?1:0)-(b[12]?1:0) || lean(axes[1]||0); if(hit(1)||hit(3)) return closeBag(); if(hit(0)) return moveOver(bag.at); if(hit(4)||hit(6)) turnBar(-1); if(hit(5)||hit(7)) turnBar(1);
+  if(!x && !y){ bag.wait = 0; bag.held = false; return; } if((bag.wait -= dt)>0) return; bag.wait = bag.held ? .12 : .34; bag.held = true; const c = Math.max(0,Math.min(8,bag.at%9+x)), r = Math.max(0,Math.min(3,(bag.at/9|0)+y)); bag.at = r*9+c; markBox();
+}
+/* the same in Cardboard, on the board of the inventory */
+const BX = {x:69, y:112, cell:110, bar:560}, CLOSE9 = 2300, codeAt = n => n>=BAR0 && n<BAR0+9 ? ROOMS+n-BAR0 : n;
+function boxAt(px, py){ const {x,y,cell,bar:low} = BX, i = Math.floor((px-x)/cell); if(py<90) return px>=BOARD.w-x-190 ? CLOSE9 : -1; if(i<0 || i>8) return -1; if(py>=y && py<y+cell*3) return Math.floor((py-y)/cell)*9+i; return py>=low && py<low+cell ? BAR0+i : -1; }
+function boxPress(code){ if(padOn) return moveOver(codeAt(code)); if(code<0 || code===CLOSE9) return closeBag(); moveOver(codeAt(code)); }
+function paintBox(){
+  const q = bag.box, at = padOn ? bag.at : codeAt(bag.point), key = ['box',at,q.list,bar,slot,away,padOn,art.blocks.size].join(); if(G.bag && key===bag.paint) return; bag.paint = key; if(!bag.pic){ bag.pic = document.createElement('canvas'); bag.pic.width = BOARD.w; bag.pic.height = BOARD.h; }
+  const g = bag.pic.getContext('2d'), {x,y,cell,bar:low} = BX; g.clearRect(0,0,BOARD.w,BOARD.h); g.fillStyle = 'rgba(9,24,38,.9)'; g.fillRect(30,0,BOARD.w-60,low+cell+70); g.fillRect(26,4,BOARD.w-52,low+cell+62);
+  const field = (px,py,on,id,mine) => { g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.34)'; g.fillRect(px+4,py+4,cell-8,cell-8); g.fillStyle = on ? '#79bfe6' : 'rgba(185,228,251,.16)'; g.fillRect(px+4,py+4,cell-8,3); if(on || mine){ g.strokeStyle = on ? '#ffd05f' : '#79bfe6'; g.lineWidth = 5; g.strokeRect(px+4,py+4,cell-8,cell-8); } if(id) g.drawImage(iconOf(id),px+13,py+13,cell-26,cell-26); };
+  q.list.forEach((id,i) => field(x+i%9*cell, y+(i/9|0)*cell, i===at, id)); bar.forEach((id,i) => field(x+i*cell, low, at===ROOMS+i, id, i===slot && !away));
+  const over = at>=0 ? at<ROOMS ? q.list[at] : bar[at-ROOMS] : 0; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '40px Stepcut, sans-serif'; g.fillStyle = '#ffd35c'; g.fillText(over ? NAMES[over] : q.name, x+8, 56, 700); g.font = '30px Stepcut, sans-serif'; g.fillStyle = 'rgba(234,246,255,.8)'; g.fillText('Your bar', x+8, low-32, 500); g.textAlign = 'center'; g.fillText(padOn ? 'Cross moves a thing over, circle closes' : 'Look at a thing and tap: it moves over', BOARD.w/2, low+cell+34, 960);
+  if(!padOn){ const on = bag.point===CLOSE9, a = BOARD.w-x-180; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.42)'; g.fillRect(a,24,172,62); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 5; g.strokeRect(a,24,172,62); } g.fillStyle = '#f1faff'; g.font = '34px Stepcut, sans-serif'; g.fillText('Close',a+86,56); } g.textAlign = 'left';
+  if(!G.bag) G.bag = gl.createTexture(); picture(G.bag, bag.pic);
+}
+
+/* ---- the lids ---- */
+const cellNo = (c, x, y, z) => E.idx(x-c.cx*CS,y,z-c.cz*CS), chunkOf = l => chunks.get(ck(Math.floor(l.x/CS),Math.floor(l.z/CS)));
+function showLid(l, own){                                                // own: the land itself shows it again
+  const c = chunkOf(l); if(!c || !c.data) return; const i = cellNo(c,l.x,l.y,l.z), has = c.hid && c.hid.includes(i); if(own ? has : !has){ if(own) c.hid = c.hid.filter(q => q!==i); else (c.hid = c.hid||[]).push(i); c.stale = true; }
+}
+function stepLids(dt){
+  watchBox(); const open = new Map(), look = k => open.set(k,(open.get(k)||0)+1); if(bag.box) look(bag.box.k); if(net.on && net.mode==='w') for(const m of net.mates.values()) if(m.box) look(m.box); if(!open.size && !lids.size) return;
+  for(const k of open.keys()) if(!lids.has(k)){ const [x,y,z] = k.split(',').map(Number), id = blockAt(x,y,z), b = boxOf(id); if(b) lids.set(k,{x,y,z,id,b,of:edits,open:0,many:0}); }
+  for(const [k,l] of lids){ const n = l.of===edits && blockAt(l.x,l.y,l.z)===l.id ? open.get(k)||0 : -1; if(n<0){ showLid(l,true); lids.delete(k); if(itemOf(l.id)===TRAPS && l.of===edits) stirWires([[l.x,l.y,l.z]]); continue; }
+    if(n!==l.many){ l.many = n; if(itemOf(l.id)===TRAPS) stirWires([[l.x,l.y,l.z],[l.x,l.y-1,l.z]]); } l.open = Math.max(0,Math.min(1,l.open+(n ? 2 : -2)*dt)); if(l.open || n){ if(l.b.skin) showLid(l,false); } else { showLid(l,true); lids.delete(k); } }
+}
+const lookedInto = (x,y,z) => Math.min(15,lids.get(x+','+y+','+z)?.many||0);          // a trapped chest gives as much power as people look into it
+const TURNS6 = [[1,0,0,0,1,0,0,0,1],[1,0,0,0,-1,0,0,0,-1],[1,0,0,0,0,-1,0,1,0],[0,-1,0,1,0,0,0,0,1],[1,0,0,0,0,1,0,-1,0],[0,1,0,-1,0,0,0,0,1]];          // up turned to each of the six ways: rows of a matrix
+function poseLids(){
+  for(const l of lids.values()){ if(!l.b.skin || !chunkOf(l)?.hid) continue; const m = BONES.mat, o = ROOT*12, s = 1/16, n = turnOfBox(l.id), X = l.x+.5-view.x, Y = l.y-view.y, Z = l.z+.5-view.z; if(X*X+Z*Z>view.reach*view.reach) continue; const shape = formOf(l.b.skin,l.b.shape), light = van.on ? lumAt(l.x+.5,l.y+1.2,l.z+.5) : shadeOf({x:l.x+.5,y:l.y,z:l.z+.5});
+    if(l.b.shape==='trunk'){ const a = [Math.PI,Math.PI/2,0,-Math.PI/2][n&3], c = Math.cos(a)*s, d = Math.sin(a)*s; m.set([c,0,d,X, 0,s,0,Y, -d,0,c,Z],o); } else { const t = TURNS6[n]||TURNS6[0]; m.set([t[0]*s,t[1]*s,t[2]*s,X-t[1]*.5, t[3]*s,t[4]*s,t[5]*s,Y+.5-t[4]*.5, t[6]*s,t[7]*s,t[8]*s,Z-t[7]*.5],o); }
+    MOVES(shape,l,0); beastLayer(shape,l.b.skin,PLAIN,0,layBones(PLANS[shape]),light,0); }
+}
 
 /* ---------- Minecraft Java texture packs ----------
    The player picks a .zip on this device. Only the pictures the game needs are read out of it; nothing is sent anywhere,
@@ -8714,9 +8799,10 @@ const HIDE_FILES = (() => {
     wolf0:'wolf/wolf', wolf1:'wolf/wolf_woods wolf/wolf', wolf2:'wolf/wolf_black wolf/wolf', wolf3:'wolf/wolf_rusty wolf/wolf', tameWolf0:'wolf/wolf_tame wolf/wolf', tameWolf1:'wolf/wolf_woods_tame wolf/wolf_tame', tameWolf2:'wolf/wolf_black_tame wolf/wolf_tame', tameWolf3:'wolf/wolf_rusty_tame wolf/wolf_tame', collar:'wolf/wolf_collar', fox0:'fox/fox', fox1:'fox/snow_fox',
     cat0:'cat/tabby cat/ocelot', cat1:'cat/black cat/tuxedo cat/all_black', cat2:'cat/red', cat3:'cat/siamese', cat4:'cat/white', cat5:'cat/british_shorthair', cat6:'cat/calico', ocelot0:'cat/ocelot', polar_bear0:'bear/polarbear', panda0:'panda/panda', panda1:'panda/panda_brown panda/brown_panda panda/panda', panda2:'panda/panda_lazy panda/lazy_panda panda/panda', panda3:'panda/panda_worried panda/worried_panda panda/panda', panda4:'panda/panda_playful panda/playful_panda panda/panda', panda5:'panda/panda_weak panda/weak_panda panda/panda', panda6:'panda/panda_aggressive panda/aggressive_panda panda/panda', bee0:'bee/bee', bee1:'bee/bee_nectar bee/bee', bat0:'bat bat/bat', turtle0:'turtle/turtle turtle/big_sea_turtle',
     squid0:'squid/squid squid', glow_squid0:'squid/glow_squid', cod0:'fish/cod', salmon0:'fish/salmon', puffer0:'fish/pufferfish', tropA:'fish/tropical_a', tropB:'fish/tropical_b', dolphin0:'dolphin dolphin/dolphin', donkey0:'horse/donkey', mule0:'horse/mule', horseSaddle:'equipment/horse_saddle/saddle horse/horse_brown horse/horse_white', donkeySaddle:'equipment/donkey_saddle/saddle equipment/horse_saddle/saddle horse/donkey', muleSaddle:'equipment/mule_saddle/saddle equipment/horse_saddle/saddle horse/mule', camelSaddle:'equipment/camel_saddle/saddle camel/camel', goat0:'goat/goat',
-    camel0:'camel/camel', armadillo0:'armadillo armadillo/armadillo', zombie0:'zombie/zombie', husk0:'zombie/husk', drowned0:'zombie/drowned', drownedCoat:'zombie/drowned_outer_layer', skeleton0:'skeleton/skeleton', stray0:'skeleton/stray', strayCoat:'skeleton/stray_overlay', spider0:'spider/spider', cave_spider0:'spider/cave_spider', spiderEyes:'spider_eyes spider/spider_eyes', slime0:'slime/slime', magma_cube0:'slime/magmacube', silverfish0:'silverfish silverfish/silverfish', minecart0:'minecart/minecart minecart'};
+    camel0:'camel/camel', armadillo0:'armadillo armadillo/armadillo', zombie0:'zombie/zombie', husk0:'zombie/husk', drowned0:'zombie/drowned', drownedCoat:'zombie/drowned_outer_layer', skeleton0:'skeleton/skeleton', stray0:'skeleton/stray', strayCoat:'skeleton/stray_overlay', spider0:'spider/spider', cave_spider0:'spider/cave_spider', spiderEyes:'spider_eyes spider/spider_eyes', slime0:'slime/slime', magma_cube0:'slime/magmacube', silverfish0:'silverfish silverfish/silverfish', minecart0:'minecart/minecart minecart', trunk0:'chest/normal', trunk1:'chest/ender', trunk2:'chest/trapped', trunk3:'chest/copper', trunk4:'chest/copper_exposed', trunk5:'chest/copper_weathered', trunk6:'chest/copper_oxidized', shell0:'shulker/shulker'};
   const row = (name, folder, list) => list.split(' ').forEach((n,i) => { from[name+i] = folder+'/'+n; });
   row('boat','boat','oak spruce birch jungle acacia cherry dark_oak pale_oak mangrove bamboo'); ['oak','spruce','birch','jungle','acacia','','darkoak'].forEach((n,i) => { if(n) from['boat'+i] += ' boat/boat_'+n; });
+  'white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink'.split(' ').forEach((c,i) => { from['shell'+(i+1)] = 'shulker/shulker_'+c+(c==='light_gray' ? ' shulker/shulker_silver' : ''); });
   row('rabbit','rabbit','brown white black white_splotched gold salt'); row('parrot','parrot','parrot_red_blue parrot_blue parrot_green parrot_yellow_blue parrot_grey'); row('llama','llama','creamy white brown gray'); row('horse','horse','horse_white horse_creamy horse_chestnut horse_brown horse_black horse_gray horse_darkbrown'); row('mark','horse','horse_markings_white horse_markings_whitefield horse_markings_whitedots horse_markings_blackdots');
   row('frog','frog','temperate_frog warm_frog cold_frog'); row('axolotl','axolotl','axolotl_lucy axolotl_wild axolotl_gold axolotl_cyan axolotl_blue'); for(const k of ['a','b']) row('trop'+k.toUpperCase(),'fish',[1,2,3,4,5,6].map(i => 'tropical_'+k+'_pattern_'+i).join(' '));
   // a name can be turned round (temperate_cow, cow_temperate) or have its folder in front (cat/red, cat/cat_red). The young: the same names with _baby
@@ -8983,7 +9069,7 @@ async function dressBeasts(a, pack){
   for(let i=0;i<todo.length;i+=8){                                       // eight pictures at a time are unpacked side by side
     const some = todo.slice(i,i+8); for(const [,png] of some) if(!pics.has(png)) pics.set(png, createImageBitmap(new Blob([png],{type:'image/png'})).catch(() => null)); for(const [,png] of some) pics.set(png, await pics.get(png)); if(art!==a && art!==OWN) return;
     for(const [k,png] of some){ const im = pics.get(png), kind = k.replace(/\d+$/,''); if(!im){ delete a.dressed[k]; continue; }
-      let shape = SKIN_SHAPE[k]; if(old && OLD_FORM[kind]) shape = a.forms[k] = OLD_FORM[kind]; if(kind==='rabbit' && im.width>=im.height*2) shape = a.forms[k] = 'rabbit'; if(kind==='bat' && oldBat(im)) shape = a.forms[k] = 'batOld'; if(kind==='magma_cube' && im.width>=im.height*2) shape = a.forms[k] = 'magmaOld';
+      let shape = SKIN_SHAPE[k]; if(old && OLD_FORM[kind]) shape = a.forms[k] = OLD_FORM[kind]; if(kind==='trunk' && !(pack.format>4)) shape = a.forms[k] = 'trunkOld'; if(kind==='rabbit' && im.width>=im.height*2) shape = a.forms[k] = 'rabbit'; if(kind==='bat' && oldBat(im)) shape = a.forms[k] = 'batOld'; if(kind==='magma_cube' && im.width>=im.height*2) shape = a.forms[k] = 'magmaOld';
       const plan = PLANS[shape], w = Math.min(im.width,256), h = Math.round(w*plan.h/plan.w), tall = Math.round(im.height*w/im.width); if(im.width<plan.w/2 || tall<h/2-1){ delete a.dressed[k]; delete a.forms[k]; continue; } canvas3.width = w; canvas3.height = h; pen.imageSmoothingEnabled = w<im.width; pen.clearRect(0,0,w,h); pen.drawImage(im,0,0,w,tall);
       a.skins[k] = {w, h, px:new Uint8Array(pen.getImageData(0,0,w,h).data)}; if(art===a && G.skins && G.skins[k]){ gl.deleteTexture(G.skins[k].tex); delete G.skins[k]; } }
   }
@@ -9201,7 +9287,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}, {"v": "261227215404", "name": "Cocoa, cakes with candles and more seagrass", "how": ["Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.", "Put a candle in any colour on a whole cake.", "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."]}, {"v": "261227214826", "name": "Banners and heads", "how": ["Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.", "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.", "With a texture pack they look like in the pack."]}, {"v": "261227213936", "name": "Animals cost a third less", "how": ["With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.", "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}, {"v": "261227215404", "name": "Cocoa, cakes with candles and more seagrass", "how": ["Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.", "Put a candle in any colour on a whole cake.", "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."]}, {"v": "261227214826", "name": "Banners and heads", "how": ["Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.", "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.", "With a texture pack they look like in the pack."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -9455,14 +9541,14 @@ function compose(long, most){                                            // long
   const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i]; else if(wardrobe.fetch) s.need = [wardrobe.fetch.of, wardrobe.fetch.r, wardrobe.fetch.i, 'k']; const x = skinNote(); if(x!==null) s.x = x;
-  if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
+  if(bag.box) s.j = [bag.box.x,bag.box.y,bag.box.z]; if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
 }
 function beat(){                                                         // about ten times a second, and right after you have built something
   if(net.state!=='ok') return; watch(); if(!net.on) return comeBack(); net.lead = lead(); beatAt = performance.now();
   { const here = group(); if(here.some(p => p.s.c===net.c && before2(p,{id:net.me,s:net})<0)){ const i = TEAM.findIndex((_,i) => !here.some(p => p.s.c===i)); if(i>=0) net.c = i; } }       // two who came at the same moment
   if(net.load) gather(); else { listen(); if(net.mode==='w' && !net.lead) runActs(); } fetchSkins();
   heal(); if(!net.on) return; alignAll(); markTrail(beatAt); net.part = net.load || net.away ? null : serveOne(); const l = net.load;
-  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : behind.boat ? -(behind.boat.id||1) : 0,player.sit,player.flat,!!player.bed,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
+  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : behind.boat ? -(behind.boat.id||1) : 0,player.sit,player.flat,!!player.bed,bag.box ? bag.box.k : 0,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
   net.lazy = JSON.stringify([[...net.seen],held(),whatAim()]); quickNote(); keepNote(); keepParcel(); askStore(); remember();
 }
 let beatAt = 0, soonT = 0;
@@ -9546,7 +9632,7 @@ function moveMates(dt){
   if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
     const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
-    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.guest = !!m.rides && s.r[2]===1; m.sits = s.t===1; m.flat = s.t===3 && isNum(s.d,100); if(m.flat) m.lay = s.d; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.guest = !!m.rides && s.r[2]===1; m.box = Array.isArray(s.j) && s.j.length===3 && s.j.every(v => isInt(v,-1e6,1e6)) ? s.j.join() : ''; m.sits = s.t===1; m.flat = s.t===3 && isNum(s.d,100); if(m.flat) m.lay = s.d; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
     if(m.guest){ const q = pigs().find(q => q.id===m.rides); if(q && q.kind==='boat' && Math.hypot(q.x-x,q.z-z)<6){ const [a,b] = aboard(q,-.6); m.rideYaw = q.yaw; m.near2 = [a,q.y+seatOf(q),b]; } else m.near2 = null; } else m.near2 = null;          // the second one in a boat is where the boat is
     const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits || m.flat; if(m.near2) [m.x,m.y,m.z] = m.near2; else{ m.x = x; m.y = y; m.z = z; } m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
     m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps

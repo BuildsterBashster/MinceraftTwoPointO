@@ -1,5 +1,22 @@
 [
  {
+  "v": "261228040428",
+  "name": "Cinematic shaders",
+  "how": [
+   "A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.",
+   "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.",
+   "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.",
+   "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."
+  ]
+ },
+ {
+  "v": "261228040348",
+  "name": "Signs under cherry trees",
+  "how": [
+   "A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."
+  ]
+ },
+ {
   "v": "261228033106",
   "name": "Chests that open",
   "how": [
@@ -96,24 +113,6 @@
    "Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.",
    "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.",
    "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."
-  ]
- },
- {
-  "v": "261227215404",
-  "name": "Cocoa, cakes with candles and more seagrass",
-  "how": [
-   "Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.",
-   "Put a candle in any colour on a whole cake.",
-   "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."
-  ]
- },
- {
-  "v": "261227214826",
-  "name": "Banners and heads",
-  "how": [
-   "Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.",
-   "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.",
-   "With a texture pack they look like in the pack."
   ]
  }
 ]
