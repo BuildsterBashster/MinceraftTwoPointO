@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228060245",
+  "name": "Dispensers and droppers",
+  "how": [
+   "On the Redstone page. Put one down, tap it with empty hands and put things in: it has nine places.",
+   "Give it power with a button or a lever: it shoots fireworks and snowballs, pours water, lights fires and TNT, grows plants, lets animals out, sets down boats.",
+   "A dropper puts things into the chest in front of it, and a comparator reads how full a chest is."
+  ]
+ },
+ {
   "v": "261228054928",
   "name": "Fireworks and snowballs",
   "how": [
@@ -102,16 +111,6 @@
    "Two friends fit into one boat: one rows, the other sits behind.",
    "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.",
    "Boats from Java texture packs fit too."
-  ]
- },
- {
-  "v": "261228030025",
-  "name": "Cooler Cardboard",
-  "how": [
-   "While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.",
-   "As soon as you move, everything runs at full speed again.",
-   "You can switch it off under Settings, Picture.",
-   "In a dark room the camera for your steps takes longer breaks."
   ]
  }
 ]

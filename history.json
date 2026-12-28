@@ -1,5 +1,14 @@
 [
 {
+"v": "261228060245",
+"name": "Dispensers and droppers",
+"how": [
+"On the Redstone page. Put one down, tap it with empty hands and put things in: it has nine places.",
+"Give it power with a button or a lever: it shoots fireworks and snowballs, pours water, lights fires and TNT, grows plants, lets animals out, sets down boats.",
+"A dropper puts things into the chest in front of it, and a comparator reads how full a chest is."
+]
+},
+{
 "v": "261228054928",
 "name": "Fireworks and snowballs",
 "how": [
