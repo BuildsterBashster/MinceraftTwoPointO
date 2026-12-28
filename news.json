@@ -1,5 +1,17 @@
 [
  {
+  "v": "261228031753",
+  "name": "Boats",
+  "how": [
+   "Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.",
+   "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.",
+   "In Cardboard the boat turns to where you look. Your view is never turned for you.",
+   "Two friends fit into one boat: one rows, the other sits behind.",
+   "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.",
+   "Boats from Java texture packs fit too."
+  ]
+ },
+ {
   "v": "261228030025",
   "name": "Cooler Cardboard",
   "how": [
@@ -99,16 +111,6 @@
   "how": [
    "With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.",
    "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."
-  ]
- },
- {
-  "v": "261227212554",
-  "name": "Walk with your own feet in Cardboard",
-  "how": [
-   "For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.",
-   "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.",
-   "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!",
-   "Options on the controller sets your height anew. Settings, Controls switches it off."
   ]
  }
 ]

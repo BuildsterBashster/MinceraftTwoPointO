@@ -1,5 +1,17 @@
 [
 {
+"v": "261228031753",
+"name": "Boats",
+"how": [
+"Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.",
+"Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.",
+"In Cardboard the boat turns to where you look. Your view is never turned for you.",
+"Two friends fit into one boat: one rows, the other sits behind.",
+"Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.",
+"Boats from Java texture packs fit too."
+]
+},
+{
 "v": "261228030025",
 "name": "Cooler Cardboard",
 "how": [

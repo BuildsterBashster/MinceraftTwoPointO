@@ -307,6 +307,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <div class="slide"><label for="cap">Frame rate</label><output id="capOut" for="cap"></output><input id="cap" type="range" min="0" max="2" step="1" value="0"></div>
     <label class="tick"><input id="fiends" type="checkbox" checked> Monsters by night and in caves (they never hurt you)</label>
     <label class="tick"><input id="boomOn" type="checkbox" checked> TNT breaks blocks</label>
+    <label class="tick"><input id="cool" type="checkbox" checked> Cooler Cardboard: less work while you stand still</label>
     <label class="tick"><input id="showFps" type="checkbox"> Show frame rate</label>
   </section>
   <section class="page" id="p-controls" data-title="Controls">
@@ -447,13 +448,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228022009){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228022009+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228022009) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228030025){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228030025+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228030025) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228022009;
+const $ = id => document.getElementById(id), BUILD = 261228030025;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -3742,8 +3743,14 @@ void main(){
   dark = dark/12.*.44*(1. - smoothstep(22., 46., d)); dark = 1. - (1. - dark)*(1. - uSeam*exp(-d*1.1));          // and the dim seam where it touches the table
   color = uFloor.x<0. ? vec4(0., 0., 0., dark) : vec4(mix(uFloor*(1. - dark), vSky, smoothstep(24., 118., length(vAt))), 1.);
 }`;
-const LENS_VS = `precision highp float; layout(location=0) in vec2 aPos; layout(location=1) in vec3 aTex; out highp vec3 vTex; void main(){ vTex = aTex; gl_Position = vec4(aPos, 0., 1.); }`;
+const LENS_VS = `precision highp float; layout(location=0) in vec2 aPos; layout(location=1) in vec3 aSrc; uniform mat3 uWarp; out highp vec3 vTex;          // aSrc: which place of the eye's picture belongs here, how bright, and 2 more for the right eye
+void main(){ float e = floor(aSrc.z*.5); vec3 h = uWarp*vec3(aSrc.xy, 1.); vec2 s = clamp(h.xy/h.z, -.999, .999); vTex = vec3(s.x*.25 + .25 + e*.5, s.y*.5 + .5, aSrc.z - 2.*e); gl_Position = vec4(aPos, 0., 1.); }`;
 const LENS_FS = `precision mediump float; in highp vec3 vTex; uniform sampler2D uPic; out vec4 color; void main(){ color = vec4(texture(uPic, vTex.xy).rgb*vTex.z, 1.); }`;
+/* What belongs to the head and not to the world (the dot, the strip with the blocks) goes on last, straight onto the screen and bent the same way: it stays put while the picture is turned on, and it is sharper.
+   uEye: half the view as tangents, how far this eye sits beside the middle of the head, its side of the screen */
+const VISOR_VS = `precision highp float; layout(location=0) in vec3 aPos; layout(location=1) in vec2 aTex; layout(location=2) in vec4 aColor; uniform vec4 uEye; out highp vec2 vTex; out mediump vec4 vColor;
+void main(){ vTex = aTex; vColor = aColor; vec2 s = vec2(aPos.x - uEye.z, aPos.y)/(uEye.xy*max(-aPos.z, 1e-3)); float rho = length(s), r = min(rho*1.22, 1.); for(int i=0;i<6;i++){ float q = r*r; r -= (r*(1.+q*(.22+.12*q)) - 1.22*rho)/(1.+q*(.66+.6*q)); }
+  s *= rho>1e-4 ? r/rho : 1.22; gl_Position = vec4((s.x + uEye.w)*.5, s.y, 0., 1.); }`;
 
 const CELL = 11, SKY_N = 40, SKY_SPAN = CELL*SKY_N;            // clouds: a pattern of 40 x 40 cells that repeats
 
@@ -3861,7 +3868,7 @@ function initGL(){
   G.fine = program(BLOCK_VS, BLOCK_FS, fine); G.plain = program(BLOCK_VS, BLOCK_FS); G.block = G.fine; G.water = program(BLOCK_VS, WATER_FS, '#define WET\n'); G.depth = program(DEPTH_VS, DEPTH_FS); G.cutout = program(CUT_VS, CUT_FS);
   G.far = program(FAR_VS, FAR_FS); G.farWater = program(FAR_VS, WATER_FS, '#define WET\n');
   G.plant = program(PLANT_VS, PLANT_FS); G.cloud = program(CLOUD_VS, CLOUD_FS); G.sky = program(SKY_VS, SKY_FS);
-  G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.room = program(ROOM_VS, ROOM_FS); G.room2 = program(ROOM2_VS, ROOM2_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
+  G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.visor = program(VISOR_VS, SHAPE_FS); G.room = program(ROOM_VS, ROOM_FS); G.room2 = program(ROOM2_VS, ROOM2_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
   for(const [n,d] of [['holes','#define HOLES\n'],['holesFine','#define HOLES\n#define FINE\n'],['glass','#define GLASS\n#define FINE\n']]) G[n] = program(BLOCK_VS, BLOCK_FS, d);
   G.quads = quadIndex(16384, Uint16Array); G.land = storeOf(48, BLOCK_LAYOUT(), 60000); G.bits = storeOf(80, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int'],[4,gl.UNSIGNED_BYTE,16,'int']], 24000); G.tiles = storeOf(32, FAR_LAYOUT(), 200000); gl.vertexAttribI4ui(3,0,0,0,0); gl.vertexAttribI4ui(4,0,0,0,0);
   G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], holes:[BLOCK_VS, BLOCK_FS, '#define HOLES\n'], holesFine:[BLOCK_VS, BLOCK_FS, '#define HOLES\n#define FINE\n'], glass:[BLOCK_VS, BLOCK_FS, '#define GLASS\n#define FINE\n'], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS], beast:[BEAST_VS, PIG_FS]}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
@@ -3871,7 +3878,7 @@ function initGL(){
   const F = gl.FLOAT, B = gl.UNSIGNED_BYTE;
   G.full = mesh(new Float32Array([-1,-1,3,-1,-1,3,-1,3]), gl.STATIC_DRAW, 8, [[2,F,0]]);
   G.clouds = mesh(null, 0, 8, [[4,B,0,'int'],[4,B,4]]); buildClouds();
-  G.plants = mesh(null, 0, 16, [[4,F,0,'each']]); G.plantCount = 0;
+  G.plants = mesh(null, 0, 16, [[4,F,0,'each']]); G.plantCount = 0; G.beds = [];
   G.shapes = mesh(new Float32Array(9*4*64), gl.DYNAMIC_DRAW, 36, [[3,F,0],[2,F,12],[4,F,20]]);
   G.foam = mesh(foam.data, gl.DYNAMIC_DRAW, 36, [[3,F,0],[2,F,12],[4,F,20]]); G.petals = mesh(petals.data, gl.DYNAMIC_DRAW, 36, [[3,F,0],[2,F,12],[4,F,20]]);
   G.vignette = mesh(vignetteShape(), gl.STATIC_DRAW, 36, [[3,F,0],[2,F,12],[4,F,20]]);
@@ -3921,7 +3928,7 @@ function lensShape(){
     const rho = Math.hypot(x,y); let r = rho;
     for(let i=0;i<12;i++) r -= (r*(1+.22*r*r+.12*r**4)-1.22*rho)/(1+.66*r*r+.6*r**4);
     const k = rho ? r/rho : 1, edge = Math.max(Math.abs(x),Math.abs(y));
-    v.push((x*k+(eye?1:-1))/2, y*k, (x*.5+.5)*.5+eye*.5, y*.5+.5, edge===1?0:1);
+    v.push((x*k+(eye?1:-1))/2, y*k, x, y, (edge===1?0:1)+2*eye);
   }
   for(let eye=0;eye<2;eye++) for(let j=0;j<N-1;j++) for(let i=0;i<N-1;i++){ const a=eye*N*N+j*N+i; idx.push(a,a+1,a+N+1,a,a+N+1,a+N); }
   const b = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
@@ -3997,14 +4004,21 @@ const plantCode = (kind, tone, x, z) => (kind&31)+tone*32+(kind>=E.OWN ? 256 : 0
 function updatePlants(){
   if(!plantsDirty) return;
   plantsDirty = false;
-  const pcx = Math.floor(view.x/CS), pcz = Math.floor(view.z/CS), n = Math.ceil(plantReach/CS), list = [];
-  plantOX = pcx*CS; plantOZ = pcz*CS;
+  const pcx = Math.floor(view.x/CS), pcz = Math.floor(view.z/CS), n = Math.ceil(plantReach/CS), list = [], beds = []; plantOX = pcx*CS; plantOZ = pcz*CS;
   for(const c of chunks.values()){                             // wild ones as far as the quality allows; what the player put up is always there
-    const a = c.cx-pcx, b = c.cz-pcz, m = Math.max(Math.abs(a),Math.abs(b)), wild = plantReach && m<=n, p = c.plants;
-    if(p && (wild || m<6 || room)) for(let i=0;i<p.length;i+=4){ const own = p[i+3]>=E.OWN, k = p[i+3]&8191; if(k===20 || k===21 || k===22 || k>31) continue; if(own||wild) list.push(a*CS+p[i], p[i+1], b*CS+p[i+2], plantCode(p[i+3], c.tones ? c.tones[p[i]+1+18*(p[i+2]+1)] : 0, c.cx*CS+p[i], c.cz*CS+p[i+2])); }
+    const a = c.cx-pcx, b = c.cz-pcz, m = Math.max(Math.abs(a),Math.abs(b)), wild = plantReach && m<=n, p = c.plants; if(p && p.length && (wild || m<6 || room)) beds.push({c, p, a, b, wild, way:m<2 ? -9 : Math.atan2(b,a)});
   }
+  beds.sort((q,r) => q.way-r.way); G.beds = [];                // those that lie in the same direction lie together: so what is in view comes in one or two runs
+  for(const {c,p,a,b,wild} of beds){ const from = list.length/4; let low = 1e9, high = -1e9;
+    for(let i=0;i<p.length;i+=4){ const own = p[i+3]>=E.OWN, k = p[i+3]&8191; if(k===20 || k===21 || k===22 || k>31) continue; if(own||wild){ list.push(a*CS+p[i], p[i+1], b*CS+p[i+2], plantCode(p[i+3], c.tones ? c.tones[p[i]+1+18*(p[i+2]+1)] : 0, c.cx*CS+p[i], c.cz*CS+p[i+2])); low = Math.min(low,p[i+1]); high = Math.max(high,p[i+1]); } }
+    const n = list.length/4-from; if(n) G.beds.push({x:a*CS-1, z:b*CS-1, low:low-1.5, high:high+3, from, n}); }
   G.plantCount = list.length/4;
   gl.bindBuffer(gl.ARRAY_BUFFER, G.plants.vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW);
+}
+function drawPlants(u){
+  const runs = [], X = plantOX-view.x, Y = -view.y, Z = plantOZ-view.z, D = CS+2; let run = null;
+  for(const b of G.beds){ const x = b.x+X, z = b.z+Z; if(!room && !inFrame(x,b.low+Y,z,x+D,b.high+Y,z+D)) continue; if(run && b.from-run.from-run.n<160) run.n = b.from+b.n-run.from; else runs.push(run = {from:b.from, n:b.n}); }
+  gl.bindVertexArray(G.plants.vao); gl.bindBuffer(gl.ARRAY_BUFFER, G.plants.vbo); for(const r of runs){ gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,r.from*16); stats.quads += r.n*2; onScreens(u, () => { gl.drawElementsInstanced(gl.TRIANGLES, 12, gl.UNSIGNED_SHORT, 0, r.n); stats.draws++; }); }
 }
 
 /* ---------- the current: light streaks that drift down the rivers near the player ---------- */
@@ -4044,6 +4058,8 @@ let room = null;
 const view = {x:0, y:0, z:0, q:new Q(), under:false}, stats = {draws:0, quads:0, shadows:0};
 const NEAR = .08, FAR = 760, EYE = .032;
 const screens = [0,1,2].map(()=>({x:0,w:0,vp:new Float32Array(16),lens:new Float32Array(4)}));   // flat, left, right
+// whether a box, measured from the head, can be in view (after cull)
+const inFrame = (x, y, z, X, Y, Z) => { const p = planes; for(let i=0;i<16;i+=4) if(p[i]*(p[i]>0 ? X : x)+p[i+1]*(p[i+1]>0 ? Y : y)+p[i+2]*(p[i+2]>0 ? Z : z)+p[i+3]<-.1) return false; return true; };
 const turn = new Float32Array(9), planes = new Float32Array(16), seen = [], seenFar = [];
 function resize(){
   const s = Math.min(devicePixelRatio||1, 3)*(vr ? Math.max(.7, quality) : quality), [wide,high] = vr ? cardRoom() : [innerWidth,innerHeight];
@@ -4190,16 +4206,15 @@ function render(scene, now){
   gl.disable(gl.CULL_FACE);
   if(G.plantCount && !(room && ar.marking)){
     u = usePlants(now); gl.uniform3f(u.uOff, plantOX-view.x, -view.y, plantOZ-view.z); baseOf(u, {cx:plantOX/CS, cz:plantOZ/CS});
-    gl.bindVertexArray(G.plants.vao);
-    onScreens(u, () => { gl.drawElementsInstanced(gl.TRIANGLES, 12, gl.UNSIGNED_SHORT, 0, G.plantCount); stats.draws++; stats.quads += G.plantCount*2; });
+    drawPlants(u);
   }
   gl.enable(gl.CULL_FACE);
   const clouds = (high=88) => { if(view.under || room || bloom.on>=1 && !title.on) return;             // none in the blossom lands
     u = use(prog('cloud')); gl.bindVertexArray(G.clouds.vao);
     const ox = ((view.x-now*.55)%SKY_SPAN+SKY_SPAN)%SKY_SPAN, oz = (view.z%SKY_SPAN+SKY_SPAN)%SKY_SPAN;
-    onScreens(u, () => { for(let i=0;i<4;i++){                  // the pattern repeats; only the copies around the player matter
-      const x = -ox+(i&1?(ox>SKY_SPAN/2?SKY_SPAN:-SKY_SPAN):0), z = -oz+(i&2?(oz>SKY_SPAN/2?SKY_SPAN:-SKY_SPAN):0);
-      gl.uniform3f(u.uOff, x, high-view.y, z); gl.drawElements(gl.TRIANGLES, G.cloudQuads*6, gl.UNSIGNED_SHORT, 0); stats.draws++; } });
+    const y = high-view.y, near4 = []; for(let i=0;i<4;i++){       // the pattern repeats; only the copies around the player matter, and of those only what is in view
+      const x = -ox+(i&1?(ox>SKY_SPAN/2?SKY_SPAN:-SKY_SPAN):0), z = -oz+(i&2?(oz>SKY_SPAN/2?SKY_SPAN:-SKY_SPAN):0); if(inFrame(x,y-1,z,x+SKY_SPAN+12,y+6,z+SKY_SPAN+12)) near4.push([x,z]); }
+    if(near4.length) onScreens(u, () => { for(const [x,z] of near4){ gl.uniform3f(u.uOff, x, y, z); gl.drawElements(gl.TRIANGLES, G.cloudQuads*6, gl.UNSIGNED_SHORT, 0); stats.draws++; } });
   };
   const both2 = () => { clouds(); if(title.on) clouds(-13); };                    // the islands float over clouds as well
   if(!van.on) both2();
@@ -4241,12 +4256,39 @@ function render(scene, now){
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, eyes.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, eyes.out);
     gl.blitFramebuffer(0,0,eyes.w,eyes.h, 0,0,eyes.w,eyes.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0,0,canvas.width,canvas.height);
-    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.useProgram(G.lens.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, eyes.tex);
-    gl.bindVertexArray(G.lensMesh.vao); gl.drawElements(gl.TRIANGLES, G.lensMesh.count, gl.UNSIGNED_SHORT, 0);
+    eyes.done = true; throughLenses(scene, view.q);
   }
   gl.bindVertexArray(null);
+}
+
+/* The last step in Cardboard: the picture of both eyes, bent for the lenses. q: where the head points now. If it has turned on since the picture was made, the picture turns with it, exactly as if it were drawn anew:
+   only what one sees by moving aside would be missing, and nothing of that shows between two pictures of somebody who stands still */
+const warp = new Float32Array(9), visor = {turned:new Q(), dot:new V3(), q:new Q()};
+function throughLenses(scene, q){
+  const [tx,ty] = screens[1].lens, {x,y,z,w} = visor.turned.copy(view.q).invert().multiply(q), m = warp; visor.q.copy(q);
+  m[0] = 1-2*(y*y+z*z); m[3] = 2*(x*y-z*w)*ty/tx; m[6] = -2*(x*z+y*w)/tx; m[1] = 2*(x*y+z*w)*tx/ty; m[4] = 1-2*(x*x+z*z); m[7] = -2*(y*z-x*w)/ty; m[2] = -2*(x*z-y*w)*tx; m[5] = -2*(y*z+x*w)*ty; m[8] = 1-2*(x*x+y*y);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0,0,canvas.width,canvas.height);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(G.lens.p); gl.uniformMatrix3fv(G.lens.uWarp, false, warp); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, eyes.tex);
+  gl.bindVertexArray(G.lensMesh.vao); gl.drawElements(gl.TRIANGLES, G.lensMesh.count, gl.UNSIGNED_SHORT, 0);
+  onGlass(scene, q); gl.bindVertexArray(null);
+}
+function onGlass(scene, q){                                              // measured from the head: right, up, back
+  const M = scene.per, W = [1,1,1,1], runs = []; shapeCount = 0;
+  if(!scene.bare){                                                       // the dot. Aimed with the head it stays in the middle, aimed with the controller it stays where it lies in the world
+    const p = visor.dot; if(q===view.q || scene.laser) p.set(scene.end.x-view.x, scene.end.y-view.y, scene.end.z-view.z).applyQuaternion(visor.turned.copy(q).invert());
+    const n = Math.max(.3*M, p.length()*.6)*(lens.on ? .04 : .026); if(p.z<-.01){ for(const [k,c] of [[n*1.5,[0,.05,.1,.35]],[n,W]]) for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]) corner(p.x+(a-.5)*k, p.y+(b-.5)*k, p.z, a, b, c); runs.push([1, 0, shapeCount/4]); }
+  }
+  if(scene.hud){                                                         // messages are written larger. In small fields, because the lenses bend it
+    const big = hudTall ? 1.5 : 1, high = (hudTall||.225)*big, mid = lens.on ? .33+high/2 : hudTall ? -.3-high/2 : -.56, nx = hudTall ? 10 : 14, ny = hudTall ? 6 : 4, from = shapeCount/4;
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]) corner(((i+a)/nx-.5)*big, mid+((j+b)/ny-.5)*high, -1.4, (i+a)/nx, (j+b)/ny, W); runs.push([2, from, shapeCount/4-from]);
+  }
+  if(!runs.length) return; const u = G.visor, l = screens[1].lens, half = canvas.width>>1;
+  gl.useProgram(u.p); gl.bindTexture(gl.TEXTURE_2D, G.hud); gl.bindVertexArray(G.shapes.vao); gl.bindBuffer(gl.ARRAY_BUFFER, G.shapes.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, shapes, 0, shapeCount*9);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST);
+  for(const side of [-1,1]){ gl.scissor(side<0 ? 0 : half, 0, half, canvas.height);
+    for(const [kind,from,n] of runs){ const far = kind===2 ? 1 : M; gl.uniform1i(u.uKind, kind); gl.uniform4f(u.uEye, l[0], l[1], side*EYE*far, side); gl.drawElements(gl.TRIANGLES, n*6, gl.UNSIGNED_SHORT, from*12); stats.draws++; } }
+  gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
 }
 
 const IDENTITY = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
@@ -4275,9 +4317,8 @@ function drawMarkers(scene){
     const {right:r,mid:m,high,wide=BOARD.wide,marks} = scene.board, a = wide/2, b = high/2, put = (u,v,c) => corner((m.x+r.x*a*(u*2-1))*M, (m.y+b*(v*2-1))*M, (m.z+r.z*a*(u*2-1))*M, u, v, c); start(4, scene.board.tex||G.bag);
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) put(u,v,W); if(marks && marks.length){ start(0); for(const [x0,y0,x1,y1,c] of marks) for(const [x,y] of [[x0,y1],[x1,y1],[x1,y0],[x0,y0]]) put(x,1-y,c); }
   }
-  start(1); const size = Math.max(.3*M, end.length()*.6)*(lens.on ? .04 : .026); if(!scene.bare) card(end, size*1.5, size*1.5, [0,.05,.1,.35]); if(!scene.bare) card(end, size, size, W);
-  if(scene.hud){ const big = hudTall ? 1.5 : 1, high = (hudTall||.225)*big; start(2); card(new V3(0,lens.on ? .33+high/2 : hudTall ? -.3-high/2 : -.56,-1.4).multiplyScalar(M).applyQuaternion(view.q), big*M, high*M, W); }        // messages are written larger
-  runs.push([0, shapeCount/4]);
+  if(!vr && !scene.bare){ start(1); const size = Math.max(.3*M, end.length()*.6)*.026; card(end, size*1.5, size*1.5, [0,.05,.1,.35]); card(end, size, size, W); }          // in Cardboard: onGlass
+  if(!shapeCount && vr) return; runs.push([0, shapeCount/4]);
 
   const u = G.shape; gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.hud);
   gl.bindVertexArray(G.shapes.vao); gl.bindBuffer(gl.ARRAY_BUFFER, G.shapes.vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, shapes, 0, shapeCount*9);
@@ -5118,11 +5159,24 @@ const sensorQuat = out => deviceQuat(out).multiply(qScr.setFromAxisAngle(FORWARD
 const yawOf = q => { const f = new V3(0,0,-1).applyQuaternion(q), k = Math.min(1,Math.max(0,(Math.abs(f.y)-.75)/.2)); if(k>0){ const u = new V3(0,1,0).applyQuaternion(q), s = k*k*(3-2*k)*f.y; f.x -= u.x*s; f.z -= u.z*s; } return Math.atan2(-f.x,-f.z); };
 const headQ = new Q(), rawQ = new Q();
 let headOffset = null;
-function updateHead(){
+/* The phone tells which way it points at most 60 times a second, in steps of a tenth of a degree, and keeps silent while less than that changes. On a fast screen every second picture would show the same view again.
+   So here the head goes on turning between two messages the way it was just turning, and the small steps are smoothed. AHEAD: a picture is seen only a moment after it was begun, so the head is taken a little further */
+const nod = {q:new Q(), v:new V3(), last:null, at:-1e9, step:new Q(), r:new V3(), out:new Q()}, AHEAD = .01;
+const spinBy = (v, t, out) => { const n = v.length(), s = n>1e-6 ? Math.sin(n*t/2)/n : t/2; return out.set(v.x*s, v.y*s, v.z*s, Math.cos(n*t/2)); };          // turning at v (radians a second) for the time t
+const spinIn = (q, out) => { const n = Math.hypot(q.x,q.y,q.z), k = (q.w<0 ? -1 : 1)*(n>1e-7 ? 2*Math.atan2(n,Math.abs(q.w))/n : 2); return out.set(q.x*k, q.y*k, q.z*k); };          // and back
+function nodTo(q, t){                                                    // a new message: q, from the time t
+  const n = nod, dt = (t-n.at)/1000; n.at = t; const fresh = !(dt<.15), r = fresh ? null : spinIn(n.step.copy(n.out.copy(n.q).multiply(spinBy(n.v,Math.max(dt,0),n.step))).invert().multiply(q), n.r), off = r ? r.length() : 9;          // r: how far it is from where it was expected
+  if(fresh || off>.6 || dt<.002){ n.q.copy(q); if(!(dt<.002)) n.v.set(0,0,0); return; }
+  const a = Math.min(.92, .4+n.v.length()*.9+off*25), b = a*a/(2-a); n.q.copy(n.out).multiply(spinBy(r,a,n.step)); n.v.addScaledVector(r, b/dt); const s = n.v.length(); if(s>14) n.v.multiplyScalar(14/s);          // quick turns are followed at once, tiny ones are calmed
+}
+function headAt(t, out){                                                 // where it points at the time t. Without news it soon goes back to exactly what the phone said last
+  const n = nod, d = Math.max(0, (t-n.at)/1000), k = Math.min(1, Math.max(0, (d-.03)/.05)); out.copy(n.q); if(k<1) out.multiply(spinBy(n.v, (Math.min(d,.03)+AHEAD)*(1-k), n.step)); return k>0 ? out.slerp(rawQ, k) : out;
+}
+function updateHead(t = last){
   if(orient && sensing()){
-    sensorQuat(rawQ);
+    sensorQuat(rawQ); if(orient!==nod.last){ nod.last = orient; const now = performance.now(), e = orient.timeStamp; nodTo(rawQ, e>0 && Math.abs(now-e)<250 ? e : now); }
     if(headOffset===null) headOffset = -yawOf(rawQ);
-    headQ.setFromAxisAngle(UP, headOffset + player.yaw).multiply(rawQ);
+    headQ.setFromAxisAngle(UP, headOffset + player.yaw).multiply(headAt(t, nod.out));
   } else headQ.setYXZ(player.pitch, player.yaw, 0);
 }
 
@@ -5453,8 +5507,8 @@ const blockReady = () => { const c = chunkAt(player.pos.x, player.pos.z); return
    leaning round a corner, crouching, a jump. The places come thirty times a second and a little late. So the game reckons on from the last one, and softly follows.
    at: the last place of your eyes that came in, in metres, and how fast they moved; pos: where the game thinks they are now; turn: how the room lies to the direction the head turns from; debt: how far a
    wall holds you back from where you really are; stand: how high the eyes are when you stand up straight, or sit or lie after circle; h: how much lower or higher they are now; over: how much higher than
-   that they are when you stand. lost: since when the camera does not know where it is. In the dark it never will, and would only make the phone hot: so after a while it rests, and looks again now and then */
-const feet = {on:false, raw:'', n:-1, at:null, v:[0,0,0], pos:null, turn:null, debt:[0,0], stand:0, h:0, high:0, over:0, air:-1e9, told:-1e9, said:'', seen:-1e9, warned:false, turns:[], lost:0, run:false, rest:0, shut:0, roll:0};
+   that they are when you stand. lost: since when the camera does not know where it is. In the dark it never will, and would only make the phone hot: so after a while it rests, and looks again now and then, ever more seldom */
+const feet = {on:false, raw:'', n:-1, at:null, v:[0,0,0], pos:null, turn:null, debt:[0,0], stand:0, h:0, high:0, over:0, air:-1e9, told:-1e9, said:'', seen:-1e9, warned:false, turns:[], lost:0, run:false, rest:0, naps:0, shut:0, roll:0};
 const CAMEYE = [.043,-.021,.065];                                          // from the phone's camera to between your eyes, along the camera's own axes: when the head only turns, the camera swings round, but you stay
 const canStroll = () => !!(shell && shell.walk && shell.where), wantStroll = () => canStroll() && $('ownFeet').checked && vr && (playing || lens.on) && !ar.on && !title.on;
 function strollOff(){ Object.assign(feet, {raw:'', n:-1, at:null, pos:null, turn:null, debt:[0,0], h:0, high:0, over:0, v:[0,0,0], turns:[]}); BODY[1] = 1.7; }
@@ -5462,10 +5516,10 @@ const lookRound = yes => { feet.run = yes; try{ shell.walk(yes); }catch(e){} }, 
 const WHYNOT = {camera:'Your steps need the camera. Allow it for this app in the phone’s settings', install:'Your steps need Google Play Services for AR. Get it in the Play Store', never:'This phone cannot follow your steps', INSUFFICIENT_LIGHT:'Too dark to see your steps. Switch a light on, and leave the camera free', INSUFFICIENT_FEATURES:'The camera sees too little for your steps. Does the viewer cover it?', EXCESSIVE_MOTION:'Too fast to follow your steps', CAMERA_UNAVAILABLE:'Another app uses the camera, so your steps do not count', none:'Your steps do not count yet. The camera needs light and a free view'};
 const FINAL9 = /^(camera|install|never)$/;                               // here looking again would not help
 function strollShell(){                                                  // with every picture, in the app
-  const w = wantStroll(), now = performance.now(); if(w!==feet.on){ feet.on = w; strollOff(); feet.said = ''; feet.shut = 0; feet.lost = w ? now : 0; lookRound(w); return; } if(!w) return;
+  const w = wantStroll(), now = performance.now(); if(w!==feet.on){ feet.on = w; strollOff(); feet.said = ''; feet.shut = feet.naps = 0; feet.lost = w ? now : 0; lookRound(w); return; } if(!w) return;
   if(!playing){ if(feet.lost) feet.lost = now; feet.shut = feet.shut || now; if(feet.run && now-feet.shut>30000) lookRound(false); return; } if(feet.shut){ feet.shut = 0; if(!feet.run){ feet.lost = now; lookRound(true); } }          // in the menu nobody walks
   if(!feet.lost) return; const final = FINAL9.test(feet.raw), long = now-feet.lost;
-  if(feet.run && !final && long>24000){ feet.rest = now+20000; lookRound(false); } else if(!feet.run && now>feet.rest){ feet.lost = now-15000; lookRound(true); }
+  if(feet.run && !final && long>24000){ feet.rest = now+20000*Math.min(3,++feet.naps); lookRound(false); } else if(!feet.run && now>feet.rest){ feet.lost = now-15000; lookRound(true); }
   const s = feet.raw.split(' ').pop(), why = WHYNOT[s] || (long>6000 ? WHYNOT.none : ''); if(!why || why===feet.said || riding || player.bed || !final && long<(s==='EXCESSIVE_MOTION' ? 5000 : 2000) || now-feet.told<(final && feet.warned ? 1e9 : 8000)) return;
   if(final) feet.warned = true; feet.told = now; feet.said = why; tell(why, 6500); feetNote('Last time: '+why);
 }
@@ -5475,7 +5529,7 @@ function takePlace(now){
   const q = s.split(' ').slice(1).map(Number); if(q.length!==9 || q[0]===feet.n || !q.every(Number.isFinite)) return; const [n,age,,,,a,b,c,w] = q, came = now-Math.max(0,Math.min(400,age));
   const Z = [2*(a*c+w*b), 2*(b*c-w*a), 1-2*(a*a+b*b)], X = [1-2*(b*b+c*c), 2*(a*b+w*c), 2*(a*c-w*b)], Y = [2*(a*b-w*c), 1-2*(a*a+c*c), 2*(b*c+w*a)], is = [0,1,2].map(i => q[2+i]+X[i]*CAMEYE[0]+Y[i]*CAMEYE[1]+Z[i]*CAMEYE[2]);
   const old = feet.at, dt = old ? (n-feet.n)/1000 : 0, far = old ? Math.hypot(is[0]-old.is[0],is[1]-old.is[1],is[2]-old.is[2]) : 0; const gone = now-feet.seen>1000; feet.n = n; feet.seen = now; feet.at = {is, came};
-  if(feet.lost){ const long = now-feet.lost; feet.lost = 0; if(!feet.pos) tell('Your real steps count now. Make some room around you', 5000); else if(long>3000) tell('Your steps count again', 2500); feet.said = ''; feetNote('Last time it followed your steps.'); }
+  if(feet.lost){ const long = now-feet.lost; feet.lost = feet.naps = 0; if(!feet.pos) tell('Your real steps count now. Make some room around you', 5000); else if(long>3000) tell('Your steps count again', 2500); feet.said = ''; feetNote('Last time it followed your steps.'); }
   if(!feet.pos){ feet.pos = is.slice(); feet.stand = is[1]; feet.v = [0,0,0]; }
   else if(!old || !(dt>0 && dt<1)){ feet.stand = gone ? is[1] : feet.stand+is[1]-feet.pos[1]; feet.pos = is.slice(); feet.v = [0,0,0]; }          // it was away for a moment: go on from here. After longer, you stand
   else if(far>Math.max(.35,3*dt)){ feet.stand += is[1]-old.is[1]; feet.pos = is.slice(); feet.v = [0,0,0]; }           // it has found itself anew somewhere else in the room, but you have not moved
@@ -5521,7 +5575,7 @@ function strollMove(dt){                                                 // with
   if(l>.6) feet.debt = feet.debt.map(v => v*.6/l);
 }
 // "this is how high my eyes are": with the same button that sets the view straight, and when you sit or lie down. The camera looks again at once
-const strollLevel = () => { if(feet.pos){ feet.over = player.sit ? Math.max(0,feet.over+feet.stand-feet.pos[1]) : 0; feet.stand = feet.pos[1]; } feet.rest = 0; };
+const strollLevel = () => { if(feet.pos){ feet.over = player.sit ? Math.max(0,feet.over+feet.stand-feet.pos[1]) : 0; feet.stand = feet.pos[1]; } feet.rest = feet.naps = 0; };
 const scene = {target:null, end:new V3(), laser:null, hud:false, board:null, desk:null, bare:false, per:1};
 function eyeNow(){ const m = perMetre(), eye = player.pos.clone(); eye.y += eyeHigh(); return m>1 ? eye.add(new V3(0,.075,-.09).applyQuaternion(headQ).sub(new V3(0,.075,0)).multiplyScalar(m)) : eye; }          // the eyes sit in front of the neck: before a small model you notice that
 function draw(now){
@@ -5559,7 +5613,7 @@ const PHONE = matchMedia('(pointer:coarse)').matches;
 let level = PHONE ? 3 : 2, best = 0, calm = 0, slow = 0, settle = 2, full = 60, retry = 0;          // full: the pictures a second it aims for
 /* The render distance in chunks, as in Java Edition: so far one sees, and there the haze closes. 0: as far as the phone can. The nearest chunks are there with everything, those behind them in plain blocks */
 const FAR_STEPS = [0,2,3,4,5,6,8,10,12,16,20,24,32], SIM_STEPS = [0,1,2,3,4,5,6,8], RATES = [0,60,30], hz = {now:60, gaps:[]}, farWish = () => FAR_STEPS[$('dist').value]||0;
-let fps = 60, frames = 0, since = performance.now();
+let fps = 60, eachMs = 0, frames = 0, since = performance.now();
 /* How long the graphics chip works on one picture, asked now and then. With time to spare the game goes straight to the
    sharpest step that still fits, instead of feeling its way up. */
 let load = 0, asked = 0, asking = false; const ping = new MessageChannel(), cost = l => STEPS[l][0]**2*(1+.05*STEPS[l][1])+STEPS[l][4]/900;
@@ -5580,7 +5634,7 @@ const lively = now => titleShows() && (now-title.awake<40000 || title.fly || tit
 function tune(now){
   if(!playing && !lens.on && !lively(now)){ frames = 0; since = now; return; } frames++;
   if(now-since < 2000) return;
-  fps = Math.round(frames*1000/(now-since)); const each = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; const seen = shell && shell.screen ? shell.screen().split(' ') : [hz.now]; $('rate').textContent = $('showFps').checked ? fps+' fps · screen '+seen[0]+(seen[1]>seen[0] ? ' of '+seen[1] : '')+' Hz\n'+each.toFixed(1)+' ms game · '+load.toFixed(1)+' ms graphics\n'+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'% sharp' : '';          // three short lines, so that nothing lies under the Menu button
+  fps = Math.round(frames*1000/(now-since)); eachMs = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; const seen = shell && shell.screen ? shell.screen().split(' ') : [hz.now]; $('rate').textContent = $('showFps').checked ? fps+' fps · screen '+seen[0]+(seen[1]>seen[0] ? ' of '+seen[1] : '')+' Hz\n'+eachMs.toFixed(1)+' ms game · '+load.toFixed(1)+' ms graphics\n'+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'% sharp' : '';          // three short lines, so that nothing lies under the Menu button
   const top = RATES[$('cap').value]||999, aim = Math.min(top, hz.now); if(full!==30 || aim>=60 && fps>45) full = level<5 ? aim : Math.min(60,aim);          // on a fast screen the picture gets a little softer for more pictures a second, but only a little
   if(GFX[$('gfx').value] || !playing && !title.on && !lens.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
   if(fps < full*.82){
@@ -5620,15 +5674,24 @@ function trouble(e){
   if(art!==OWN && !faults.bare){ faults.bare = true; try{ showArt(OWN); drawIcons(); markBar(); $('packMsg').textContent = 'This pack does not work with this version ('+String(e?.message||e).slice(0,90)+'). The game shows its own look for now.'; tell('Your texture pack does not work with this version yet', 9000); return; }catch(x){ e = x; } }
   if(faults.n>=12 && $('fault').hidden){ $('faultText').textContent = 'Version '+BUILD+': '+String(e?.message||e).slice(0,200)+' '+(String(e?.stack||'').match(/at [^\n]{1,60}/g)||[]).slice(0,3).join(' ').replace(/https?:\S*?(\d+:\d+)/g,'$1'); $('fault').hidden = false; }
 }
+/* Cardboard draws everything twice, and in the viewer the phone cannot get rid of its heat. While you stand still, sit or lie, nothing changes from one picture to the next but the way you look. So on a fast screen
+   the world is drawn 60 times a second then, and for the pictures in between the last one is turned on with the head (throughLenses). As soon as you move, every picture is drawn anew. With a lower frame rate chosen, or
+   when the phone got hot, the head still turns with every picture of the screen */
+const rest = {still:false, x:0, y:0, z:0, yaw:0};
+function restNow(dt){ const r = rest, d = Math.abs(view.x-r.x)+Math.abs(view.y-r.y)+Math.abs(view.z-r.z)+Math.abs(player.yaw-r.yaw); r.still = d<.1*dt*Math.max(1,scene.per); r.x = view.x; r.y = view.y; r.z = view.z; r.yaw = player.yaw; }
+function turnOn(now){
+  updateHead(now); frames++; const a = headQ, b = visor.q; if(Math.abs(a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w)<.99999998) throughLenses(scene, headQ); work2.sum += performance.now()-now;          // nothing to do while the head does not move either
+}
 function frame(now){ requestAnimationFrame(frame); try{ oneFrame(now); }catch(e){ trouble(e); } }
 function oneFrame(now){
   if(document.hidden || lost || opening) return;
   const gap = now-lastRaf; refresh += (Math.min(50, gap)-refresh)*.05; lastRaf = now; if(gap>3 && gap<50 && hz.gaps.push(gap)>=90){ const g = hz.gaps.sort((a,b) => a-b)[22]; hz.now = [60,72,80,90,96,120,144,165].reduce((a,b) => Math.abs(1000/g-b)<Math.abs(1000/g-a) ? b : a); hz.gaps.length = 0; }          // how fast this screen is
   if(ar.on){ moveMates(Math.min(.1,(now-last)/1000)); if(net.mates.size && now-ar.drawn>30) ar.fresh = true; last = now; return arFrame(now); }
   // as many as the screen can show, unless somebody wants fewer. The menu needs far fewer: there the phone can cool down
-  const most = RATES[$('cap').value] || (inApp.hot ? 60 : 0); if(most && now-last<1000/most-2.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 14 : 30)) return;
+  const most = RATES[$('cap').value] || (inApp.hot ? 60 : 0); if(vr && eyes && eyes.done && (playing || lens.on) && $('cool').checked && now-last<(most ? 1000/most-2.5 : rest.still ? 10 : 0)) return turnOn(now);
+  if(most && now-last<1000/most-2.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 14 : 30)) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  tick(now, dt); work2.sum += performance.now()-now;
+  tick(now, dt); if(vr) restNow(dt); work2.sum += performance.now()-now;
 }
 const work2 = {sum:0};                                                 // how long the pictures take to work out
 function tick(now, dt){
@@ -5641,7 +5704,7 @@ function tick(now, dt){
   view.reach = title.on ? 190 : view.under===2 ? 1.6 : view.under ? (van.on ? 44 : 22) : haze;
   if(allWhite()){ if(title.on){ title.t += dt; stepIsles(dt); } return; }                                 // nothing to see: all the time goes into getting the land ready
   draw(now/1000);
-  if((playing || lens.on || title.on && lively(now)) && !GFX[$('gfx').value] && !lost) askLoad(now);
+  if((playing || lens.on || title.on && lively(now)) && (!GFX[$('gfx').value] || $('showFps').checked) && !lost) askLoad(now);
 }
 addEventListener('resize', resize);
 
@@ -5681,6 +5744,7 @@ function showSlider(id){
 $('ownFeet').onchange = () => { try{ localStorage.setItem('cbvr-feet', $('ownFeet').checked ? '1' : '0'); }catch(e){} };
 $('boomOn').onchange = () => { try{ localStorage.setItem('cbvr-boom', $('boomOn').checked ? '1' : '0'); }catch(e){} };
 $('fiends').onchange = () => { try{ localStorage.setItem('cbvr-fiends', $('fiends').checked ? '1' : '0'); }catch(e){} };
+$('cool').onchange = () => { try{ localStorage.setItem('cbvr-cool', $('cool').checked ? '1' : '0'); }catch(e){} };
 $('autoJump').onchange = () => { try{ localStorage.setItem('cbvr-autojump', $('autoJump').checked ? '1' : '0'); }catch(e){} };
 for(const l of LOOKS) $('look-'+l).onclick = () => chooseLook(l);
 for(const id of ['dist','sim','cap','gfx','sky']){
@@ -5904,12 +5968,12 @@ let hudText = ''; const inTwo = t => { if(t.length<30) return t; const w = t.spl
 document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).catch(()=>{});
 let hudTall = 0; const inLines = (g, text, wide) => { const out = ['']; for(const w of text.split(' ')){ const t = out[out.length-1], n = t ? t+' '+w : w; if(t && g.measureText(n).width>wide) out.push(w); else out[out.length-1] = n; } return out; };
 function drawHud(){
-  const text = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar,lens.on].join();
+  const said = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : '', text = said || (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : ''), rate = !said && $('showFps').checked ? fps+' fps · '+eachMs.toFixed(0)+' + '+load.toFixed(0)+' ms' : '', key = [text,rate,slot,away,breaking,bar,lens.on].join();          // rate: pictures a second, and how long the game and the graphics chip work on one
   if(key===hudText) return; hudText = key;
   // a longer message gets a bigger sign of its own, in as many lines as it needs; hudTall is how high the sign is, measured by its width, or 0 for the small strip with the blocks
   const g = hudCanvas.getContext('2d'), news = text.split('\n'), font = n => { g.font = n+'px Stepcut, sans-serif'; }, sheet = high => { hudCanvas.height = high; g.fillStyle = 'rgba(8,22,34,'+(hudTall ? '.78)' : '.62)'); g.beginPath(); g.roundRect ? g.roundRect(0,0,640,high,20) : g.rect(0,0,640,high); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; };
-  font(44); let lines = news[1] ? null : inLines(g, text, 590); if(lines && lines.length>1) for(let w=560;w>250;w-=30){ const l = inLines(g, text, w); if(l.length>lines.length) break; lines = l; } hudTall = news[1] ? .225 : lines.length>1 ? (26+lines.length*50)/640 : 0; sheet(hudTall ? Math.round(hudTall*640) : 144);
-  if(news[1]){ font(36); g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; font(46); g.fillText(news[0],320,46,604); } else if(hudTall){ font(44); lines.forEach((t,n) => g.fillText(t,320,40+n*50,604)); } else{ font(36); g.fillText(text,320,lens.on ? 74 : 32,600); }
+  font(44); let lines = news[1] ? null : said ? inLines(g, text, 590) : [text]; if(lines && lines.length>1) for(let w=560;w>250;w-=30){ const l = inLines(g, text, w); if(l.length>lines.length) break; lines = l; } hudTall = news[1] ? .225 : lines.length>1 ? (26+lines.length*50)/640 : 0; sheet(hudTall ? Math.round(hudTall*640) : 144);
+  if(news[1]){ font(36); g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; font(46); g.fillText(news[0],320,46,604); } else if(hudTall){ font(44); lines.forEach((t,n) => g.fillText(t,320,40+n*50,604)); } else if(rate && !lens.on){ g.textAlign = 'left'; font(34); g.fillText(text,22,32,330); g.textAlign = 'right'; g.fillStyle = '#a9d8ff'; font(28); g.fillText(rate,618,33,256); } else{ font(36); g.fillText(text,320,lens.on ? 74 : 32,600); }
   if(!lookOnly() && !hudTall && !lens.on) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
   picture(G.hud, hudCanvas);
 }
@@ -9035,7 +9099,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}, {"v": "261227215404", "name": "Cocoa, cakes with candles and more seagrass", "how": ["Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.", "Put a candle in any colour on a whole cake.", "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."]}, {"v": "261227214826", "name": "Banners and heads", "how": ["Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.", "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.", "With a texture pack they look like in the pack."]}, {"v": "261227213936", "name": "Animals cost a third less", "how": ["With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.", "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."]}, {"v": "261227212554", "name": "Walk with your own feet in Cardboard", "how": ["For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.", "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.", "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!", "Options on the controller sets your height anew. Settings, Controls switches it off."]}, {"v": "261227212522", "name": "Up to 120 pictures a second in the app", "how": ["The old app was held at 60 by Android itself, because it called itself a game. App 1.1 no longer does, and asks for the fastest your screen can do.", "Get it with the button “New app: get 1.1” in the main menu, and install it over the old app. Your worlds, statues and skins stay.", "Settings, Picture: leave Frame rate on Unlimited. When the phone gets very hot, the game goes down to 60 by itself until it has cooled down."]}, {"v": "261227211721", "name": "Cooler: the land is drawn in one go", "how": ["The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.", "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}, {"v": "261227215404", "name": "Cocoa, cakes with candles and more seagrass", "how": ["Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.", "Put a candle in any colour on a whole cake.", "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."]}, {"v": "261227214826", "name": "Banners and heads", "how": ["Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.", "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.", "With a texture pack they look like in the pack."]}, {"v": "261227213936", "name": "Animals cost a third less", "how": ["With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.", "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."]}, {"v": "261227212554", "name": "Walk with your own feet in Cardboard", "how": ["For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.", "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.", "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!", "Options on the controller sets your height anew. Settings, Controls switches it off."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -10287,7 +10351,7 @@ function drawSign(S, t, dt){
   if(!ok){ document.body.classList.add('noGL'); showPage('home'); $('status').textContent = 'This browser cannot draw the game. It needs WebGL 2: update the browser, or try Chrome or Safari.'; $('vr').disabled = $('flat').disabled = true; fogDown(); return; }
   resize(); requestAnimationFrame(frame);
   recallPack().catch(e => { console.error(e); packSay('This pack does not work with this version ('+String(e?.message||e).slice(0,90)+').'); }).then(() => readPacks()).catch(e => console.warn('shelf', e));
-  try{ const kept = (id, list) => Math.max(0, list.indexOf(Number(localStorage.getItem(KEPT_AS[id])||0))); $('dist').value = kept('dist',FAR_STEPS); $('sim').value = kept('sim',SIM_STEPS); $('cap').value = kept('cap',[0,1,2]); $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('fiends').checked = localStorage.getItem('cbvr-fiends')!=='0'; $('boomOn').checked = localStorage.getItem('cbvr-boom')!=='0'; $('ownFeet').checked = localStorage.getItem('cbvr-feet')!=='0'; $('feetRow').hidden = !canStroll(); $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
+  try{ const kept = (id, list) => Math.max(0, list.indexOf(Number(localStorage.getItem(KEPT_AS[id])||0))); $('dist').value = kept('dist',FAR_STEPS); $('sim').value = kept('sim',SIM_STEPS); $('cap').value = kept('cap',[0,1,2]); $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('fiends').checked = localStorage.getItem('cbvr-fiends')!=='0'; $('cool').checked = localStorage.getItem('cbvr-cool')!=='0'; $('boomOn').checked = localStorage.getItem('cbvr-boom')!=='0'; $('ownFeet').checked = localStorage.getItem('cbvr-feet')!=='0'; $('feetRow').hidden = !canStroll(); $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
   let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('sim'); showSlider('cap'); showSlider('gfx'); showSlider('sky');
   const mine = () => { try{ const d = newest(JSON.parse(localStorage.getItem('cbvr2'))); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
   if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; window.cbvrUp = true; try{ shell?.alive?.(); }catch(e){} try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
