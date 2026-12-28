@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228061805",
+  "name": "Paintings and item frames",
+  "how": [
+   "Both under Useful. Point a Painting at a wall: the largest one that fits is hung up. Tap it again for the next one, there are 51, all painted for this game.",
+   "Tap an Item Frame with a block or a thing in your hand and it goes in; more taps turn it.",
+   "A texture pack brings its own paintings."
+  ]
+ },
+ {
   "v": "261228060245",
   "name": "Dispensers and droppers",
   "how": [
@@ -99,18 +108,6 @@
    "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.",
    "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.",
    "Chests and shulker boxes from Java texture packs fit, old and new ones."
-  ]
- },
- {
-  "v": "261228031753",
-  "name": "Boats",
-  "how": [
-   "Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.",
-   "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.",
-   "In Cardboard the boat turns to where you look. Your view is never turned for you.",
-   "Two friends fit into one boat: one rows, the other sits behind.",
-   "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.",
-   "Boats from Java texture packs fit too."
   ]
  }
 ]
