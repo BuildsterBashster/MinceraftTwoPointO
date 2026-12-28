@@ -1,5 +1,24 @@
 [
  {
+  "v": "261228030025",
+  "name": "Cooler Cardboard",
+  "how": [
+   "While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.",
+   "As soon as you move, everything runs at full speed again.",
+   "You can switch it off under Settings, Picture.",
+   "In a dark room the camera for your steps takes longer breaks."
+  ]
+ },
+ {
+  "v": "261228025925",
+  "name": "Smoother view in Cardboard",
+  "how": [
+   "The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.",
+   "The dot and the strip with your blocks are sharper.",
+   "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."
+  ]
+ },
+ {
   "v": "261228022009",
   "name": "Lie down in Cardboard",
   "how": [
@@ -90,23 +109,6 @@
    "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.",
    "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!",
    "Options on the controller sets your height anew. Settings, Controls switches it off."
-  ]
- },
- {
-  "v": "261227212522",
-  "name": "Up to 120 pictures a second in the app",
-  "how": [
-   "The old app was held at 60 by Android itself, because it called itself a game. App 1.1 no longer does, and asks for the fastest your screen can do.",
-   "Get it with the button “New app: get 1.1” in the main menu, and install it over the old app. Your worlds, statues and skins stay.",
-   "Settings, Picture: leave Frame rate on Unlimited. When the phone gets very hot, the game goes down to 60 by itself until it has cooled down."
-  ]
- },
- {
-  "v": "261227211721",
-  "name": "Cooler: the land is drawn in one go",
-  "how": [
-   "The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.",
-   "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."
   ]
  }
 ]

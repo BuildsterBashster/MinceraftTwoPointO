@@ -1,5 +1,24 @@
 [
 {
+"v": "261228030025",
+"name": "Cooler Cardboard",
+"how": [
+"While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.",
+"As soon as you move, everything runs at full speed again.",
+"You can switch it off under Settings, Picture.",
+"In a dark room the camera for your steps takes longer breaks."
+]
+},
+{
+"v": "261228025925",
+"name": "Smoother view in Cardboard",
+"how": [
+"The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.",
+"The dot and the strip with your blocks are sharper.",
+"With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."
+]
+},
+{
 "v": "261228022009",
 "name": "Lie down in Cardboard",
 "how": [

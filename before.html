@@ -314,7 +314,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
     <button id="hid" class="alt">Connect DualSense motion</button>
     <label class="tick"><input id="autoJump" type="checkbox" checked> Auto-jump: walk up a block without pressing jump</label>
     <label class="tick"><input id="gyroLook" type="checkbox"> Flat screen: also look around by moving the phone</label>
-    <div id="feetRow" hidden><label class="tick"><input id="ownFeet" type="checkbox" checked> Cardboard: walk with your own feet. The camera follows your steps</label><p class="note">Runs on <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> (ARCore), which is provided by Google and governed by the Google Privacy Policy. What the camera sees is neither shown nor kept.</p></div>
+    <div id="feetRow" hidden><label class="tick"><input id="ownFeet" type="checkbox" checked> Cardboard: walk with your own feet. The camera follows your steps</label><p class="note">Runs on <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> (ARCore), which is provided by Google and governed by the Google Privacy Policy. What the camera sees is neither shown nor kept. It needs light, and the viewer must leave the camera on the back free.</p><p class="note" id="feetNow" hidden></p></div>
     <p class="note"><span class="forApp">Pair the controller with the phone by Bluetooth and press a button on it. Its motion comes in by itself.</span><span class="notApp">On an Android phone the app of this game reads the motion by itself. Tap the button, and the way to it appears.</span> Press the touchpad to put the dot in the middle. Try all the buttons here; hold ○ to go back.</p>
   </section>
   <section class="page" id="p-buttons" data-title="Buttons">
@@ -327,7 +327,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
       <tr><td>D-pad down</td><td>Empty hand, and back again</td></tr>
       <tr><td>D-pad up</td><td>Take the block you aim at</td></tr>
       <tr><td>✕</td><td>Jump (hold in water to swim up)</td></tr>
-      <tr><td>○</td><td>In Cardboard: sit down (press again, jump or walk to get up). In water: dive</td></tr>
+      <tr><td>○</td><td>In Cardboard: sit down, press again to lie down, once more to get up (or walk). In water: dive</td></tr>
       <tr><td>□</td><td>Aim with head or controller</td></tr>
       <tr><td>Touchpad, pressed</td><td>Puts the controller’s dot in the middle, and holds it there until you let go (in AR: saves the statue)</td></tr>
       <tr><td>Options</td><td>Straightens the view and the aim. Held for a second: quick save to slot 1</td></tr>
@@ -447,13 +447,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261227225910){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261227225910+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261227225910) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228022009){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228022009+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228022009) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261227225910;
+const $ = id => document.getElementById(id), BUILD = 261228022009;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -4276,7 +4276,7 @@ function drawMarkers(scene){
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) put(u,v,W); if(marks && marks.length){ start(0); for(const [x0,y0,x1,y1,c] of marks) for(const [x,y] of [[x0,y1],[x1,y1],[x1,y0],[x0,y0]]) put(x,1-y,c); }
   }
   start(1); const size = Math.max(.3*M, end.length()*.6)*(lens.on ? .04 : .026); if(!scene.bare) card(end, size*1.5, size*1.5, [0,.05,.1,.35]); if(!scene.bare) card(end, size, size, W);
-  if(scene.hud){ const big = hudText.includes('\n') ? 1.5 : 1; start(2); card(new V3(0,lens.on ? .5 : big>1 ? -.47 : -.56,-1.4).multiplyScalar(M).applyQuaternion(view.q), big*M, .225*big*M, W); }        // news is written larger
+  if(scene.hud){ const big = hudTall ? 1.5 : 1, high = (hudTall||.225)*big; start(2); card(new V3(0,lens.on ? .33+high/2 : hudTall ? -.3-high/2 : -.56,-1.4).multiplyScalar(M).applyQuaternion(view.q), big*M, high*M, W); }        // messages are written larger
   runs.push([0, shapeCount/4]);
 
   const u = G.shape; gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.hud);
@@ -5027,10 +5027,21 @@ function drawSlots(){
 }
 
 /* ---------- player ---------- */
-const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low:0, hop:false, rise:0, bed:null};          // rise: how much of a step up your eyes still have to follow
-/* sitting down: circle in Cardboard. You sink to the ground and stay there until you press it again, jump or walk off. low: how far down you are */
-const eyeHigh = () => bigNow() ? 0 : player.bed ? .32 : 1.6-.68*player.low-player.rise+feet.h;                 // big in the garden the place is that of the eyes
-function sitDown(on){ if(player.sit===on) return; player.sit = on; if(on){ walking = false; tell('Sitting. Press circle or walk to get up', 2600); } buzz(); }
+const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, flat:false, lay:0, low:0, hop:false, rise:0, bed:null};          // rise: how much of a step up your eyes still have to follow
+/* Sitting and lying down: circle in Cardboard. Once and you sit, twice and you lie on your back, once more and you stand; or walk off. low: how far down you are (1: sitting, LYING: eyes a hand above
+   the ground), lay: where your feet lie, for the others to see. How high your eyes are at that moment counts as the height for it, so whoever lies in bed can lie down here, too */
+const LYING = 1.88, eyeHigh = () => bigNow() ? 0 : player.bed ? .32 : Math.max(.2, 1.6-.68*player.low-player.rise+feet.h);                 // big in the garden the place is that of the eyes
+const wentDown = () => player.flat ? LYING : player.sit ? 1 : 0;
+function sitDown(on, flat=false){
+  flat = on && flat; if(player.sit===on && player.flat===flat) return; player.sit = on; player.flat = flat; if(flat) player.lay = yawOf(headQ); strollLevel(); feet.debt = [0,0];
+  if(on){ walking = false; tell(flat ? 'Lying down. Circle gets you up' : 'Sitting. Circle again: lie down', 2600); } buzz();
+}
+// whoever plays in bed gets told about it once
+const recline = {t:0, said:false};
+function lieHint(dt){
+  if(recline.said || !padOn || player.sit || riding || feet.h<-.5) return; const q = headQ, up = 2*(q.w*q.x-q.y*q.z), side = 2*(q.x*q.y+q.w*q.z); recline.t = up>.82 || Math.abs(side)>.87 ? recline.t+dt : 0;
+  if(recline.t>6){ recline.said = true; tell('Lying in bed? Press circle twice, and you lie down in the game too', 6000); }
+}
 const filled = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isWet(b); }, solid = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isFluid(b); };
 /* What stands in the way. A full block fills its cell; slabs, stairs and fences are boxes in it, and a fence stops you up to half a block above itself. */
 const shapeAt = (b,x,y,z) => E.shape(b, k => k<4 ? blockAt(x+E.SIDES4[k][0],y,z+E.SIDES4[k][1]) : blockAt(x,k===5 ? y-1 : y+1,z));
@@ -5103,7 +5114,8 @@ const qFix = new Q(-Math.SQRT1_2,0,0,Math.SQRT1_2), qScr = new Q(), FORWARD = ne
 const screenAngle = () => (apple && typeof window.orientation==='number' ? window.orientation : screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;       // how the page stands on the phone, in degrees
 const deviceQuat = out => out.setYXZ(orient.beta*RAD, orient.alpha*RAD, -orient.gamma*RAD).multiply(qFix);
 const sensorQuat = out => deviceQuat(out).multiply(qScr.setFromAxisAngle(FORWARD, -screenAngle()*RAD));
-const yawOf = q => { const f = new V3(0,0,-1).applyQuaternion(q); return Math.atan2(-f.x,-f.z); };
+// which way somebody faces. Who looks steeply up or down, as when lying in bed, faces where the crown of the head does not point: towards the feet
+const yawOf = q => { const f = new V3(0,0,-1).applyQuaternion(q), k = Math.min(1,Math.max(0,(Math.abs(f.y)-.75)/.2)); if(k>0){ const u = new V3(0,1,0).applyQuaternion(q), s = k*k*(3-2*k)*f.y; f.x -= u.x*s; f.z -= u.z*s; } return Math.atan2(-f.x,-f.z); };
 const headQ = new Q(), rawQ = new Q();
 let headOffset = null;
 function updateHead(){
@@ -5394,7 +5406,7 @@ function step(dt){
       if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
-      if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && riding) getOff(); else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.sit);
+      if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && riding) getOff(); else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.flat, player.sit);
       if(hit(10) && inGarden() && vr) changeStature();
       if(hit(2)) aimController = !aimController;
       if(hit(9)||hit(11)){ recenter(); aimHere(); strollLevel(); }
@@ -5408,7 +5420,7 @@ function step(dt){
   if(showTouch!==touchShown){ touchShown = showTouch; $('touch').style.display = showTouch ? 'block' : 'none'; }
   const off = showTouch && !!riding && riding.kind!=='pig'; if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
   if(showBar!==barShown){ barShown = showBar; $('hold').style.display = showBar ? 'block' : 'none'; }
-  nightShade(dt); if(!playing){ if(!lens.on){ player.sit = false; player.low = 0; } getUp(); return; }
+  nightShade(dt); if(!playing){ if(!lens.on){ player.sit = player.flat = false; player.low = 0; } getUp(); return; }
   if(showTouch){
     mx += touch.x; mz += touch.y; jump = jump || touch.jump;
     touch.repeat -= dt;
@@ -5418,7 +5430,7 @@ function step(dt){
   if(player.sit && (!vr || riding || jump || Math.hypot(mx,mz)>.5)){ player.hop = jump; sitDown(false); } if(player.sit) mx = mz = 0;
   if(player.bed){ if(jump || Math.hypot(mx,mz)>.5) getUp(); else return sleepOn(dt); }
   if(player.hop){ if(!jump) player.hop = false; jump = false; }           // the press that got you up does not make you jump as well
-  player.low += ((player.sit ? 1 : 0)-player.low)*Math.min(1,dt*7); if(Math.abs(player.low-(player.sit ? 1 : 0))<.004) player.low = player.sit ? 1 : 0;
+  { const to = wentDown(); player.low += (to-player.low)*Math.min(1,dt*(player.flat ? 4 : 7)); if(Math.abs(player.low-to)<.004) player.low = to; } if(vr) lieHint(dt);
   player.rise = player.rise>.002 ? player.rise*Math.exp(-dt*13) : 0; const p = player.pos;
   if(riding && rideAlong(jump, dt, mx, mz)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
@@ -5440,27 +5452,40 @@ const blockReady = () => { const c = chunkAt(player.pos.x, player.pos.z); return
    In Cardboard, in the app: the phone knows where it is in the room (Walk.java in the app, through Google Play Services for AR), and what you do there happens here as well, a metre for a block: steps,
    leaning round a corner, crouching, a jump. The places come thirty times a second and a little late. So the game reckons on from the last one, and softly follows.
    at: the last place of your eyes that came in, in metres, and how fast they moved; pos: where the game thinks they are now; turn: how the room lies to the direction the head turns from; debt: how far a
-   wall holds you back from where you really are; stand: how high the eyes are when you stand up straight; h: how much lower or higher they are now */
-const feet = {on:false, raw:'', n:-1, at:null, v:[0,0,0], pos:null, turn:null, debt:[0,0], stand:0, h:0, high:0, air:-1e9, told:-1e9, seen:-1e9, warned:false, yaws:[]};
+   wall holds you back from where you really are; stand: how high the eyes are when you stand up straight, or sit or lie after circle; h: how much lower or higher they are now; over: how much higher than
+   that they are when you stand. lost: since when the camera does not know where it is. In the dark it never will, and would only make the phone hot: so after a while it rests, and looks again now and then */
+const feet = {on:false, raw:'', n:-1, at:null, v:[0,0,0], pos:null, turn:null, debt:[0,0], stand:0, h:0, high:0, over:0, air:-1e9, told:-1e9, said:'', seen:-1e9, warned:false, turns:[], lost:0, run:false, rest:0, shut:0, roll:0};
 const CAMEYE = [.043,-.021,.065];                                          // from the phone's camera to between your eyes, along the camera's own axes: when the head only turns, the camera swings round, but you stay
 const canStroll = () => !!(shell && shell.walk && shell.where), wantStroll = () => canStroll() && $('ownFeet').checked && vr && (playing || lens.on) && !ar.on && !title.on;
-function strollOff(){ Object.assign(feet, {raw:'', n:-1, at:null, pos:null, turn:null, debt:[0,0], h:0, high:0, v:[0,0,0], yaws:[]}); BODY[1] = 1.7; }
-function strollShell(){ const w = wantStroll(); if(w===feet.on) return; feet.on = w; strollOff(); try{ shell.walk(w); }catch(e){} if(w && !feet.warned){ feet.warned = true; tell('Your real steps count now. Make some room around you', 5000); } }
-const WHYNOT = {camera:'Walking needs the camera. Allow it for this app in the phone’s settings', install:'Walking needs Google Play Services for AR. Install or update it in the Play Store', never:'This phone cannot follow your steps', INSUFFICIENT_LIGHT:'Too dark to follow your steps. Switch a light on', INSUFFICIENT_FEATURES:'The camera sees too little to follow your steps. Does the viewer cover it?', EXCESSIVE_MOTION:'Too fast to follow your steps', CAMERA_UNAVAILABLE:'Another app is using the camera, so your steps cannot be followed'};
-const FINAL9 = /^(camera|install|never)$/;                               // these it says only once
+function strollOff(){ Object.assign(feet, {raw:'', n:-1, at:null, pos:null, turn:null, debt:[0,0], h:0, high:0, over:0, v:[0,0,0], turns:[]}); BODY[1] = 1.7; }
+const lookRound = yes => { feet.run = yes; try{ shell.walk(yes); }catch(e){} }, feetNote = t => { $('feetNow').textContent = t; $('feetNow').hidden = false; };
+const WHYNOT = {camera:'Your steps need the camera. Allow it for this app in the phone’s settings', install:'Your steps need Google Play Services for AR. Get it in the Play Store', never:'This phone cannot follow your steps', INSUFFICIENT_LIGHT:'Too dark to see your steps. Switch a light on, and leave the camera free', INSUFFICIENT_FEATURES:'The camera sees too little for your steps. Does the viewer cover it?', EXCESSIVE_MOTION:'Too fast to follow your steps', CAMERA_UNAVAILABLE:'Another app uses the camera, so your steps do not count', none:'Your steps do not count yet. The camera needs light and a free view'};
+const FINAL9 = /^(camera|install|never)$/;                               // here looking again would not help
+function strollShell(){                                                  // with every picture, in the app
+  const w = wantStroll(), now = performance.now(); if(w!==feet.on){ feet.on = w; strollOff(); feet.said = ''; feet.shut = 0; feet.lost = w ? now : 0; lookRound(w); return; } if(!w) return;
+  if(!playing){ if(feet.lost) feet.lost = now; feet.shut = feet.shut || now; if(feet.run && now-feet.shut>30000) lookRound(false); return; } if(feet.shut){ feet.shut = 0; if(!feet.run){ feet.lost = now; lookRound(true); } }          // in the menu nobody walks
+  if(!feet.lost) return; const final = FINAL9.test(feet.raw), long = now-feet.lost;
+  if(feet.run && !final && long>24000){ feet.rest = now+20000; lookRound(false); } else if(!feet.run && now>feet.rest){ feet.lost = now-15000; lookRound(true); }
+  const s = feet.raw.split(' ').pop(), why = WHYNOT[s] || (long>6000 ? WHYNOT.none : ''); if(!why || why===feet.said || riding || player.bed || !final && long<(s==='EXCESSIVE_MOTION' ? 5000 : 2000) || now-feet.told<(final && feet.warned ? 1e9 : 8000)) return;
+  if(final) feet.warned = true; feet.told = now; feet.said = why; tell(why, 6500); feetNote('Last time: '+why);
+}
 function takePlace(now){
-  const s = shell.where(); feet.yaws.push([now, headOffset===null ? 0 : yawOf(rawQ)+headOffset]); if(feet.yaws.length>60) feet.yaws.shift(); if(s===feet.raw) return; feet.raw = s;
-  if(!s.startsWith('at ')){ const why = WHYNOT[s.split(' ').pop()]; if(why && now-feet.told>(FINAL9.test(s) ? 1e9 : 25000)){ feet.told = now; tell(why, 5000); } if(s!=='wait') feet.at = null; return; }
+  const s = shell.where(); if(headOffset!==null){ feet.turns.push([now, new Q().setFromAxisAngle(UP,headOffset).multiply(rawQ)]); if(feet.turns.length>60) feet.turns.shift(); } if(s===feet.raw) return; feet.raw = s;
+  if(!s.startsWith('at ')){ if(s!=='wait') feet.at = null; if(!feet.lost) feet.lost = now; return; }
   const q = s.split(' ').slice(1).map(Number); if(q.length!==9 || q[0]===feet.n || !q.every(Number.isFinite)) return; const [n,age,,,,a,b,c,w] = q, came = now-Math.max(0,Math.min(400,age));
   const Z = [2*(a*c+w*b), 2*(b*c-w*a), 1-2*(a*a+b*b)], X = [1-2*(b*b+c*c), 2*(a*b+w*c), 2*(a*c-w*b)], Y = [2*(a*b-w*c), 1-2*(a*a+c*c), 2*(b*c+w*a)], is = [0,1,2].map(i => q[2+i]+X[i]*CAMEYE[0]+Y[i]*CAMEYE[1]+Z[i]*CAMEYE[2]);
   const old = feet.at, dt = old ? (n-feet.n)/1000 : 0, far = old ? Math.hypot(is[0]-old.is[0],is[1]-old.is[1],is[2]-old.is[2]) : 0; const gone = now-feet.seen>1000; feet.n = n; feet.seen = now; feet.at = {is, came};
+  if(feet.lost){ const long = now-feet.lost; feet.lost = 0; if(!feet.pos) tell('Your real steps count now. Make some room around you', 5000); else if(long>3000) tell('Your steps count again', 2500); feet.said = ''; feetNote('Last time it followed your steps.'); }
   if(!feet.pos){ feet.pos = is.slice(); feet.stand = is[1]; feet.v = [0,0,0]; }
   else if(!old || !(dt>0 && dt<1)){ feet.stand = gone ? is[1] : feet.stand+is[1]-feet.pos[1]; feet.pos = is.slice(); feet.v = [0,0,0]; }          // it was away for a moment: go on from here. After longer, you stand
   else if(far>Math.max(.35,3*dt)){ feet.stand += is[1]-old.is[1]; feet.pos = is.slice(); feet.v = [0,0,0]; }           // it has found itself anew somewhere else in the room, but you have not moved
   else feet.v = is.map((v,i) => feet.v[i]+((v-old.is[i])/dt-feet.v[i])*.6);
-  if(Math.hypot(Z[0],Z[2])>.45 && headOffset!==null){                    // how the room lies to the head: both look the same way at the same moment
-    const then = feet.yaws.reduce((p,y) => Math.abs(y[0]-came)<Math.abs(p[0]-came) ? y : p), first = feet.yaws[Math.max(0,feet.yaws.length-12)], fast = Math.abs(turnTo(first[1],feet.yaws[feet.yaws.length-1][1]))/Math.max(.05,(now-first[0])/1000), to = turnTo(Math.atan2(Z[0],Z[2]),then[1]);
-    feet.turn = feet.turn===null ? to : feet.turn+turnTo(feet.turn,to)*(fast<.4 ? .06 : .006);
+  if(feet.turns.length){                                                 // how the room lies to the head: at the same moment both are turned the same way, except about the upright, however you hold your head
+    const T = feet.turns, then = T.reduce((p,y) => Math.abs(y[0]-came)<Math.abs(p[0]-came) ? y : p)[1], first = T[Math.max(0,T.length-12)], last = T[T.length-1][1], f = first[1], fast = 2*Math.acos(Math.min(1,Math.abs(f.x*last.x+f.y*last.y+f.z*last.z+f.w*last.w)))/Math.max(.05,(now-first[0])/1000);
+    // the camera's picture may stand on its side or on its head: usually the latter when the phone sits the other way round in the viewer. Whoever looks at the ceiling cannot tell, so what was seen before counts
+    const ways = [[0,1],[Math.SQRT1_2,Math.SQRT1_2],[1,0],[Math.SQRT1_2,-Math.SQRT1_2]].map(([z,k]) => then.clone().multiply(new Q(a,b,c,w).multiply(new Q(0,0,z,k)).invert())), tilt = ways.map(d => Math.hypot(d.x,d.z)), way = () => feet.roll+(screenAngle()===270 || screenAngle()===-90 ? 2 : 0)&3, best = tilt.indexOf(Math.min(...tilt));
+    if(tilt[way()]>tilt[best]+.25){ feet.roll = feet.roll+best-way()&3; feet.turn = null; } const D = ways[way()], to = turnTo(0,2*Math.atan2(D.y,D.w));
+    if(Math.hypot(D.x,D.z)<.35) feet.turn = feet.turn===null ? to : feet.turn+turnTo(feet.turn,to)*(fast<.4 ? .06 : .006);
   }
 }
 // how far you have moved since the last picture, in blocks: to the side, up, and back, as the game lies. Null: it does not know
@@ -5475,21 +5500,28 @@ function treadTo(axis, d){                                               // like
   for(const part of [.5,.25,.125]){ p[axis] = old+d*part; if(!overlaps(p)) return; } p[axis] = old;          // as close as it goes
 }
 const roomFor = tall => { const p = player.pos, R = BODY[0]; return !inTheWay(p.x-R,p.y,p.z-R,p.x+R,p.y+tall,p.z+R); };
+// Sitting or lying after circle: that you sink down for real as well does not count twice, and whoever rises for real rises here, too, from lying to sitting and from there to their feet
+function roseUp(up, dt){
+  if(up<0){ const d = up*Math.min(1,dt*3); feet.stand += d; feet.over -= d; return up-d; } feet.high = up>(player.flat ? .36 : .4) ? feet.high+dt : 0; if(feet.high<.35) return up;
+  const by = player.flat ? .68*(LYING-1) : Math.abs(up-feet.over)<.3 ? feet.over : up; feet.high = 0; if(player.flat) player.flat = false; else player.sit = false; feet.stand += by; feet.over -= by; player.low = Math.max(0,player.low-by/.68); return up-by;          // the view goes on from where it is
+}
 function strollMove(dt){                                                 // with every picture while you play in Cardboard
   const d = strollStep(dt), p = player.pos, now = performance.now();
   if(!d){ feet.h *= Math.exp(-dt*2); if(BODY[1]<1.7 && roomFor(1.7)) BODY[1] = 1.7; return; }
   if(bigNow()){ const m = perMetre(); p.x += d[0]*m; p.y += d[1]*m; p.z += d[2]*m; feet.h = 0; return; }              // before the plate on the table: you walk round it
-  const up = feet.pos[1]-feet.stand; if(up>.05){ feet.high += dt; if(feet.high>1.2) feet.stand += (up-.03)*Math.min(1,dt*3); } else{ feet.high = 0; if(up>-.1) feet.stand += up*Math.min(1,dt*.05); }          // who began sitting down stands up later; and a small error fades
-  if(up>.04 && feet.v[1]>.7 && player.ground && now-feet.air>700 && !riding && !player.sit){ player.vy = 7; player.ground = false; feet.air = now; }
-  const want = Math.max(-1.3,Math.min(now-feet.air<900 ? 0 : .3,up)), tall = want>-.03 ? 1.7 : Math.max(.55,1.7+want); if(tall<=BODY[1] || roomFor(tall)) BODY[1] = tall;          // under a low ceiling you stay down
-  let h = Math.min(want,BODY[1]-1.7+Math.max(0,want)); if(h>0 && inTheWay(p.x-.1,p.y+1.5,p.z-.1,p.x+.1,p.y+1.72+h,p.z+.1)) h = 0; feet.h = h;
+  let up = feet.pos[1]-feet.stand;
+  if(player.sit) up = roseUp(up, dt); else if(up>.05){ feet.high += dt; if(feet.high>1.2) feet.stand += (up-.03)*Math.min(1,dt*3); } else{ feet.high = 0; if(up>-.1) feet.stand += up*Math.min(1,dt*.05); }          // who began sitting down stands up later; and a small error fades
+  if(up>.04 && feet.v[1]>.7 && player.ground && now-feet.air>700 && !riding && !player.sit && player.low<.05){ player.vy = 7; player.ground = false; feet.air = now; }
+  const want = Math.max(-1.3,Math.min(now-feet.air<900 ? 0 : player.sit ? .7 : .3,up)), tall = want>-.03 ? 1.7 : Math.max(.55,1.7+want); if(tall<=BODY[1] || roomFor(tall)) BODY[1] = tall;          // under a low ceiling you stay down
+  let h = Math.min(want,BODY[1]-1.7+Math.max(0,want)); if(h>0 && !player.sit && inTheWay(p.x-.1,p.y+1.5,p.z-.1,p.x+.1,p.y+1.72+h,p.z+.1)) h = 0; feet.h = h;
   if(riding || player.bed) return; const wx = feet.debt[0]+d[0], wz = feet.debt[1]+d[2];
-  if(player.sit){ feet.debt = [wx,wz]; if(Math.hypot(wx,wz)>.4) sitDown(false); return; }                             // it takes a step to get up
+  if(player.sit){ feet.debt = player.flat ? [0,0] : [wx,wz]; if(Math.hypot(...feet.debt)>.6) sitDown(false); return; }                 // it takes a step to get up
   const x0 = p.x, z0 = p.z; treadTo('x',wx); treadTo('z',wz); feet.debt = [wx-(p.x-x0),wz-(p.z-z0)]; const l = Math.hypot(...feet.debt);
   if(l>.42 && player.ground && autoJump()){ const y = p.y, [a,b] = feet.debt; p.y += 1.01; p.x += a; p.z += b; const free = !overlaps(p); p.y = y; p.x -= a; p.z -= b; if(free) player.vy = 7; }          // who walks on against a step goes up it
   if(l>.6) feet.debt = feet.debt.map(v => v*.6/l);
 }
-const strollLevel = () => { if(feet.pos) feet.stand = feet.pos[1]; };   // "this is how high my eyes are": with the same button that sets the view straight
+// "this is how high my eyes are": with the same button that sets the view straight, and when you sit or lie down. The camera looks again at once
+const strollLevel = () => { if(feet.pos){ feet.over = player.sit ? Math.max(0,feet.over+feet.stand-feet.pos[1]) : 0; feet.stand = feet.pos[1]; } feet.rest = 0; };
 const scene = {target:null, end:new V3(), laser:null, hud:false, board:null, desk:null, bare:false, per:1};
 function eyeNow(){ const m = perMetre(), eye = player.pos.clone(); eye.y += eyeHigh(); return m>1 ? eye.add(new V3(0,.075,-.09).applyQuaternion(headQ).sub(new V3(0,.075,0)).multiplyScalar(m)) : eye; }          // the eyes sit in front of the neck: before a small model you notice that
 function draw(now){
@@ -5749,7 +5781,7 @@ const held = () => away ? 0 : bar[slot];
 
 let tipTimer = 0, flashText = '', flashUntil = 0;
 function tell(text, ms=1500){ if(acting) return;                                          // a line of text that goes by itself
-  flashText = text; flashUntil = performance.now()+ms; if(vr) return;
+  flashText = text; flashUntil = performance.now()+(vr ? Math.max(ms,1200+text.length*62) : ms); if(vr) return;          // in Cardboard one reads slower
   const t = $('tip'); t.textContent = text; t.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(() => t.classList.remove('on'), ms);
 }
 const slots = bar.map((_,n) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; b.append(c); b.onpointerdown = () => tapSlot(n); $('bar').insertBefore(b, $('more')); return b; });
@@ -5870,13 +5902,15 @@ function picture(tex, from){                                           // a draw
 const hudCanvas = document.createElement('canvas'); hudCanvas.width = 640; hudCanvas.height = 144;
 let hudText = ''; const inTwo = t => { if(t.length<30) return t; const w = t.split(' '); let a = ''; while(w.length && (a+w[0]).length<t.length/2) a += (a ? ' ' : '')+w.shift(); return a+'\n'+w.join(' '); };
 document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).catch(()=>{});
+let hudTall = 0; const inLines = (g, text, wide) => { const out = ['']; for(const w of text.split(' ')){ const t = out[out.length-1], n = t ? t+' '+w : w; if(t && g.measureText(n).width>wide) out.push(w); else out[out.length-1] = n; } return out; };
 function drawHud(){
   const text = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar,lens.on].join();
   if(key===hudText) return; hudText = key;
-  const g = hudCanvas.getContext('2d'), news = text.split('\n'); g.clearRect(0,0,640,144);
-  g.fillStyle = 'rgba(8,22,34,.62)'; g.beginPath(); g.roundRect ? g.roundRect(0,0,640,144,20) : g.rect(0,0,640,144); g.fill();
-  g.fillStyle = '#fff'; g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; if(news[1]){ g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; g.font = '46px Stepcut, sans-serif'; g.fillText(news[0],320,46,604); } else g.fillText(text,320,lens.on ? 74 : 32,600);
-  if(!lookOnly() && !news[1] && !lens.on) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
+  // a longer message gets a bigger sign of its own, in as many lines as it needs; hudTall is how high the sign is, measured by its width, or 0 for the small strip with the blocks
+  const g = hudCanvas.getContext('2d'), news = text.split('\n'), font = n => { g.font = n+'px Stepcut, sans-serif'; }, sheet = high => { hudCanvas.height = high; g.fillStyle = 'rgba(8,22,34,'+(hudTall ? '.78)' : '.62)'); g.beginPath(); g.roundRect ? g.roundRect(0,0,640,high,20) : g.rect(0,0,640,high); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; };
+  font(44); let lines = news[1] ? null : inLines(g, text, 590); if(lines && lines.length>1) for(let w=560;w>250;w-=30){ const l = inLines(g, text, w); if(l.length>lines.length) break; lines = l; } hudTall = news[1] ? .225 : lines.length>1 ? (26+lines.length*50)/640 : 0; sheet(hudTall ? Math.round(hudTall*640) : 144);
+  if(news[1]){ font(36); g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; font(46); g.fillText(news[0],320,46,604); } else if(hudTall){ font(44); lines.forEach((t,n) => g.fillText(t,320,40+n*50,604)); } else{ font(36); g.fillText(text,320,lens.on ? 74 : 32,600); }
+  if(!lookOnly() && !hudTall && !lens.on) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
   picture(G.hud, hudCanvas);
 }
 markBar();
@@ -6672,7 +6706,7 @@ function fly(dt, mx, mz, up, down){
 /* ---- big ---- the same garden, but as a model on a table: you stand before it with the plot in reach, build on it by looking at it, and walk around it. In here a metre is yard.big blocks
    long (0 while you are as small as a builder). Everything that belongs to your head (the distance of your eyes, boards, the dot) grows by as much, which is what makes the garden look small. */
 const bigNow = () => yard.big>0 && inGarden(), bodiless = () => ar.on || bigNow(), perMetre = () => bigNow() ? yard.big : 1;
-function atTable(){ yard.big = work.n/.76; const b = yard.big; player.pos.set(8, 1+.40*b, 8+work.n/2+.31*b); player.yaw = 0; player.pitch = -.5; player.vy = yard.vx = yard.vy = yard.vz = 0; yard.fly = false; player.sit = false; player.low = 0; }
+function atTable(){ yard.big = work.n/.76; const b = yard.big; player.pos.set(8, 1+.40*b, 8+work.n/2+.31*b); player.yaw = 0; player.pitch = -.5; player.vy = yard.vx = yard.vy = yard.vz = 0; yard.fly = false; player.sit = player.flat = false; player.low = 0; }
 function toTable(){                                                      // from the menu: a plate to build on, in Cardboard, all by yourself
   if(yard.busy) return; yard.busy = true; askMotion(); lens.going = lens.on; fogUp(); setTimeout(() => { yard.busy = lens.going = false; enterGarden(false, true); enter(true); fogUntilThere(); }, 340); }
 $('desk').onclick = toTable;
@@ -7763,10 +7797,16 @@ const bedOf = p => { const x = Math.floor(p.x), y = Math.floor(p.y-.3), z = Math
 const abed = () => { const all = net.on && net.mode==='w' ? [...net.mates.values()] : []; return [all.filter(m => m.sleeps).length+(player.bed ? 1 : 0), all.length+1]; };          // how many are in bed, and how many there are
 function lieDown(c){
   const b = blockAt(c.x,c.y,c.z), i = KIN.get(itemOf(b)).indexOf(b), [a,e] = E.SIDES4[i>>1], h = i&1 ? c : {x:c.x+a, y:c.y, z:c.z+e}, p = player.pos, no = (t, ms=2800) => { tell(t,ms); return true; }; if(plotOnly() || !twin(b,c.x,c.y,c.z)) return false;
+  if(vr && !(bedtime() && !Number($('sky').value)) && !riding) return restOn(h,a,e) || no('Something is in the way');
   if(Number($('sky').value)) return no('It is always the same time of day here. Choose Changes under Settings, Picture', 4200); if(!bedtime()) return no('You can sleep when it gets dark'); if(riding) return no('Get off first');
   if(pigs().some(m => FIEND(m.kind) && !m.dying && Math.abs(m.x-p.x)<8 && Math.abs(m.z-p.z)<8 && Math.abs(m.y-p.y)<5)) return no('Not now, a monster is near'); if(net.on && [...net.mates.values()].some(m => m.sleeps && Math.hypot(m.x-h.x-.5,m.z-h.z-.5)<.6)) return no('Somebody lies in this bed');
   if(player.sit) sitDown(false); walking = false; Object.assign(sleeper, {t:0, said:0, done:false, from:p.clone()}); player.bed = {x:h.x, y:h.y, z:h.z, way:i>>1}; p.set(h.x+.5,h.y+.5625,h.z+.5); player.vy = 0; player.rise = 0; if(!vr && !sensing()){ player.yaw = Math.atan2(a,e); player.pitch = .25; }
   tell(abed()[1]>1 ? 'Good night. When everybody is in bed, it gets morning' : 'Good night', 3000); return true;
+}
+// by day you can lie on it all the same, in Cardboard: the head on the pillow, the feet where the foot of the bed is
+function restOn(h, a, e){
+  const p = player.pos, to = new V3(h.x+.5,h.y+.5625,h.z+.5); if(overlaps(to)) return false; if(player.flat && p.distanceTo(to)<.4){ sitDown(false); return true; }
+  p.copy(to); player.vy = 0; player.rise = 0; player.yaw += turnTo(yawOf(headQ),Math.atan2(a,e)); updateHead(); player.sit = player.flat = false; sitDown(true,true); return true;
 }
 function getUp(say){ const b = player.bed; if(!b) return; player.bed = null; player.vy = 0; player.hop = true; if(sleeper.from) player.pos.copy(sleeper.from); if(say) tell(say, 2400); }
 function setAhead(ms){ if(ms===ahead) return; ahead = ms; keep('cbvr-ahead', String(ms)); }
@@ -8995,7 +9035,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}, {"v": "261227215404", "name": "Cocoa, cakes with candles and more seagrass", "how": ["Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.", "Put a candle in any colour on a whole cake.", "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."]}, {"v": "261227214826", "name": "Banners and heads", "how": ["Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.", "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.", "With a texture pack they look like in the pack."]}, {"v": "261227213936", "name": "Animals cost a third less", "how": ["With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.", "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."]}, {"v": "261227212554", "name": "Walk with your own feet in Cardboard", "how": ["For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.", "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.", "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!", "Options on the controller sets your height anew. Settings, Controls switches it off."]}, {"v": "261227212522", "name": "Up to 120 pictures a second in the app", "how": ["The old app was held at 60 by Android itself, because it called itself a game. App 1.1 no longer does, and asks for the fastest your screen can do.", "Get it with the button “New app: get 1.1” in the main menu, and install it over the old app. Your worlds, statues and skins stay.", "Settings, Picture: leave Frame rate on Unlimited. When the phone gets very hot, the game goes down to 60 by itself until it has cooled down."]}, {"v": "261227211721", "name": "Cooler: the land is drawn in one go", "how": ["The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.", "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."]}, {"v": "261227210132", "name": "Faster and cooler", "how": ["Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing", "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther", "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot", "The light of the Vanilla picture costs the graphics chip much less, and looks the same", "Building no longer makes the picture stand still for a moment"]}, {"v": "261227210128", "name": "Fire and TNT", "how": ["Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down", "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off", "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}, {"v": "261227215404", "name": "Cocoa, cakes with candles and more seagrass", "how": ["Cocoa beans grow on the sides of jungle wood. Tap a pod with more beans and it grows until it is ripe.", "Put a candle in any colour on a whole cake.", "Tall seagrass, two blocks high, sways under water; and the pitcher plant stands in the garden."]}, {"v": "261227214826", "name": "Banners and heads", "how": ["Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.", "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.", "With a texture pack they look like in the pack."]}, {"v": "261227213936", "name": "Animals cost a third less", "how": ["With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.", "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."]}, {"v": "261227212554", "name": "Walk with your own feet in Cardboard", "how": ["For this you need app 1.1: tap “New app: get 1.1” in the main menu and install it over the old one.", "Leave the cameras on the back of the phone free, start Cardboard mode, and allow the camera. It only looks where you are; the picture is neither shown nor kept.", "Then walk: a metre in your room is one block. Lean to look round a corner, go down on your knees to look under something, jump to jump. Make room around you first!", "Options on the controller sets your height anew. Settings, Controls switches it off."]}, {"v": "261227212522", "name": "Up to 120 pictures a second in the app", "how": ["The old app was held at 60 by Android itself, because it called itself a game. App 1.1 no longer does, and asks for the fastest your screen can do.", "Get it with the button “New app: get 1.1” in the main menu, and install it over the old app. Your worlds, statues and skins stay.", "Settings, Picture: leave Frame rate on Unlimited. When the phone gets very hot, the game goes down to 60 by itself until it has cooled down."]}, {"v": "261227211721", "name": "Cooler: the land is drawn in one go", "how": ["The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.", "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -9249,14 +9289,14 @@ function compose(long, most){                                            // long
   const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i]; else if(wardrobe.fetch) s.need = [wardrobe.fetch.of, wardrobe.fetch.r, wardrobe.fetch.i, 'k']; const x = skinNote(); if(x!==null) s.x = x;
-  if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart ? yawOf(headQ) : riding.yaw)]; } return s;
+  if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart ? yawOf(headQ) : riding.yaw)]; } return s;
 }
 function beat(){                                                         // about ten times a second, and right after you have built something
   if(net.state!=='ok') return; watch(); if(!net.on) return comeBack(); net.lead = lead(); beatAt = performance.now();
   { const here = group(); if(here.some(p => p.s.c===net.c && before2(p,{id:net.me,s:net})<0)){ const i = TEAM.findIndex((_,i) => !here.some(p => p.s.c===i)); if(i>=0) net.c = i; } }       // two who came at the same moment
   if(net.load) gather(); else { listen(); if(net.mode==='w' && !net.lead) runActs(); } fetchSkins();
   heal(); if(!net.on) return; alignAll(); markTrail(beatAt); net.part = net.load || net.away ? null : serveOne(); const l = net.load;
-  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : 0,player.sit,!!player.bed,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
+  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : 0,player.sit,player.flat,!!player.bed,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
   net.lazy = JSON.stringify([[...net.seen],held(),whatAim()]); quickNote(); keepNote(); keepParcel(); askStore(); remember();
 }
 let beatAt = 0, soonT = 0;
@@ -9340,8 +9380,8 @@ function moveMates(dt){
   if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
     const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
-    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
-    const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits; m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
+    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; m.flat = s.t===3 && isNum(s.d,100); if(m.flat) m.lay = s.d; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits || m.flat; m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
     m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
     // the trunk turns to where the feet go, or to where the eyes look when building; the head runs ahead of it by at most 50 degrees
     let to = m.body; if(!seat && v>1){ const way = Math.atan2(-dx,-dz); to = Math.abs(turnTo(m.yaw,way))>95*RAD ? way+Math.PI : way; } if(now-m.hit<300) to = m.yaw; if(m.rides) m.body = m.rideYaw; else m.body += turnTo(m.body,to)*(1-.7**ticks);
@@ -9362,7 +9402,7 @@ function poseMates(){
     POSE[4] = head ? m.yaw : m.body; POSE[5] = 0; POSE[6] = head ? 0 : turnTo(m.body,m.yaw); POSE[7] = m.tip; POSE[8] = left+lift; POSE[9] = right-lift; POSE[10] = step*1.4+1.4137*low; POSE[11] = -step*1.4+1.4137*low;
     POSE[15] = 0; POSE[16] = van.on ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
     POSE[20] = waist; POSE[21] = -bob; POSE[22] = waist*3; POSE[23] = bob-(t<1 ? blow*.4 : 0); POSE[24] = head ? 0 : waist; POSE[25] = .3142*low; POSE[26] = .0785*low;
-    const bed = m.sleeps && !head && bedOf(m); if(bed){ const [a,b] = E.SIDES4[bed.way]; POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = bed.x+.5-a*1.46-view.x; POSE[1] = bed.y+.6875-view.y; POSE[2] = bed.z+.5-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }           // on the back, the head on the pillow
+    const at = m.sleeps && !head ? bedOf(m) : null, bed = at ? [at.x+.5,at.y+.5625,at.z+.5,...E.SIDES4[at.way]] : m.flat && !head ? [m.x,m.y,m.z,Math.sin(m.lay),Math.cos(m.lay)] : null; if(bed){ const [x,y,z,a,b] = bed; POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = x-a*1.46-view.x; POSE[1] = y+.125-view.y; POSE[2] = z-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }           // on the back: in bed, the head on the pillow, or wherever they lie
     const [skin,body] = looksLike(m); layer(body, skin, head ? 'head' : 'mate', PLAIN); if(m.held && !head && !bed){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); } }
 }
 function skinned(name, id){ if(!G.skins[name]){ const s = handSkin(id); if(s) G.skins[name] = {tex:skinTexture(s), high:64*s.h/s.w}; } return !!G.skins[name]; }
