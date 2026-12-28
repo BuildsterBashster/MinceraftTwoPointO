@@ -1,5 +1,15 @@
 [
  {
+  "v": "261228071040",
+  "name": "Villages",
+  "how": [
+   "Make a new Islands world: you begin on the road of a village, with the well ahead of you. The next village is a few hundred blocks away. Your old worlds stay as they are.",
+   "Houses of oak, birch, cherry, spruce or sandstone, whatever fits the land. Go in, climb the tower, look into the chests and barrels: something lies in every one.",
+   "Animals stand in the pens and cats walk the roads. At night the lamps show the way, and monsters stay outside.",
+   "Also: a door opens with both halves again right after a world has been loaded."
+  ]
+ },
+ {
   "v": "261228063739",
   "name": "Wings",
   "how": [
@@ -98,16 +108,6 @@
    "In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.",
    "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.",
    "The edges of all shadows are smoother now."
-  ]
- },
- {
-  "v": "261228040428",
-  "name": "Cinematic shaders",
-  "how": [
-   "A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.",
-   "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.",
-   "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.",
-   "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."
   ]
  }
 ]
