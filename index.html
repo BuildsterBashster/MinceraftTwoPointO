@@ -125,7 +125,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 #joy{left:20px;bottom:26px;width:124px;height:124px;--c:rgba(7,19,31,.42);background:var(--c);box-shadow:0 -4px var(--c),0 4px var(--c),4px 0 var(--c),-4px 0 var(--c),inset 0 3px rgba(255,255,255,.28)}
 #knob{position:absolute;left:36px;top:36px;width:52px;height:52px;pointer-events:none;background:#2b6790;box-shadow:inset 0 3px #79bfe6,inset 0 -3px #1f5275,0 -3px #07131f,0 3px #07131f,3px 0 #07131f,-3px 0 #07131f}
 .act{width:68px;height:62px;margin:0;padding:0 0 0 1px;font-size:18px;opacity:.9}
-#bJump{right:20px;bottom:30px}#bPlace{right:102px;bottom:62px}#bBreak{right:20px;bottom:112px}#bOff{right:102px;bottom:144px;font-size:17px}
+#bJump{right:20px;bottom:30px}#bPlace{right:102px;bottom:62px}#bBreak{right:20px;bottom:112px}#bOff{right:102px;bottom:144px;font-size:17px}#bDown{right:102px;bottom:144px}
 #bPlace.idle{opacity:.4}
 /* the block bar, and the inventory above it */
 #hold{display:none;position:fixed;inset:0;z-index:2;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -338,7 +338,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
       <tr><td>Create</td><td>Menu</td></tr>
       <tr><td>In the menu</td><td>Arrows or left stick, ✕ picks, ○ goes back, right stick scrolls. In Cardboard you can also look at something and press ✕ or R2</td></tr>
       <tr><td>Cardboard button</td><td>Place a block</td></tr>
-      <tr><td>In the statue garden</td><td>✕ twice: fly, then ✕ up and ○ down. ✕ twice again: stop</td></tr>
+      <tr><td>Flying</td><td>✕ twice: fly, then ✕ up and ○ down. ✕ twice again, or the ground: stop</td></tr>
       <tr><td>Before the plate in Cardboard</td><td>Left stick: move. Right stick: turn and size. ✕ up, ○ down. Left stick pressed: small, and big again</td></tr>
       <tr><td>In AR</td><td>Right stick turns and sizes the statue, Options moves the canvas</td></tr>
     </table>
@@ -356,6 +356,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-sign" data-title="Sign"><div id="signLines"></div><div id="signInks"></div><div id="signEnd"><label class="tick"><input id="signGlow" type="checkbox"> Glowing</label><button id="signDone" class="main">Done</button></div></section>
   <div id="texts" hidden>
     <div data-topic="Touch">Joystick walks, drag to look. Tap a block face to place, hold it to break. The three dots open all blocks: tap one to put it in the lit slot. Tap the lit slot again to empty your hand. In water you sink slowly: hold Jump to come up, and swim against the edge to climb out. To dive, look down and swim. Or use the Place, Break and Jump buttons on the aimed block.</div>
+    <div data-topic="Flying">As in Creative, in all your worlds: jump twice quickly and you take off. Up and Down take you higher and lower, the stick moves you level over the land, faster than any horse. Touch the ground on the way down, or jump twice again, and you walk. With a controller cross goes up and circle down. In Cardboard without a controller: look far down and tap twice, then you fly where you look. It also works around a large statue. You cannot get hurt by falling.</div>
     <div data-topic="Cardboard">Without a controller, a tap (the Cardboard button) uses what you hold. Look far down and tap: start or stop walking. Look far up and tap: all blocks. Look at one and tap to take it, or choose Break or the empty hand. The menu is there as well: Menu in the top corner of the blocks, or Create on a controller. It hangs in front of you with all its pages; look at a button and tap. Tap beside it, and it comes to where you look. Cardboard mode in the main menu begins with it, so the phone can stay in the viewer.</div>
     <div data-topic="Walking in Cardboard">In the Android app, from version 1.1 on, your real steps count: put the phone into the viewer, leave the cameras on its back free, and walk. A metre in your room is one block, so one step is one step. Lean to look round a corner, go down on your knees to look or crawl under something low, and jump to jump. In front of a wall you stop in the game, even if your room goes on, and when you walk on against a step you go up it. The stick and the buttons still work as well, for longer ways. Sitting down lowers you as well; Options on the controller makes the height you are at now your normal one. Make room around you, and stop when you are not sure what is there. The room must not be too dark. The camera takes some power: under Settings, Controls you can switch it off.</div>
     <div data-topic="Controller">The buttons are under Settings, Buttons. You can also aim by pointing the controller, once its motion comes in: see Settings, Controls. In a browser that needs Chrome or Edge on a computer, or Chrome on a phone with Android 17 that has this part (Samsung’s One UI 9.0 does not yet). The Android app of this game reads the motion by itself, from Android 12 on. To install it, let your browser install apps when Android asks, and on a Samsung phone turn Auto Blocker off until it is done.</div>
@@ -402,6 +403,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 <div id="touch">
   <div id="joy"><div id="knob"></div></div>
   <button id="bJump" class="act alt">Jump</button>
+  <button id="bDown" class="act alt" style="display:none">Down</button>
   <button id="bPlace" class="act">Place</button>
   <button id="bBreak" class="act hot">Break</button>
   <button id="bOff" class="act alt" style="display:none">Get off</button>
@@ -455,13 +457,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228061805){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228061805+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228061805) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228062717){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228062717+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228062717) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228061805;
+const $ = id => document.getElementById(id), BUILD = 261228062717;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -5275,7 +5277,7 @@ function newest(d){                                                      // a sa
 addEventListener('pagehide', saveNow);
 document.addEventListener('touchstart', ()=>{}, {passive:true});        // lets iPhones show buttons as pushed in
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) saveNow(); });
-function restore(data){
+function restore(data){ yard.fly = false;
   if(!data || data.game!=='cardboard-blocks') return false;
   const old = data.v!==2, list = old ? data.blocks : data.edits;
   if(!Array.isArray(list)) return false;
@@ -5311,7 +5313,7 @@ function spawn(){
 }
 function describe(){ document.body.classList.toggle('plot', inGarden()); for(const id of ['sWorld','sWorld2']) $(id).textContent = inGarden() ? 'statue garden' : worldName(ownWorld()); }
 function hashSeed(t){ let h=2166136261; for(const ch of t) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
-function newWorld(type, seed){
+function newWorld(type, seed){ yard.fly = false;
   if(title.on && !still) return atHome(() => newWorld(type, seed)); const t = $('seed').value.trim();
   world = {type:type==='flat'?'flat':'hills', gen:type==='isles'?5:2, seed: seed!==undefined ? seed : t ? seedOf(t) : Math.random()*4294967296>>>0};
   edits = new Map(); unpackPigs({}); clearChunks(); player.yaw = 0; spawn(); describe(); save();
@@ -5452,7 +5454,7 @@ const sensing = () => vr || $('gyroLook').checked;
 
 /* ---------- touch state ---------- */
 const isTouch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
-const touch = {x:0, y:0, jump:false, place:false, break:false, repeat:0};
+const touch = {x:0, y:0, jump:false, down:false, place:false, break:false, repeat:0};
 let padOn = false, breaking = false, walking = false;
 
 /* ---------- controller ---------- */
@@ -5702,7 +5704,7 @@ function buzz(){ if(acting) return;
     if(p && !hidDev) p.vibrationActuator.playEffect('dual-rumble',{duration:40,weakMagnitude:.6,strongMagnitude:.2}); }catch(e){}
 }
 /* ---------- main loop ---------- */
-let touchShown = false, barShown = false, offShown = false, prevButtons = [], turned = false, repeat = 0, last = performance.now(), optHeld = 0, padNow = null;
+let flyShown = false, touchShown = false, barShown = false, offShown = false, prevButtons = [], turned = false, repeat = 0, last = performance.now(), optHeld = 0, padNow = null;
 const dead = v => Math.abs(v||0) < .15 ? 0 : v;
 function step(dt){
   const pad = padNow = readPad();
@@ -5730,7 +5732,7 @@ function step(dt){
       if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
-      if(riding || behind.boat){ if(hit(1)) getOff(); } else if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.flat, player.sit);
+      if(riding || behind.boat){ if(hit(1)) getOff(); } else if(yard.fly || inGarden() && yard.big || player.wet) sink = b[1]; else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.flat, player.sit);
       if(hit(10) && inGarden() && vr) changeStature();
       if(hit(2)) aimController = !aimController;
       if(hit(9)||hit(11)){ recenter(); aimHere(); strollLevel(); }
@@ -5743,10 +5745,11 @@ function step(dt){
   const showTouch = playing && !vr && isTouch && !padOn, showBar = playing && !vr && (ar.on || !lookOnly());
   if(showTouch!==touchShown){ touchShown = showTouch; $('touch').style.display = showTouch ? 'block' : 'none'; }
   const off = showTouch && (!!riding && riding.kind!=='pig' || !!behind.boat); if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
+  const up9 = showTouch && yard.fly; if(up9!==flyShown){ flyShown = up9; $('bDown').style.display = up9 ? 'block' : 'none'; $('bJump').textContent = up9 ? 'Up' : 'Jump'; touch.down = false; }
   if(showBar!==barShown){ barShown = showBar; $('hold').style.display = showBar ? 'block' : 'none'; }
   nightShade(dt); if(!playing){ if(!lens.on){ player.sit = player.flat = false; player.low = 0; } getUp(); return; }
   if(showTouch){
-    mx += touch.x; mz += touch.y; jump = jump || touch.jump;
+    mx += touch.x; mz += touch.y; jump = jump || touch.jump; sink = sink || touch.down;
     touch.repeat -= dt;
     if(touch.repeat<=0 && (touch.place||touch.break)){ touch.place ? place() : destroy(); touch.repeat = .28; }
   }
@@ -5758,7 +5761,7 @@ function step(dt){
   player.rise = player.rise>.002 ? player.rise*Math.exp(-dt*13) : 0; const p = player.pos;
   if(riding && rideAlong(jump, dt, mx, mz) || behind.boat && rideBehind(jump, dt)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
-  if(feet.on) strollMove(dt); if(inGarden() && (bigNow() ? bigMove(dt, mx, mz, jump, sink) : yardMove(dt, mx, mz, jump, sink))) return;
+  if(feet.on) strollMove(dt); if(inGarden() && (bigNow() ? bigMove(dt, mx, mz, jump, sink) : yardMove(dt, mx, mz, jump, sink))) return; if(!inGarden() && skyMove(dt, mx, mz, jump, sink)) return;
   const wet = depthIn(2,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, hot = depthIn(3,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, swimming = wet>.4 || hot>.4; player.wet = swimming; if(swimming && player.sit) sitDown(false);
   const yaw = yawOf(headQ), s = Math.sin(yaw), c = Math.cos(yaw), X = Math.floor(p.x), Z = Math.floor(p.z), on = blockAt(X,Math.floor(p.y-.1),Z), leaf = plantAt(X,Math.floor(p.y+.2),Z), web = !!leaf && leaf.kind===WEB, climb = !swimming && (WAY[blockAt(X,Math.floor(p.y+.2),Z)]==='cling' || !!leaf && CLIMBS.has(leaf.kind)), sp = (web ? .9 : hot>.02 ? 1.4 : swimming ? 2.6 : wet>.02 ? 3.2 : STICKY.has(on) ? 1.75 : 4.3)*dt;
   const tx = mx*c+mz*s, tz = -mx*s+mz*c; player.edge = false;
@@ -6057,9 +6060,9 @@ function actAt(px, py, isBreak){
 function vrTap(){
   if(bag.open) return bagPress(padOn ? bag.at : bag.point);
   const up = new V3(0,0,-1).applyQuaternion(headQ).y;
-  if(lookOnly()){ if(!padOn){ if(up>.82) openMenu(); else walking = !walking; } return; } if(bigNow() && yard.at>=0) return deskPress(yard.at);
+  if(lookOnly()){ if(!padOn){ if(up>.82) openMenu(); else if(up<-.88 && performance.now()-yard.look<420){ yard.look = 0; setFlying(!yard.fly); walking = yard.fly; } else { if(up<-.88) yard.look = performance.now(); walking = !walking; } } return; } if(bigNow() && yard.at>=0) return deskPress(yard.at);
   if(padOn) return place();
-  if(up < -.88 && !bigNow()){ const now = performance.now(); if(riding || behind.boat) getOff(); else if(inGarden() && now-yard.look<420){ yard.look = 0; setFlying(!yard.fly); walking = yard.fly; } else { yard.look = now; walking = !walking; } return; }
+  if(up < -.88 && !bigNow()){ const now = performance.now(); if(riding || behind.boat) getOff(); else if(now-yard.look<420){ yard.look = 0; setFlying(!yard.fly); walking = yard.fly; } else { yard.look = now; walking = !walking; } return; }
   if(up > .82) return openBag();
   breaking ? destroy() : place();
 }
@@ -6099,13 +6102,13 @@ $('joy').addEventListener('pointerdown', e => { joyId = e.pointerId; $('joy').se
 $('joy').addEventListener('pointermove', e => { if(e.pointerId===joyId) joyMove(e); });
 for(const type of ['pointerup','pointercancel','lostpointercapture']) $('joy').addEventListener(type, joyEnd);
 $('bOff').onclick = () => { if(riding || behind.boat) getOff(); };
-for(const [id,name] of [['bJump','jump'],['bPlace','place'],['bBreak','break']]){
+for(const [id,name] of [['bJump','jump'],['bDown','down'],['bPlace','place'],['bBreak','break']]){
   const btn = $(id);
   btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); btn.classList.add('down'); touch[name] = true; touch.repeat = .35;
     if(name==='place') place(); else if(name==='break') destroy(); });
   for(const type of ['pointerup','pointercancel','lostpointercapture']) btn.addEventListener(type, ()=>{ touch[name] = false; btn.classList.remove('down'); });
 }
-function releaseTouch(){ joyEnd(); touch.jump = touch.place = touch.break = false; for(const d of drags.values()) clearTimeout(d.timer); drags.clear(); }
+function releaseTouch(){ joyEnd(); touch.jump = touch.down = touch.place = touch.break = false; for(const d of drags.values()) clearTimeout(d.timer); drags.clear(); }
 
 /* ---------- the block bar, the inventory and what you hold ---------- */
 let bar = [1,2,3,4,5,6,7,8,9], slot = 0, away = false;                 // nine places, each with something or nothing; away: hand empty for now
@@ -6238,7 +6241,7 @@ let hudText = ''; const inTwo = t => { if(t.length<30) return t; const w = t.spl
 document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).catch(()=>{});
 let hudTall = 0; const inLines = (g, text, wide) => { const out = ['']; for(const w of text.split(' ')){ const t = out[out.length-1], n = t ? t+' '+w : w; if(t && g.measureText(n).width>wide) out.push(w); else out[out.length-1] = n; } return out; };
 function drawHud(){
-  const said = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : '', text = said || (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : ''), rate = !said && $('showFps').checked ? fps+' fps · '+eachMs.toFixed(0)+' + '+load.toFixed(0)+' ms' : '', key = [text,rate,slot,away,breaking,bar,lens.on].join();          // rate: pictures a second, and how long the game and the graphics chip work on one
+  const said = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : '', text = said || (breaking ? 'Break' : NAMES[held()])+(walking ? yard.fly ? '  · flying' : '  · walking' : ''), rate = !said && $('showFps').checked ? fps+' fps · '+eachMs.toFixed(0)+' + '+load.toFixed(0)+' ms' : '', key = [text,rate,slot,away,breaking,bar,lens.on].join();          // rate: pictures a second, and how long the game and the graphics chip work on one
   if(key===hudText) return; hudText = key;
   // a longer message gets a bigger sign of its own, in as many lines as it needs; hudTall is how high the sign is, measured by its width, or 0 for the small strip with the blocks
   const g = hudCanvas.getContext('2d'), news = text.split('\n'), font = n => { g.font = n+'px Stepcut, sans-serif'; }, sheet = high => { hudCanvas.height = high; g.fillStyle = 'rgba(8,22,34,'+(hudTall ? '.78)' : '.62)'); g.beginPath(); g.roundRect ? g.roundRect(0,0,640,high,20) : g.rect(0,0,640,high); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; };
@@ -6582,8 +6585,8 @@ try{ navigator.xr?.isSessionSupported?.('immersive-ar').then(v => { ar.own = v; 
 
 /* the statue takes the place of the world while AR is on, or while you walk in one; the world waits, saved, until you come back */
 let home = null;
-function stepOut(kind){ if(riding) getOff(); closeBag(); saveNow(); home = {world, edits, pos:player.pos.toArray(), yaw:player.yaw, pitch:player.pitch}; world = {type:kind, seed:1, gen:1}; edits = new Map(); clearChunks(); target = null; }
-function stepBack(){ if(!home) return; world = home.world; edits = home.edits; player.pos.fromArray(home.pos); player.yaw = home.yaw; player.pitch = home.pitch; player.vy = 0; home = null; clearChunks(); target = null; }
+function stepOut(kind){ if(riding) getOff(); yard.fly = false; closeBag(); saveNow(); home = {world, edits, pos:player.pos.toArray(), yaw:player.yaw, pitch:player.pitch}; world = {type:kind, seed:1, gen:1}; edits = new Map(); clearChunks(); target = null; }
+function stepBack(){ if(!home) return; yard.fly = false; world = home.world; edits = home.edits; player.pos.fromArray(home.pos); player.yaw = home.yaw; player.pitch = home.pitch; player.vy = 0; home = null; clearChunks(); target = null; }
 function layCanvas(){                                                  // a cloth in a wooden frame, and what was built on it
   clearChunks(); const base = !lookOnly(), a = edgeOf(), b = a+work.n-1, all = []; let x0 = base ? a : 8, x1 = base ? b : 8, z0 = x0, z1 = x1;
   for(const m of edits.values()) for(const [k,id] of m){ const [x,y,z] = k.split(',').map(Number); all.push([x,y,z,id]); x0 = Math.min(x0,x); x1 = Math.max(x1,x); z0 = Math.min(z0,z); z1 = Math.max(z1,z); }
@@ -7018,23 +7021,28 @@ function leaveGarden(){
   if(!inGarden()) return; saveNow(); closeBag(); stepBack(); yard.guest = false; yard.big = 0; yard.at = -1; E.setSeed(world.seed, world.gen); describe(); if(net.on && net.mode==='s') leaveGroup(true);
 }
 // press jump twice to fly, and twice again to fall; coming down onto something ends it as well
-function setFlying(on){ yard.fly = on; yard.vx = yard.vz = 0; yard.vy = on ? 3 : 0; yard.lift = on && vr && !padOn ? 2 : 0; player.vy = 0; if(on){ sitDown(false); tell(padOn ? 'Flying. Cross up, circle down, cross twice to stop' : vr ? 'Flying where you look. Look down and tap twice to stop' : 'Flying. Hold Jump to go up', 4000); } buzz(); }
+function setFlying(on){ yard.fly = on; yard.vx = yard.vz = 0; yard.vy = on ? 3 : 0; yard.lift = on && vr && !padOn ? 2 : 0; player.vy = 0; if(on){ sitDown(false); tell(padOn ? 'Flying. Cross up, circle down, cross twice to stop' : vr ? 'Flying where you look. Look down and tap twice to stop' : 'Flying. Up and Down are on the right, Up twice stops', 4000); } buzz(); }
+function tookOff(jump){ const now = performance.now(), y = yard, hit = jump && !y.was; y.was = jump; if(!hit) return false; if(now-y.tap<340){ y.tap = 0; return true; } y.tap = now; return false; }          // jump pressed twice in a row?
+/* the same in the worlds and around large statues: there you fly as fast as in Creative, and touching the ground on the way down ends it. In Cardboard a little slower */
+function skyMove(dt, mx, mz, jump, sink){
+  if(tookOff(jump) && (yard.fly || !player.wet)) setFlying(!yard.fly); if(!yard.fly) return false; player.wet = player.edge = false; player.flung = null; fly(dt, mx, mz, jump, sink, vr ? 7.5 : 10.9, vr ? 5 : 7.5, H+30); if(player.ground && yard.lift<=0 && yard.vy<=.01 && !jump){ yard.fly = false; player.vy = 0; } return true;
+}
 function yardMove(dt, mx, mz, jump, sink){                               // true: this was a moment in the air
-  const now = performance.now(), y = yard, p = player.pos; if(jump && !y.was){ if(now-y.tap<340){ y.tap = 0; setFlying(!y.fly); } else y.tap = now; } y.was = jump;
+  const y = yard, p = player.pos; if(tookOff(jump)) setFlying(!y.fly);
   const R = roam(); p.x = Math.max(8-R,Math.min(8+R,p.x)); p.z = Math.max(8-R,Math.min(8+R,p.z)); if(!y.fly) return false;
   fly(dt, mx, mz, jump, sink); if(player.ground && y.lift<=0 && (sink || !padOn && y.vy<0)){ y.fly = false; buzz(); } return true;
 }
 /* flying: the stick glides level over the ground, cross goes up and circle down. Without a controller you go where you look. There is no falling; the lawn, the
    statue and the trees are solid, and before a low edge you rise by yourself. */
-function fly(dt, mx, mz, up, down){
+function fly(dt, mx, mz, up, down, fast=6.2, rise=4.6, top=SKY_TOP){
   const p = player.pos, yaw = yawOf(headQ), s = Math.sin(yaw), c = Math.cos(yaw), y = yard; let x = mx*c+mz*s, z = -mx*s+mz*c, h = (up ? 1 : 0)-(down ? 1 : 0);
-  if(!padOn && mz){ const f = new V3(0,0,-1).applyQuaternion(headQ), lift = Math.abs(f.y)<.16 ? 0 : f.y-Math.sign(f.y)*.16; x = mx*c-mz*f.x; z = -mx*s-mz*f.z; h -= mz*lift; }
+  if(!padOn && mz && (vr || inGarden())){ const f = new V3(0,0,-1).applyQuaternion(headQ), lift = Math.abs(f.y)<.16 ? 0 : f.y-Math.sign(f.y)*.16; x = mx*c-mz*f.x; z = -mx*s-mz*f.z; h -= mz*lift; }
   if(y.lift>0){ y.lift -= dt; if(new V3(0,0,-1).applyQuaternion(headQ).y>-.55) y.lift = 0; else { x = z = 0; h = .3; } }      // you looked down to take off: straight up, until you raise your head
-  const k = Math.min(1,dt*9); y.vx += (x*6.2-y.vx)*k; y.vz += (z*6.2-y.vz)*k; y.vy += (Math.max(-1,Math.min(1,h))*4.6-y.vy)*k; player.vy = 0;
+  const k = Math.min(1,dt*9); y.vx += (x*fast-y.vx)*k; y.vz += (z*fast-y.vz)*k; y.vy += (Math.max(-1,Math.min(1,h))*rise-y.vy)*k; player.vy = 0;
   const shut = overlaps(p), go = (axis, d) => { if(!d) return true; const was = p[axis]; p[axis] += d; if(shut || !overlaps(p)) return true; p[axis] = was; return false; };
   if(shut) p.y += 5*dt;                                                  // somebody has built where you are: up and out
-  const a = go('x',y.vx*dt), b = go('z',y.vz*dt); if(!(a&&b) && Math.hypot(x,z)>.3 && !down){ p.y += 1.05; const free = !overlaps(p); p.y -= 1.05; if(free) go('y',4.6*dt); }
-  if(!go('y',y.vy*dt)) y.vy = 0; p.y = Math.max(1,Math.min(SKY_TOP,p.y));
+  const a = go('x',y.vx*dt), b = go('z',y.vz*dt); if(!(a&&b) && Math.hypot(x,z)>.3 && !down && inGarden()){ p.y += 1.05; const free = !overlaps(p); p.y -= 1.05; if(free) go('y',rise*dt); }
+  if(!go('y',y.vy*dt)) y.vy = 0; p.y = Math.max(1,Math.min(top,p.y));
   p.y -= .06; player.ground = overlaps(p) || p.y<1; p.y += .06;
 }
 /* ---- big ---- the same garden, but as a model on a table: you stand before it with the plot in reach, build on it by looking at it, and walk around it. In here a metre is yard.big blocks
@@ -7185,7 +7193,7 @@ function ridden(p, dt){
   const go = lead ? [-Math.sin(p.yaw),-Math.cos(p.yaw)] : follow(p,dt); walk(p, go, lead ? v : speedOf(p,1), dt); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw;
   if(p.wet && isWet(blockAt(Math.floor(p.x),Math.floor(p.y+1.1),Math.floor(p.z)))) getOff();
 }
-function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; const lies = p.sit && p.kind==='camel' && p.saddle; calmDown(p); p.sit = lies; const a = bodyOf(p); tell(a.boat ? (p.kick ? 'It rows where you look. Look down to stop. ' : vr ? 'Push forwards: it rows where you look. ' : 'Forwards rows, left and right turn. ')+OFF() : a.cart ? (p.kick ? 'Off you go, the way you look. ' : 'Push forwards to roll. ')+OFF() : p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
+function getOn(p){ yard.fly = false; riding = p; letGo = false; walking = false; player.vy = 0; const lies = p.sit && p.kind==='camel' && p.saddle; calmDown(p); p.sit = lies; const a = bodyOf(p); tell(a.boat ? (p.kick ? 'It rows where you look. Look down to stop. ' : vr ? 'Push forwards: it rows where you look. ' : 'Forwards rows, left and right turn. ')+OFF() : a.cart ? (p.kick ? 'Off you go, the way you look. ' : 'Push forwards to roll. ')+OFF() : p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
 const OFF = () => vr && !padOn ? 'Look down and tap to get off' : padOn ? 'Circle to get off' : riding && riding.kind!=='pig' ? 'Tap Get off to get off' : 'Jump to get off';
 function getOff(){
   const p = riding || behind.boat; if(!p) return; riding = behind.boat = null; player.vy = 0; if(herded()){ p.path = []; p.left = performance.now()+2500; }              // it waits here until the phone that leads the animals knows
@@ -9963,7 +9971,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228061805", "name": "Paintings and item frames", "how": ["Both under Useful. Point a Painting at a wall: the largest one that fits is hung up. Tap it again for the next one, there are 51, all painted for this game.", "Tap an Item Frame with a block or a thing in your hand and it goes in; more taps turn it.", "A texture pack brings its own paintings."]}, {"v": "261228060245", "name": "Dispensers and droppers", "how": ["On the Redstone page. Put one down, tap it with empty hands and put things in: it has nine places.", "Give it power with a button or a lever: it shoots fireworks and snowballs, pours water, lights fires and TNT, grows plants, lets animals out, sets down boats.", "A dropper puts things into the chest in front of it, and a comparator reads how full a chest is."]}, {"v": "261228054928", "name": "Fireworks and snowballs", "how": ["All under Tools. Firework Rocket: point at the ground and tap or press place. It climbs and bursts in a ball, a star or a shower, in new colours every time. Best at night (Settings, Picture, time of day).", "Throw Snowballs at friends and animals, Eggs for chicks, and an Ender Pearl to land where it lands.", "Works in Cardboard, with the controller, with friends, and above your AR statue."]}, {"v": "261228053104", "name": "Large chests", "how": ["Put two chests of a kind side by side, both looking your way: they become one large chest with 54 places, and both lids open together.", "Works with normal, trapped and copper chests, with the controller, in Cardboard and with friends.", "Break one half and the other one stays, with its things inside."]}, {"v": "261228050847", "name": "Wet ground and puddles", "how": ["When it rains, the ground gets wet in the Cinematic look: darker, shining, and with puddles that mirror the sky. It takes a minute to dry.", "Cauldrons under the open sky fill up with rain, in snowfall with powder snow. Take it out with an empty bucket.", "Cinematic is less work for the phone than an hour ago."]}, {"v": "261228050246", "name": "Nights in Cinematic", "how": ["The Cinematic look has nights now, with a bright moon, stars, blue light and moon shadows. Torches look best then.", "Time of day has the same steps there as in Vanilla: Changes, Day, Sunset, Night.", "Monsters come out at night in this look too, and you can sleep in a bed until morning."]}, {"v": "261228045740", "name": "Torches shine in Cinematic", "how": ["In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.", "Caves and closed rooms are really dark there, so take torches along."]}, {"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228062717", "name": "Fly in your worlds", "how": ["Jump twice quickly and you take off, as in Creative. Up and Down take you higher and lower; touch the ground or jump twice again to land.", "Controller: cross goes up, circle goes down.", "Cardboard without a controller: look far down and tap twice, then you fly where you look."]}, {"v": "261228061805", "name": "Paintings and item frames", "how": ["Both under Useful. Point a Painting at a wall: the largest one that fits is hung up. Tap it again for the next one, there are 51, all painted for this game.", "Tap an Item Frame with a block or a thing in your hand and it goes in; more taps turn it.", "A texture pack brings its own paintings."]}, {"v": "261228060245", "name": "Dispensers and droppers", "how": ["On the Redstone page. Put one down, tap it with empty hands and put things in: it has nine places.", "Give it power with a button or a lever: it shoots fireworks and snowballs, pours water, lights fires and TNT, grows plants, lets animals out, sets down boats.", "A dropper puts things into the chest in front of it, and a comparator reads how full a chest is."]}, {"v": "261228054928", "name": "Fireworks and snowballs", "how": ["All under Tools. Firework Rocket: point at the ground and tap or press place. It climbs and bursts in a ball, a star or a shower, in new colours every time. Best at night (Settings, Picture, time of day).", "Throw Snowballs at friends and animals, Eggs for chicks, and an Ender Pearl to land where it lands.", "Works in Cardboard, with the controller, with friends, and above your AR statue."]}, {"v": "261228053104", "name": "Large chests", "how": ["Put two chests of a kind side by side, both looking your way: they become one large chest with 54 places, and both lids open together.", "Works with normal, trapped and copper chests, with the controller, in Cardboard and with friends.", "Break one half and the other one stays, with its things inside."]}, {"v": "261228050847", "name": "Wet ground and puddles", "how": ["When it rains, the ground gets wet in the Cinematic look: darker, shining, and with puddles that mirror the sky. It takes a minute to dry.", "Cauldrons under the open sky fill up with rain, in snowfall with powder snow. Take it out with an empty bucket.", "Cinematic is less work for the phone than an hour ago."]}, {"v": "261228050246", "name": "Nights in Cinematic", "how": ["The Cinematic look has nights now, with a bright moon, stars, blue light and moon shadows. Torches look best then.", "Time of day has the same steps there as in Vanilla: Changes, Day, Sunset, Night.", "Monsters come out at night in this look too, and you can sleep in a bed until morning."]}, {"v": "261228045740", "name": "Torches shine in Cinematic", "how": ["In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.", "Caves and closed rooms are really dark there, so take torches along."]}, {"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -10217,7 +10225,7 @@ function compose(long, most){                                            // long
   const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i]; else if(wardrobe.fetch) s.need = [wardrobe.fetch.of, wardrobe.fetch.r, wardrobe.fetch.i, 'k']; const x = skinNote(); if(x!==null) s.x = x;
-  if(bag.box) s.j = [bag.box.x,bag.box.y,bag.box.z]; if(air9.mine.length){ const l = air9.mine.filter(a => T-a[9]<4000); if(l.length) s.fly = l; } if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(!net.lead && Number($('weather').value)) s.rain = Number($('weather').value); if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
+  if(bag.box) s.j = [bag.box.x,bag.box.y,bag.box.z]; if(air9.mine.length){ const l = air9.mine.filter(a => T-a[9]<4000); if(l.length) s.fly = l; } if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(yard.fly && !inGarden()) s.t = 4; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(!net.lead && Number($('weather').value)) s.rain = Number($('weather').value); if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
 }
 function beat(){                                                         // about ten times a second, and right after you have built something
   if(net.state!=='ok') return; watch(); if(!net.on) return comeBack(); net.lead = lead(); beatAt = performance.now();
@@ -10308,10 +10316,10 @@ function moveMates(dt){
   if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
     const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
-    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.guest = !!m.rides && s.r[2]===1; m.box = Array.isArray(s.j) && s.j.length===3 && s.j.every(v => isInt(v,-1e6,1e6)) ? s.j.join() : ''; m.sits = s.t===1; m.flat = s.t===3 && isNum(s.d,100); if(m.flat) m.lay = s.d; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.guest = !!m.rides && s.r[2]===1; m.box = Array.isArray(s.j) && s.j.length===3 && s.j.every(v => isInt(v,-1e6,1e6)) ? s.j.join() : ''; m.sits = s.t===1; m.flat = s.t===3 && isNum(s.d,100); if(m.flat) m.lay = s.d; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2 || s.t===4;
     if(m.guest){ const q = pigs().find(q => q.id===m.rides); if(q && q.kind==='boat' && Math.hypot(q.x-x,q.z-z)<6){ const [a,b] = aboard(q,-.6); m.rideYaw = q.yaw; m.near2 = [a,q.y+seatOf(q),b]; } else m.near2 = null; } else m.near2 = null;          // the second one in a boat is where the boat is
     const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits || m.flat; if(m.near2) [m.x,m.y,m.z] = m.near2; else{ m.x = x; m.y = y; m.z = z; } m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
-    m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
+    m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : s.t===4 ? .06 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
     // the trunk turns to where the feet go, or to where the eyes look when building; the head runs ahead of it by at most 50 degrees
     let to = m.body; if(!seat && v>1){ const way = Math.atan2(-dx,-dz); to = Math.abs(turnTo(m.yaw,way))>95*RAD ? way+Math.PI : way; } if(now-m.hit<300) to = m.yaw; if(m.rides) m.body = m.rideYaw; else m.body += turnTo(m.body,to)*(1-.7**ticks);
     const off = turnTo(m.body,m.yaw), most = (m.rides ? 85 : 50)*RAD; if(Math.abs(off)>most) m.body += off-Math.sign(off)*most; }
