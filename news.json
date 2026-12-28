@@ -1,5 +1,24 @@
 [
  {
+  "v": "261228022009",
+  "name": "Lie down in Cardboard",
+  "how": [
+   "Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.",
+   "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.",
+   "Friends see you lying there."
+  ]
+ },
+ {
+  "v": "261228021859",
+  "name": "Your steps say what is wrong",
+  "how": [
+   "Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.",
+   "Messages in Cardboard are much larger, so you can read them in the viewer.",
+   "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.",
+   "Walking and ducking also work when you start while lying down."
+  ]
+ },
+ {
   "v": "261227225910",
   "name": "Minecarts to ride",
   "how": [
@@ -88,26 +107,6 @@
   "how": [
    "The game used to give the graphics chip more than a hundred orders for every picture, one for each piece of land. Now it is about 25, whatever the render distance. It looks exactly the same.",
    "Settings, Picture, Show frame rate now has three short lines: pictures a second, how long the game and the graphics chip work on one picture, and how much there is to draw. It no longer lies under the Menu button."
-  ]
- },
- {
-  "v": "261227210132",
-  "name": "Faster and cooler",
-  "how": [
-   "Settings, Picture: Simulation distance says how near animals and monsters have to be to move. The others stand still and cost nothing",
-   "Render distance now counts real chunks, from 2 to 32: so far you see, and no farther",
-   "Frame rate: Unlimited, as many pictures a second as your screen can show. Choose 60 if the phone gets hot",
-   "The light of the Vanilla picture costs the graphics chip much less, and looks the same",
-   "Building no longer makes the picture stand still for a moment"
-  ]
- },
- {
-  "v": "261227210128",
-  "name": "Fire and TNT",
-  "how": [
-   "Take Flint and Steel (inventory: Tools or Redstone), point it at the ground or at the side of wood, and tap: a small fire. It never burns anything down",
-   "Point it at TNT, or give the TNT power with a lever: after four seconds it goes off",
-   "To keep your things safe, switch off “TNT breaks blocks” under Settings, Picture"
   ]
  }
 ]
