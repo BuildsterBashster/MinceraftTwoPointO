@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228054928",
+  "name": "Fireworks and snowballs",
+  "how": [
+   "All under Tools. Firework Rocket: point at the ground and tap or press place. It climbs and bursts in a ball, a star or a shower, in new colours every time. Best at night (Settings, Picture, time of day).",
+   "Throw Snowballs at friends and animals, Eggs for chicks, and an Ender Pearl to land where it lands.",
+   "Works in Cardboard, with the controller, with friends, and above your AR statue."
+  ]
+ },
+ {
   "v": "261228053104",
   "name": "Large chests",
   "how": [
@@ -103,15 +112,6 @@
    "As soon as you move, everything runs at full speed again.",
    "You can switch it off under Settings, Picture.",
    "In a dark room the camera for your steps takes longer breaks."
-  ]
- },
- {
-  "v": "261228025925",
-  "name": "Smoother view in Cardboard",
-  "how": [
-   "The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.",
-   "The dot and the strip with your blocks are sharper.",
-   "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."
   ]
  }
 ]
