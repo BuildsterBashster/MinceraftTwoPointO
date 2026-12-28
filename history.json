@@ -1,5 +1,16 @@
 [
 {
+"v": "261228033106",
+"name": "Chests that open",
+"how": [
+"Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.",
+"Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.",
+"In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.",
+"Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.",
+"Chests and shulker boxes from Java texture packs fit, old and new ones."
+]
+},
+{
 "v": "261228031753",
 "name": "Boats",
 "how": [

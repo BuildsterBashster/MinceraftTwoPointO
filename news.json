@@ -1,5 +1,16 @@
 [
  {
+  "v": "261228033106",
+  "name": "Chests that open",
+  "how": [
+   "Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.",
+   "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.",
+   "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.",
+   "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.",
+   "Chests and shulker boxes from Java texture packs fit, old and new ones."
+  ]
+ },
+ {
   "v": "261228031753",
   "name": "Boats",
   "how": [
@@ -103,14 +114,6 @@
    "Banners in sixteen colours: in the inventory between the carpets and the beds. Put one on the ground and it looks at you, or on the side of a block and it hangs down over two blocks.",
    "The heads of a skeleton, a dark skeleton and a zombie: between the workshop things. On the floor or on a wall.",
    "With a texture pack they look like in the pack."
-  ]
- },
- {
-  "v": "261227213936",
-  "name": "Animals cost a third less",
-  "how": [
-   "With a hundred animals around you, moving and posing them was the biggest part of the game's work. Now that takes about a third less on a 120 pictures a second screen, and the phone stays cooler.",
-   "They look and move exactly as before, near and far. Under Show frame rate you see it in the second line."
   ]
  }
 ]
