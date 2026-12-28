@@ -1,5 +1,13 @@
 [
  {
+  "v": "261228045740",
+  "name": "Torches shine in Cinematic",
+  "how": [
+   "In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.",
+   "Caves and closed rooms are really dark there, so take torches along."
+  ]
+ },
+ {
   "v": "261228044049",
   "name": "Rain, snow and thunderstorms",
   "how": [
@@ -106,15 +114,6 @@
    "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.",
    "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.",
    "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."
-  ]
- },
- {
-  "v": "261227223515",
-  "name": "Rails that curve and climb",
-  "how": [
-   "Lay rails next to each other: they join by themselves, make curves, and climb up a block.",
-   "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.",
-   "Where three rails meet, power turns the curve the other way."
   ]
  }
 ]

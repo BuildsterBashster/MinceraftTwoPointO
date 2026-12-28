@@ -1,5 +1,13 @@
 [
 {
+"v": "261228045740",
+"name": "Torches shine in Cinematic",
+"how": [
+"In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.",
+"Caves and closed rooms are really dark there, so take torches along."
+]
+},
+{
 "v": "261228044049",
 "name": "Rain, snow and thunderstorms",
 "how": [

@@ -452,13 +452,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228044049){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228044049+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228044049) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228045740){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228045740+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228045740) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228044049;
+const $ = id => document.getElementById(id), BUILD = 261228045740;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -3388,8 +3388,18 @@ vec3 sky(vec3 d){
 // the light that comes from everywhere: the sky from above, and from below what the ground throws back
 const CINE_SIDE = `
 vec3 sideOf(vec3 n){ return n.y>0. ? mix(vec3(.74,.73,.64), vec3(1), n.y) : mix(vec3(.74,.73,.64), vec3(.56,.47,.34), -n.y); }`;
+/* Lamps, fire and lava shine, as far as in the Vanilla look and from the same numbers (vanilla.js): warm close by, soon dim. And where little of the sky gets in it is dark, so a cave needs torches.
+   uFlick: they are never quite still */
+const CINE_LAMP = `
+uniform highp float uFlick;
+vec3 lampLight(float l){ return vec3(2.75,1.38,.47)*(max(0., exp2((l - 1.)*6.3) - .0127)*uFlick); }
+float skyLight(float s){ return .11 + .89*s*s; }`;
+const CINE_SPOT = `
+in highp vec3 vSpot; uniform highp sampler3D uLevels;${CINE_LAMP}
+vec2 spot(){ if(vSpot.y > 2.) return vec2(0., 1.); vec3 v = textureLod(uLevels, vSpot, 0.).rgb; return v.rg/max(v.b, .03); }                                       // lamplight, daylight
+`;
 const CINE_BLOCK = `
-in vec3 vAmb, vWarm; uniform highp float uSoft; uniform highp vec4 uCast; uniform highp vec3 uCastZ; uniform highp sampler2DShadow uSilh;${FILM}
+in vec3 vAmb, vWarm;${CINE_SPOT} uniform highp float uSoft; uniform highp vec4 uCast; uniform highp vec3 uCastZ; uniform highp sampler2DShadow uSilh;${FILM}
 /* A soft edge: first the place itself and four around it. Only where these do not agree, which is at the edge of a shadow, four more in between */
 #define SOFTLY(LOOK, R, OUT) { highp vec2 o = (R)*vec2(.92,.39), w = vec2(o.y, -o.x); float five = LOOK(vec2(0)) + LOOK(o) + LOOK(-o) + LOOK(w) + LOOK(-w); \
   if(five > .01 && five < 4.99){ o = (R)*vec2(.20,.46); w = vec2(o.y, -o.x); five = five*.5 + .625*(LOOK(o) + LOOK(-o) + LOOK(w) + LOOK(-w)); } OUT = five*.2; }
@@ -3405,7 +3415,8 @@ void main(){
 #endif
   vec3 c = whole.rgb*vTint; c *= mix(vec3(1), vTone, clamp((c.g - max(c.r, c.b))*7., 0., 1.));     // only the green parts, never the earth below them
   highp vec2 n = vShade.xy*uClose.xy + uClose.zw; vec2 m = abs(n - .5);
-  if(max(m.x, m.y) < .485){
+  if(vWarm.r <= 0.) lit = 0.;                                                                        // turned away from the sun: nothing to look up
+  else if(max(m.x, m.y) < .485){
 #ifdef FINE
     SOFTLY(ONLAND, uSoft*2.6, lit)
 #else
@@ -3416,7 +3427,8 @@ void main(){
     highp vec3 k = vec3(vShade.xy*uCast.xy + uCast.zw, vShade.z*uCastZ.x + uCastZ.y); highp vec2 e = abs(k.xy - .5);
     if(max(e.x, e.y) < .49){ float by; SOFTLY(ONSILH, uCastZ.z*2.7, by) lit = min(lit, by); }
   }
-  c = film(c*c*(vAmb + vWarm*lit)); float q = dot(vRel, vRel);
+  if(vAmb.r > 1.5) c = film(c*c*vAmb); else { vec2 l = spot(); c = film(c*c*(vAmb*skyLight(l.y) + vWarm*(lit*min(1., l.y*3.)) + lampLight(l.x)*vTex.w)); }           // what shines by itself; and all the rest
+  float q = dot(vRel, vRel);
 #ifdef GLASS
   color = vec4(mix(vSky, c, exp2(-q*(q*5.5 + uHaze))), whole.a);
 #else
@@ -3426,14 +3438,19 @@ void main(){
 const CINE_SEA = `
 in highp vec3 vRel; uniform highp vec3 uDisc, uFlow; uniform highp vec2 uGrid; uniform highp float uSway, uLow; uniform float uClear; uniform highp vec3 uZenith, uHorizon; uniform vec3 uAmbient, uSunlight; uniform float uHaze; uniform sampler2DArray uWater; uniform mediump sampler2D uWaves;
 out vec4 color;${FILM}
+#ifndef WIDE${CINE_SPOT}
+#endif
 void main(){
-  highp vec3 d = normalize(vRel); float q = dot(vRel, vRel), clear = exp2(-q*(q*5.5 + uHaze)), dim = min(1., vTex.w*1.12), a = .80; vec3 day = uAmbient*1.3 + uSunlight*.40, c;
+  highp vec3 d = normalize(vRel); float q = dot(vRel, vRel), clear = exp2(-q*(q*5.5 + uHaze)), dim = min(1., vTex.w*1.12), a = .80; vec3 day = uAmbient*1.3 + uSunlight*.40, c, lamp = vec3(0); float open = 1.;
+#ifndef WIDE
+  vec2 l9 = spot(); open = skyLight(l9.y); lamp = lampLight(l9.x); dim = 1.; day *= open;
+#endif
   if(vTint.x>.5){                                                        // the surface: two layers of waves that run across each other
     highp vec2 at = vTex.xy/uGrid.x; vec2 s = (texture(uWaves, at*.0625 + uSway*vec2(.009,.015)).xy - .5)*1.3 + (texture(uWaves, at.yx*.1875 + uSway*vec2(-.026,.014)).xy - .5)*.62;
     highp vec3 n = normalize(vec3(s.x, 1., s.y)), r = reflect(d, n); float up = abs(r.y), f = 1. - max(0., -dot(d, n)), f2 = f*f; f = .035 + .965*f2*f2*f;
     vec3 high = mix(uHorizon, uZenith, up); high *= high; float w = smoothstep(.21, .32, up - 1.14*abs(d.y))*(.35 + .65*smoothstep(.0, .30, f*3. + up))*(.10 + .90*uClear);             // where a wave leans towards you, it mirrors the sky above the trees: a white patch
-    highp float g = pow(max(dot(r, uDisc), 0.), 240.); c = mix(vec3(.010,.125,.135)*day, mix(vec3(.05,.20,.18)*day, high*1.5, smoothstep(.05, .75, up)), f) + (high*1.8 + uSunlight*.35)*w + uSunlight*g*6.; a = min(1., .76 + f*1.5 + w + g*4.);
-  } else { float l = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).g; c = vec3(.05,.30,.30)*day*(.35 + 1.3*l*l); }
+    highp float g = pow(max(dot(r, uDisc), 0.), 240.); c = mix(vec3(.010,.125,.135)*day, mix(vec3(.05,.20,.18)*day, high*1.5, smoothstep(.05, .75, up)), f) + ((high*1.8 + uSunlight*.35)*w + uSunlight*g*6.)*open*open + lamp*(vec3(.02,.12,.12) + f*.6 + w*.8); a = min(1., .76 + f*1.5 + w + g*4.);
+  } else { float l = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).g; c = vec3(.05,.30,.30)*(day + lamp*.5)*(.35 + 1.3*l*l); }
   color = vec4(mix(vSky, film(c*dim*dim), clear), mix(1., a, clear));
 }`;
 /* The programs of this look are the ones of the Artwork look, made once more with these parts in them, when somebody first asks for them */
@@ -3560,7 +3577,7 @@ out highp vec4 vTex, vShade, vEdge; out mediump vec4 vLine; out mediump vec3 vRe
 out mediump vec4 vAir, vMean; out mediump vec3 vAmb, vWarm; uniform mediump vec3 uAmbient, uSunlight; uniform vec2 uTrim; uniform vec3 uLines; uniform float uCalm[8];      // mist and its first number | average colour and how calm | light in the shade | what the sun adds${BLOOM_VS}${BLOOM_AIR}
 #endif
 #ifdef CINE
-out mediump vec3 vAmb, vWarm; uniform mediump vec3 uAmbient, uSunlight;${CINE_SIDE}
+out mediump vec3 vAmb, vWarm; out highp vec3 vSpot; uniform ivec2 uWrap; uniform mediump vec3 uAmbient, uSunlight;${CINE_SIDE}
 #endif
 #ifdef CINE
 #define SOFTER 1.7
@@ -3625,7 +3642,10 @@ void main(){
   vShade.w = (k2==1 || k2==2 ? 1. : 0.) + ((f<2 || f>3) && abs(aData.w - .1412)<.02 ? 4. : 0.);       // red or brown edges; and whether the surface of water runs along it
 #endif
 #ifdef CINE
-  float open9 = mix(.34, 1., corner)*(1. - .52*aData.z)*(1. - .19*float((aEdge.w>>3 & 1u) + (aEdge.w>>5 & 2u)));
+  float open9 = mix(.34, 1., corner)*(1. - .30*aData.z); vSpot = p + vec3(PIECE.z, 0., PIECE.w); vSpot[a] = floor(vSpot[a] + N[f][a]*.02) + .5; if(vSpot.y > 64.) vSpot.y = 1e3; vSpot /= vec3(float(uWrap.x), 64., float(uWrap.y));                          // the light is that of the cells in front of the face
+#ifndef WET
+  vTex.w = mix(.42, 1., corner);
+#endif
   vAmb = uAmbient*sideOf(N[f])*open9; vWarm = uSunlight*max(0., dot(N[f], uSun))*mix(.80, 1., corner); if(glow){ vAmb = vec3(1.9); vWarm = vec3(0); }
 #endif
 }`;
@@ -3793,6 +3813,9 @@ void main(){ if(vTex.z>-.5 && textureLod(uMore, vTex, 0.).a<.5) discard; }`;
 const PLANT_VS = SHARED + `
 layout(location=0) in vec4 aPlant;             // place, kind + a random part
 uniform vec3 uOff, uCam, uAmbient, uSunlight, uTones[8]; uniform mat4 uShade; uniform highp sampler2DArrayShadow uMap; uniform vec4 uClose; uniform float uTime, uNear, uHaze, uTall;
+#ifdef CINE
+uniform vec2 uBase; uniform ivec2 uWrap; uniform highp sampler3D uLevels;${CINE_LAMP}
+#endif
 out highp vec3 vTex; out mediump vec4 vLight; out mediump vec3 vSky;
 #ifdef BLOOM
 uniform vec3 uGrass[5], uAirs[8]; uniform vec2 uMist[8], uFar;${BLOOM_AIR}
@@ -3821,7 +3844,8 @@ void main(){
   if(kind<7.5 || kind==13.) vLight.rgb *= uTones[int(tone)];
   if(hang) vLight.rgb *= .82; if(pad) vLight.rgb *= 1./mix(.74, 1.12, c.y);
 #ifdef CINE
-  vec3 t9 = (1. + hue*vec3(.13,.04,-.08))*(kind<7.5 || kind==13. ? uTones[int(tone)] : vec3(1)); vLight.rgb = (uAmbient*1.05 + uSunlight*sunny*.60*(1. + .7*behind*behind*c.y))*t9*t9*(pad ? 1.2 : mix(.42, 1.12, c.y))*(hang ? .7 : 1.);
+  ivec3 cell = ivec3(floor(aPlant.xyz + vec3(uBase.x + .5, .5, uBase.y + .5))); vec2 l9 = vec2(0., 1.); if(cell.y<64){ cell.xz = ((cell.xz % uWrap) + uWrap) % uWrap; vec4 v = texelFetch(uLevels, cell, 0); if(v.a<.5) l9 = v.rg; }
+  vec3 t9 = (1. + hue*vec3(.13,.04,-.08))*(kind<7.5 || kind==13. ? uTones[int(tone)] : vec3(1)); vLight.rgb = (uAmbient*1.05*skyLight(l9.y) + uSunlight*sunny*min(1., l9.y*3.)*.60*(1. + .7*behind*behind*c.y) + lampLight(l9.x)*.8)*t9*t9*(pad ? 1.2 : mix(.42, 1.12, c.y))*(hang ? .7 : 1.);
 #endif
   vSky = sky(foot/far);
 #ifdef BLOOM
@@ -3959,7 +3983,7 @@ function endProgram(p){
   if(u.uMap) gl.uniform1i(u.uMap, 1); if(u.uSkin) gl.uniform1i(u.uSkin, 5); if(u.uBones) gl.uniform1i(u.uBones, 10);
   if(u.uPic) gl.uniform1i(u.uPic, 2);
   if(u.uPlants) gl.uniform1i(u.uPlants, 3);
-  if(u.uWater) gl.uniform1i(u.uWater, 4); if(u.uWaves) gl.uniform1i(u.uWaves, 12); if(u.uSilh) gl.uniform1i(u.uSilh, 13);
+  if(u.uWater) gl.uniform1i(u.uWater, 4); if(u.uWaves) gl.uniform1i(u.uWaves, 12); if(u.uSilh) gl.uniform1i(u.uSilh, 13); if(u.uLevels) gl.uniform1i(u.uLevels, 6);
   return u;
 }
 // every rectangle in the game shares one index list
@@ -4057,7 +4081,7 @@ function initGL(){
   G.shape = program(SHAPE_VS, SHAPE_FS); G.lens = program(LENS_VS, LENS_FS); G.visor = program(VISOR_VS, SHAPE_FS); G.room = program(ROOM_VS, ROOM_FS); G.room2 = program(ROOM2_VS, ROOM2_FS); G.table = program(TABLE_VS.replace('UNSEEN','120.'), TABLE_FS);
   for(const [n,d] of [['holes','#define HOLES\n'],['holesFine','#define HOLES\n#define FINE\n'],['glass','#define GLASS\n#define FINE\n']]) G[n] = program(BLOCK_VS, BLOCK_FS, d);
   G.quads = quadIndex(16384, Uint16Array); G.land = storeOf(48, BLOCK_LAYOUT(), 60000); G.bits = storeOf(80, [...BLOCK_LAYOUT(),[4,gl.UNSIGNED_BYTE,12,'int'],[4,gl.UNSIGNED_BYTE,16,'int']], 24000); G.tiles = storeOf(32, FAR_LAYOUT(), 200000); gl.vertexAttribI4ui(3,0,0,0,0); gl.vertexAttribI4ui(4,0,0,0,0);
-  G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], holes:[BLOCK_VS, BLOCK_FS, '#define HOLES\n'], holesFine:[BLOCK_VS, BLOCK_FS, '#define HOLES\n#define FINE\n'], glass:[BLOCK_VS, BLOCK_FS, '#define GLASS\n#define FINE\n'], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS], beast:[BEAST_VS, PIG_FS], word:[WORD_VS, PIG_FS]}; G.every = {...G.recipes}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
+  G.recipes = {fine:[BLOCK_VS, BLOCK_FS, fine], plain:[BLOCK_VS, BLOCK_FS], holes:[BLOCK_VS, BLOCK_FS, '#define HOLES\n'], holesFine:[BLOCK_VS, BLOCK_FS, '#define HOLES\n#define FINE\n'], glass:[BLOCK_VS, BLOCK_FS, '#define GLASS\n#define FINE\n'], water:[BLOCK_VS, WATER_FS, '#define WET\n'], far:[FAR_VS, FAR_FS], farWater:[FAR_VS, WATER_FS, '#define WET\n#define WIDE\n'], plant:[PLANT_VS, PLANT_FS], cloud:[CLOUD_VS, CLOUD_FS], sky:[SKY_VS, SKY_FS], pig:[PIG_VS, PIG_FS], cube:[CUBE_VS, PIG_FS], beast:[BEAST_VS, PIG_FS], word:[WORD_VS, PIG_FS]}; G.every = {...G.recipes}; G.pot = Object.fromEntries(Object.keys(G.recipes).map(n => [n,{tries:0}])); G.wait = 40;
 
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); showArt(art);
 
@@ -4331,7 +4355,7 @@ function use(u){                                               // the values eve
   if(u.uAlpha) gl.uniform1f(u.uAlpha, 1);
   if(u.uMirror){ const r = room || title.on ? 0 : clime.rain; gl.uniform3f(u.uMirror, .62-.12*r,.90-.32*r,1-.36*r); }
   if(u.uMist2) vanInto(u); if(u.uClear) gl.uniform1f(u.uClear, room || title.on ? 1 : 1-clime.rain);
-  if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u);
+  if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u); if(u.uWrap && !u.uMist2) gl.uniform2i(u.uWrap, box.wide, box.wide); if(u.uFlick) gl.uniform1f(u.uFlick, 1+.035*Math.sin(view.time*9.1)+.03*Math.sin(view.time*13.7+1.3)+.02*Math.sin(view.time*5.3));
   return u;
 }
 function usePlants(now){ const u = use(prog('plant')); if(u.uTime) gl.uniform1f(u.uTime, now%1000); gl.uniform1f(u.uNear, room ? 500 : plantReach); gl.uniform1f(u.uTall, art.plants.tall); gl.uniform2f(u.uLeaf, art.plants.size, art.plants.size*2); return u; }
@@ -4369,7 +4393,7 @@ function render(scene, now){
   if(vr && !eyes) resize();
   view.time = now; bloom.on = bloomNow(); room || dusk<0 ? setSun(0,0) : setSun(dusk,mild,bloom.on);
   stats.draws = stats.quads = 0;
-  if(van.on){ passHour(Math.min(.1, now-(van.at||now))); van.at = now; lightStep(); shineUp(); }
+  if(van.on){ passHour(Math.min(.1, now-(van.at||now))); van.at = now; } if(levels9()) lightStep(); if(van.on) shineUp();
   stepReels(); lookAround(); updateShadow(); updatePlants(); if(!room && !van.on){ updateFoam(now); updatePetals(now); } cull();
   const s = shadow, m = s.m;
   if(s.size){                                                  // from "measured from the head" to a place in the shadow map
@@ -4678,11 +4702,11 @@ function upload(c, g){
   if(fresh) shadow.fresh.push(c); else shadow.full = true;
   plantsDirty = true;
 }
-function job(c){ return {cx:c.cx, cz:c.cz, rev:c.rev, epoch, seed:world.seed, gen:world.gen, flat:flatLand(), edits:editsFor(c.cx,c.cz), lit:van.on}; }
+function job(c){ return {cx:c.cx, cz:c.cz, rev:c.rev, epoch, seed:world.seed, gen:world.gen, flat:flatLand(), edits:editsFor(c.cx,c.cz), lit:levels9()}; }
 function buildNow(c){
   E.setSeed(world.seed, world.gen);
   const g = E.generate(c.cx,c.cz,flatLand(),editsFor(c.cx,c.cz));
-  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones, c.plants, c.hid)); if(van.on) lightChunk(c); stirChunk(c); rouse(c);
+  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones, c.plants, c.hid)); if(levels9()) lightChunk(c); stirChunk(c); rouse(c);
 }
 function stream(budget){
   const pcx = Math.floor(player.pos.x/CS), pcz = Math.floor(player.pos.z/CS);
@@ -4700,7 +4724,7 @@ function stream(budget){
     if(r.n){ const t = tiles.get(ck(r.cx,r.cz)); if(t && t.asked===r.n){ t.asked = 0; t.n = r.n; uploadTile(t, r.g); budget -= 2; } continue; }
     const c = chunks.get(ck(r.cx,r.cz));
     if(!c || r.rev!==c.rev) continue;
-    c.data = r.data; c.tones = r.tones; c.plants = r.plants; upload(c, r.g); if(van.on) lightChunk(c, r.lum); stirChunk(c); rouse(c); budget--;
+    c.data = r.data; c.tones = r.tones; c.plants = r.plants; upload(c, r.g); if(levels9()) lightChunk(c, r.lum); stirChunk(c); rouse(c); budget--;
   }
   const add = (cx,cz) => { const c = {cx,cz,data:null,plants:null,vao:null,solid:0,water:0,rev:0}; chunks.set(ck(cx,cz), c); lastChunk = null; return c; };
   if(workers.length){
@@ -4824,7 +4848,7 @@ function putBlock(x,y,z,id){                                             // into
     }
     c.stale = true;
   }
-  if(van.on) relight(x,y,z);
+  if(levels9()) relight(x,y,z);
 }
 let inBulk = 0;                                                          // while many things change at once, they are drawn anew only at the end
 function reshape(all){ if(inBulk) return;                                                  // draws anew what has changed; after a flood only as much at a time as fits
@@ -4917,6 +4941,7 @@ function useBucket(id){
    every cell has a level of daylight and of lamplight, 0 to 15; a corner takes the mean of the four cells around it and is darker where blocks stand close; tops are
    brighter than sides; and the hour of the day tints it all. No edges, no cast shadows, no glow around things. */
 const van = {want:'artwork', on:false, T:-1, seen:-99, sky:1, fog:[0,0,0], top:[0,0,0], sun:new V3(0,1,0), side:new V3(1,0,0), stars:0, dusk:0, cloud:[1,1,1], shade:null, west:[Math.cos(AIM),Math.sin(AIM)]};
+const levels9 = () => van.on || cine.on;                                  // Vanilla lives by them; Cinematic takes the light of the lamps from them, and how dark it is under a roof
 const LOOKS = ['artwork','vanilla','cinematic'], HOURS = ['Changes','Day','Sunset','Night'];
 
 /* ---- the levels, across chunks ---- */
@@ -5160,7 +5185,8 @@ function chooseLook(name, quiet2){
   }catch(e){ console.warn('no vanilla light:', e.message); G.van = null; van.want = name = 'artwork'; on = false; tell('This phone cannot show the Vanilla shaders', 3500); }
   if(reel && gl && !lost && !brewCine()){ van.want = name = 'artwork'; reel = false; tell('This phone cannot show the Cinematic shaders', 3500); }
   if(cine.on!==(reel && !!gl && !lost)){ cine.on = !cine.on; shadow.full = true; }
-  if(on!==van.on){ van.on = on; if(!on) for(const c of chunks.values()){ c.lum = null; c.lamps = null; } van.seen = -99; plantsDirty = true; }
+  if(on!==van.on){ van.on = on; van.seen = -99; plantsDirty = true; }
+  if(!levels9()) for(const c of chunks.values()){ c.lum = null; c.lamps = null; }
   if(!quiet2){ const v = Number($('sky').value); if(was!==name && (was==='vanilla' || name==='vanilla')) $('sky').value = name==='vanilla' ? [0,1,1,2][v] : [0,1,3,3][v]; try{ localStorage.setItem('cbvr-look', name); localStorage.setItem('cbvr-sky', $('sky').value); }catch(e){} }
   for(const l of LOOKS){ const b = $('look-'+l); b.classList.toggle('alt', l!==name); b.setAttribute('aria-pressed', l===name); } showSlider('sky'); if(ar.on) ar.fresh = true;
 }
@@ -7220,7 +7246,7 @@ out highp vec2 vTex; out mediump vec4 vLight, vCoat; out mediump vec3 vSky;
 #ifdef BLOOM
 uniform vec3 uBeast[3], uAirs[8]; uniform vec2 uMist[8], uFar;${BLOOM_AIR}
 #endif
-#ifdef CINE${CINE_SIDE}
+#ifdef CINE${CINE_SIDE}${CINE_LAMP}
 #endif
 void main(){
   vec3 rel, n; jointed(rel, n); rel += uShift; float dim = iMore.x;
@@ -7228,7 +7254,7 @@ void main(){
   float sunny = texture(uMap, vec4(near ? c : s.xy, near ? 0. : 1., s.z)), far = length(rel), q = far*uReach; q *= q;
   vLight = vec4((uAmbient*(.80 + .20*n.y) + uSunlight*sunny*max(0., dot(n,uSun))*(1.15 + .35*uLow))*dim, exp2(-q*(q*5.5 + uHaze)));
 #ifdef CINE
-  vLight.rgb = dim>1.1 ? vec3(1.5) : (uAmbient*sideOf(n) + uSunlight*sunny*max(0., dot(n,uSun)))*dim*dim;
+  vec2 l9 = vec2(mod(dim, 16.), floor(dim/16.))/15.; vLight.rgb = dim>254.5 ? vec3(1.5) : uAmbient*sideOf(n)*skyLight(l9.y) + uSunlight*(sunny*min(1., l9.y*3.)*max(0., dot(n,uSun))) + lampLight(l9.x)*(.75 + .25*n.y);
 #endif
   vTex = aTex/uSheet; vCoat = iCoat; vSky = sky(rel/far); gl_Position = uVP*vec4(rel,1.);
 #ifdef BLOOM
@@ -7289,14 +7315,14 @@ function findPigs(){
   pigsSeen.length = 0; if(room || !world.pigs) return; const m = screens[vr?1:0].vp, far = Math.min(72,view.reach*.95), casts = castsNow();         // casts: their shadows can be seen even when they cannot
   for(const p of nearby()){ const x = p.x-view.x, y = p.y+.5-view.y, z = p.z-view.z; if(Math.abs(x)>far || Math.abs(z)>far) continue; const d = Math.hypot(x,y,z); if(d>far) continue; const w = m[3]*x+m[7]*y+m[11]*z; if(d>(casts ? 18 : 2) && (w<-1 || Math.abs(m[0]*x+m[4]*y+m[8]*z)>w+2.5 || Math.abs(m[1]*x+m[5]*y+m[9]*z)>w+2.5)) continue; pigsSeen.push(p); }
 }
-function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
+function shadeOf(p){ if(levels9()) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
   if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||isWet(b)) return p.dim = .55; } return p.dim = 1;
 }
 /* On a screen that shows 120 pictures a second the animals are posed for every second one: they move 60 times a second at most anyway. In between the same poses are drawn once more, from where you are now */
 const herd = {at:[0,0,0], when:-9, key:''};
 function drawHerd(){ if(poseHerd()){ drawBodies(false); drawBeasts(false); } else drawHerdAgain(); }                 // animals and players
 function poseHerd(){                                                     // false: the poses of the last picture still hold
-  const key = (vr ? 1 : 0)+(van.on ? 2 : 0)+(room ? 4 : 0)+(title.on ? 8 : 0)+(lost ? 16 : 0), again = !riding && !title.on && herd.g===G && herd.key===key && view.time>=herd.when && view.time-herd.when<.0105;
+  const key = (vr ? 1 : 0)+(van.on ? 2 : cine.on ? 32 : 0)+(room ? 4 : 0)+(title.on ? 8 : 0)+(lost ? 16 : 0), again = !riding && !title.on && herd.g===G && herd.key===key && view.time>=herd.when && view.time-herd.when<.0105;
   herd.again = again; if(again) return false; herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; if(!wool && p.kind!=='pig' || small(p) && ownBody(p)){ drawBeast(p); continue; } posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
@@ -7543,7 +7569,7 @@ function drawBeast(p){                                                   // puts
   if(a.cart && roll){ const m = BONES.mat, o = ROOT*12, s = .375*Math.sin(roll); m[o+3] += Math.cos(p.yaw)*s; m[o+7] += .375*(1-Math.cos(roll)); m[o+11] -= Math.sin(p.yaw)*s; }          // on a slope it turns about its own middle
   if(middle && tip){ const m = BONES.mat, o = ROOT*12, h = middle/(k*(a.size||1))*16; m[o+3] -= m[o+1]*h; m[o+7] += middle-m[o+5]*h; m[o+11] -= m[o+9]*h; }          // it tips around its middle
   if(lay){ const m = BONES.mat, o = ROOT*12, h = lay[2]/(k*(a.size||1))*16; m[o+3] -= m[o+1]*h; m[o+7] += lay[1]-m[o+5]*h; m[o+11] -= m[o+9]*h; }
-  const hurt = p.hurt>0 || p.dying ? .45 : 0, dim = a.glows ? van.on ? 255 : 1.25 : shadeOf(p); let shape = '', bones = 0, over = 0; for(const [s,skin,tint] of wears(p)){ if(s!==shape){ MOVES(s,p,t); bones = layBones(PLANS[s]); shape = s; } beastLayer(s,skin,tint,hurt,bones,tint===GLOWS ? van.on ? 255 : 1.2 : dim,over++); }
+  const hurt = p.hurt>0 || p.dying ? .45 : 0, dim = a.glows ? levels9() ? 255 : 1.25 : shadeOf(p); let shape = '', bones = 0, over = 0; for(const [s,skin,tint] of wears(p)){ if(s!==shape){ MOVES(s,p,t); bones = layBones(PLANS[s]); shape = s; } beastLayer(s,skin,tint,hurt,bones,tint===GLOWS ? levels9() ? 255 : 1.2 : dim,over++); }
 }
 function drawBeasts(again){
   if(!beastOrder.some(h => h.of===G && (again ? h.last : h.n))){ if(!again) BONES.n = 0; return; } if(!again) sendBones();
@@ -7591,7 +7617,7 @@ function looseSkin(kind){                                                // six 
 function cube(kind, x, y, z, w, h, d, q, light=1, tint=PLAIN){           // the middle of it in the world, its size, how it is turned, how light it is there
   const name = 'loose'+kind; let s = G.loose.get(name); if(!s) G.loose.set(name, s = heapOf(BODIES.cube, 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,3,3])); s.kind = kind;
   if((s.n+1)*14>s.data.length){ const more = new Float32Array(s.data.length*2); more.set(s.data); s.data = more; } const o = s.n++*14, a = s.data;
-  a[o] = x-view.x; a[o+1] = y-view.y; a[o+2] = z-view.z; a[o+3] = van.on ? 255 : light; a[o+4] = q.x; a[o+5] = q.y; a[o+6] = q.z; a[o+7] = q.w; a[o+8] = w; a[o+9] = h; a[o+10] = d; a[o+11] = tint[0]; a[o+12] = tint[1]; a[o+13] = tint[2];
+  a[o] = x-view.x; a[o+1] = y-view.y; a[o+2] = z-view.z; a[o+3] = van.on ? 255 : cine.on ? 240 : light; a[o+4] = q.x; a[o+5] = q.y; a[o+6] = q.z; a[o+7] = q.w; a[o+8] = w; a[o+9] = h; a[o+10] = d; a[o+11] = tint[0]; a[o+12] = tint[1]; a[o+13] = tint[2];
 }
 function drawLoose(){
   if(titleShows()) looseThings(); let u = null; gl.activeTexture(gl.TEXTURE5);
@@ -8131,7 +8157,7 @@ function swinging(x, y, z, id){ const n = key(x,y,z), l = KIN.get(BELL.id), i = 
 function poseBells(){
   if(!ringing.size || lookOnly()) return; const now = performance.now(); if(!BODIES.bell) BODIES.bell = looseMesh(BELL.id, KINDS.models[BELL.part], [8,12,8]); if(!skinned('bell',BELL.id)) return;
   for(const [n,r] of ringing){ const t = (now-r.t)/1000; if(t>SWING+4){ ringing.delete(n); continue; } if(Math.hypot(r.x-view.x,r.z-view.z)>view.reach) continue; const a = t<SWING ? .30*Math.exp(-t*.6)*Math.sin(t*6.4)*(1-t/SWING) : 0;
-    POSE.fill(0); POSE[0] = r.x+.5-view.x; POSE[1] = r.y+.75-view.y; POSE[2] = r.z+.5-view.z; POSE[3] = 1; POSE[4] = bellWay(r.i) ? 0 : Math.PI/2; POSE[5] = a; POSE[16] = van.on ? lumAt(r.x+.5,r.y+.5,r.z+.5) : shadeOf({x:r.x+.5,y:r.y,z:r.z+.5}); POSE[17] = POSE[19] = 1; layer('bell','bell','head',PLAIN); }
+    POSE.fill(0); POSE[0] = r.x+.5-view.x; POSE[1] = r.y+.75-view.y; POSE[2] = r.z+.5-view.z; POSE[3] = 1; POSE[4] = bellWay(r.i) ? 0 : Math.PI/2; POSE[5] = a; POSE[16] = levels9() ? lumAt(r.x+.5,r.y+.5,r.z+.5) : shadeOf({x:r.x+.5,y:r.y,z:r.z+.5}); POSE[17] = POSE[19] = 1; layer('bell','bell','head',PLAIN); }
 }
 // what was pressed, trodden down or swinging when a world was saved is at rest when it is opened again
 const REST = new Map(); for(const o of KINDS.list) if(o.on && (o.way==='button' || o.way==='plate')) REST.set(o.id, KIN.get(o.item)[KIN.get(o.item).indexOf(o.id)-1]); else if(o.on && o.way==='sensor'){ const l = KIN.get(o.item); REST.set(o.id, l[l.indexOf(o.id)-l.length/2]); } else if(o.rings) REST.set(o.id, o.id-9); else if(o.bent===1 || o.bent===2) REST.set(o.id, o.item+(o.id-o.item&3));
@@ -8193,7 +8219,7 @@ function poseBeams(){
   for(const s of all.values()){ if(s.id!==LIGHTS || Math.hypot(s.x-view.x,s.z-view.z)>view.reach*1.6) continue; if(!(s.look>now)){ s.look = now+700; s.beam = beamOf(s); } if(s.beam) beaming.push(s); }
   if(!beaming.length) return; if(!BODIES.beam){ const tall = (w,h,u) => { const out = []; [[-w,w,w,w],[w,w,w,-w],[w,-w,-w,-w],[-w,-w,-w,w]].forEach(([a,b,c,d],i) => { for(const [x,z,y,s,t] of [[a,b,0,0,1],[c,d,0,1,1],[c,d,h,1,0],[a,b,h,0,0]]) out.push(x,y,z,u+s*16,t*16,[5,1,4,0][i]); }); return new Float32Array(out); }; BODIES.beam = tall(.2,1,0); BODIES.beamSky = tall(.2,240,0); BODIES.beamOuter = tall(.25,1,16); BODIES.beamOuterSky = tall(.25,240,16); }
   if(!G.skins.beam){ const px = new Uint8Array(64*16*4); for(let y=0;y<16;y++) for(let x=0;x<64;x++){ const i = (y*64+x)*4, v = x<16 ? 243+((x*7+y*3)%4)*4 : 255; px[i] = px[i+1] = px[i+2] = v; px[i+3] = x<16 ? 255 : 44; } G.skins.beam = {tex:skinTexture({w:64,h:16,px}), high:16}; G.skins.beam2 = G.skins.beam; }
-  for(const s of beaming) s.beam.forEach((q,k) => { const next = s.beam[k+1], h = next ? next.y-q.y : 0; if(next && h<=0) return; const at = (name, skin, turn) => { POSE.fill(0); POSE[0] = s.x+.5-view.x; POSE[1] = q.y-view.y; POSE[2] = s.z+.5-view.z; POSE[3] = 1; POSE[4] = turn; POSE[16] = van.on ? 255 : 1.42; POSE[17] = POSE[19] = 1; layer(name,skin,'head',q.hue); if(/Outer/.test(name)) for(const g of G.heaps.values()) if(g.skin==='beam2') g.clear = true; };
+  for(const s of beaming) s.beam.forEach((q,k) => { const next = s.beam[k+1], h = next ? next.y-q.y : 0; if(next && h<=0) return; const at = (name, skin, turn) => { POSE.fill(0); POSE[0] = s.x+.5-view.x; POSE[1] = q.y-view.y; POSE[2] = s.z+.5-view.z; POSE[3] = 1; POSE[4] = turn; POSE[16] = levels9() ? 255 : 1.42; POSE[17] = POSE[19] = 1; layer(name,skin,'head',q.hue); if(/Outer/.test(name)) for(const g of G.heaps.values()) if(g.skin==='beam2') g.clear = true; };
     if(!next){ at('beamSky','beam',view.time*.8); at('beamOuterSky','beam2',.785); } else for(let j=0;j<h;j++){ POSE.fill(0); const y = q.y; q.y = y+j; at('beam','beam',view.time*.8); at('beamOuter','beam2',.785); q.y = y; } });
 }
 /* ---------- redstone ----------
@@ -8320,7 +8346,7 @@ function stepAside(x, y, z){
 function poseSlides(){
   if(!sliding.length || lookOnly()) return; const now = performance.now(); for(const s of sliding){ const t = Math.min(1,(now-s.t0)/SLIDE); for(const g of s.go) poseLoose(g.id, g.x+s.dir[0]*t*g.s, g.y+s.dir[1]*t*g.s, g.z+s.dir[2]*t*g.s, brightAt(g.x,g.y,g.z)); }
 }
-const lumAt9 = (x,y,z) => van.on ? lumAt(x+.5,y+.5,z+.5) : 240;
+const lumAt9 = (x,y,z) => levels9() ? lumAt(x+.5,y+.5,z+.5) : 240;
 
 /* ---------- observers ---------- they look at one place; when something changes there, they give a short push out of their back */
 function watched(x, y, z){ for(const [a,b,c] of DIR6){ const i = x-a, j = y-b, k = z-c, id = blockAt(i,j,k); if(PART9[id]!==7) continue; const d = DIR6[watchOf(id)]; if(d[0]===a && d[1]===b && d[2]===c && !KIND9[id]) later(i,j,k,TICK9); } }
@@ -8361,10 +8387,10 @@ function stepFalls(dt){
 /* One block that is not in the grid just now: on a piston's way, or falling. x, y, z: its lower corner; grown: how large; white: how much it glares */
 function poseLoose(id, x, y, z, light, grown=1, white=0){
   const name = 'mv'+id; if(!BODIES[name]) BODIES[name] = looseMesh(id, E.shape(id, () => 0), [8,8,8]); if(!skinned(name,id)) return;
-  POSE.fill(0); POSE[0] = x+.5-view.x; POSE[1] = y+.5-view.y; POSE[2] = z+.5-view.z; POSE[3] = grown; POSE[15] = -white; POSE[16] = van.on ? light : 1; POSE[17] = POSE[19] = 1; layer(name,name,'head',PLAIN);
+  POSE.fill(0); POSE[0] = x+.5-view.x; POSE[1] = y+.5-view.y; POSE[2] = z+.5-view.z; POSE[3] = grown; POSE[15] = -white; POSE[16] = levels9() ? light : 1; POSE[17] = POSE[19] = 1; layer(name,name,'head',PLAIN);
 }
 function poseFalls(){ if(!falling.length || lookOnly()) return; const e = falls.last/.05; for(const f of falling){ const y = f.was+(f.y-f.was)*e, c = Math.floor(y+.5); poseLoose(f.id, f.x, y, f.z, brightAt(f.x,c,f.z)); } }
-const brightAt = (x, y, z) => van.on ? [[0,0,0],...SIX].map(([a,b,c]) => lumAt9(x+a,y+b,z+c)).reduce((a,v) => Math.max(a>>4,v>>4)*16+Math.max(a&15,v&15), 0) : 1;
+const brightAt = (x, y, z) => levels9() ? [[0,0,0],...SIX].map(([a,b,c]) => lumAt9(x+a,y+b,z+c)).reduce((a,v) => Math.max(a>>4,v>>4)*16+Math.max(a&15,v&15), 0) : 1;
 /* ---------- fire and TNT ----------
    Flint and Steel sets a small fire on the ground, or on the side of wood and other things that burn. It never burns anything down, and goes out after a while; on netherrack and magma it burns for ever,
    on soul sand and soul soil in blue. TNT that is lit, by hand, by fire, by power or by another explosion, falls and rolls for four seconds, swells up and goes off. What it breaks follows from 1352 rays
@@ -8485,7 +8511,7 @@ function readSigns(now){                                                 // four
 function drawWords(now){
   const l = readSigns(now); if(!l.length) return; inkSheet(); if(!G.words) G.words = heapOf(new Float32Array([-.5,-.5,.5,-.5,.5,.5,-.5,.5]), 8, [[2,gl.FLOAT,0]], [4,4,4,3]);
   for(const q of l){ const [cy,out,wide,high,px] = ROWS4[q.s.way], back = q.side ? -1 : 1, d = (out+.004)*back, at = inkCell(q.w[q.side],q.w[3]), ink = INKS[q.w[2]].rgb, rx = q.C*wide*back, rz = -q.S*wide*back;
-    onHeap(G.words, [q.x+.5+q.S*d-view.x, q.y+cy-view.y, q.z+.5+q.C*d-view.z, q.w[3] ? van.on ? 255 : 1.42 : shadeOf({x:q.x+.5,y:q.y,z:q.z+.5}), rx,rz,high,0, (at&7)*256+(256-px)/2,(at>>3)*128+8,px,112, ...ink]); }
+    onHeap(G.words, [q.x+.5+q.S*d-view.x, q.y+cy-view.y, q.z+.5+q.C*d-view.z, q.w[3] ? levels9() ? 255 : 1.42 : shadeOf({x:q.x+.5,y:q.y,z:q.z+.5}), rx,rz,high,0, (at&7)*256+(256-px)/2,(at>>3)*128+8,px,112, ...ink]); }
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.letters); if(written.fresh){ gl.generateMipmap(gl.TEXTURE_2D); written.fresh = false; }
   const u = use(prog('word')); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.letters); gl.uniform1f(u.uSee,1); gl.uniform2f(u.uSheet,2048,1024); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2,-2); drawHeap(u,G.words); gl.disable(gl.POLYGON_OFFSET_FILL);
 }
@@ -8878,7 +8904,7 @@ function stepLids(dt){
 const lookedInto = (x,y,z) => Math.min(15,lids.get(x+','+y+','+z)?.many||0);          // a trapped chest gives as much power as people look into it
 const TURNS6 = [[1,0,0,0,1,0,0,0,1],[1,0,0,0,-1,0,0,0,-1],[1,0,0,0,0,-1,0,1,0],[0,-1,0,1,0,0,0,0,1],[1,0,0,0,0,1,0,-1,0],[0,1,0,-1,0,0,0,0,1]];          // up turned to each of the six ways: rows of a matrix
 function poseLids(){
-  for(const l of lids.values()){ if(!l.b.skin || !chunkOf(l)?.hid) continue; const m = BONES.mat, o = ROOT*12, s = 1/16, n = turnOfBox(l.id), X = l.x+.5-view.x, Y = l.y-view.y, Z = l.z+.5-view.z; if(X*X+Z*Z>view.reach*view.reach) continue; const shape = formOf(l.b.skin,l.b.shape), light = van.on ? lumAt(l.x+.5,l.y+1.2,l.z+.5) : shadeOf({x:l.x+.5,y:l.y,z:l.z+.5});
+  for(const l of lids.values()){ if(!l.b.skin || !chunkOf(l)?.hid) continue; const m = BONES.mat, o = ROOT*12, s = 1/16, n = turnOfBox(l.id), X = l.x+.5-view.x, Y = l.y-view.y, Z = l.z+.5-view.z; if(X*X+Z*Z>view.reach*view.reach) continue; const shape = formOf(l.b.skin,l.b.shape), light = levels9() ? lumAt(l.x+.5,l.y+1.2,l.z+.5) : shadeOf({x:l.x+.5,y:l.y,z:l.z+.5});
     if(l.b.shape==='trunk'){ const a = [Math.PI,Math.PI/2,0,-Math.PI/2][n&3], c = Math.cos(a)*s, d = Math.sin(a)*s; m.set([c,0,d,X, 0,s,0,Y, -d,0,c,Z],o); } else { const t = TURNS6[n]||TURNS6[0]; m.set([t[0]*s,t[1]*s,t[2]*s,X-t[1]*.5, t[3]*s,t[4]*s,t[5]*s,Y+.5-t[4]*.5, t[6]*s,t[7]*s,t[8]*s,Z-t[7]*.5],o); }
     MOVES(shape,l,0); beastLayer(shape,l.b.skin,PLAIN,0,layBones(PLANS[shape]),light,0); }
 }
@@ -8917,7 +8943,7 @@ function drawBolts(){                                                    // jagg
 
 /* ---- the colours ---- grey and darker, and the evening sky and the sun are gone behind the clouds. What Java Edition does to its colours, for the Vanilla look; and for the Artwork look its own grey */
 const GREYSKY = {zenith:[.35,.41,.48], horizon:[.58,.63,.68], glow:[0,0,0], ambient:[.56,.62,.69], sun:[.13,.14,.16]};
-const CINE_GREY = {zenith:[.33,.41,.43], horizon:[.55,.65,.64], glow:[0,0,0], ambient:[.27,.31,.32], sun:[.10,.11,.11]};                       // and the same for the Cinematic look, in amounts of light
+const CINE_GREY = {zenith:[.33,.41,.43], horizon:[.55,.65,.64], glow:[0,0,0], ambient:[.30,.345,.355], sun:[0,0,0]};                       // and the same for the Cinematic look, in amounts of light
 const weatherKey = () => room || title.on ? '' : [Math.round(clime.rain*50),Math.round(clime.storm*50),Math.round(clime.flash*12)].join();
 function greySky(sky, e){                                                // Artwork: changes the colours of the sky in place. e: how much of an evening it is
   const r = clime.rain, s = clime.storm, f = clime.flash; if(room || title.on || !(r || f)) return; const k = (1-.45*s)*(1-.5*e), G9 = cine.on ? CINE_GREY : GREYSKY; for(const n in G9) sky[n] = sky[n].map((v,i) => { v += (G9[n][i]*(cine.on && n!=='zenith' && n!=='horizon' ? k*k : k)-v)*r; return n==='ambient' ? v+f*(cine.on ? .9 : .55) : n==='sun' || n==='glow' ? v : v+([.72,.74,.86][i]-v)*f*.6; }); sky.low *= 1-r; sky.soft *= 1-r;
@@ -9579,7 +9605,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228045740", "name": "Torches shine in Cinematic", "how": ["In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.", "Caves and closed rooms are really dark there, so take torches along."]}, {"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -9945,7 +9971,7 @@ function poseMates(){
     const t = Math.min(1,(now-m.hit)/300), waist = t<1 ? -Math.sin(Math.sqrt(t)*2*Math.PI)*.2 : 0, blow = Math.sin(t*Math.PI); if(t<1){ right += Math.sin((1-(1-t)**4)*Math.PI)*1.2+blow*(.7+m.tip)*.75; left += waist; }
     POSE[0] = m.x-view.x; POSE[1] = m.y-view.y-(m.rides ? 0 : low*.586)-edgeDrop(m); POSE[2] = m.z-view.z; POSE[3] = !head ? MATE_SIZE : inGarden() && !yard.big ? 10 : 2.45;
     POSE[4] = head ? m.yaw : m.body; POSE[5] = 0; POSE[6] = head ? 0 : turnTo(m.body,m.yaw); POSE[7] = m.tip; POSE[8] = left+lift; POSE[9] = right-lift; POSE[10] = step*1.4+1.4137*low; POSE[11] = -step*1.4+1.4137*low;
-    POSE[15] = 0; POSE[16] = van.on ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
+    POSE[15] = 0; POSE[16] = levels9() ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
     POSE[20] = waist; POSE[21] = -bob; POSE[22] = waist*3; POSE[23] = bob-(t<1 ? blow*.4 : 0); POSE[24] = head ? 0 : waist; POSE[25] = .3142*low; POSE[26] = .0785*low;
     const at = m.sleeps && !head ? bedOf(m) : null, bed = at ? [at.x+.5,at.y+.5625,at.z+.5,...E.SIDES4[at.way]] : m.flat && !head ? [m.x,m.y,m.z,Math.sin(m.lay),Math.cos(m.lay)] : null; if(bed){ const [x,y,z,a,b] = bed; POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = x-a*1.46-view.x; POSE[1] = y+.125-view.y; POSE[2] = z-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }           // on the back: in bed, the head on the pillow, or wherever they lie
     const [skin,body] = looksLike(m); layer(body, skin, head ? 'head' : 'mate', PLAIN); if(m.held && !head && !bed){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); } }
@@ -10238,7 +10264,7 @@ function standing(m, extra){                                             // one 
   else if(m.do==='pose'){ la = ra = ll = rl = 0; lz = rz = armsOut(); }
   if(m.held) ra = ra*.5+.3142; if(low){ la += .6283*low; ra += .6283*low; ll = ll*(1-low)+1.4137*low; rl = rl*(1-low)+1.4137*low; y -= .586*low; }
   POSE.fill(0); POSE[0] = x-view.x; POSE[1] = y-view.y; POSE[2] = z-view.z; POSE[3] = MATE_SIZE*size*(m.size||1); POSE[4] = body; POSE[5] = roll; POSE[6] = Math.max(-1.1,Math.min(1.1,turnTo(body,yaw))); POSE[7] = tip; const calm = m.do==='pose' ? 0 : 1; POSE[8] = la+lift*calm; POSE[9] = ra-lift*calm; POSE[10] = ll; POSE[11] = rl;
-  POSE[16] = van.on ? 250 : 1; POSE[17] = POSE[19] = 1; POSE[20] = POSE[24] = waist; POSE[21] = -bob*calm-lz; POSE[22] = waist*3; POSE[23] = bob*calm+rz; POSE[25] = .3142*low; POSE[26] = .0785*low+(m.do==='pose' ? .05 : 0); m.up = y-m.y;
+  POSE[16] = van.on ? 250 : cine.on ? 240 : 1; POSE[17] = POSE[19] = 1; POSE[20] = POSE[24] = waist; POSE[21] = -bob*calm-lz; POSE[22] = waist*3; POSE[23] = bob*calm+rz; POSE[25] = .3142*low; POSE[26] = .0785*low+(m.do==='pose' ? .05 : 0); m.up = y-m.y;
   layer(m.body2||'mate', m.skin, m.hinge||'mate', PLAIN); if(m.held){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); }
 }
 const isleFree = (x,z) => Math.hypot(x,z)<12 && z>-3.5 && !(x>2.4 && z<4.6) && Math.hypot(x-title.me.x,z-title.me.z)>1.5 && Math.hypot(x+13,z+3)>2;

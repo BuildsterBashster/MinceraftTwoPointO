@@ -303,6 +303,7 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
   <section class="page" id="p-picture" data-title="Picture">
     <div class="pick"><button id="look-artwork">Artwork</button><button id="look-vanilla" class="alt">Vanilla</button><button id="look-cinematic" class="alt">Cinematic</button></div>
     <div class="slide"><label for="sky">Time of day</label><output id="skyOut" for="sky"></output><input id="sky" type="range" min="0" max="3" step="1" value="0"></div>
+    <div class="slide"><label for="weather">Weather</label><output id="weatherOut" for="weather"></output><input id="weather" type="range" min="0" max="3" step="1" value="0"></div>
     <div class="slide"><label for="gfx">Graphics</label><output id="gfxOut" for="gfx"></output><input id="gfx" type="range" min="0" max="3" step="1" value="0"></div>
     <div class="slide"><label for="dist">Render distance</label><output id="distOut" for="dist"></output><input id="dist" type="range" min="0" max="12" step="1" value="0"></div>
     <div class="slide"><label for="sim">Simulation distance</label><output id="simOut" for="sim"></output><input id="sim" type="range" min="0" max="7" step="1" value="0"></div>
@@ -451,13 +452,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228042018){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228042018+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228042018) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228044049){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228044049+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228044049) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228042018;
+const $ = id => document.getElementById(id), BUILD = 261228044049;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -3423,14 +3424,14 @@ void main(){
 #endif
 }`;
 const CINE_SEA = `
-in highp vec3 vRel; uniform highp vec3 uDisc, uFlow; uniform highp vec2 uGrid; uniform highp float uSway, uLow; uniform highp vec3 uZenith, uHorizon; uniform vec3 uAmbient, uSunlight; uniform float uHaze; uniform sampler2DArray uWater; uniform mediump sampler2D uWaves;
+in highp vec3 vRel; uniform highp vec3 uDisc, uFlow; uniform highp vec2 uGrid; uniform highp float uSway, uLow; uniform float uClear; uniform highp vec3 uZenith, uHorizon; uniform vec3 uAmbient, uSunlight; uniform float uHaze; uniform sampler2DArray uWater; uniform mediump sampler2D uWaves;
 out vec4 color;${FILM}
 void main(){
   highp vec3 d = normalize(vRel); float q = dot(vRel, vRel), clear = exp2(-q*(q*5.5 + uHaze)), dim = min(1., vTex.w*1.12), a = .80; vec3 day = uAmbient*1.3 + uSunlight*.40, c;
   if(vTint.x>.5){                                                        // the surface: two layers of waves that run across each other
     highp vec2 at = vTex.xy/uGrid.x; vec2 s = (texture(uWaves, at*.0625 + uSway*vec2(.009,.015)).xy - .5)*1.3 + (texture(uWaves, at.yx*.1875 + uSway*vec2(-.026,.014)).xy - .5)*.62;
     highp vec3 n = normalize(vec3(s.x, 1., s.y)), r = reflect(d, n); float up = abs(r.y), f = 1. - max(0., -dot(d, n)), f2 = f*f; f = .035 + .965*f2*f2*f;
-    vec3 high = mix(uHorizon, uZenith, up); high *= high; float w = smoothstep(.21, .32, up - 1.14*abs(d.y))*(.35 + .65*smoothstep(.0, .30, f*3. + up));             // where a wave leans towards you, it mirrors the sky above the trees: a white patch
+    vec3 high = mix(uHorizon, uZenith, up); high *= high; float w = smoothstep(.21, .32, up - 1.14*abs(d.y))*(.35 + .65*smoothstep(.0, .30, f*3. + up))*(.10 + .90*uClear);             // where a wave leans towards you, it mirrors the sky above the trees: a white patch
     highp float g = pow(max(dot(r, uDisc), 0.), 240.); c = mix(vec3(.010,.125,.135)*day, mix(vec3(.05,.20,.18)*day, high*1.5, smoothstep(.05, .75, up)), f) + (high*1.8 + uSunlight*.35)*w + uSunlight*g*6.; a = min(1., .76 + f*1.5 + w + g*4.);
   } else { float l = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).g; c = vec3(.05,.30,.30)*day*(.35 + 1.3*l*l); }
   color = vec4(mix(vSky, film(c*dim*dim), clear), mix(1., a, clear));
@@ -3498,8 +3499,8 @@ const SOFT = {zenith:[.36,.68,.93], horizon:[.95,.90,.93], glow:[.20,.10,.08], a
 const DISC = SUN.clone(), NOON = Math.asin(SUN.y), AIM = Math.atan2(SUN.z, SUN.x), highUp = (v, a) => v.set(Math.cos(a)*Math.cos(AIM), Math.sin(a), Math.cos(a)*Math.sin(AIM));
 let sky2 = '', sunAt = NOON, SKY = DAY;
 function setSun(k, soft, warm=0){                             // warm: the light of the blossom lands (bloom.js)
-  const T = cine.on ? CINE_LIGHT : [DAY,SOFT,DUSK], name = k+','+soft+','+warm+','+cine.on, e = k*k*(3-2*k), noon = NOON+(.68-NOON)*Math.max(soft,warm), up = noon+(.40-noon)*e;
-  if(name!==sky2){ sky2 = name; highUp(DISC, noon+(.125+.011*warm-noon)*e); SKY = {low:e, soft:soft*(1-e)}; for(const n in DAY) SKY[n] = T[0][n].map((v,i) => { v += (T[1][n][i]-v)*soft; return v+(T[2][n][i]-v)*e; }); }
+  const T = cine.on ? CINE_LIGHT : [DAY,SOFT,DUSK], name = k+','+soft+','+warm+','+cine.on+','+weatherKey(), e = k*k*(3-2*k), noon = NOON+(.68-NOON)*Math.max(soft,warm), up = noon+(.40-noon)*e;
+  if(name!==sky2){ sky2 = name; highUp(DISC, noon+(.125+.011*warm-noon)*e); SKY = {low:e, soft:soft*(1-e)}; for(const n in DAY) SKY[n] = T[0][n].map((v,i) => { v += (T[1][n][i]-v)*soft; return v+(T[2][n][i]-v)*e; }); greySky(SKY,e); }
   if(Math.abs(up-sunAt)>.012 || up!==sunAt && (k===0||k===1) && (soft===0||soft===1) && (warm===0||warm===1)){ sunAt = up; highUp(SUN, up); SUN_U.copy(SUN).cross(SUN_R); shadow.full = true; }       // shadows move in small steps: each one draws the map again
 }
 /* Day for six minutes, then the sun goes down, stays on the horizon for a while and comes up again; some days are soft ones. It follows the clock, so everybody
@@ -3844,7 +3845,7 @@ void main(){
 #endif
 }`;
 const CLOUD_VS = SHARED + `
-layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aEdge; uniform vec3 uOff; out mediump vec3 vColor; out highp vec4 vEdge; out mediump float vRim; out highp vec3 vSun;
+layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aEdge; uniform vec3 uOff; uniform mediump float uClear; out mediump vec3 vColor; out highp vec4 vEdge; out mediump float vRim; out highp vec3 vSun;
 const vec3 TONE[6] = vec3[6](vec3(.72,.92,1),vec3(.93,.985,1),vec3(.66,.89,.995),vec3(1),vec3(.75,.93,1),vec3(.88,.97,1));
 void main(){
   vec3 rel = vec3(aPos.xyz)*vec3(${'CELL'}.,4.,${'CELL'}.) + uOff; float d = length(rel);
@@ -3853,10 +3854,10 @@ void main(){
   fade = max(fade, uBloom);
 #endif
 #ifdef CINE
-  const vec3 PUFF[6] = vec3[6](vec3(.80,.93,.91),vec3(1.,1.,.93),vec3(.66,.86,.86),vec3(1.,1.,.96),vec3(.78,.92,.91),vec3(.97,1.,.92)); vEdge = aEdge; vRim = 0.; vec3 dir = rel/d, air = sky(dir); vColor = mix(PUFF[int(aPos.w)]*mix(vec3(1), vec3(1.04,.74,.62), uLow), air, .10 + .90*fade);
+  const vec3 PUFF[6] = vec3[6](vec3(.80,.93,.91),vec3(1.,1.,.93),vec3(.66,.86,.86),vec3(1.,1.,.96),vec3(.78,.92,.91),vec3(.97,1.,.92)); vEdge = aEdge; vRim = 0.; vec3 dir = rel/d, air = sky(dir); vColor = mix(PUFF[int(aPos.w)]*mix(vec3(1), vec3(1.04,.74,.62), uLow)*mix(vec3(.50,.55,.57), vec3(1), uClear), air, .10 + .90*fade);
 #else
-  vEdge = aEdge; vRim = 1. - fade;
-  vec3 dir = rel/d, air = sky(dir); vColor = mix(mix(TONE[int(aPos.w)], air*(1.07 - .22*float(aPos.w==2u)) + vec3(.05,.01,.02), uLow*.88), air, .16 + .84*fade);
+  vEdge = aEdge; vRim = (1. - fade)*(.35 + .65*uClear);
+  vec3 dir = rel/d, air = sky(dir); vColor = mix(mix(TONE[int(aPos.w)]*mix(vec3(.52,.55,.60), vec3(1), uClear), air*(1.07 - .22*float(aPos.w==2u)) + vec3(.05,.01,.02), uLow*.88), air, .16 + .84*fade);
 #endif
   vSun = vec3(dot(dir, normalize(vec3(uDisc.z, 0., -uDisc.x))), dot(dir, cross(uDisc, normalize(vec3(uDisc.z, 0., -uDisc.x)))), dot(dir, uDisc));
   gl_Position = uVP*vec4(rel, 1.);
@@ -3873,7 +3874,7 @@ const SKY_VS = `
 precision highp float; layout(location=0) in vec2 aPos; uniform vec4 uView; uniform mat3 uTurn; out vec3 vDir;
 void main(){ vDir = uTurn*vec3((aPos + uView.zw)*uView.xy, -1.); gl_Position = vec4(aPos, 1., 1.); }`;
 const SKY_FS = SHARED + `
-in vec3 vDir; out vec4 color;
+in vec3 vDir; uniform mediump float uClear; out vec4 color;
 void main(){
   vec3 d = normalize(vDir), r = normalize(vec3(uDisc.z, 0., -uDisc.x)); float a = dot(d, uDisc);
 #ifdef BLOOM
@@ -3881,15 +3882,14 @@ void main(){
 #else
   const float below = 0., late = 0.; vec3 c = sky(d);
 #endif
-  if(a>.5){                                                              // the sun: a square, larger and paler when it is low
+  if(a>.5 && uClear>.01){                                                // the sun: a square, larger and paler when it is low
     float m = max(abs(dot(d, r)), abs(dot(d, cross(uDisc, r))))/a, size = mix(.055, .15, uLow) + .0275*late, w = fwidth(m) + 1e-5;
 #ifdef CINE
-    c = mix(c, vec3(1.,.985,.80), min(1., .75*exp2(-max(0., m - size)*22.)));
+    c = mix(c, vec3(1.,.985,.80), uClear*min(1., .75*exp2(-max(0., m - size)*22.)));
 #else
     c += (vec3(1.,.95,.45) - c)*(uLow - late)*.55*exp2(-max(0., m - size)*9.);
 #endif
-   
-    c = mix(c, vec3(1.,1.,.90), clamp((size - m)/w + .5, 0., 1.)*mix(mix(.95, .88, uLow), mix(.965, .53, below), late)); }
+    c = mix(c, vec3(1.,1.,.90), uClear*clamp((size - m)/w + .5, 0., 1.)*mix(mix(.95, .88, uLow), mix(.965, .53, below), late)); }
   color = vec4(c, 1.); }`;
 const SHAPE_VS = `
 precision highp float; layout(location=0) in vec3 aPos; layout(location=1) in vec2 aTex; layout(location=2) in vec4 aColor;
@@ -4317,7 +4317,7 @@ function use(u){                                               // the values eve
   if(u.uReach) gl.uniform1f(u.uReach, 1/view.reach);
   if(u.uGrid) gl.uniform2f(u.uGrid, 1/art.blocks.grid, art.blocks.size); if(u.uGrid2) gl.uniform2f(u.uGrid2, 1/art.more.grid, art.more.size);
   // the blue tint of far land depends on real distance; the closing haze on how much land is loaded
-  if(u.uHaze) gl.uniform1f(u.uHaze, view.under ? 1.4 : Math.min(1.5, 1.2*(view.reach/93)**2) + (room ? 0 : 1.3*(L.soft||0)*(1-bloom.on)));
+  if(u.uHaze) gl.uniform1f(u.uHaze, view.under ? 1.4 : Math.min(1.5, 1.2*(view.reach/93)**2) + (room ? 0 : 1.3*(L.soft||0)*(1-bloom.on) + (title.on ? 0 : .9*clime.rain)));
   if(u.uBloom) bloomInto(u);
   if(u.uAmbient) gl.uniform3fv(u.uAmbient, room ? L.ambient.map((v,i)=>v*room.light[i]) : L.ambient);
   if(u.uSunlight) gl.uniform3fv(u.uSunlight, room ? L.sun.map((v,i)=>v*room.light[i]) : L.sun);
@@ -4329,8 +4329,9 @@ function use(u){                                               // the values eve
   if(u['uTones[0]']) gl.uniform3fv(u['uTones[0]'], art.tones.flat());
   if(u.uFilm){ gl.uniform4fv(u['uReel[0]'], reels.now); gl.uniform2f(u.uFilm, reels.n, reels.lava); }
   if(u.uAlpha) gl.uniform1f(u.uAlpha, 1);
-  if(u.uMirror) gl.uniform3f(u.uMirror, .62,.90,1);
-  if(u.uMist2) vanInto(u); if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u);
+  if(u.uMirror){ const r = room || title.on ? 0 : clime.rain; gl.uniform3f(u.uMirror, .62-.12*r,.90-.32*r,1-.36*r); }
+  if(u.uMist2) vanInto(u); if(u.uClear) gl.uniform1f(u.uClear, room || title.on ? 1 : 1-clime.rain);
+  if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u);
   return u;
 }
 function usePlants(now){ const u = use(prog('plant')); if(u.uTime) gl.uniform1f(u.uTime, now%1000); gl.uniform1f(u.uNear, room ? 500 : plantReach); gl.uniform1f(u.uTall, art.plants.tall); gl.uniform2f(u.uLeaf, art.plants.size, art.plants.size*2); return u; }
@@ -4436,7 +4437,7 @@ function render(scene, now){
   if(seen.some(c => c.glass)){                                 // glass, farthest first; it is written into the depth, so that panes behind it are not drawn over it
     u = use(prog('glass')); gl.depthMask(true); for(let i=seen.length-1;i>=0;i--) if(seen[i].glass) partsOf(seen[i],2); drawBunch(u, G.bits, 0); gl.depthMask(false);
   }
-  if(!room && !van.on){ if(!cine.on) drawFoam(); drawPetals(); } drawWords(performance.now()); drawSigns();
+  drawRain(now); drawBolts(); if(!room && !van.on){ if(!cine.on) drawFoam(); drawPetals(); } drawWords(performance.now()); drawSigns();
   if(!room || room.marks) drawMarkers(scene);
 
   if(vr){                                                      // drop the depth unread, join the samples once, bend for the lenses
@@ -4670,7 +4671,7 @@ function uploadTile(t, g){                                // distant land: a new
 }
 function upload(c, g){
   const fresh = !c.vao; c.slot = store(G.land, c.slot, g.verts, g.solid+g.water); c.vao = true;
-  c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
+  c.topsOld = true; c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
   const part = c.part || (c.part = []); [c.bits,c.sea,c.glass] = [g.parts,g.sea,g.glass].map((v,k) => {              // what is no full block, sloping water, and glass lie in lists of their own
     const n = v ? v.length/80 : 0; part[k] = store(G.bits, part[k], v, n); return n; });
   coverStale = true;
@@ -5005,10 +5006,10 @@ function hourNow(){                                                      // the 
 }
 function passHour(dt){
   const to = hourNow(); if(van.T<0 || van.indoors!==!!room){ van.indoors = !!room; van.T = to; } let d = ((to-van.T)%24000+36000)%24000-12000; van.T = (van.T+(Math.abs(d)<400 ? d*Math.min(1,dt*6) : Math.sign(d)*Math.min(Math.abs(d),dt*5200))+24000)%24000;
-  if(Math.abs(van.T-van.seen)<1.5) return; van.seen = van.T;
-  const a = sunTurn(van.T), c = Math.cos(a), clip = v => Math.max(0,Math.min(1,v)), f = clip(c*2+.5), l = clip(c*2+.2)*.8+.2, edge = Math.abs(c)<.4 ? Math.sin((c/.4*.5+.5)*Math.PI)**2 : 0, west = van.west;
+  const air9 = weatherKey(); if(Math.abs(van.T-van.seen)<1.5 && van.air===air9) return; van.seen = van.T; van.air = air9;
+  const a = sunTurn(van.T), c = Math.cos(a), clip = v => Math.max(0,Math.min(1,v)), f = clip(c*2+.5), l = Math.max(clip(c*2+.2)*rainDim(),clime.flash)*.8+.2, edge = Math.abs(c)<.4 ? Math.sin((c/.4*.5+.5)*Math.PI)**2 : 0, west = van.west;
   van.sky = f; van.dusk = edge; van.stars = clip(1-(c*2+.75))**2*.5; van.sun.set(west[0]*Math.sin(a), c, west[1]*Math.sin(a)); van.side.set(-west[1],0,west[0]);
-  van.fog = [.6706*(f*.94+.06), .8235*(f*.94+.06), f*.91+.09]; van.top = [.4706*f, .6549*f, f]; van.cloud = [(f*.9+.1)*(1-.03*edge), (f*.9+.1)*(1-.13*edge), (f*.85+.15)*(1+.08*edge)];
+  van.fog = [.6706*(f*.94+.06), .8235*(f*.94+.06), f*.91+.09]; van.top = [.4706*f, .6549*f, f]; van.cloud = [(f*.9+.1)*(1-.03*edge), (f*.9+.1)*(1-.13*edge), (f*.85+.15)*(1+.08*edge)]; greyVan();
   // the light itself: sky and lamps together, for every pair of levels
   const dim = l*.95+.05, sky = [(l*.65+.35)*(1+.613*edge), (l*.65+.35)*(1+.067*edge), 1-.084*edge], px = van.shade || (van.shade = new Uint8Array(1024));
   for(let s=0;s<16;s++) for(let b=0;b<16;b++){ const k = LAMPLIGHT[b], lamp = [k, k*((k*.6+.4)*.6+.4), k*(k*k*.6+.4)];
@@ -5126,7 +5127,7 @@ void main(){ vec3 rel = vec3(aPos.xyz)*vec3(CELL.,4.,CELL.) + uOff; int f = int(
 const V_CLOUD_FS = `precision mediump float; in vec4 vColor; out vec4 color; void main(){ if(vColor.a<.01) discard; color = vColor; }`;
 /* The sky: one colour above and another one low down, the sun and the moon as small square pictures, painted here, and the stars, which turn with them. */
 const V_SKY_FS = V_ALL + `
-in vec3 vDir; uniform vec3 uSunny, uAside; uniform float uStars; out vec4 color;
+in vec3 vDir; uniform vec3 uSunny, uAside; uniform float uStars, uClear; out vec4 color;
 float hash(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y)*p.z); }
 void main(){
   vec3 d = normalize(vDir), up = cross(uAside, uSunny); float t = d.y<=0. ? 1. : min(1., .131*sqrt(max(0., 1. - d.y*d.y))/d.y); vec3 c = mix(uHigh, uMist2, t), s = vec3(dot(d, uAside), dot(d, uSunny), dot(d, up));
@@ -5134,9 +5135,9 @@ void main(){
     vec3 a = abs(s); float m = max(a.x, max(a.y, a.z)), side = m==a.x ? 0. : m==a.y ? 1. : 2.; vec2 q = side==0. ? s.yz : side==1. ? s.xz : s.xy; vec3 own = side==0. ? vec3(s.x, 0., 0.) : side==1. ? vec3(0., s.y, 0.) : vec3(0., 0., s.z);
     q = (q/m*.5 + .5)*15.; vec3 id = vec3(floor(q), side*2. + step(0., own.x + own.y + own.z)); float h = hash(id + 1.7), k = hash(id + 9.1), w = hash(id + 4.3);
     if(w<.8){ vec2 o = fract(q) - .15 - .7*vec2(h, k); float turn = w*7.85, size = .019 + .019*fract(w*37.); o = mat2(cos(turn), sin(turn), -sin(turn), cos(turn))*o; float e = max(abs(o.x), abs(o.y)), soft = max(length(fwidth(vDir))/length(vDir)*6., .002); c += uStars*(.8 + .2*k)*clamp((size - e)/soft + .5, 0., 1.); } }
-  if(s.y>.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0158) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); c += e<3. ? vec3(.784,.655,.373) : e<4. ? vec3(.784,.561,.090) : max(0., 14.5 - r)*vec3(.0156,.0088,.0012); }
+  vec3 sky0 = c; if(s.y>.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0158) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); c += e<3. ? vec3(.784,.655,.373) : e<4. ? vec3(.784,.561,.090) : max(0., 14.5 - r)*vec3(.0156,.0088,.0012); }
   if(s.y<-.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0110) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); bool dark = abs(q.x - .5)<.1 && abs(q.y - 1.5)<1.1 || abs(q.x + 1.5)<1.1 && abs(q.y + 1.5)<.1 || abs(q.x - 2.5)<.1 && abs(q.y + 2.5)<.1 || abs(q.x + 2.5)<.1 && abs(q.y - 1.)<.6; c += e<4. ? vec3(.62,.66,.73)*(dark ? .84 : 1.) : max(0., 11. - r)*vec3(.0045,.0052,.0068); }
-  color = vec4(c, 1.);
+  color = vec4(mix(sky0, c, uClear), 1.);
 }`;
 const V_BEAST = V_ALL + JOINTED + `
 uniform vec2 uSheet; uniform vec3 uShift; out vec2 vTex; out mediump vec4 vCoat; out mediump vec3 vLight; out vec3 vRel;
@@ -5166,7 +5167,7 @@ function chooseLook(name, quiet2){
 function vanInto(u){                                                     // what every one of these programs shares
   const w = view.under, k = w ? parts2(lumAt(view.x,view.y,view.z)) : null, mist = w===2 ? [.95,.36,.05] : w ? [.10*k,.33*k,.66*k] : van.fog;
   gl.uniform3fv(u.uMist2, mist); if(u.uHigh) gl.uniform3fv(u.uHigh, w ? mist : van.top); if(u.uRoomy) gl.uniform3fv(u.uRoomy, room ? room.light : [1,1,1]); if(u.uWrap) gl.uniform2i(u.uWrap, box.wide, box.wide);
-  if(u.uVeil2){ const band = title.on ? .35 : Math.min(64,Math.max(4,view.reach*.1))/view.reach; gl.uniform2f(u.uVeil2, w ? 0 : 1-band, w ? 1 : 1/band); }          // the haze begins shortly before the end, as in Java Edition
+  if(u.uVeil2){ const band = title.on ? .35 : Math.min(64,Math.max(4,view.reach*.1))/view.reach; const near = w ? 0 : (1-band)*(1-.55*(title.on || room ? 0 : clime.rain)); gl.uniform2f(u.uVeil2, near, w ? 1 : 1/(1-near)); }          // the haze begins shortly before the end, as in Java Edition
   if(u.uSunny) gl.uniform3f(u.uSunny, van.sun.x, van.sun.y, van.sun.z); if(u.uAside) gl.uniform3f(u.uAside, van.side.x, van.side.y, van.side.z);
   if(u.uStars) gl.uniform1f(u.uStars, w ? 0 : van.stars); if(u.uPuff) gl.uniform3fv(u.uPuff, van.cloud);
 }
@@ -5885,7 +5886,7 @@ function oneFrame(now){
 }
 const work2 = {sum:0};                                                 // how long the pictures take to work out
 function tick(now, dt){
-  tune(now); applyQuality(); passTime(dt); passBloom(dt);
+  tune(now); applyQuality(); passTime(dt); passWeather(dt); passBloom(dt);
   stream($('fog').classList.contains('on') ? 40 : playing || lens.on ? 2 : 6);                    // behind the white nobody sees it stutter
   title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); feelRails(); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); stepGrowth(dt); stepLids(dt); reshape();
   const inside = bigNow() ? 0 : blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
@@ -5925,9 +5926,9 @@ $('flat').onclick = () => { enter(false); if(packHint) setTimeout(() => tell(pac
 $('hid').onclick = connectHID;
 $('open').onclick = () => lens.on ? lensOff() : openMenu(true);           // a finger on the button means that the phone is out of the viewer
 $('reset').onclick = () => twice($('reset'), true, () => { atHome(() => { edits = new Map(); unpackPigs({}); clearChunks(); spawn(); save(); }); $('reset').textContent = 'Start over'; say('The same land again, with nothing built on it'); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); });
-const KEPT_AS = {dist:'cbvr-chunks', sim:'cbvr-sim', cap:'cbvr-cap', gfx:'cbvr-gfx', sky:'cbvr-sky'};
+const KEPT_AS = {dist:'cbvr-chunks', sim:'cbvr-sim', cap:'cbvr-cap', gfx:'cbvr-gfx', sky:'cbvr-sky', weather:'cbvr-weather'};
 function showSlider(id){
-  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
+  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='weather' ? WEATHERS[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
   e.style.setProperty('--p', (v-e.min)/(e.max-e.min)); e.style.setProperty('--n', e.max-e.min);
   e.setAttribute('aria-valuetext', text); $(id+'Out').textContent = text;
 }
@@ -5937,7 +5938,7 @@ $('fiends').onchange = () => { try{ localStorage.setItem('cbvr-fiends', $('fiend
 $('cool').onchange = () => { try{ localStorage.setItem('cbvr-cool', $('cool').checked ? '1' : '0'); }catch(e){} };
 $('autoJump').onchange = () => { try{ localStorage.setItem('cbvr-autojump', $('autoJump').checked ? '1' : '0'); }catch(e){} };
 for(const l of LOOKS) $('look-'+l).onclick = () => chooseLook(l);
-for(const id of ['dist','sim','cap','gfx','sky']){
+for(const id of ['dist','sim','cap','gfx','sky','weather']){
   $(id).oninput = () => showSlider(id);
   $(id).onchange = () => { try{ localStorage.setItem(KEPT_AS[id], id==='gfx' ? GFX[$(id).value] : id==='dist' ? farWish() : id==='sim' ? SIM_STEPS[$(id).value] : $(id).value); }catch(e){} };
 }
@@ -7312,7 +7313,7 @@ function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h
 function drawSigns(){                                                    // see-through things, after everything solid
   if(!pigsSeen.length && !sparks.length && !net.mates.size && !title.on) return; const h = G.square; drawNames(h); if(room) return smallShadows(h);
   for(const p of [...pigsSeen,...net.mates.values(),...titleFeet()]){ standsAt(p); const [px,py,pz] = SPOT; if(p.fx!==px || p.fy!==py || p.fz!==pz || view.time>p.ft){ p.fg = floorAt(px,py,pz); p.fx = px; p.fy = py; p.fz = pz; p.ft = view.time+.6; } const y = p.fg, lift = py-y; if(y<0 || lift>4 || ['swim','jet','fly'].includes(ANIMALS[p.kind]?.move) && p.wet) continue;
-    const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); const faint = casting.any && castsNow() && Math.hypot(px-view.x,pz-view.z)<CAST-1 ? .38 : 1; onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,(1-lift*.22)*faint, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
+    const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); const faint = casting.any && castsNow() && Math.hypot(px-view.x,pz-view.z)<CAST-1 ? .38+.62*clime.rain : 1; onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,(1-lift*.22)*faint, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
   const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
   for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.tint || (q.kind===2 ? FLEECE[q.look][2] : PLAIN); onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
   if(!h.n) return; const u = use(G.sign); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.signs); drawHeap(u,h); gl.enable(gl.CULL_FACE);
@@ -8002,7 +8003,7 @@ LOOKS_OF.panda = (w,r,q) => q<1/40 ? BROWN : q<.42 ? CALM : q<.56 ? LAZY : q<.68
    The well-known monsters of old tales. By night and in dark caves they come out by themselves; put down from the inventory they stay. They come up to you, lift their arms and aim at you,
    but nobody can hurt anybody here. A slime that is beaten falls apart into smaller ones. The switch "Monsters" in the menu keeps them away. */
 const UNDEAD = new Set(['zombie','husk','drowned','skeleton','stray']), CRAWLERS = new Set(['spider','cave_spider']), BLOBS = new Set(['slime','magma_cube']), FIEND = k => UNDEAD.has(k) || CRAWLERS.has(k) || BLOBS.has(k) || k==='silverfish';
-const isNight = () => van.on && van.T>13200 && van.T<22600, monstersOn = () => $('fiends').checked;
+const isNight = () => van.on && (van.T>13200 && van.T<22600 || clime.storm>.9), monstersOn = () => $('fiends').checked;
 const prey = (m, far) => { if(!monstersOn()) return null; let best = null, d = far; for(const f of folkNear()){ const e = Math.hypot(f.x-m.x,(f.y-m.y)*1.5,f.z-m.z); if(e<d){ d = e; best = f; } } return best; };
 const eyesOf = f => ({x:f.x, y:f.y+1.5, z:f.z});
 
@@ -8015,7 +8016,7 @@ Object.assign(GOALS, {
   aim:(by, far) => ({uses:MOVE|LOOK, can(m){ const f = prey(m,far); if(!f || !sees(m,eyesOf(f))) return false; m.after = f; return true; }, start(m){ m.pace = by; m.side = chance(.5) ? 1 : -1; m.unseen = 0; m.draws = 0; }, stay(m){ const f = m.after = prey(m,far*1.2); if(!f) return false; m.unseen = sees(m,eyesOf(f)) ? 0 : m.unseen+1; return m.unseen<60; },
     tick(m){ const f = m.after; if(!f) return; m.eye = eyesOf(f); m.draws++; m.ram = m.draws%70>22 ? 1 : 0; if(m.clock%12) return; const a = Math.atan2(m.x-f.x,m.z-f.z), d = Math.hypot(m.x-f.x,m.z-f.z); if(chance(.12)) m.side *= -1; const r = d<6 ? d+3 : d>11 ? d-3 : d, b = a+m.side*.35, x = f.x+Math.sin(b)*r, z = f.z+Math.cos(b)*r, X = Math.floor(x), Z = Math.floor(z); let y = Math.floor(m.y+.5)+1; while(y>1 && airy(X,y-1,Z)) y--; if(Math.abs(y-m.y)<2.5) goThere(m,{x:X+.5,y,z:Z+.5}); }, end(m){ m.after = null; m.ram = 0; m.way = null; }}),
 });
-const byNight = m => !van.on || van.T>12600 || (m.y<landTop(m)-4), landTop = m => { let y = H-1; const x = Math.floor(m.x), z = Math.floor(m.z); while(y>0 && !blockAt(x,y,z)) y--; return y; };
+const byNight = m => !van.on || van.T>12600 || clime.storm>.9 || (m.y<landTop(m)-4), landTop = m => { let y = H-1; const x = Math.floor(m.x), z = Math.floor(m.z); while(y>0 && !blockAt(x,y,z)) y--; return y; };
 
 /* Slimes and magma cubes: a hop, a pause, the next hop. In the air they stretch, on landing they go flat */
 MOVERS.bounce = (p, go, speed, dt) => {
@@ -8066,7 +8067,7 @@ function comeOut(folk, night){                                           // one 
 /* ---------- beds ----------
    You can lie down when it gets dark and no monster is about. The picture fades, and when everybody who plays in this world lies in bed, it is morning. The time of day is
    the same on every phone (ROUND in gfx.js); `ahead` says by how much the nights that were slept through have put it forward: the first of a group tells the others. */
-const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => van.on ? van.T>12500 && van.T<23500 : dusk>.6;
+const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => clime.storm>.5 || (van.on ? van.T>12500 && van.T<23500 : dusk>.6);
 const bedOf = p => { const x = Math.floor(p.x), y = Math.floor(p.y-.3), z = Math.floor(p.z), b = blockAt(x,y,z); return WAY[b]==='bed' ? {x, y, z, way:KIN.get(itemOf(b)).indexOf(b)>>1} : null; };       // the bed somebody lies in, by the place of the pillow
 const abed = () => { const all = net.on && net.mode==='w' ? [...net.mates.values()] : []; return [all.filter(m => m.sleeps).length+(player.bed ? 1 : 0), all.length+1]; };          // how many are in bed, and how many there are
 function lieDown(c){
@@ -8381,7 +8382,7 @@ function strikeFire(){                                                   // Flin
   if(!c || c.y<1 || c.y>=H || blockAt(c.x,c.y,c.z)) return; const p = planted(c.x,c.y,c.z); if(p>=0 && !SOFT9.has(plantId(p))) return; const id = fireFor(c.x,c.y,c.z); if(!id) return tell('Fire burns on firm ground, or on wood beside it', 2200); changeBlock(c.x,c.y,c.z,id); buzz();
 }
 function kindle(x, y, z, loaded){                                        // a fire has come up here: when does it go out, and does it light anything?
-  const n = wireKey(x,y,z), now = performance.now(); if(!EVER9.has(blockAt(x,y-1,z)) || blockAt(x,y,z)) embers.set(n, {x,y,z, until:now+([...SIX].some(([a,b,c]) => burnsWell(blockAt(x+a,y+b,z+c))) ? 12e3 : 4500)*dice(.7,1.4)}); if(loaded) return;
+  const n = wireKey(x,y,z), now = performance.now(); if(!EVER9.has(blockAt(x,y-1,z)) || blockAt(x,y,z)) embers.set(n, {x,y,z, until:now+([...SIX].some(([a,b,c]) => burnsWell(blockAt(x+a,y+b,z+c))) ? 12e3 : 4500)*dice(.7,1.4)*(rainsOn(x,y,z) ? .3 : 1)}); if(loaded) return;
   for(const [a,b,c] of SIX) if(blockAt(x+a,y+b,z+c)===TNT9){ const w = world; setTimeout(() => { if(world===w && isFire(whatIs(x,y,z))) lightTnt(x+a,y+b,z+c,80); }, dice(500,1100)); }
 }
 function touched(x, y, z){ const id = whatIs(x,y,z); if(isFire(id)) kindle(x,y,z); else if(id===TNT9){ const f = SIX.find(([a,b,c]) => isFire(whatIs(x+a,y+b,z+c))); if(f) kindle(x+f[0],y+f[1],z+f[2]); } }
@@ -8521,7 +8522,7 @@ const dirtLike = id => /^(Dirt|Grass Block|Snowy Grass Block|Podzol|Mycelium|Coa
 function unfield(x, y, z){ changeBlock(x,y,z,2); if(cropAt(x,y+1,z)) changeBlock(x,y+1,z,0); }
 /* one step of one plant. meal: somebody helps with Bone Meal, so chance has less of a say. True: it has grown, or the Bone Meal was taken */
 function growOne(x, y, z, id, meal){
-  if(id===FIELD9 || id===WETFIELD9){ if(meal) return false; const wet = waterNear(x,y,z); if(wet){ if(id===FIELD9) changeBlock(x,y,z,WETFIELD9); } else if(id===WETFIELD9){ if(chance(1/7)) changeBlock(x,y,z,FIELD9); } else if(!cropAt(x,y+1,z)) unfield(x,y,z); return true; }
+  if(id===FIELD9 || id===WETFIELD9){ if(meal) return false; const wet = waterNear(x,y,z) || rainsOn(x,y+1,z); if(wet){ if(id===FIELD9) changeBlock(x,y,z,WETFIELD9); } else if(id===WETFIELD9){ if(chance(1/7)) changeBlock(x,y,z,FIELD9); } else if(!cropAt(x,y+1,z)) unfield(x,y,z); return true; }
   const o = CROPOF9.get(id), l = o && CROPS9.get(o.crop);
   if(o){
     const last = l.length-1, c = o.crop, at = o.age, up = n => { changeBlock(x,y,z,l[Math.min(last,at+n)]); return true; };
@@ -8881,6 +8882,124 @@ function poseLids(){
     if(l.b.shape==='trunk'){ const a = [Math.PI,Math.PI/2,0,-Math.PI/2][n&3], c = Math.cos(a)*s, d = Math.sin(a)*s; m.set([c,0,d,X, 0,s,0,Y, -d,0,c,Z],o); } else { const t = TURNS6[n]||TURNS6[0]; m.set([t[0]*s,t[1]*s,t[2]*s,X-t[1]*.5, t[3]*s,t[4]*s,t[5]*s,Y+.5-t[4]*.5, t[6]*s,t[7]*s,t[8]*s,Z-t[7]*.5],o); }
     MOVES(shape,l,0); beastLayer(shape,l.b.skin,PLAIN,0,layBones(PLANS[shape]),light,0); }
 }
+/* ---------- weather: rain, snow and thunderstorms ----------
+   As in Java Edition it changes by itself: long dry spells, then five to eleven minutes of rain, sometimes with a thunderstorm in the middle. It follows the clock, so everybody who plays together has the
+   same. It takes five seconds to come and to go. Where the land is cold it snows, over hot sand it stays dry, and under a roof you stay dry, too.
+   Java Edition draws rain as pictures that cover the whole view several times over, which would make a phone hot. Here every streak of the picture is a small thing of its own, thousands of them in a box
+   around you, so only the drops themselves are drawn. The graphics chip lets them fall; it only has to be told how high the land is (clime.tops). The pictures are the game's own, or those of the pack */
+const WEATHERS = ['Changes','Clear','Rain','Thunderstorm'], clime = {rain:0, storm:0, flash:0, slot:0, bolts:[], tops:new Uint8Array(1024), cx:1e9, cz:1e9, due:0, of:null, set:null}, SPELL = 42*60e3;
+const luck9 = (a, b, c, d=0) => { let h = Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,1442695041)^Math.imul(d|0,1274126177); h = Math.imul(h^h>>>13,1103515245); return ((h^h>>>16)>>>0)/4294967296; };
+function weatherAt(t){ const n = Math.floor(t/SPELL), m = t-n*SPELL, from = (3+luck9(n,1,7)*26)*60e3, long = (5+luck9(n,2,7)*6)*60e3, rain = m>=from && m<from+long; return [rain ? 1 : 0, rain && luck9(n,3,7)<.35 && m>from+long*.25 && m<from+long*.85 ? 1 : 0]; }
+const skyFree = () => !room && !title.on && !plotOnly() && !inGarden() && world.type!=='garden';
+function passWeather(dt){
+  const v = net.on && net.mode==='w' && net.lead ? Math.min(3,net.lead.s.rain|0) : Number($('weather').value), [r,s] = !skyFree() ? [0,0] : v===1 ? [0,0] : v===2 ? [1,0] : v===3 ? [1,1] : weatherAt(Date.now()+ahead), go = (a,b) => b>a ? Math.min(b,a+dt*.2) : Math.max(b,a-dt*.2); if(!skyFree()) clime.rain = clime.storm = 0; clime.rain = go(clime.rain,r); clime.storm = go(clime.storm,s);
+  strikes(); clime.flash = 0; const now = performance.now(); for(const b of clime.bolts) for(const [a,e] of b.times) if(now>=b.t0+a && now<b.t0+e) clime.flash = Math.max(clime.flash,Math.min(1,(b.t0+e-now)/70)*(vr ? .5 : 1));
+}
+/* ---- lightning ---- in a storm one bolt for every hundred thousand chunks and ticks, within ten chunks of you. Which ones follows from the clock as well. A lightning rod nearby draws it, and nothing burns */
+const RODS9 = new Set(KINDS.list.filter(o => /Lightning Rod$/.test(NAMES[itemOf(o.id)]||'')).map(o => o.id));
+function strikes(){
+  const now = performance.now(); clime.bolts = clime.bolts.filter(b => now<b.t0+900); const slot = Math.floor((Date.now()+ahead)/500); if(slot===clime.slot) return; const first = clime.slot; clime.slot = slot; if(!first || clime.storm<.9) return; const px = Math.floor(player.pos.x/CS), pz = Math.floor(player.pos.z/CS);
+  for(let a=-10;a<=10;a++) for(let b=-10;b<=10;b++) if(luck9(px+a,pz+b,slot,world.seed)<1e-4) strikeAt((px+a)*CS+Math.floor(luck9(px+a,slot,3)*CS), (pz+b)*CS+Math.floor(luck9(pz+b,slot,5)*CS), slot);
+}
+const topAt = (x, z) => { const c = chunkAt(x,z); return c && c.data ? topsOf(c)[(x&15)+(z&15)*16]/4 : SEA+8; };
+function strikeAt(x, z, seed){                                          // never many flashes in a row, and in Cardboard a single, softer one
+  let best = 32; for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){ const m = edits.get(ck(Math.floor(x/CS)+a,Math.floor(z/CS)+b)); if(m) for(const [k,id] of m) if(RODS9.has(id)){ const [i,j,l] = k.split(',').map(Number), d = Math.hypot(i-x,l-z); if(d<best && topAt(i,l)<=j+1.01){ best = d; x = i; z = l; } } }
+  const y = topAt(x,z), times = [[0,110]]; if(clime.bolts.some(b => performance.now()-b.t0<800)) return; if(!vr) for(let n=luck9(seed,x,z)*3|0, t=190;n>0;n--, t+=260) times.push([t+luck9(seed,n,z)*60,t+130]);
+  clime.bolts.push({x:x+.5, y, z:z+.5, seed:seed%100000, t0:performance.now(), times}); if(Math.hypot(x-player.pos.x,z-player.pos.z)<70) puff(1,{x:x+.5,y,z:z+.5,kind:'cow',age:0},6);
+}
+function drawBolts(){                                                    // jagged ribbons that always face you: a wide pale one, a bright one inside
+  const now = performance.now(), lit = clime.bolts.filter(b => b.times.some(([a,e]) => now>=b.t0+a && now<b.t0+e)); if(!lit.length || room) return; const right = new V3(1,0,0).applyQuaternion(view.q); right.y = 0; right.normalize(); shapeCount = 0;
+  const rib = (a, b, w, c) => { for(const [p,k] of [[a,-w],[a,w],[b,w],[b,-w]]) if(shapeCount<252) corner(p[0]+right.x*k-view.x, p[1]-view.y, p[2]+right.z*k-view.z, 0, 0, c); };
+  for(const b of lit.slice(0,2)){ const turn = b.times.findIndex(([a,e]) => now>=b.t0+a && now<b.t0+e), way = (from, n, up, wide, seed, thick) => { const l = [from]; for(let i=1;i<=n;i++){ const p = l[i-1]; l.push([p[0]+(luck9(seed,i,1,turn)-.5)*wide, p[1]+up, p[2]+(luck9(seed,i,2,turn)-.5)*wide]); } for(let i=0;i<n;i++){ const w = thick*(1+(thick<1 ? 0 : i*.1)); rib(l[i],l[i+1],.62*w,[.13,.13,.17,1]); if(thick===1) rib(l[i],l[i+1],.36*w,[.17,.17,.2,1]); rib(l[i],l[i+1],.13*w,[.7,.72,.8,1]); } return l; };
+    const main = way([b.x,b.y,b.z],8,14,9,b.seed,1); for(const i of [6,5]) way(main[i],2,-15,26,b.seed+i*17,.7); }
+  const u = G.shape; gl.useProgram(u.p); gl.uniform1i(u.uKind,0); gl.bindVertexArray(G.shapes.vao); gl.bindBuffer(gl.ARRAY_BUFFER,G.shapes.vbo); gl.bufferSubData(gl.ARRAY_BUFFER,0,shapes,0,shapeCount*9); gl.blendFunc(gl.ONE,gl.ONE); gl.disable(gl.CULL_FACE); onScreens(u, () => { gl.drawElements(gl.TRIANGLES,shapeCount/4*6,gl.UNSIGNED_SHORT,0); stats.draws++; }); gl.enable(gl.CULL_FACE);
+}
+
+/* ---- the colours ---- grey and darker, and the evening sky and the sun are gone behind the clouds. What Java Edition does to its colours, for the Vanilla look; and for the Artwork look its own grey */
+const GREYSKY = {zenith:[.35,.41,.48], horizon:[.58,.63,.68], glow:[0,0,0], ambient:[.56,.62,.69], sun:[.13,.14,.16]};
+const CINE_GREY = {zenith:[.33,.41,.43], horizon:[.55,.65,.64], glow:[0,0,0], ambient:[.27,.31,.32], sun:[.10,.11,.11]};                       // and the same for the Cinematic look, in amounts of light
+const weatherKey = () => room || title.on ? '' : [Math.round(clime.rain*50),Math.round(clime.storm*50),Math.round(clime.flash*12)].join();
+function greySky(sky, e){                                                // Artwork: changes the colours of the sky in place. e: how much of an evening it is
+  const r = clime.rain, s = clime.storm, f = clime.flash; if(room || title.on || !(r || f)) return; const k = (1-.45*s)*(1-.5*e), G9 = cine.on ? CINE_GREY : GREYSKY; for(const n in G9) sky[n] = sky[n].map((v,i) => { v += (G9[n][i]*(cine.on && n!=='zenith' && n!=='horizon' ? k*k : k)-v)*r; return n==='ambient' ? v+f*(cine.on ? .9 : .55) : n==='sun' || n==='glow' ? v : v+([.72,.74,.86][i]-v)*f*.6; }); sky.low *= 1-r; sky.soft *= 1-r;
+}
+const dull9 = (c, k, by) => { const g = (c[0]*.3+c[1]*.59+c[2]*.11)*k; return c.map(v => v*(1-by)+g*by); };
+function greyVan(){                                                      // Vanilla: after the hour has set its colours
+  const r = room ? 0 : clime.rain, s = room ? 0 : clime.storm, f = room ? 0 : clime.flash; van.clear = 1-r; if(!r && !f) return; van.top = dull9(dull9(van.top,.6,.75*r),.2,.75*s); van.cloud = dull9(dull9(van.cloud,.6,.95*r),.2,.95*s); van.fog = van.fog.map((v,i) => v*(1-(i<2 ? .5 : .4)*r)*(1-.5*s)); van.stars *= 1-r;
+  if(f) van.top = van.top.map((v,i) => v*(1-.45*f)+(i<2 ? .8 : 1)*.45*f);
+}
+const rainDim = () => room ? 1 : (1-clime.rain*5/16)*(1-clime.storm*5/16);
+
+/* ---- how high the land is ---- for every column of a chunk, in quarters of a block; kept until the chunk is built anew */
+const LOFT = new Uint8Array(E.N).fill(255);
+const loftOf = id => { if(LOFT[id]!==255) return LOFT[id]; let q = 4; if(isFluid(id)) q = Math.round(E.DEEP[id]*4); else if(isBit(id)){ q = 0; for(const b of E.shape(id,()=>0)) q = Math.max(q,Math.min(4,Math.ceil(b[4]/4))); } return LOFT[id] = q; };
+const SNOWY9 = new Set([9,29,30,31,32,56]), COLD9 = new Set([3,4]), DRY9 = new Set([2,6]);
+function topsOf(c){                                                      // 256 heights, and in c.falls what comes down there: 0 nothing, 1 rain, 2 snow. It snows in the cold lands and on white mountain tops; red rock and dunes stay dry
+  if(c.tops && c.topsOf===c.data && !c.topsOld) return c.tops; const t = c.tops||new Uint8Array(256), f = c.falls||new Uint8Array(256); if(!c.lands9) c.lands9 = [0,1,2,3].map(q => landAt(c.cx*CS+4+(q&1)*8,c.cz*CS+4+(q>>1)*8)); c.topsOf = c.data; c.topsOld = false; const most = Math.min(H-1,Math.ceil(c.y1||H));
+  for(let z=0;z<16;z++) for(let x=0;x<16;x++){ let y = most, p = E.idx(x,y,z), id = 0; for(;y>=0;y--,p-=LAYER) if((id = c.data[p]) && !(PASS[id] && !isFluid(id))) break; const i = x+z*16, land = c.lands9[(x>>3)+(z>>3)*2]; t[i] = y<0 ? 0 : y*4+loftOf(id); f[i] = COLD9.has(land) || world.type==='hills' && y>SEA+13 && SNOWY9.has(id) ? 2 : DRY9.has(land) ? 0 : 1; }
+  c.tops = t; c.falls = f; return t;
+}
+const rainsOn = (x, y, z) => { if(!(clime.rain>.2)) return false; const c = chunkAt(x,z); return !!(c && c.data) && topsOf(c)[(x&15)+(z&15)*16]<=y*4+.1 && c.falls[(x&15)+(z&15)*16]===1; };        // does rain come down on this place?
+function mapTops(cx, cz){                                                // the 16 x 16 columns around this place, each at its own spot on a small picture that repeats
+  const now = performance.now(); if(cx===clime.cx && cz===clime.cz && now<clime.due && clime.of===world) return; clime.cx = cx; clime.cz = cz; clime.due = now+400; clime.of = world; const d = clime.tops;
+  for(let a=-8;a<8;a++) for(let b=-8;b<8;b++){ const x = cx+a, z = cz+b, c = chunkAt(x,z), i = ((x&15)+(z&15)*16)*4; if(!c || !c.data){ d[i] = 0; d[i+1] = 0; continue; } const t = topsOf(c), j = (x&15)+(z&15)*16; d[i] = t[j]; d[i+1] = c.falls[j]; }
+  gl.activeTexture(gl.TEXTURE5); if(!G.tops){ G.tops = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,G.tops); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,16,16); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D,k,v); } else gl.bindTexture(gl.TEXTURE_2D,G.tops);
+  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,d);
+}
+
+/* ---- the drops ---- */
+const FALL_VS = `precision highp float; layout(location=0) in vec4 iDrop; layout(location=1) in vec4 iRain; layout(location=2) in vec4 iSnow;      // iDrop: its place in the box, how far it has fallen at the start, a number of its own; then which piece of the picture it is
+uniform mat4 uVP; uniform vec3 uCam, uRun, uSheet, uBox; uniform highp sampler2D uTops; out vec2 vTex; out mediump float vFade;       // uRun: the time, 1 for the splashes, where those are in the picture; uSheet: one point of it, and how many blocks that is; uBox: the middle of the box, and how far below you it begins
+const float SPAN = 12., HIGH = 15.;
+vec2 near(vec2 p){ return p + SPAN*floor((uBox.xy - p)/SPAN + .5); }                                  // the box repeats for ever; the one that counts lies in front of you
+void main(){
+  vec2 c = vec2(gl_VertexID & 1, gl_VertexID>>1); float seed = iDrop.w; gl_Position = vec4(2,2,2,1); vTex = vec2(0); vFade = 0.;
+  if(uRun.y>.5){                                                                                      // a splash: a few dots that hop up where a drop came down, each time somewhere else
+    float n = uRun.x*2. + iDrop.z*7., k = floor(n), t = fract(n)*.5; vec2 p = near(iDrop.xy + SPAN*fract(k*vec2(.6180340,.7548777))); vec2 l = texelFetch(uTops, ivec2(mod(floor(p), 16.)), 0).xy*255.; float v = 1.6 + 3.4*fract(seed*71.3 + k*.3819660), h = v*t - 12.*t*t, top = l.x*.25; if(abs(l.y - 1.)>.4 || h<0. || abs(top - uCam.y)>8.) return;
+    vec2 d = p - uCam.xz; float far = length(d); vec2 r = far>.01 ? vec2(-d.y, d.x)/far : vec2(1,0); float w = .2 + .2*fract(seed*19.7), pic = floor(fract(seed*7.3 + k*.23)*4.); vec3 q = vec3(p.x, top + .03 + h + (c.y - .4)*w, p.y); q.xz += r*(c.x - .5)*w;
+    vTex = (vec2(uRun.z, pic*8. + 8.) + c*vec2(8.,-8.))/(64.*uSheet.z)*uSheet.xy; vFade = 1. - smoothstep(5., 8., far); gl_Position = uVP*vec4(q - uCam, 1.); return; }
+  vec2 p = near(iDrop.xy); vec2 l = texelFetch(uTops, ivec2(mod(floor(p), 16.)), 0).xy*255.; if(l.y<.5) return; bool snow = l.y>1.5;
+  if(snow){ p = near(iDrop.xy + (vec2(fract(seed*37.), fract(seed*53.)) - .5)*.8*uRun.x); l = texelFetch(uTops, ivec2(mod(floor(p), 16.)), 0).xy*255.; if(l.y<1.5) return; }   // flakes drift aside more than they fall
+  vec4 cut = snow ? iSnow : iRain; float speed = snow ? .08 + .2*fract(seed*37.) : 7.5 + 2.5*fract(seed*53.), up = mod(iDrop.z*HIGH - speed*uRun.x - uCam.y - uBox.z, HIGH), y = uCam.y + uBox.z + up;
+  vec2 d = p - uCam.xz, e = abs(p - uBox.xy); float far = length(d); vec2 r = far>.01 ? vec2(-d.y, d.x)/far : vec2(1,0); vec2 size = cut.zw*uSheet.z*(snow ? 1.25 : 1.); float low = max(y, l.x*.25), high = y + size.y; if(high<=low) return;
+  vec3 q = vec3(p.x, mix(low, high, c.y), p.y); vTex = vec2(cut.x + c.x*cut.z, cut.y + cut.w*(1. - (q.y - y)/size.y))*uSheet.xy; q.xz += r*(c.x - .5)*size.x;
+  vFade = (1. - .4*far*far/64.)*smoothstep(.7, 1.9, far)*(1. - smoothstep(5.2, 6., max(e.x, e.y)))*smoothstep(0., 1.2, up)*(1. - smoothstep(HIGH - 1.5, HIGH, up)); gl_Position = uVP*vec4(q - uCam, 1.);
+}`;
+const FALL_FS = `precision mediump float; in highp vec2 vTex; in float vFade; uniform sampler2D uPic; uniform vec3 uTint; out vec4 color; void main(){ vec4 c = texture(uPic, vTex); if(c.a<.02) discard; color = vec4(c.rgb*uTint, c.a*vFade); }`;
+/* the game's own pictures: thin blue streaks with a lighter foot, soft flakes of a few shapes, and the little crown of a drop that hits the ground */
+function ownSky(){
+  const w = 64, h = 256, rain = new Uint8ClampedArray(w*h*4), snow = new Uint8ClampedArray(w*h*4), splash = new Uint8ClampedArray(8*32*4); let seed = 4711; const rnd = () => (seed = Math.imul(seed,48271)%2147483647, (seed&0xffff)/65536), dot = (px, W, x, y, c) => px.set(c,((y%256)*W+x%W)*4);
+  for(let i=0;i<120;i++){ const x = rnd()*w|0, y = rnd()*h|0, n = 7+(rnd()*13|0), b = .82+rnd()*.3; for(let j=0;j<n;j++){ const k = j/n; dot(rain,w,x,y+j,[84*b+56*k,114*b+54*k,182*b+44*k,120+95*k]); } }
+  const FLAKES = ['.#.|###|.#.','##|##','#','.##.|####|####|.##.','#.#|.#.|#.#','.#..|####|####|..#.']; for(let i=0;i<95;i++){ const f = FLAKES[rnd()*FLAKES.length|0].split('|'), x = rnd()*w|0, y = rnd()*h|0, b = 226+rnd()*29; f.forEach((l,j) => [...l].forEach((q,k) => { if(q==='#') dot(snow,w,x+k,y+j,[b,b+4,255,205+rnd()*50]); })); }
+  ['2,4 5,3 4,6','5,4 3,6','3,3 4,5','4,4 4,5'].forEach((l,n) => l.split(' ').forEach((q,i) => { const [x,y] = q.split(',').map(Number); splash.set(i ? [96,130,200,235] : [140,172,226,235],((n*8+y)*8+x)*4); })); return {k:1, rain, snow, splash};
+}
+// the single streaks or flakes of a picture: what hangs together in it
+function piecesOf(px, w, h){
+  const seen = new Uint8Array(w*h), out = [], stack = []; for(let i=0;i<w*h && out.length<600;i++){ if(seen[i] || px[i*4+3]<24) continue; let x0 = w, x1 = 0, y0 = h, y1 = 0; stack.push(i); seen[i] = 1; while(stack.length){ const q = stack.pop(), x = q%w, y = q/w|0; x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X = x+a, Y = y+b, o = Y*w+X; if(X<0 || Y<0 || X>=w || Y>=h || seen[o] || px[o*4+3]<24) continue; seen[o] = 1; stack.push(o); } } out.push([x0,y0,x1-x0+1,y1-y0+1]); }
+  return out;
+}
+const DROPS = 16000;
+function dressRain(){                                                    // the picture and the list of drops, made when it begins to rain
+  const a = art.air || clime.own || (clime.own = ownSky()), {k} = a, w = 64*k, h = 256*k, W = 136*k, all = new Uint8Array(W*h*4), lay = (px, x, pw, ph) => { for(let y=0;y<ph;y++) all.set(px.subarray(y*pw*4,(y+1)*pw*4),(y*W+x)*4); }; lay(a.rain,0,w,h); lay(a.snow,w,w,h); lay(a.splash,2*w,8*k,32*k);
+  const most = (l, px, tall) => { l = l.filter(q => q[2]<=7*k && q[3]<=tall*k); if(l.length<12){ l = []; for(let i=0;i<90;i++) l.push([luck9(i,1,3)*(w-2*k)|0,luck9(i,2,3)*(h-18*k)|0,2*k,(8+luck9(i,3,3)*9)*k|0]); } return l; }, R = most(piecesOf(a.rain,w,h),a.rain,48), S = most(piecesOf(a.snow,w,h),a.snow,9), d = new Float32Array(DROPS*12);
+  for(let i=0;i<DROPS;i++){ const r = R[luck9(i,5,1)*R.length|0], s = S[luck9(i,6,1)*S.length|0]; d.set([luck9(i,1,1)*12,luck9(i,2,1)*12,luck9(i,3,1),(i+.5)/DROPS, ...r, s[0]+w,s[1],s[2],s[3]],i*12); }
+  if(!G.fall){ G.fall = program(FALL_VS,FALL_FS); gl.useProgram(G.fall.p); gl.uniform1i(G.fall.uPic,2); gl.uniform1i(G.fall.uTops,5); } if(G.drops){ gl.deleteVertexArray(G.drops.vao); gl.deleteBuffer(G.drops.vbo); gl.deleteTexture(G.dropPic); } G.drops = mesh(d,gl.STATIC_DRAW,48,[[4,gl.FLOAT,0,'each'],[4,gl.FLOAT,16,'each'],[4,gl.FLOAT,32,'each']]);
+  G.dropPic = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,G.dropPic); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,h,0,gl.RGBA,gl.UNSIGNED_BYTE,all); for(const [q,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,q,v); clime.set = art; clime.sheet = [1/W,1/h,1/(64*k)]; clime.at = 128;
+}
+function drawRain(now){                                                  // the box lies in front of you, twelve blocks wide: what falls behind your back is nobody's work
+  if(!(clime.rain>0) || room || view.under || title.on) return; if(clime.set!==art || !G.drops) dressRain(); const f = new V3(0,0,-1).applyQuaternion(view.q), bx = view.x+f.x*4, bz = view.z+f.z*4; mapTops(Math.floor(bx),Math.floor(bz)); const u = G.fall, n = Math.round(DROPS*(vr ? .7 : 1)*(level>6 ? .5 : 1)*clime.rain); let t = [1,1,1];
+  if(van.on && van.shade) t = [0,1,2].map(i => van.shade[960+i]/255); else t = SKY.ambient.map(v => Math.min(1,cine.on ? Math.sqrt(v*2.4) : v*1.25));
+  gl.useProgram(u.p); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.tops); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,G.dropPic); gl.uniform3f(u.uCam,view.x,view.y,view.z); gl.uniform3f(u.uBox,bx,bz,-4.5+(f.y<0 ? f.y*6 : f.y*3)); gl.uniform3fv(u.uSheet,clime.sheet); gl.uniform3fv(u.uTint,t); gl.bindVertexArray(G.drops.vao);
+  gl.disable(gl.CULL_FACE); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for(const splash of [0,1]){ gl.uniform3f(u.uRun,now%997,splash,clime.at); onScreens(u, () => { gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,splash ? Math.round(700*clime.rain) : n); stats.draws++; }); } gl.enable(gl.CULL_FACE);
+}
+
+/* ---- the pictures of a pack ---- */
+const AIR_FILES = {rain:['environment/rain'], snow:['environment/snow'], splash0:['particle/splash_0'], splash1:['particle/splash_1'], splash2:['particle/splash_2'], splash3:['particle/splash_3']};
+async function dressSky(a, pack){
+  const png = k => pack.files['air:'+k]?.png; if(!png('rain') && !png('snow')) return; const own = clime.own || (clime.own = ownSky()), read = async (b, w, h) => { if(!b) return null; const im = await createImageBitmap(new Blob([b],{type:'image/png'})).catch(() => null); if(!im) return null; const k = w ? w/im.width : 1, c = document.createElement('canvas'); c.width = w||im.width; c.height = h||im.height; const g = c.getContext('2d',{willReadFrequently:true}); g.imageSmoothingEnabled = k<1; g.drawImage(im,0,0,c.width,c.height); im.close?.(); return {w:c.width, h:c.height, px:g.getImageData(0,0,c.width,c.height).data}; };
+  const r0 = await read(png('rain')), s0 = await read(png('snow')), k = Math.max(1,Math.min(4,Math.round(((r0||s0).w)/64))), big = async (one, name) => { const q = one && one.w===64*k && one.h===256*k ? one : await read(png(name),64*k,256*k); if(q) return q.px; const o = own[name], out = new Uint8ClampedArray(64*k*256*k*4); for(let y=0;y<256*k;y++) for(let x=0;x<64*k;x++) out.set(o.subarray(((y/k|0)*64+(x/k|0))*4,((y/k|0)*64+(x/k|0))*4+4),(y*64*k+x)*4); return out; };
+  const splash = new Uint8ClampedArray(8*k*32*k*4); for(let n=0;n<4;n++){ const q = await read(png('splash'+n),8*k,8*k); for(let y=0;y<8*k;y++) for(let x=0;x<8*k;x++){ const i = ((n*8*k+y)*8*k+x)*4; if(q){ const o = (y*8*k+x)*4; splash.set([q.px[o]*.25,q.px[o+1]*.5,q.px[o+2],q.px[o+3]],i); } else { const o = ((n*8+(y/k|0))*8+(x/k|0))*4; splash.set(own.splash.subarray(o,o+4),i); } } }
+  a.air = {k, rain:await big(r0,'rain'), snow:await big(s0,'snow'), splash}; if(art===a) clime.set = null;
+}
 
 /* ---------- Minecraft Java texture packs ----------
    The player picks a .zip on this device. Only the pictures the game needs are read out of it; nothing is sent anywhere,
@@ -8988,7 +9107,7 @@ const HIDE_FILES = (() => {
 const THING_FILES = Object.fromEntries(Object.entries({[BUCKET]:'bucket bucket_empty', [FULL_WATER]:'water_bucket bucket_water', [FULL_LAVA]:'lava_bucket bucket_lava', [SHEARS]:'shears', [SADDLE]:'saddle', [STICK]:'carrot_on_a_stick', [CARROT]:'carrot', [GOLDROOT]:'golden_carrot carrot_golden', [WHEAT]:'wheat', [SEEDS]:'wheat_seeds seeds_wheat', [BONE]:'bone', [BEEF]:'beef beef_raw', [FISH]:'cod fish_cod_raw', [BERRIES]:'sweet_berries', [WEED]:'seagrass', [SLIMEBALL]:'slime_ball slimeball', [BAMBOO]:'bamboo', [SPIDEREYE]:'spider_eye', [FLINT]:'flint_and_steel', [BONEMEAL]:'bone_meal dye_powder_white', [HOE]:'iron_hoe', [SHOVEL]:'iron_shovel', [AXE]:'iron_axe', [POTATO]:'potato', [BEETSEEDS]:'beetroot_seeds', [MELONSEEDS]:'melon_seeds seeds_melon', [PUMPKINSEEDS]:'pumpkin_seeds seeds_pumpkin', [TORCHSEEDS]:'torchflower_seeds', [PITCHERPOD]:'pitcher_pod', [MINECART]:'minecart minecart_normal', ...Object.fromEntries('oak_boat spruce_boat birch_boat jungle_boat acacia_boat cherry_boat dark_oak_boat pale_oak_boat mangrove_boat bamboo_raft'.split(' ').map((n,i) => [BOAT+i,n]))}).map(([id,l]) => [id,l.split(' ').flatMap(n => ['item/'+n,'items/'+n])])), THING_NAMES = new Set(Object.values(THING_FILES).flat());
 
 // what a pack on the phone was read for: raised by hand when the reading changes, and by itself when the game knows more pictures than before. Then the kept pack is read once more
-let packStamp = 0; const packVersion = () => { if(!packStamp){ let h = 13; for(const n of Object.values({...PACK_FILES,...HIDE_FILES,...THING_FILES}).flat().join()) h = Math.imul(h,31)+n.charCodeAt(0)|0; packStamp = 13e6+(h>>>0)%1e6; } return packStamp; };
+let packStamp = 0; const packVersion = () => { if(!packStamp){ let h = 13; for(const n of Object.values({...PACK_FILES,...HIDE_FILES,...THING_FILES,...AIR_FILES}).flat().join()) h = Math.imul(h,31)+n.charCodeAt(0)|0; packStamp = 13e6+(h>>>0)%1e6; } return packStamp; };
 /* a small zip reader: the list at the end of the file says where everything is, so even huge packs are read bit by bit */
 async function openZip(file){
   const view = async (a,b) => new DataView(await file.slice(a,b).arrayBuffer());
@@ -9017,7 +9136,7 @@ async function openZip(file){
 async function readPack(file){
   const zip = await openZip(file), found = new Map();
   for(const name of zip.names){
-    const m = /^(.*?)textures\/((?:blocks?|colormap|misc)\/[^/]+)\.png$/.exec(name) || /^(.*?)textures\/(entity\/(?:sign|banner_base|(?:pig|sheep|chest|bed|bell|shulker|conduit|decorated_pot|signs|signs\/hanging|banner|skeleton|zombie|equipment\/pig_saddle)\/[^/]+))\.png$/.exec(name) || /^(.*?)(mob\/(?:pig|saddle|sheep|sheep_fur)|terrain)\.png$/.exec(name) || [/^(.*?)textures\/(entity\/[^.]+)\.png$/, /^(.*?)(mob\/[^/.]+)\.png$/, /^(.*?)textures\/(items?\/[^/.]+)\.png$/].map(r => r.exec(name)).find(q => q && (HIDE_NAMES.has(q[2]) || THING_NAMES.has(q[2])));
+    const m = /^(.*?)textures\/((?:blocks?|colormap|misc)\/[^/]+|environment\/(?:rain|snow)|particle\/splash_[0-3])\.png$/.exec(name) || /^(.*?)textures\/(entity\/(?:sign|banner_base|(?:pig|sheep|chest|bed|bell|shulker|conduit|decorated_pot|signs|signs\/hanging|banner|skeleton|zombie|equipment\/pig_saddle)\/[^/]+))\.png$/.exec(name) || /^(.*?)(mob\/(?:pig|saddle|sheep|sheep_fur)|terrain)\.png$/.exec(name) || [/^(.*?)textures\/(entity\/[^.]+)\.png$/, /^(.*?)(mob\/[^/.]+)\.png$/, /^(.*?)textures\/(items?\/[^/.]+)\.png$/].map(r => r.exec(name)).find(q => q && (HIDE_NAMES.has(q[2]) || THING_NAMES.has(q[2])));
     if(!m || (/assets\//.test(m[1]) && !/assets\/minecraft\/$/.test(m[1]))) continue;
     const old = found.get(m[2]); if(!old || name.length<old.length) found.set(m[2], name);
   }
@@ -9032,7 +9151,7 @@ async function readPack(file){
     if(png) files[role] = {png, meta: text(meta)};
   }));
   const once = new Map(), png2 = n => { if(!once.has(n)) once.set(n, zip.read(n).catch(() => null)); return once.get(n); };          // one picture may dress several
-  await Promise.all(Object.entries(HIDE_FILES).map(async ([k,names]) => { const n = names.map(q => found.get(q)).find(Boolean), png = n && await png2(n); if(png) files['hide:'+k] = {png, meta:null}; })); await Promise.all(Object.entries(THING_FILES).map(async ([id,names]) => { const n = names.map(q => found.get(q)).find(Boolean), png = n && await png2(n); if(png) files['thing:'+id] = {png, meta:null}; }));
+  await Promise.all(Object.entries(HIDE_FILES).map(async ([k,names]) => { const n = names.map(q => found.get(q)).find(Boolean), png = n && await png2(n); if(png) files['hide:'+k] = {png, meta:null}; })); await Promise.all(Object.entries(THING_FILES).map(async ([id,names]) => { const n = names.map(q => found.get(q)).find(Boolean), png = n && await png2(n); if(png) files['thing:'+id] = {png, meta:null}; })); await Promise.all(Object.entries(AIR_FILES).map(async ([k,names]) => { const n = names.map(q => found.get(q)).find(Boolean), png = n && await png2(n); if(png) files['air:'+k] = {png, meta:null}; }));
   if(!PACK_MAIN.some(r=>files[r]) && found.has('terrain')){
     const png = await zip.read(found.get('terrain')); for(const [role,cell] of Object.entries(PACK_SHEET)) files[role] = {png, meta:null, cell};
   }
@@ -9043,7 +9162,7 @@ async function readPack(file){
 /* turn the pack's pictures into the three sets the renderer uses */
 async function buildPack(files, format=0){
   const img = {}, sheets = new Map();
-  const hides = Object.keys(files).filter(r => r.startsWith('hide:')).length; await Promise.all([...new Set(Object.entries(files).filter(([r]) => !r.startsWith('hide:')).map(([,f])=>f.png))].map(png => createImageBitmap(new Blob([png],{type:'image/png'})).then(im=>sheets.set(png,im)).catch(()=>{})));
+  const hides = Object.keys(files).filter(r => r.startsWith('hide:')).length; await Promise.all([...new Set(Object.entries(files).filter(([r]) => !/^(hide|air):/.test(r)).map(([,f])=>f.png))].map(png => createImageBitmap(new Blob([png],{type:'image/png'})).then(im=>sheets.set(png,im)).catch(()=>{})));
   for(const [role,f] of Object.entries(files)) if(sheets.has(f.png)) img[role] = sheets.get(f.png);
   const things = {}; for(const r in img) if(r.startsWith('thing:')){ const im = img[r], w = Math.min(64,im.width), c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'); g.imageSmoothingEnabled = im.width>w; g.drawImage(im,0,0,im.width,Math.min(im.height,im.width),0,0,w,w); things[r.slice(6)] = c; }       // a longer picture moves; its first moment is taken
   const wide = r => files[r].cell ? img[r].width/16 : img[r].width, main = PACK_MAIN.filter(r=>img[r]);
@@ -9209,7 +9328,7 @@ let opening = false;
 const packSay = t => $('packMsg').textContent = t;
 async function usePack(pack){
   const a = await buildPack(pack.files, pack.format); try{ showArt(a); }catch(e){ showArt(OWN); throw e; }
-  drawIcons(); markBar(); dressMenu(); title.packed = title.t; dressBeasts(a, pack).catch(e => console.warn('animals', e));
+  drawIcons(); markBar(); dressMenu(); title.packed = title.t; dressBeasts(a, pack).catch(e => console.warn('animals', e)); dressSky(a, pack).catch(e => console.warn('sky', e));
   packHint = ''; $('sPack').textContent = pack.name;
   return a;
 }
@@ -9460,7 +9579,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();
@@ -9714,14 +9833,14 @@ function compose(long, most){                                            // long
   const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i]; else if(wardrobe.fetch) s.need = [wardrobe.fetch.of, wardrobe.fetch.r, wardrobe.fetch.i, 'k']; const x = skinNote(); if(x!==null) s.x = x;
-  if(bag.box) s.j = [bag.box.x,bag.box.y,bag.box.z]; if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
+  if(bag.box) s.j = [bag.box.x,bag.box.y,bag.box.z]; if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(!net.lead && Number($('weather').value)) s.rain = Number($('weather').value); if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
 }
 function beat(){                                                         // about ten times a second, and right after you have built something
   if(net.state!=='ok') return; watch(); if(!net.on) return comeBack(); net.lead = lead(); beatAt = performance.now();
   { const here = group(); if(here.some(p => p.s.c===net.c && before2(p,{id:net.me,s:net})<0)){ const i = TEAM.findIndex((_,i) => !here.some(p => p.s.c===i)); if(i>=0) net.c = i; } }       // two who came at the same moment
   if(net.load) gather(); else { listen(); if(net.mode==='w' && !net.lead) runActs(); } fetchSkins();
   heal(); if(!net.on) return; alignAll(); markTrail(beatAt); net.part = net.load || net.away ? null : serveOne(); const l = net.load;
-  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : behind.boat ? -(behind.boat.id||1) : 0,player.sit,player.flat,!!player.bed,bag.box ? bag.box.k : 0,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
+  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : behind.boat ? -(behind.boat.id||1) : 0,player.sit,player.flat,!!player.bed,bag.box ? bag.box.k : 0,net.lead ? 0 : ahead,net.lead ? 0 : $('weather').value,yard.fly,yard.big>0,net.more]);          // what the others should know at once
   net.lazy = JSON.stringify([[...net.seen],held(),whatAim()]); quickNote(); keepNote(); keepParcel(); askStore(); remember();
 }
 let beatAt = 0, soonT = 0;
@@ -10713,8 +10832,8 @@ function drawSign(S, t, dt){
   if(!ok){ document.body.classList.add('noGL'); showPage('home'); $('status').textContent = 'This browser cannot draw the game. It needs WebGL 2: update the browser, or try Chrome or Safari.'; $('vr').disabled = $('flat').disabled = true; fogDown(); return; }
   resize(); requestAnimationFrame(frame);
   recallPack().catch(e => { console.error(e); packSay('This pack does not work with this version ('+String(e?.message||e).slice(0,90)+').'); }).then(() => readPacks()).catch(e => console.warn('shelf', e));
-  try{ const kept = (id, list) => Math.max(0, list.indexOf(Number(localStorage.getItem(KEPT_AS[id])||0))); $('dist').value = kept('dist',FAR_STEPS); $('sim').value = kept('sim',SIM_STEPS); $('cap').value = kept('cap',[0,1,2]); $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('fiends').checked = localStorage.getItem('cbvr-fiends')!=='0'; $('cool').checked = localStorage.getItem('cbvr-cool')!=='0'; $('boomOn').checked = localStorage.getItem('cbvr-boom')!=='0'; $('ownFeet').checked = localStorage.getItem('cbvr-feet')!=='0'; $('feetRow').hidden = !canStroll(); $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; }catch(e){}
-  let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('sim'); showSlider('cap'); showSlider('gfx'); showSlider('sky');
+  try{ const kept = (id, list) => Math.max(0, list.indexOf(Number(localStorage.getItem(KEPT_AS[id])||0))); $('dist').value = kept('dist',FAR_STEPS); $('sim').value = kept('sim',SIM_STEPS); $('cap').value = kept('cap',[0,1,2]); $('autoJump').checked = localStorage.getItem('cbvr-autojump')!=='0'; $('fiends').checked = localStorage.getItem('cbvr-fiends')!=='0'; $('cool').checked = localStorage.getItem('cbvr-cool')!=='0'; $('boomOn').checked = localStorage.getItem('cbvr-boom')!=='0'; $('ownFeet').checked = localStorage.getItem('cbvr-feet')!=='0'; $('feetRow').hidden = !canStroll(); $('gfx').value = Math.max(0, GFX.indexOf(localStorage.getItem('cbvr-gfx') || '')); const t = localStorage.getItem('cbvr-sky'); if(/^[0123]$/.test(t)) $('sky').value = t; const a = localStorage.getItem('cbvr-weather'); if(/^[0123]$/.test(a)) $('weather').value = a; }catch(e){}
+  let look = ''; try{ look = localStorage.getItem('cbvr-look'); }catch(e){} chooseLook(look, true); showSlider('dist'); showSlider('sim'); showSlider('cap'); showSlider('gfx'); showSlider('sky'); showSlider('weather');
   const mine = () => { try{ const d = newest(JSON.parse(localStorage.getItem('cbvr2'))); if(d && restore(d)) return true; }catch(e){} try{ const b = JSON.parse(localStorage.getItem('cbvr')); if(b && restore({game:'cardboard-blocks', blocks:b})) return true; }catch(e){} return false; };
   if(!mine()) newWorld('isles'); saveNow(); openWardrobe(); dressMenu(); const said = $('arMsg').textContent; window.cbvrUp = true; try{ shell?.alive?.(); }catch(e){} try{ enterTitle('home'); showPage(said ? 'statues' : !shell && handheld && !onWhole() ? 'tap' : 'home'); }catch(e){ console.error(e); leaveTitle(); showPage('pause'); } if(said) $('arMsg').textContent = said; curtain();
 })();
