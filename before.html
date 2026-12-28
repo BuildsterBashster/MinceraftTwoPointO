@@ -451,13 +451,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228040428){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228040428+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228040428) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228042018){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228042018+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228042018) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228040428;
+const $ = id => document.getElementById(id), BUILD = 261228042018;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -3388,7 +3388,12 @@ vec3 sky(vec3 d){
 const CINE_SIDE = `
 vec3 sideOf(vec3 n){ return n.y>0. ? mix(vec3(.74,.73,.64), vec3(1), n.y) : mix(vec3(.74,.73,.64), vec3(.56,.47,.34), -n.y); }`;
 const CINE_BLOCK = `
-in vec3 vAmb, vWarm; uniform highp float uSoft;${FILM}
+in vec3 vAmb, vWarm; uniform highp float uSoft; uniform highp vec4 uCast; uniform highp vec3 uCastZ; uniform highp sampler2DShadow uSilh;${FILM}
+/* A soft edge: first the place itself and four around it. Only where these do not agree, which is at the edge of a shadow, four more in between */
+#define SOFTLY(LOOK, R, OUT) { highp vec2 o = (R)*vec2(.92,.39), w = vec2(o.y, -o.x); float five = LOOK(vec2(0)) + LOOK(o) + LOOK(-o) + LOOK(w) + LOOK(-w); \
+  if(five > .01 && five < 4.99){ o = (R)*vec2(.20,.46); w = vec2(o.y, -o.x); five = five*.5 + .625*(LOOK(o) + LOOK(-o) + LOOK(w) + LOOK(-w)); } OUT = five*.2; }
+#define ONLAND(v) texture(uMap, vec4(n + (v), 0., vShade.z))
+#define ONSILH(v) texture(uSilh, vec3(k.xy + (v), k.z))
 void main(){
   vec4 whole = pick(vTex.xy, vTex.z); float lit;
 #ifdef HOLES
@@ -3401,12 +3406,15 @@ void main(){
   highp vec2 n = vShade.xy*uClose.xy + uClose.zw; vec2 m = abs(n - .5);
   if(max(m.x, m.y) < .485){
 #ifdef FINE
-    highp vec2 o = uSoft*vec2(2.1,.9), w = vec2(o.y, -o.x);                                          // looked up at four places around it: that makes the edge soft
-    lit = .25*(texture(uMap, vec4(n + o, 0., vShade.z)) + texture(uMap, vec4(n - o, 0., vShade.z)) + texture(uMap, vec4(n + w, 0., vShade.z)) + texture(uMap, vec4(n - w, 0., vShade.z)));
+    SOFTLY(ONLAND, uSoft*2.6, lit)
 #else
     lit = texture(uMap, vec4(n, 0., vShade.z));
 #endif
   } else lit = texture(uMap, vec4(vShade.xy, 1., vShade.z));
+  if(uCast.x > 0. && lit > 0.){                                                                     // and the shadows of all that moves
+    highp vec3 k = vec3(vShade.xy*uCast.xy + uCast.zw, vShade.z*uCastZ.x + uCastZ.y); highp vec2 e = abs(k.xy - .5);
+    if(max(e.x, e.y) < .49){ float by; SOFTLY(ONSILH, uCastZ.z*2.7, by) lit = min(lit, by); }
+  }
   c = film(c*c*(vAmb + vWarm*lit)); float q = dot(vRel, vRel);
 #ifdef GLASS
   color = vec4(mix(vSky, c, exp2(-q*(q*5.5 + uHaze))), whole.a);
@@ -3440,6 +3448,35 @@ function makeWaves(){
   let m = 0; for(let i=0;i<N*N;i++) m += sx[i]*sx[i]+sy[i]*sy[i]; m = .20/Math.sqrt(m/N/N); const px = new Uint8Array(N*N*4); for(let i=0;i<N*N;i++){ px[i*4] = Math.max(0,Math.min(255,127.5+sx[i]*m*255)); px[i*4+1] = Math.max(0,Math.min(255,127.5+sy[i]*m*255)); px[i*4+3] = 255; }
   gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D, G.waves = gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,px); gl.generateMipmap(gl.TEXTURE_2D);
   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D,k,v); const flat = gl.getExtension('EXT_texture_filter_anisotropic'); if(flat) gl.texParameterf(gl.TEXTURE_2D,flat.TEXTURE_MAX_ANISOTROPY_EXT,4);
+}
+
+/* ---- the shadows of animals and players ---- a small map of its own, fifteen blocks to each side of you. It is made anew whenever they are posed; the land stays out of it, so that costs next to nothing.
+   You throw a shadow yourself, too */
+const casting = {now:false, any:false, size:0, of:null, vp:new Float32Array(16), x:0, y:0, d:0, me:{x:0, z:0, t:0, stride:0, swing:0, low:0, body:0}}, CAST = 15, CAST_DEEP = 40;
+const castsNow = () => cine.on && shadow.size>256 && !room && !view.under;
+function castHerd(){
+  const c = casting, n = shadow.size>=2048 ? 1024 : 512; if(!poseHerd()) return;                 // the same poses once more: their shadows are still right as well
+  if(c.of!==G || c.size!==n){ if(c.of===G){ gl.deleteTexture(c.tex); gl.deleteFramebuffer(c.fb); } c.of = G; c.size = n; gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D, c.tex = gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT16,n,n);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, c.fb = gl.createFramebuffer()); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,c.tex,0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); }
+  const some = pigsSeen.length || net.mates.size || title.on || [...G.heaps.values()].some(h => h.n); c.any = !!some; if(!some){ drawBodies(false); drawBeasts(false); return; }
+  const head = new V3(view.x,view.y,view.z), step = 2*CAST/n, R = SUN_R, U = SUN_U, m = c.vp; c.x = Math.round(head.dot(R)/step)*step; c.y = Math.round(head.dot(U)/step)*step; c.d = head.dot(SUN);
+  m[0] = R.x/CAST; m[4] = R.y/CAST; m[8] = R.z/CAST; m[12] = (head.dot(R)-c.x)/CAST; m[1] = U.x/CAST; m[5] = U.y/CAST; m[9] = U.z/CAST; m[13] = (head.dot(U)-c.y)/CAST; m[2] = -SUN.x/CAST_DEEP; m[6] = -SUN.y/CAST_DEEP; m[10] = -SUN.z/CAST_DEEP; m[14] = 0; m[3] = m[7] = m[11] = 0; m[15] = 1;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,c.fb); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.viewport(0,0,n,n); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2,2);
+  c.now = true; try{ drawBodies(false); drawBeasts(false); } finally { c.now = false; } gl.disable(gl.POLYGON_OFFSET_FILL);
+}
+function castInto(u){                                                    // from a place in the map of the land to one in this map
+  const c = casting, s = shadow, on = castsNow() && c.any && c.of===G; if(!on){ gl.uniform4f(u.uCast,0,0,0,0); return; }
+  gl.uniform4f(u.uCast, s.X/CAST, s.Y/CAST, (s.x-c.x-s.X)/(2*CAST)+.5, (s.y-c.y-s.Y)/(2*CAST)+.5); gl.uniform3f(u.uCastZ, s.D/CAST_DEEP, (c.d-s.d-s.D)/(2*CAST_DEEP)+.5, 1/c.size);
+}
+// your own body, as the others would see it: only its shadow is drawn
+function poseMe(){
+  const c = casting.me, p = player.pos, t = view.time, dt = Math.min(.1,Math.max(0,t-c.t)); if(!playing || title.on || inGarden() && yard.big || plotOnly() && !inGarden()) return; const v = dt ? Math.min(9,Math.hypot(p.x-c.x,p.z-c.z)/dt) : 0, seat = player.sit || riding || behind.boat; c.t = t; c.x = p.x; c.z = p.z;
+  c.low += ((seat ? 1 : 0)-c.low)*Math.min(1,dt*7); c.swing += ((seat ? 0 : Math.min(1,v*.2))-c.swing)*(1-.6**(dt*20)); c.stride += c.swing*dt*20; const yaw = yawOf(headQ); c.body += turnTo(c.body,yaw)*Math.min(1,dt*(v>.3 ? 9 : 2)); const off = turnTo(c.body,yaw); if(Math.abs(off)>.87) c.body += off-Math.sign(off)*.87;
+  const step = Math.cos(c.stride*.6662)*c.swing*(1-c.low), low = c.low; POSE.fill(0); POSE[0] = p.x-view.x; POSE[1] = p.y-view.y-(riding || behind.boat ? 0 : low*.586); POSE[2] = p.z-view.z; POSE[3] = MATE_SIZE; POSE[4] = c.body; POSE[6] = turnTo(c.body,yaw); POSE[7] = Math.asin(Math.max(-1,Math.min(1,new V3(0,0,-1).applyQuaternion(headQ).y)));
+  POSE[8] = -step+.6283*low; POSE[9] = (step+.6283*low)*(held() ? .5 : 1)+(held() ? .3142 : 0); POSE[10] = step*1.4+1.4137*low; POSE[11] = -step*1.4+1.4137*low; POSE[16] = POSE[17] = POSE[19] = 1; POSE[25] = .3142*low; POSE[26] = .0785*low;
+  if(player.flat){ const a = Math.sin(player.lay), b = Math.cos(player.lay); POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = p.x-a*1.46-view.x; POSE[1] = p.y+.125-view.y; POSE[2] = p.z-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }
+  layer('mate','mate0','mate',PLAIN,true);
 }
 
 
@@ -3922,7 +3959,7 @@ function endProgram(p){
   if(u.uMap) gl.uniform1i(u.uMap, 1); if(u.uSkin) gl.uniform1i(u.uSkin, 5); if(u.uBones) gl.uniform1i(u.uBones, 10);
   if(u.uPic) gl.uniform1i(u.uPic, 2);
   if(u.uPlants) gl.uniform1i(u.uPlants, 3);
-  if(u.uWater) gl.uniform1i(u.uWater, 4); if(u.uWaves) gl.uniform1i(u.uWaves, 12);
+  if(u.uWater) gl.uniform1i(u.uWater, 4); if(u.uWaves) gl.uniform1i(u.uWaves, 12); if(u.uSilh) gl.uniform1i(u.uSilh, 13);
   return u;
 }
 // every rectangle in the game shares one index list
@@ -4293,11 +4330,12 @@ function use(u){                                               // the values eve
   if(u.uFilm){ gl.uniform4fv(u['uReel[0]'], reels.now); gl.uniform2f(u.uFilm, reels.n, reels.lava); }
   if(u.uAlpha) gl.uniform1f(u.uAlpha, 1);
   if(u.uMirror) gl.uniform3f(u.uMirror, .62,.90,1);
-  if(u.uMist2) vanInto(u); if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800);
+  if(u.uMist2) vanInto(u); if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u);
   return u;
 }
 function usePlants(now){ const u = use(prog('plant')); if(u.uTime) gl.uniform1f(u.uTime, now%1000); gl.uniform1f(u.uNear, room ? 500 : plantReach); gl.uniform1f(u.uTall, art.plants.tall); gl.uniform2f(u.uLeaf, art.plants.size, art.plants.size*2); return u; }
 function onScreens(u, draw, grow=1){
+  if(casting.now){ gl.uniformMatrix4fv(u.uVP, false, casting.vp); draw(); return; }
   for(let i=vr?1:0; i<=(vr?2:0); i++){
     const s = screens[i]; gl.viewport(s.x,0,s.w,s.h);
     if(u.uVP) gl.uniformMatrix4fv(u.uVP, false, s.vp);
@@ -4338,6 +4376,7 @@ function render(scene, now){
     for(let i=0;i<3;i++){ m[i*4]=t[i*3]*.5; m[i*4+1]=t[i*3+1]*.5; m[i*4+2]=t[i*3+2]*.5; m[i*4+3]=0; }
     m[12]=(p.dot(SUN_R)-s.x)/s.X*.5+.5; m[13]=(p.dot(SUN_U)-s.y)/s.Y*.5+.5; m[14]=(s.d-p.dot(SUN))/s.D*.5+.5; m[15]=1;
   }
+  const cast9 = castsNow(); if(cast9) castHerd();
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, s.tex);
   gl.bindFramebuffer(gl.FRAMEBUFFER, vr ? eyes.fb : room ? room.target : null); gl.clearColor(0,0,0,room ? 0 : 1);
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
@@ -4351,7 +4390,7 @@ function render(scene, now){
     u = use(prog('far')); for(const t of seenFar) sides(t, TILE, t.n, t.hide); drawBunch(u, G.tiles);
   }
 
-  drawHerd(); drawLoose();
+  if(cast9) drawHerdAgain(); else drawHerd(); drawLoose();
   gl.disable(gl.CULL_FACE);
   if(G.plantCount && !(room && ar.marking)){
     u = usePlants(now); gl.uniform3f(u.uOff, plantOX-view.x, -view.y, plantOZ-view.z); baseOf(u, {cx:plantOX/CS, cz:plantOZ/CS});
@@ -7234,7 +7273,7 @@ function skinTexture({w,h,px}){ const t = gl.createTexture(); gl.activeTexture(g
 function uploadSkins(skins){ for(const t of Object.values(G.skins||{})) gl.deleteTexture(t.tex); G.skins = Object.fromEntries(Object.entries(skins).filter(([k]) => !SKIN_SHAPE[k]).map(([k,s]) => [k, {tex:skinTexture(s), high:64*s.h/s.w}])); }
 
 const POSE = new Float32Array(28), PLAIN = [1,1,1];                      // the 28 numbers, in the order of the shader (JOINTED in mobart.js)
-function layer(body, skin, hinge, tint){ const id = body+skin+hinge; let h = G.heaps.get(id); if(!h) G.heaps.set(id, h = Object.assign(heapOf(BODIES[body], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,4,4,4,4,4]), {skin, hinge:HINGES[hinge]})); POSE[12] = tint[0]; POSE[13] = tint[1]; POSE[14] = tint[2]; onHeap(h, POSE); }
+function layer(body, skin, hinge, tint, ghost){ const id = body+skin+hinge+(ghost ? '*' : ''); let h = G.heaps.get(id); if(!h) G.heaps.set(id, h = Object.assign(heapOf(BODIES[body], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,4,4,4,4,4]), {skin, hinge:HINGES[hinge], ghost:!!ghost})); POSE[12] = tint[0]; POSE[13] = tint[1]; POSE[14] = tint[2]; onHeap(h, POSE); }
 // far animals move 20 times a second; in between they are drawn on the way from the last place to this one
 const SPOT = [0,0,0]; function standsAt(p){ const e = p.span ? Math.max(0,1-p.due/p.span) : 0; SPOT[0] = p.x; SPOT[1] = p.y; SPOT[2] = p.z; if(e){ SPOT[0] -= (p.x-p.ox)*e; SPOT[1] -= (p.y-p.oy)*e; SPOT[2] -= (p.z-p.oz)*e; } }
 function posePig(p){
@@ -7246,34 +7285,34 @@ function posePig(p){
 }
 const pigsSeen = []; let pigsDrawn = 0;
 function findPigs(){
-  pigsSeen.length = 0; if(room || !world.pigs) return; const m = screens[vr?1:0].vp, far = Math.min(72,view.reach*.95);
-  for(const p of nearby()){ const x = p.x-view.x, y = p.y+.5-view.y, z = p.z-view.z; if(Math.abs(x)>far || Math.abs(z)>far) continue; const d = Math.hypot(x,y,z); if(d>far) continue; const w = m[3]*x+m[7]*y+m[11]*z; if(d>2 && (w<-1 || Math.abs(m[0]*x+m[4]*y+m[8]*z)>w+2.5 || Math.abs(m[1]*x+m[5]*y+m[9]*z)>w+2.5)) continue; pigsSeen.push(p); }
+  pigsSeen.length = 0; if(room || !world.pigs) return; const m = screens[vr?1:0].vp, far = Math.min(72,view.reach*.95), casts = castsNow();         // casts: their shadows can be seen even when they cannot
+  for(const p of nearby()){ const x = p.x-view.x, y = p.y+.5-view.y, z = p.z-view.z; if(Math.abs(x)>far || Math.abs(z)>far) continue; const d = Math.hypot(x,y,z); if(d>far) continue; const w = m[3]*x+m[7]*y+m[11]*z; if(d>(casts ? 18 : 2) && (w<-1 || Math.abs(m[0]*x+m[4]*y+m[8]*z)>w+2.5 || Math.abs(m[1]*x+m[5]*y+m[9]*z)>w+2.5)) continue; pigsSeen.push(p); }
 }
 function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
   if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||isWet(b)) return p.dim = .55; } return p.dim = 1;
 }
 /* On a screen that shows 120 pictures a second the animals are posed for every second one: they move 60 times a second at most anyway. In between the same poses are drawn once more, from where you are now */
 const herd = {at:[0,0,0], when:-9, key:''};
-function drawHerd(){                                                     // animals and players
+function drawHerd(){ if(poseHerd()){ drawBodies(false); drawBeasts(false); } else drawHerdAgain(); }                 // animals and players
+function poseHerd(){                                                     // false: the poses of the last picture still hold
   const key = (vr ? 1 : 0)+(van.on ? 2 : 0)+(room ? 4 : 0)+(title.on ? 8 : 0)+(lost ? 16 : 0), again = !riding && !title.on && herd.g===G && herd.key===key && view.time>=herd.when && view.time-herd.when<.0105;
-  herd.again = again; if(again) return drawHerdAgain(); herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
+  herd.again = again; if(again) return false; herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; if(!wool && p.kind!=='pig' || small(p) && ownBody(p)){ drawBeast(p); continue; } posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
-  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseLids(); poseBeams(); titleFolk(); gl.activeTexture(gl.TEXTURE5);
-  drawBodies(false); drawBeasts(false);
+  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseLids(); poseBeams(); titleFolk(); if(castsNow()) poseMe(); gl.activeTexture(gl.TEXTURE5); return true;
 }
 function drawHerdAgain(){ gl.activeTexture(gl.TEXTURE5); drawBodies(true); drawBeasts(true); }
 const shiftOf = (u, again) => again ? gl.uniform3f(u.uShift,herd.at[0]-view.x,herd.at[1]-view.y,herd.at[2]-view.z) : gl.uniform3f(u.uShift,0,0,0);
 function drawBodies(again){
-  let u = null; const all = clear => { for(const h of G.heaps.values()) if((again ? h.last : h.n) && !!h.clear===clear){ if(!u){ u = use(prog('pig')); shiftOf(u,again); } gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h,again); } }; all(false);
-  if(beaming.length){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); if(u) gl.uniform1f(u.uSee,0); }
+  let u = null; const all = clear => { for(const h of G.heaps.values()) if((again ? h.last : h.n) && !!h.clear===clear && (!h.ghost || casting.now)){ if(!u){ u = use(prog('pig')); shiftOf(u,again); } gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h,again); } }; all(false);
+  if(beaming.length && !casting.now){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); if(u) gl.uniform1f(u.uSee,0); }
 }
 // the surface below a place, at most five blocks down; -1 if there is none
 function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || isWet(k)) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
 function drawSigns(){                                                    // see-through things, after everything solid
   if(!pigsSeen.length && !sparks.length && !net.mates.size && !title.on) return; const h = G.square; drawNames(h); if(room) return smallShadows(h);
   for(const p of [...pigsSeen,...net.mates.values(),...titleFeet()]){ standsAt(p); const [px,py,pz] = SPOT; if(p.fx!==px || p.fy!==py || p.fz!==pz || view.time>p.ft){ p.fg = floorAt(px,py,pz); p.fx = px; p.fy = py; p.fz = pz; p.ft = view.time+.6; } const y = p.fg, lift = py-y; if(y<0 || lift>4 || ['swim','jet','fly'].includes(ANIMALS[p.kind]?.move) && p.wet) continue;
-    const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,1-lift*.22, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
+    const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); const faint = casting.any && castsNow() && Math.hypot(px-view.x,pz-view.z)<CAST-1 ? .38 : 1; onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,(1-lift*.22)*faint, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
   const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
   for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.tint || (q.kind===2 ? FLEECE[q.look][2] : PLAIN); onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
   if(!h.n) return; const u = use(G.sign); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.signs); drawHeap(u,h); gl.enable(gl.CULL_FACE);
@@ -7509,7 +7548,7 @@ function drawBeasts(again){
   if(!beastOrder.some(h => h.of===G && (again ? h.last : h.n))){ if(!again) BONES.n = 0; return; } if(!again) sendBones();
   const u = use(prog('beast')); shiftOf(u,again); gl.activeTexture(gl.TEXTURE5); gl.disable(gl.CULL_FACE);
   const list = clear => { for(const h of beastOrder) if(h.of===G && (again ? h.last : h.n) && !!h.clear===clear && !h.lid){ const s = skinOf(h.skin); if(!s){ h.n = h.last = 0; continue; } gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,s.wide,s.high); drawHeap(u,h,again); } }; gl.uniform1f(u.uSee,0); const some = beastOrder.some(h => h.of===G && h.clear && (again ? h.last : h.n)); list(false); if(!again) BONES.n = 0; gl.enable(gl.CULL_FACE);
-  if(some){ gl.uniform1f(u.uSee,1); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); list(true); gl.disable(gl.BLEND); }          // slimes, last of all
+  if(some && !casting.now){ gl.uniform1f(u.uSee,1); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); list(true); gl.disable(gl.BLEND); }          // slimes, last of all
 }
 // no water inside the boats: their lids are written into the depth and not into the picture, after everything solid and before the water
 function drawLids(){
@@ -9421,7 +9460,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}, {"v": "261227220952", "name": "Saplings become trees", "how": ["Put a sapling on grass or dirt and tap it a few times with Bone Meal, or wait. Every kind grows into its own tree: oak, birch, spruce, jungle, acacia, cherry, azalea, mangrove and poplar.", "Four dark oak or pale oak saplings in a square make one thick tree. Four spruce or jungle saplings make a giant.", "Bone Meal on a mushroom makes a giant mushroom, and on grass more grass and flowers."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}, {"v": "261227223515", "name": "Rails that curve and climb", "how": ["Lay rails next to each other: they join by themselves, make curves, and climb up a block.", "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.", "Where three rails meet, power turns the curve the other way."]}, {"v": "261227221012", "name": "Your own farm", "how": ["Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.", "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.", "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!", "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();

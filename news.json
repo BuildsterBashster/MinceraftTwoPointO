@@ -1,5 +1,17 @@
 [
  {
+  "v": "261228044049",
+  "name": "Rain, snow and thunderstorms",
+  "how": [
+   "The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.",
+   "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.",
+   "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.",
+   "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.",
+   "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.",
+   "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."
+  ]
+ },
+ {
   "v": "261228042018",
   "name": "Real shadows in Cinematic",
   "how": [
@@ -103,16 +115,6 @@
    "Lay rails next to each other: they join by themselves, make curves, and climb up a block.",
    "Powered Rails with power (a lever or a Block of Redstone beside them) light up eight rails far. A Detector Rail gives power, an Activator Rail can be switched.",
    "Where three rails meet, power turns the curve the other way."
-  ]
- },
- {
-  "v": "261227221012",
-  "name": "Your own farm",
-  "how": [
-   "Take the Iron Hoe (under Tools) and tap grass or dirt: farmland. Near water it stays moist.",
-   "Plant wheat, carrots, potatoes, beetroots, melons, pumpkins, torchflowers or pitcher pods. They grow by themselves while you are near, and at once with Bone Meal.",
-   "Ripe melon and pumpkin stems put their fruit beside them. Do not jump on your field!",
-   "New tools as well: the Iron Shovel makes paths, the Iron Axe takes the bark off wood and the green off copper."
   ]
  }
 ]
