@@ -1,5 +1,14 @@
 [
 {
+"v": "261228053104",
+"name": "Large chests",
+"how": [
+"Put two chests of a kind side by side, both looking your way: they become one large chest with 54 places, and both lids open together.",
+"Works with normal, trapped and copper chests, with the controller, in Cardboard and with friends.",
+"Break one half and the other one stays, with its things inside."
+]
+},
+{
 "v": "261228050847",
 "name": "Wet ground and puddles",
 "how": [

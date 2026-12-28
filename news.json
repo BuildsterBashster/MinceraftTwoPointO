@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228053104",
+  "name": "Large chests",
+  "how": [
+   "Put two chests of a kind side by side, both looking your way: they become one large chest with 54 places, and both lids open together.",
+   "Works with normal, trapped and copper chests, with the controller, in Cardboard and with friends.",
+   "Break one half and the other one stays, with its things inside."
+  ]
+ },
+ {
   "v": "261228050847",
   "name": "Wet ground and puddles",
   "how": [
@@ -103,15 +112,6 @@
    "The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.",
    "The dot and the strip with your blocks are sharper.",
    "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."
-  ]
- },
- {
-  "v": "261228022009",
-  "name": "Lie down in Cardboard",
-  "how": [
-   "Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.",
-   "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.",
-   "Friends see you lying there."
   ]
  }
 ]
