@@ -1,5 +1,14 @@
 [
  {
+  "v": "261228050847",
+  "name": "Wet ground and puddles",
+  "how": [
+   "When it rains, the ground gets wet in the Cinematic look: darker, shining, and with puddles that mirror the sky. It takes a minute to dry.",
+   "Cauldrons under the open sky fill up with rain, in snowfall with powder snow. Take it out with an empty bucket.",
+   "Cinematic is less work for the phone than an hour ago."
+  ]
+ },
+ {
   "v": "261228050246",
   "name": "Nights in Cinematic",
   "how": [
@@ -103,16 +112,6 @@
    "Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.",
    "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.",
    "Friends see you lying there."
-  ]
- },
- {
-  "v": "261228021859",
-  "name": "Your steps say what is wrong",
-  "how": [
-   "Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.",
-   "Messages in Cardboard are much larger, so you can read them in the viewer.",
-   "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.",
-   "Walking and ducking also work when you start while lying down."
   ]
  }
 ]
