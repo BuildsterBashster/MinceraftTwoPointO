@@ -452,13 +452,13 @@ input[type=checkbox]:checked{box-shadow:inset 0 3px #ffeaa9,0 -3px var(--ink),0 
 /* Should the game not start because of a mistake in it, this small part still works: it goes on to a newer version as soon as there is one, and says what is wrong */
 (function(){ var first = '', tries = 0; addEventListener('error', function(e){ if(!first && e.message) first = e.message+' ('+(e.lineno||0)+')'; });
 function look(){ if(window.cbvrUp) return; tries++; fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(v){ v = v.trim(); if(window.cbvrUp) return;
-  if(/^\d{12}$/.test(v) && Number(v)>261228045740){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
-  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228045740+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228045740) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
+  if(/^\d{12}$/.test(v) && Number(v)>261228050246){ location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v+location.hash); return; }
+  if(!first && tries<4) return setTimeout(look, 5000); var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;box-sizing:border-box;padding:24px;background:#07131f;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:auto'; d.textContent = 'The game could not start. Your world is safe. It tries again by itself as soon as there is a newer version. Send Claude a picture of this: version '+261228050246+', '+(first||'no answer'); document.body.appendChild(d); setInterval(function(){ if(!window.cbvrUp) fetch('version.txt?'+Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(v){ if(Number(v.trim())>261228050246) location.replace(location.pathname.replace(/[^/]*$/,'')+'?v='+v.trim()); }).catch(function(){}); }, 20000); }); }
 setTimeout(look, 6000); })();
 </script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), BUILD = 261228045740;
+const $ = id => document.getElementById(id), BUILD = 261228050246;
 const whiteEnds = setTimeout(() => $('fog').classList.remove('on'), 9000);        // whatever happens at the start, the white goes away
 
 /* ---------- the Android app around the game ----------
@@ -3377,14 +3377,17 @@ const CINE_LIGHT = [
   {zenith:[.40,.85,.87], horizon:[.73,.985,.895], glow:[.26,.13,.01], ambient:[.185,.205,.195], sun:[2.04,2.24,1.20]},
   {zenith:[.52,.83,.88], horizon:[.94,.985,.90], glow:[.20,.16,.06], ambient:[.31,.325,.33], sun:[1.62,1.60,1.16]},
   {zenith:[.22,.45,.60], horizon:[1.,.72,.40], glow:[.42,.30,.10], ambient:[.215,.19,.265], sun:[2.90,1.42,.44]}];
+// a night as films light it: blue, with a bright moon
+const CINE_NIGHT = {zenith:[.012,.045,.095], horizon:[.055,.155,.215], glow:[.03,.06,.08], ambient:[.026,.040,.060], sun:[.105,.170,.245]};
 const CINE_DEEP = {zenith:[.02,.27,.35], horizon:[.02,.27,.35], glow:[0,0,0], ambient:[.10,.24,.29], sun:[.20,.46,.44]};
 // from light to a picture: bright things are held back softly just before white
 const FILM = `
 vec3 film(vec3 x){ x = max(mix(vec3(dot(x, vec3(.30,.59,.11))), x, .90), 0.); vec3 y = x*x; return sqrt(x*inversesqrt(sqrt(1. + y*y))); }`;
 const CINE_SKY = `
+uniform highp float uDark;
 vec3 sky(vec3 d){
   float t = 1. - clamp(d.y, 0., 1.), a = dot(d, uDisc), g = max(a, 0.); t *= t; g *= g; g *= g; g *= g;
-  return min(mix(uZenith, mix(uHorizon, vec3(.60,.50,.62), uLow*smoothstep(.35, -.85, a)), t) + uGlow*(g*.45 + g*g*g*.55), 1.); }`;
+  return min(mix(uZenith, mix(uHorizon, vec3(.60,.50,.62), uLow*(1. - uDark)*(1. - uDark)*smoothstep(.35, -.85, a)), t) + uGlow*(g*.45 + g*g*g*.55), 1.); }`;
 // the light that comes from everywhere: the sky from above, and from below what the ground throws back
 const CINE_SIDE = `
 vec3 sideOf(vec3 n){ return n.y>0. ? mix(vec3(.74,.73,.64), vec3(1), n.y) : mix(vec3(.74,.73,.64), vec3(.56,.47,.34), -n.y); }`;
@@ -3398,6 +3401,13 @@ const CINE_SPOT = `
 in highp vec3 vSpot; uniform highp sampler3D uLevels;${CINE_LAMP}
 vec2 spot(){ if(vSpot.y > 2.) return vec2(0., 1.); vec3 v = textureLod(uLevels, vSpot, 0.).rgb; return v.rg/max(v.b, .03); }                                       // lamplight, daylight
 `;
+// a few stars, small squares that stay where they are
+const CINE_STARS = `
+float hash9(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y)*p.z); }
+vec3 stars(vec3 s){
+  vec3 a = abs(s); float m = max(a.x, max(a.y, a.z)), side = m==a.x ? 0. : m==a.y ? 1. : 2.; vec2 q = side==0. ? s.yz : side==1. ? s.xz : s.xy; float own = side==0. ? s.x : side==1. ? s.y : s.z; if(s.y<.02) return vec3(0);
+  q = (q/m*.5 + .5)*22.; vec3 id = vec3(floor(q), side*2. + step(0., own)); float h = hash9(id + 1.7), k = hash9(id + 9.1), w = hash9(id + 4.3); if(w>.62) return vec3(0);
+  vec2 o = abs(fract(q) - .15 - .7*vec2(h, k)); float size = .020 + .024*fract(w*37.), e = max(o.x, o.y), soft = clamp(length(fwidth(q)), .004, .04); return vec3(.75,.88,1.)*(.35 + .65*k)*clamp((size - e)/soft + .5, 0., 1.)*smoothstep(.02, .2, s.y); }`;
 const CINE_BLOCK = `
 in vec3 vAmb, vWarm;${CINE_SPOT} uniform highp float uSoft; uniform highp vec4 uCast; uniform highp vec3 uCastZ; uniform highp sampler2DShadow uSilh;${FILM}
 /* A soft edge: first the place itself and four around it. Only where these do not agree, which is at the edge of a shadow, four more in between */
@@ -3453,6 +3463,8 @@ void main(){
   } else { float l = texture(uWater, vec3(vTex.xy + uFlow.xy, uFlow.z)).g; c = vec3(.05,.30,.30)*(day + lamp*.5)*(.35 + 1.3*l*l); }
   color = vec4(mix(vSky, film(c*dim*dim), clear), mix(1., a, clear));
 }`;
+// the hour, from the clock of the Vanilla look (passHour): how low the sun is, and how much of the night it is
+function cineHour(){ const T = van.T, up = (a, b) => Math.max(0,Math.min(1,(T-a)/(b-a))); return [T<18000 ? up(10800,12400) : 1-up(22500,24000), Number($('sky').value) ? 0 : mild, 0, T<18000 ? up(13250,14600) : 1-up(21000,22300)]; }
 /* The programs of this look are the ones of the Artwork look, made once more with these parts in them, when somebody first asks for them */
 function brewCine(){
   if(G.cine) return true; if(!G.every) return false;
@@ -3515,10 +3527,10 @@ const SOFT = {zenith:[.36,.68,.93], horizon:[.95,.90,.93], glow:[.20,.10,.08], a
    or whole islands would lie in each other's shade. */
 const DISC = SUN.clone(), NOON = Math.asin(SUN.y), AIM = Math.atan2(SUN.z, SUN.x), highUp = (v, a) => v.set(Math.cos(a)*Math.cos(AIM), Math.sin(a), Math.cos(a)*Math.sin(AIM));
 let sky2 = '', sunAt = NOON, SKY = DAY;
-function setSun(k, soft, warm=0){                             // warm: the light of the blossom lands (bloom.js)
-  const T = cine.on ? CINE_LIGHT : [DAY,SOFT,DUSK], name = k+','+soft+','+warm+','+cine.on+','+weatherKey(), e = k*k*(3-2*k), noon = NOON+(.68-NOON)*Math.max(soft,warm), up = noon+(.40-noon)*e;
-  if(name!==sky2){ sky2 = name; highUp(DISC, noon+(.125+.011*warm-noon)*e); SKY = {low:e, soft:soft*(1-e)}; for(const n in DAY) SKY[n] = T[0][n].map((v,i) => { v += (T[1][n][i]-v)*soft; return v+(T[2][n][i]-v)*e; }); greySky(SKY,e); }
-  if(Math.abs(up-sunAt)>.012 || up!==sunAt && (k===0||k===1) && (soft===0||soft===1) && (warm===0||warm===1)){ sunAt = up; highUp(SUN, up); SUN_U.copy(SUN).cross(SUN_R); shadow.full = true; }       // shadows move in small steps: each one draws the map again
+function setSun(k, soft, warm=0, dark=0){                     // warm: the light of the blossom lands (bloom.js); dark: how much of the night it is, in the Cinematic look. Halfway into it the sun is gone, and the moon comes up on the other side
+  const T = cine.on ? CINE_LIGHT : [DAY,SOFT,DUSK], name = k+','+soft+','+warm+','+cine.on+','+dark.toFixed(3)+','+weatherKey(), e = k*k*(3-2*k), noon = NOON+(.68-NOON)*Math.max(soft,warm), up = dark>.5 ? Math.PI-.95 : noon+(.40-noon)*e;
+  if(name!==sky2){ sky2 = name; highUp(DISC, dark>.5 ? Math.PI-(-.25+(2*dark-1)*1.05) : noon+(.125+.011*warm-noon)*e-dark*.9); SKY = {low:e, soft:soft*(1-e), dark}; for(const n in DAY) SKY[n] = T[0][n].map((v,i) => { v += (T[1][n][i]-v)*soft; v += (T[2][n][i]-v)*e; return dark ? n==='sun' ? (dark<.5 ? v*(1-2*dark) : CINE_NIGHT.sun[i]*(2*dark-1)) : v+(CINE_NIGHT[n][i]-v)*dark : v; }); greySky(SKY,e); }
+  if(Math.abs(up-sunAt)>.012 || up!==sunAt && (k===0||k===1) && (soft===0||soft===1) && (warm===0||warm===1) && (dark<.5||dark===1)){ sunAt = up; highUp(SUN, up); SUN_U.copy(SUN).cross(SUN_R); shadow.full = true; }       // shadows move in small steps: each one draws the map again
 }
 /* Day for six minutes, then the sun goes down, stays on the horizon for a while and comes up again; some days are soft ones. It follows the clock, so everybody
    who plays together sees the same. */
@@ -3869,7 +3881,8 @@ void main(){
 #endif
 }`;
 const CLOUD_VS = SHARED + `
-layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aEdge; uniform vec3 uOff; uniform mediump float uClear; out mediump vec3 vColor; out highp vec4 vEdge; out mediump float vRim; out highp vec3 vSun;
+layout(location=0) in uvec4 aPos; layout(location=1) in vec4 aEdge; uniform vec3 uOff; uniform mediump float uClear; out mediump vec3 vColor; out highp vec4 vEdge;
+ out mediump float vRim; out highp vec3 vSun;
 const vec3 TONE[6] = vec3[6](vec3(.72,.92,1),vec3(.93,.985,1),vec3(.66,.89,.995),vec3(1),vec3(.75,.93,1),vec3(.88,.97,1));
 void main(){
   vec3 rel = vec3(aPos.xyz)*vec3(${'CELL'}.,4.,${'CELL'}.) + uOff; float d = length(rel);
@@ -3878,7 +3891,7 @@ void main(){
   fade = max(fade, uBloom);
 #endif
 #ifdef CINE
-  const vec3 PUFF[6] = vec3[6](vec3(.80,.93,.91),vec3(1.,1.,.93),vec3(.66,.86,.86),vec3(1.,1.,.96),vec3(.78,.92,.91),vec3(.97,1.,.92)); vEdge = aEdge; vRim = 0.; vec3 dir = rel/d, air = sky(dir); vColor = mix(PUFF[int(aPos.w)]*mix(vec3(1), vec3(1.04,.74,.62), uLow)*mix(vec3(.50,.55,.57), vec3(1), uClear), air, .10 + .90*fade);
+  const vec3 PUFF[6] = vec3[6](vec3(.80,.93,.91),vec3(1.,1.,.93),vec3(.66,.86,.86),vec3(1.,1.,.96),vec3(.78,.92,.91),vec3(.97,1.,.92)); vEdge = aEdge; vRim = 0.; vec3 dir = rel/d, air = sky(dir); vColor = mix(PUFF[int(aPos.w)]*mix(vec3(1), vec3(1.04,.74,.62), uLow*(1. - uDark))*mix(vec3(.50,.55,.57), vec3(1), uClear)*mix(vec3(1), vec3(.10,.15,.21), uDark), air, .10 + .90*fade);
 #else
   vEdge = aEdge; vRim = (1. - fade)*(.35 + .65*uClear);
   vec3 dir = rel/d, air = sky(dir); vColor = mix(mix(TONE[int(aPos.w)]*mix(vec3(.52,.55,.60), vec3(1), uClear), air*(1.07 - .22*float(aPos.w==2u)) + vec3(.05,.01,.02), uLow*.88), air, .16 + .84*fade);
@@ -3899,6 +3912,8 @@ precision highp float; layout(location=0) in vec2 aPos; uniform vec4 uView; unif
 void main(){ vDir = uTurn*vec3((aPos + uView.zw)*uView.xy, -1.); gl_Position = vec4(aPos, 1., 1.); }`;
 const SKY_FS = SHARED + `
 in vec3 vDir; uniform mediump float uClear; out vec4 color;
+#ifdef CINE${CINE_STARS}
+#endif
 void main(){
   vec3 d = normalize(vDir), r = normalize(vec3(uDisc.z, 0., -uDisc.x)); float a = dot(d, uDisc);
 #ifdef BLOOM
@@ -3906,12 +3921,18 @@ void main(){
 #else
   const float below = 0., late = 0.; vec3 c = sky(d);
 #endif
+#ifdef CINE
+  if(uDark>.3 && uClear>.01) c += stars(d)*smoothstep(.3, .9, uDark)*uClear;
+#endif
   if(a>.5 && uClear>.01){                                                // the sun: a square, larger and paler when it is low
     float m = max(abs(dot(d, r)), abs(dot(d, cross(uDisc, r))))/a, size = mix(.055, .15, uLow) + .0275*late, w = fwidth(m) + 1e-5;
 #ifdef CINE
-    c = mix(c, vec3(1.,.985,.80), uClear*min(1., .75*exp2(-max(0., m - size)*22.)));
+    if(uDark>.5) size = .058; c = mix(c, uDark>.5 ? vec3(.50,.70,.80) : vec3(1.,.985,.80), uClear*(uDark>.5 ? .55 : 1.)*min(1., .75*exp2(-max(0., m - size)*22.)));
 #else
     c += (vec3(1.,.95,.45) - c)*(uLow - late)*.55*exp2(-max(0., m - size)*9.);
+#endif
+#ifdef CINE
+    if(uDark>.5){ vec2 s9 = floor(vec2(dot(d, r), dot(d, cross(uDisc, r)))/a/size*4.); c = mix(c, vec3(.86,.94,.98)*(abs(s9.x - 1.)<.6 && abs(s9.y + .5)<1.1 || abs(s9.x + 2.)<1.1 && s9.y==2. || s9.x==-3. && s9.y==-2. ? .84 : 1.), uClear*clamp((size - m)/w + .5, 0., 1.)); } else
 #endif
     c = mix(c, vec3(1.,1.,.90), uClear*clamp((size - m)/w + .5, 0., 1.)*mix(mix(.95, .88, uLow), mix(.965, .53, below), late)); }
   color = vec4(c, 1.); }`;
@@ -4355,7 +4376,7 @@ function use(u){                                               // the values eve
   if(u.uAlpha) gl.uniform1f(u.uAlpha, 1);
   if(u.uMirror){ const r = room || title.on ? 0 : clime.rain; gl.uniform3f(u.uMirror, .62-.12*r,.90-.32*r,1-.36*r); }
   if(u.uMist2) vanInto(u); if(u.uClear) gl.uniform1f(u.uClear, room || title.on ? 1 : 1-clime.rain);
-  if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u); if(u.uWrap && !u.uMist2) gl.uniform2i(u.uWrap, box.wide, box.wide); if(u.uFlick) gl.uniform1f(u.uFlick, 1+.035*Math.sin(view.time*9.1)+.03*Math.sin(view.time*13.7+1.3)+.02*Math.sin(view.time*5.3));
+  if(u.uSoft) gl.uniform1f(u.uSoft, 1/Math.max(1,shadow.size)); if(u.uSway) gl.uniform1f(u.uSway, view.time%800); if(u.uCast) castInto(u); if(u.uWrap && !u.uMist2) gl.uniform2i(u.uWrap, box.wide, box.wide); if(u.uDark) gl.uniform1f(u.uDark, view.under ? 0 : SKY.dark||0); if(u.uFlick) gl.uniform1f(u.uFlick, 1+.035*Math.sin(view.time*9.1)+.03*Math.sin(view.time*13.7+1.3)+.02*Math.sin(view.time*5.3));
   return u;
 }
 function usePlants(now){ const u = use(prog('plant')); if(u.uTime) gl.uniform1f(u.uTime, now%1000); gl.uniform1f(u.uNear, room ? 500 : plantReach); gl.uniform1f(u.uTall, art.plants.tall); gl.uniform2f(u.uLeaf, art.plants.size, art.plants.size*2); return u; }
@@ -4391,9 +4412,9 @@ function drawBunch(u, store, grow){
 function render(scene, now){
   if(lost || !gl) return;
   if(vr && !eyes) resize();
-  view.time = now; bloom.on = bloomNow(); room || dusk<0 ? setSun(0,0) : setSun(dusk,mild,bloom.on);
+  view.time = now; if(levels9()){ passHour(Math.min(.1, now-(van.at||now))); van.at = now; } bloom.on = bloomNow(); room || dusk<0 ? setSun(0,0) : cine.on ? setSun(...cineHour()) : setSun(dusk,mild,bloom.on);
   stats.draws = stats.quads = 0;
-  if(van.on){ passHour(Math.min(.1, now-(van.at||now))); van.at = now; } if(levels9()) lightStep(); if(van.on) shineUp();
+  if(levels9()) lightStep(); if(van.on) shineUp();
   stepReels(); lookAround(); updateShadow(); updatePlants(); if(!room && !van.on){ updateFoam(now); updatePetals(now); } cull();
   const s = shadow, m = s.m;
   if(s.size){                                                  // from "measured from the head" to a place in the shadow map
@@ -5187,7 +5208,7 @@ function chooseLook(name, quiet2){
   if(cine.on!==(reel && !!gl && !lost)){ cine.on = !cine.on; shadow.full = true; }
   if(on!==van.on){ van.on = on; van.seen = -99; plantsDirty = true; }
   if(!levels9()) for(const c of chunks.values()){ c.lum = null; c.lamps = null; }
-  if(!quiet2){ const v = Number($('sky').value); if(was!==name && (was==='vanilla' || name==='vanilla')) $('sky').value = name==='vanilla' ? [0,1,1,2][v] : [0,1,3,3][v]; try{ localStorage.setItem('cbvr-look', name); localStorage.setItem('cbvr-sky', $('sky').value); }catch(e){} }
+  if(!quiet2){ const v = Number($('sky').value); if(was!==name && (was==='artwork' || name==='artwork')) $('sky').value = name==='artwork' ? [0,1,3,3][v] : [0,1,1,2][v]; try{ localStorage.setItem('cbvr-look', name); localStorage.setItem('cbvr-sky', $('sky').value); }catch(e){} }
   for(const l of LOOKS){ const b = $('look-'+l); b.classList.toggle('alt', l!==name); b.setAttribute('aria-pressed', l===name); } showSlider('sky'); if(ar.on) ar.fresh = true;
 }
 function vanInto(u){                                                     // what every one of these programs shares
@@ -5954,7 +5975,7 @@ $('open').onclick = () => lens.on ? lensOff() : openMenu(true);           // a f
 $('reset').onclick = () => twice($('reset'), true, () => { atHome(() => { edits = new Map(); unpackPigs({}); clearChunks(); spawn(); save(); }); $('reset').textContent = 'Start over'; say('The same land again, with nothing built on it'); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); });
 const KEPT_AS = {dist:'cbvr-chunks', sim:'cbvr-sim', cap:'cbvr-cap', gfx:'cbvr-gfx', sky:'cbvr-sky', weather:'cbvr-weather'};
 function showSlider(id){
-  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='weather' ? WEATHERS[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
+  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='artwork' ? DAYTIME : HOURS)[v] : id==='weather' ? WEATHERS[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
   e.style.setProperty('--p', (v-e.min)/(e.max-e.min)); e.style.setProperty('--n', e.max-e.min);
   e.setAttribute('aria-valuetext', text); $(id+'Out').textContent = text;
 }
@@ -8029,7 +8050,7 @@ LOOKS_OF.panda = (w,r,q) => q<1/40 ? BROWN : q<.42 ? CALM : q<.56 ? LAZY : q<.68
    The well-known monsters of old tales. By night and in dark caves they come out by themselves; put down from the inventory they stay. They come up to you, lift their arms and aim at you,
    but nobody can hurt anybody here. A slime that is beaten falls apart into smaller ones. The switch "Monsters" in the menu keeps them away. */
 const UNDEAD = new Set(['zombie','husk','drowned','skeleton','stray']), CRAWLERS = new Set(['spider','cave_spider']), BLOBS = new Set(['slime','magma_cube']), FIEND = k => UNDEAD.has(k) || CRAWLERS.has(k) || BLOBS.has(k) || k==='silverfish';
-const isNight = () => van.on && (van.T>13200 && van.T<22600 || clime.storm>.9), monstersOn = () => $('fiends').checked;
+const isNight = () => levels9() && (van.T>13200 && van.T<22600 || clime.storm>.9), monstersOn = () => $('fiends').checked;
 const prey = (m, far) => { if(!monstersOn()) return null; let best = null, d = far; for(const f of folkNear()){ const e = Math.hypot(f.x-m.x,(f.y-m.y)*1.5,f.z-m.z); if(e<d){ d = e; best = f; } } return best; };
 const eyesOf = f => ({x:f.x, y:f.y+1.5, z:f.z});
 
@@ -8042,7 +8063,7 @@ Object.assign(GOALS, {
   aim:(by, far) => ({uses:MOVE|LOOK, can(m){ const f = prey(m,far); if(!f || !sees(m,eyesOf(f))) return false; m.after = f; return true; }, start(m){ m.pace = by; m.side = chance(.5) ? 1 : -1; m.unseen = 0; m.draws = 0; }, stay(m){ const f = m.after = prey(m,far*1.2); if(!f) return false; m.unseen = sees(m,eyesOf(f)) ? 0 : m.unseen+1; return m.unseen<60; },
     tick(m){ const f = m.after; if(!f) return; m.eye = eyesOf(f); m.draws++; m.ram = m.draws%70>22 ? 1 : 0; if(m.clock%12) return; const a = Math.atan2(m.x-f.x,m.z-f.z), d = Math.hypot(m.x-f.x,m.z-f.z); if(chance(.12)) m.side *= -1; const r = d<6 ? d+3 : d>11 ? d-3 : d, b = a+m.side*.35, x = f.x+Math.sin(b)*r, z = f.z+Math.cos(b)*r, X = Math.floor(x), Z = Math.floor(z); let y = Math.floor(m.y+.5)+1; while(y>1 && airy(X,y-1,Z)) y--; if(Math.abs(y-m.y)<2.5) goThere(m,{x:X+.5,y,z:Z+.5}); }, end(m){ m.after = null; m.ram = 0; m.way = null; }}),
 });
-const byNight = m => !van.on || van.T>12600 || clime.storm>.9 || (m.y<landTop(m)-4), landTop = m => { let y = H-1; const x = Math.floor(m.x), z = Math.floor(m.z); while(y>0 && !blockAt(x,y,z)) y--; return y; };
+const byNight = m => !levels9() || van.T>12600 || clime.storm>.9 || (m.y<landTop(m)-4), landTop = m => { let y = H-1; const x = Math.floor(m.x), z = Math.floor(m.z); while(y>0 && !blockAt(x,y,z)) y--; return y; };
 
 /* Slimes and magma cubes: a hop, a pause, the next hop. In the air they stretch, on landing they go flat */
 MOVERS.bounce = (p, go, speed, dt) => {
@@ -8093,7 +8114,7 @@ function comeOut(folk, night){                                           // one 
 /* ---------- beds ----------
    You can lie down when it gets dark and no monster is about. The picture fades, and when everybody who plays in this world lies in bed, it is morning. The time of day is
    the same on every phone (ROUND in gfx.js); `ahead` says by how much the nights that were slept through have put it forward: the first of a group tells the others. */
-const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => clime.storm>.5 || (van.on ? van.T>12500 && van.T<23500 : dusk>.6);
+const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => clime.storm>.5 || (levels9() ? van.T>12500 && van.T<23500 : dusk>.6);
 const bedOf = p => { const x = Math.floor(p.x), y = Math.floor(p.y-.3), z = Math.floor(p.z), b = blockAt(x,y,z); return WAY[b]==='bed' ? {x, y, z, way:KIN.get(itemOf(b)).indexOf(b)>>1} : null; };       // the bed somebody lies in, by the place of the pillow
 const abed = () => { const all = net.on && net.mode==='w' ? [...net.mates.values()] : []; return [all.filter(m => m.sleeps).length+(player.bed ? 1 : 0), all.length+1]; };          // how many are in bed, and how many there are
 function lieDown(c){
@@ -8946,7 +8967,7 @@ const GREYSKY = {zenith:[.35,.41,.48], horizon:[.58,.63,.68], glow:[0,0,0], ambi
 const CINE_GREY = {zenith:[.33,.41,.43], horizon:[.55,.65,.64], glow:[0,0,0], ambient:[.30,.345,.355], sun:[0,0,0]};                       // and the same for the Cinematic look, in amounts of light
 const weatherKey = () => room || title.on ? '' : [Math.round(clime.rain*50),Math.round(clime.storm*50),Math.round(clime.flash*12)].join();
 function greySky(sky, e){                                                // Artwork: changes the colours of the sky in place. e: how much of an evening it is
-  const r = clime.rain, s = clime.storm, f = clime.flash; if(room || title.on || !(r || f)) return; const k = (1-.45*s)*(1-.5*e), G9 = cine.on ? CINE_GREY : GREYSKY; for(const n in G9) sky[n] = sky[n].map((v,i) => { v += (G9[n][i]*(cine.on && n!=='zenith' && n!=='horizon' ? k*k : k)-v)*r; return n==='ambient' ? v+f*(cine.on ? .9 : .55) : n==='sun' || n==='glow' ? v : v+([.72,.74,.86][i]-v)*f*.6; }); sky.low *= 1-r; sky.soft *= 1-r;
+  const r = clime.rain, s = clime.storm, f = clime.flash; if(room || title.on || !(r || f)) return; const k = (1-.45*s)*(1-.5*e)*(1-.72*(sky.dark||0)), G9 = cine.on ? CINE_GREY : GREYSKY; for(const n in G9) sky[n] = sky[n].map((v,i) => { v += (G9[n][i]*(cine.on && n!=='zenith' && n!=='horizon' ? k*k : k)-v)*r; return n==='ambient' ? v+f*(cine.on ? .9 : .55) : n==='sun' || n==='glow' ? v : v+([.72,.74,.86][i]-v)*f*.6; }); sky.low *= 1-r; sky.soft *= 1-r;
 }
 const dull9 = (c, k, by) => { const g = (c[0]*.3+c[1]*.59+c[2]*.11)*k; return c.map(v => v*(1-by)+g*by); };
 function greyVan(){                                                      // Vanilla: after the hour has set its colours
@@ -9605,7 +9626,7 @@ function lineTick(){                                                     // once
 }
 /* Browsers keep a page for a while, so after an update a phone could go on showing the old game, and two phones could have different ones. The game asks its site for the
    number of the newest version, at the start and in the main menu, and goes there once by itself, never while somebody plays or has only opened the menu for a moment. */
-let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228045740", "name": "Torches shine in Cinematic", "how": ["In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.", "Caves and closed rooms are really dark there, so take torches along."]}, {"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}, {"v": "261227225910", "name": "Minecarts to ride", "how": ["Inventory, Tools or Redstone: Minecart. Point it at a rail and tap: it stands on it.", "Tap it to sit in it, push forwards and roll. Jump (or circle) to get off. In Cardboard it rolls off the way you look.", "Lit Powered Rails speed it up to eight blocks a second, unlit ones stop it. Hills make it faster or slower. Walk into an empty one to push it.", "An empty cart that rolls into a small animal takes it along. A Detector Rail feels a cart, an Activator Rail lets you off. Friends see you ride."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
+let newAsked = -1e9; const coming = {v:'', news:[], said:0}, NEWS = /*NEWS*/[{"v": "261228050246", "name": "Nights in Cinematic", "how": ["The Cinematic look has nights now, with a bright moon, stars, blue light and moon shadows. Torches look best then.", "Time of day has the same steps there as in Vanilla: Changes, Day, Sunset, Night.", "Monsters come out at night in this look too, and you can sleep in a bed until morning."]}, {"v": "261228045740", "name": "Torches shine in Cinematic", "how": ["In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.", "Caves and closed rooms are really dark there, so take torches along."]}, {"v": "261228044049", "name": "Rain, snow and thunderstorms", "how": ["The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.", "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.", "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.", "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.", "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.", "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."]}, {"v": "261228042018", "name": "Real shadows in Cinematic", "how": ["In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.", "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.", "The edges of all shadows are smoother now."]}, {"v": "261228040428", "name": "Cinematic shaders", "how": ["A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.", "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.", "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.", "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."]}, {"v": "261228040348", "name": "Signs under cherry trees", "how": ["A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."]}, {"v": "261228033106", "name": "Chests that open", "how": ["Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.", "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.", "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.", "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.", "Chests and shulker boxes from Java texture packs fit, old and new ones."]}, {"v": "261228031753", "name": "Boats", "how": ["Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.", "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.", "In Cardboard the boat turns to where you look. Your view is never turned for you.", "Two friends fit into one boat: one rows, the other sits behind.", "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.", "Boats from Java texture packs fit too."]}, {"v": "261228030025", "name": "Cooler Cardboard", "how": ["While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.", "As soon as you move, everything runs at full speed again.", "You can switch it off under Settings, Picture.", "In a dark room the camera for your steps takes longer breaks."]}, {"v": "261228025925", "name": "Smoother view in Cardboard", "how": ["The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.", "The dot and the strip with your blocks are sharper.", "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."]}, {"v": "261228022009", "name": "Lie down in Cardboard", "how": ["Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.", "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.", "Friends see you lying there."]}, {"v": "261228021859", "name": "Your steps say what is wrong", "how": ["Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.", "Messages in Cardboard are much larger, so you can read them in the viewer.", "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.", "Walking and ducking also work when you start while lying down."]}]/*END*/, BEFORE = /before\.html$/.test(location.pathname);        // NEWS: what each version brought, the newest first
 const newsOf = (list, after, upTo) => Array.isArray(list) ? list.filter(n => n && Number(n.v)>after && Number(n.v)<=upTo && typeof n.name==='string') : [], kept = (k, v) => { try{ if(v===undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); }catch(e){} return ''; };
 async function newerPage(){
   if(!line.on || document.hidden || performance.now()-newAsked<45000) return; newAsked = performance.now();

@@ -1,5 +1,14 @@
 [
 {
+"v": "261228050246",
+"name": "Nights in Cinematic",
+"how": [
+"The Cinematic look has nights now, with a bright moon, stars, blue light and moon shadows. Torches look best then.",
+"Time of day has the same steps there as in Vanilla: Changes, Day, Sunset, Night.",
+"Monsters come out at night in this look too, and you can sleep in a bed until morning."
+]
+},
+{
 "v": "261228045740",
 "name": "Torches shine in Cinematic",
 "how": [
