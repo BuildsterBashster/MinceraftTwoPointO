@@ -22,7 +22,7 @@ Read this letter first, then `NOTES.md` (state of things, what is next, numbers 
 
 1. **Study** the real thing: rules, numbers, shapes, special cases. Write down what matters.
 2. Build it in `src/`. Every name at top level must be unique, because all files are joined into one script. Comments explain why, in plain words.
-3. Paint our own pictures by rule in `stuff.js` (blocks) or `hides.js` (animals). Look at them large (`sheetpic.js`), and in the world (`gal.js`), in both looks (Artwork and Vanilla), with our own art **and** with a pack.
+3. Paint our own pictures by rule in `stuff.js` (blocks) or `hides.js` (animals). Look at them large (`sheetpic.js`), and in the world (`gal.js`), in all three looks (Artwork, Vanilla and Cinematic), with our own art **and** with a pack.
 4. Write a test for it (see `tests/`): real play through the page's own functions, not only units. Two-phone tests with `room3.js` for everything that others can see.
 5. **Look at screenshots yourself.** Many mistakes are only visible.
 6. Run the older tests that could be touched. When a test fails, first find out whether the game or the test is wrong.
@@ -41,22 +41,32 @@ Texture packs for testing are not in here. Ask the owner to attach the default p
 - Build: `PAGE=dev.html bash /tmp/build.sh` (checks for double names, joins the files, checks the syntax). `SRC=src_rc PAGE=rc.html python3 build.py` builds a copy.
 - One test: `PAGE=dev.html node red1.js`. Several, two at a time, with the three release checks at the end: `bash /tmp/regressQ.sh rc.html speed1 red1 sign1`. Older ways: `bash /tmp/regressC.sh rc.html red1 sign1` (short check, about 8 minutes), `bash /tmp/partyR.sh rc.html` (two phones), `bash /tmp/regress4.sh rc.html` (menus, Cardboard, AR), `bash /tmp/regress.sh rc.html` (everything about animals).
 - Release: `bash /tmp/ship.sh /home/claude/vr/rc.html "Name of it" "how to try it" "one more line"`, with the absolute path. It stamps the version, writes `index.html`, `version.txt`, `news.json`, `before.html`, commits, pushes `main` and waits for Pages. Then `rm -rf src_live; cp -r src_rc src_live`.
-- Lines in the output about an agent proxy, `game.test` or mqtt are harmless. Some tests depend on chance (mp19, zoo1, zoo3, zoo4, mp15): run them again before you worry.
+- Lines in the output about an agent proxy, `game.test` or mqtt are harmless. Some tests depend on chance or on a quiet machine (mp15, mp18, mp19, zoo1, zoo2, zoo3, zoo4, lie1): run them again, alone, before you worry. `lib.js` and `room3.js` switch the weather to Clear for every test, or it rains into the pictures by the clock.
 - Safari: `cd /tmp/wk && node t1.js /home/claude/vr/rc.html` runs the page in WebKit (needs `apt install webkit2gtk-driver xvfb`); `err: 0` is what you want. If it says "Maximum number of active sessions", an old WebKitWebDriver of yours is still running.
 
 ## 4. The sources, from the ground up
 
 `build.py` holds the order in which they are joined. The most important ones:
 
-- `kinds.js`: every block, plant and fitting with its number, shape and pictures. `engine.js`: land, light and meshes; the same source also runs in background workers. `stuff.js`, `textures.js`: all pictures of blocks. `gfx.js`, `vanilla.js`, `bloom.js`: drawing in WebGL 2, in two looks.
+- `kinds.js`: every block, plant and fitting with its number, shape and pictures. `engine.js`: land, light and meshes; the same source also runs in background workers. `stuff.js`, `textures.js`: all pictures of blocks. `gfx.js`, `vanilla.js`, `bloom.js`, `cine.js`: drawing in WebGL 2, in three looks (see 4b).
 - `world.js`: chunks and changes (`edits`, `changeBlock`, `putBlock`). `tides.js`: water and lava. `aim.js`: placing, breaking, tapping. `items.js`, `bag.js`: names, categories, inventory. `saves.js`, `statues.js`, `garden.js`: worlds, statues, the plate in Cardboard.
 - `film.js`: pictures that move (lava, fire, lanterns), our own and those of a pack. `falls.js`: sand, gravel, anvils that fall. `boom.js`: fire, flint and steel, TNT.
+- `weather.js`: rain, snow and thunderstorms (from the clock, so friends have the same; `topsOf` knows how high every column is and what falls on it).
+- `grow.js`, `trees.js`: crops, bone meal, hoe, saplings that become trees in the shapes of the original. `rails.js`, `carts.js`, `boats.js`: what one can ride on. `boxes.js`: chests, barrels and shulker boxes that open and keep things.
 - `gear.js`: beds, buttons, levers, plates, bells, sensors, beacons, cauldrons. `redstone.js`: dust, repeaters, comparators, torches. `pistons.js`: pistons, observers. `signs.js`: signs one can write on.
 - `mobart.js`, `bodies.js`, `hides.js`, `beasts.js`: shapes, skins and movements of animals. `brain.js`, `mobs.js`, `zoo.js`, `air.js`, `wilds.js`, `night.js`: what they do.
 - `pack.js`, `packs.js`: Java texture packs, old and new layouts, and the shelf of packs. A kept pack is read again by itself whenever the game knows more pictures than before.
 - `wire.js`, `direct.js`, `mates.js`, `pace.js`: playing together, from phone to phone. What one phone changes is told to the others as `[x, y, z, number, clock]`, and a sign adds a sixth value.
 - `head.js`, `pad.js`, `app.js`: motion sensor, controller, Android app. `walk.js`: real steps in Cardboard, with the places the app sends (`shell.where()`). `ar.js`, `track.js`: AR. `menu.js`, `sight.js`, `title.js`, `show.js`: menus, the menu in Cardboard, the islands behind it.
 - `page.html`, `style.css`: the page itself. Every new thing gets a help text there (`data-topic`).
+
+## 4b. The three looks
+
+- **Artwork** is the first one: light edges, a cast sun shadow, haze, and warm colours in the blossom lands (`bloom.js`, the same programs once more with `#define BLOOM`).
+- **Vanilla** has programs of its own (`vanilla.js`): light levels 0 to 15 for sky and lamps in a 3D texture around the player, smooth corners, the hours of the day.
+- **Cinematic** (`cine.js`) was made after a video the owner sent, by measuring it: sand in the sun, sand in the shade, stone, leaves, sky, water. The programs of Artwork are compiled once more with `#define CINE`. Colours are turned into light (`c*c`), light is added up, and `film()` turns it back. The numbers are in `CINE_LIGHT` (noon, soft day, sunset), `CINE_NIGHT`, `CINE_DEEP`. All that moves is drawn into a small shadow map of its own (`castHerd`), also the player's own body (`poseMe`). The levels of light come from `vanilla.js` (`levels9()`), so torches shine and caves are dark. `makeWaves` paints the waves of the sea.
+- `prog(name)` gives the right program for the moment. A uniform must be set for every look that has it (`use()` in `gfx.js`). A new program has to be added to `G.recipes`, or the blossom lands and Cinematic crash without it.
+- Pictures for comparing: `cinepic.js` (beach, forest, a set like the one in the video), `castpic.js`, `lamppic.js`, `rainpic.js`, `rainpic2.js`, `bagpic.js`, `gal.js`.
 
 ## 5. Numbers of blocks
 

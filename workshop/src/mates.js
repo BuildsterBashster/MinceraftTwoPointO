@@ -36,7 +36,7 @@ function joinGroup(g, own){                                              // own:
 function leaveGroup(silent){
   if(!net.on) return; const guest = world.shared; net.on = false; jot('cbvr-together', null); net.mates.clear(); net.folk.clear(); net.load = net.serve = net.part = null; net.lead = null; net.l = null; ar.pins = null; stopMarks(); ar.skipped = ''; hush();
   if(inGarden()){ if(yard.guest) leaveGarden(); }
-  else if(guest && !ar.on){ if(riding) getOff(); stepBack(); E.setSeed(world.seed, world.gen); describe(); if(!silent) tell('Back in your own world', 2600); }
+  else if(guest && !ar.on){ if(riding || behind.boat) getOff(); stepBack(); E.setSeed(world.seed, world.gen); describe(); if(!silent) tell('Back in your own world', 2600); }
   for(const p of pigs()){ p.led = null; p.path = null; } showTeam();
 }
 function comeIn(g, mode, small){                                        // from the list. small: onto somebody's canvas as a little player, in Cardboard
@@ -80,7 +80,7 @@ function settleIn(d, first){
     else {
       const E2 = d.E; if((d.t!=='hills'&&d.t!=='flat') || !isInt(d.s,0,4294967295) || ![1,2,3,4,5].includes(d.w) || !Array.isArray(E2) || E2.length%4 || E2.length>1.6e6) throw new Error('world');
       const fine2 = i => isInt(E2[i],-1e6,1e6) && isInt(E2[i+1],0,H-1) && isInt(E2[i+2],-1e6,1e6) && isThing(E2[i+3]);
-      const alike = world.type===d.t && world.seed===d.s && world.gen===d.w, mine2 = net.own = net.own && alike, same = alike && (!first || mine2); if(first && !world.shared && !mine2) stepOut(d.t); else if(!same && riding) getOff();
+      const alike = world.type===d.t && world.seed===d.s && world.gen===d.w, mine2 = net.own = net.own && alike, same = alike && (!first || mine2); if(first && !world.shared && !mine2) stepOut(d.t); else if(!same && (riding || behind.boat)) getOff();
       const old = edits, w = same ? world : {type:d.t, seed:d.s, gen:d.w}; if(!mine2) w.shared = true; world = w; edits = new Map();
       if(!same) unpackPigs({herds:Array.isArray(d.H) ? d.H : []}); for(let i=0;i<E2.length;i+=4) if(fine2(i)) setEdit(E2[i],E2[i+1],E2[i+2],E2[i+3]); edits.words = unpackWords(d.W);
       let whole2 = !same; if(same) for(const [k,m] of old) for(const f of m.keys()) if(!edits.get(k)?.has(f)) whole2 = true;
@@ -132,14 +132,14 @@ function compose(long, most){                                            // long
   const now = performance.now(); markTrail(now, true); const T = Math.round(now), s = {v:SPOKEN, u:net.me, g:net.g, m:net.mode, n:net.n, c:net.c, e:net.e, q:net.q, k:net.clock, ...toTell(most), T, z:packTrail(net.trail,T,long), p:whereAmI(), a:whatAim(), f:held(), y:{}};
   for(const p of group().slice(0,8)){ const f = net.folk.get(p.id); s.y[p.id] = [net.seen.get(p.id)||0, ...(f && f.T>0 ? [f.T,Math.round(now-f.came)] : [])]; }       // what has arrived here from the others, and how long ago
   if(net.l) s.l = [net.l.s, net.l.r, net.l.by, net.l.c.map(v => Math.round(v*1e4)/1e4)]; if(same2()) s.i = net.l.s; if(net.load||net.away) s.w = 1; else s.h = sumUp(); if(net.load && net.load.of) s.need = [net.load.of, net.load.r, net.load.i]; else if(wardrobe.fetch) s.need = [wardrobe.fetch.of, wardrobe.fetch.r, wardrobe.fetch.i, 'k']; const x = skinNote(); if(x!==null) s.x = x;
-  if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart ? yawOf(headQ) : riding.yaw)]; } return s;
+  if(bag.box) s.j = [bag.box.x,bag.box.y,bag.box.z]; if(inGarden() && !yard.big) s.b = yard.fly ? 2 : 1; if(player.sit) s.t = 1; if(player.flat){ s.t = 3; s.d = round(player.lay); } if(player.bed) s.t = 2; if(net.mode==='w' && !net.load){ if(ahead) s.o = ahead; if(!net.lead && Number($('weather').value)) s.rain = Number($('weather').value); if(net.lead && net.acts.length) s.act = net.acts; if(riding && riding.id) s.r = [riding.id,round(bodyOf(riding).cart && !bodyOf(riding).boat ? yawOf(headQ) : riding.yaw)]; else if(behind.boat && behind.boat.id) s.r = [behind.boat.id,round(behind.boat.yaw),1]; } return s;
 }
 function beat(){                                                         // about ten times a second, and right after you have built something
   if(net.state!=='ok') return; watch(); if(!net.on) return comeBack(); net.lead = lead(); beatAt = performance.now();
   { const here = group(); if(here.some(p => p.s.c===net.c && before2(p,{id:net.me,s:net})<0)){ const i = TEAM.findIndex((_,i) => !here.some(p => p.s.c===i)); if(i>=0) net.c = i; } }       // two who came at the same moment
   if(net.load) gather(); else { listen(); if(net.mode==='w' && !net.lead) runActs(); } fetchSkins();
   heal(); if(!net.on) return; alignAll(); markTrail(beatAt); net.part = net.load || net.away ? null : serveOne(); const l = net.load;
-  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : 0,player.sit,!!player.bed,net.lead ? 0 : ahead,yard.fly,yard.big>0,net.more]);          // what the others should know at once
+  net.key = JSON.stringify([net.g,net.q,net.e,net.c,l ? l.of+l.r+'.'+l.i : wardrobe.fetch ? wardrobe.fetch.r+'.'+wardrobe.fetch.i : net.away, skinNote(),net.l,same2(),net.actN,riding ? riding.id||1 : behind.boat ? -(behind.boat.id||1) : 0,player.sit,player.flat,!!player.bed,bag.box ? bag.box.k : 0,net.lead ? 0 : ahead,net.lead ? 0 : $('weather').value,yard.fly,yard.big>0,net.more]);          // what the others should know at once
   net.lazy = JSON.stringify([[...net.seen],held(),whatAim()]); quickNote(); keepNote(); keepParcel(); askStore(); remember();
 }
 let beatAt = 0, soonT = 0;
@@ -204,14 +204,14 @@ function shadowPigs(dt){                                                 // on t
   sparkle(dt);
 }
 function carried(p, dt){                                                 // somebody else rides it: it is where the rider is
-  let m = null; for(const q of net.mates.values()) if(q.rides===p.id) m = q; if(!m || !p.id) return false; if(bodyOf(p).cart){ cartWith(p,m,dt); return true; } const x0 = p.x, z0 = p.z; p.x = m.x; p.y = m.y-seatOf(p); p.z = m.z; p.yaw += turnTo(p.yaw,m.rideYaw)*Math.min(1,dt*10); p.headYaw = p.headPitch = 0; if(p.kind==='camel'){ if(p.sit && Math.hypot(p.x-x0,p.z-z0)>.03) p.sit = false; kneelTime(p,dt); } if(dt) stride(p, Math.min(9,Math.hypot(p.x-x0,p.z-z0)/dt), dt); return true;
+  let m = null; for(const q of net.mates.values()) if(q.rides===p.id && !q.guest) m = q; if(!m || !p.id) return false; if(bodyOf(p).cart){ cartWith(p,m,dt); return true; } const x0 = p.x, z0 = p.z; p.x = m.x; p.y = m.y-seatOf(p); p.z = m.z; p.yaw += turnTo(p.yaw,m.rideYaw)*Math.min(1,dt*10); p.headYaw = p.headPitch = 0; if(p.kind==='camel'){ if(p.sit && Math.hypot(p.x-x0,p.z-z0)>.03) p.sit = false; kneelTime(p,dt); } if(dt) stride(p, Math.min(9,Math.hypot(p.x-x0,p.z-z0)/dt), dt); return true;
 }
 function askLead(what, p, id){ if(what!=='egg' && !p.id) return; if(what==='hit') p.hurt = .3; net.acts.push([++net.actN, what, what==='egg' ? 0 : p.id, id, ...(what==='egg' ? [round(p.x),round(p.y),round(p.z)] : [])]); if(net.acts.length>8) net.acts.shift(); buzz(); soon(); }
 let actor = '';                                                          // which of the others asks for something just now
 function runActs(){
-  const riders = new Map(); for(const p of group()){ const {s} = p, at = s.p; if(Array.isArray(s.r) && isInt(s.r[0],1,1e9)) riders.set(s.r[0], p.id);
+  const riders = new Map(); for(const p of group()){ const {s} = p, at = s.p; if(Array.isArray(s.r) && isInt(s.r[0],1,1e9) && s.r[2]!==1) riders.set(s.r[0], p.id);
     if(!Array.isArray(s.act)) continue; const had = net.done.get(p.id)||0; for(const a of s.act.slice(0,8)){ if(!Array.isArray(a) || !isInt(a[0],1,1e9) || a[0]<=(net.done.get(p.id)||0) || !isInt(a[3],0,65535)) continue; net.done.set(p.id,a[0]); strike(p.id); if(!Array.isArray(at)) continue; if(had===0 && a[0]>8) continue;
-      acting = true; actor = p.id; hand = a[3]; try{ if(a[1]==='egg'){ if(EGGS[a[3]] && isNum(a[4]) && isNum(a[5],H+8) && isNum(a[6])) addPig(a[4],Math.max(0,a[5]),a[6],{kind:EGGS[a[3]]}); } else { const q = pigs().find(q => q.id===a[2]); if(q && Math.hypot(q.x-at[0],q.z-at[2])<14){ if(a[1]==='hit') harm(q,1,{x:at[0],z:at[2]}); else if(a[1]==='tame'){ if(mountable(q)) q.tame = true; } else if(a[1]==='use') usePig(q); } } save(); }finally{ acting = false; hand = null; } } }
+      acting = true; actor = p.id; hand = a[3]; try{ if(a[1]==='egg'){ if(EGGS[a[3]] && isNum(a[4]) && isNum(a[5],H+8) && isNum(a[6])) addPig(a[4],Math.max(0,a[5]),a[6],{kind:EGGS[a[3]], ...(EGGS[a[3]]==='boat' ? {look:a[3]-BOAT, yaw:isNum(at[3]) ? at[3] : 0} : {})}); } else { const q = pigs().find(q => q.id===a[2]); if(q && Math.hypot(q.x-at[0],q.z-at[2])<14){ if(a[1]==='hit') harm(q,1,{x:at[0],z:at[2]}); else if(a[1]==='tame'){ if(mountable(q)) q.tame = true; } else if(a[1]==='use') usePig(q); } } save(); }finally{ acting = false; hand = null; } } }
   for(const p of pigs()){ const r = p.id && riders.get(p.id); p.led = r && (p.saddle || mountable(p)) && riding!==p ? r : null; }
 }
 // everybody an animal could follow or be near to
@@ -223,8 +223,9 @@ function moveMates(dt){
   if(!net.on){ if(net.mates.size) net.mates.clear(); return; } const here = new Set(), now = performance.now(), wild = net.mode==='s' ? 40 : 5, ticks = dt*20; if(!net.load) markTrail(now);
   for(const {id,s,awake} of group()){ const f = net.folk.get(id); if(!awake || s.w || !f || !f.path.length) continue; here.add(id); let m = net.mates.get(id); const {a,b,k} = onPath(f.path, runPace(f.walk,now,dt,f.path[f.path.length-1].t)), q = Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>wild ? k<1 ? 0 : 1 : k;
     const x = a.x+(b.x-a.x)*q, y = a.y+(b.y-a.y)*q, z = a.z+(b.z-a.z)*q; if(!m) net.mates.set(id, m = {x,y,z,yaw:a.yaw,tip:a.tip,swing:0,stride:0,body:a.yaw,low:0,hit:0,own:hashSeed(id)%1000,kind:'mate',age:0});
-    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.sits = s.t===1; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
-    const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits; m.x = x; m.y = y; m.z = z; m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
+    m.c = s.c; m.k = readSkinNote(s.x); m.held = isInt(s.f,0,65535) && NAMES[s.f] ? s.f : 0; m.aim = Array.isArray(s.a) && s.a.length===3 && s.a.every(v => isInt(v,-1e6,1e6)) ? s.a : null; m.rides = Array.isArray(s.r) && isInt(s.r[0],1,1e9) ? s.r[0] : 0; m.rideYaw = m.rides && isNum(s.r[1],100) ? s.r[1] : m.yaw; m.guest = !!m.rides && s.r[2]===1; m.box = Array.isArray(s.j) && s.j.length===3 && s.j.every(v => isInt(v,-1e6,1e6)) ? s.j.join() : ''; m.sits = s.t===1; m.flat = s.t===3 && isNum(s.d,100); if(m.flat) m.lay = s.d; if(s.t===2 && !m.sleeps && !player.bed && net.mode==='w') tell(TEAM[m.c].name+' is in bed. When everybody is, it gets morning', 3400); m.sleeps = s.t===2; m.near = typeof s.i==='string' && s.i; m.small = s.b===1 || s.b===2; m.air = s.b===2;
+    if(m.guest){ const q = pigs().find(q => q.id===m.rides); if(q && q.kind==='boat' && Math.hypot(q.x-x,q.z-z)<6){ const [a,b] = aboard(q,-.6); m.rideYaw = q.yaw; m.near2 = [a,q.y+seatOf(q),b]; } else m.near2 = null; } else m.near2 = null;          // the second one in a boat is where the boat is
+    const dx = x-m.x, dz = z-m.z, v = dt ? Math.min(12,Math.hypot(dx,dz)/dt) : 0, seat = m.rides || m.sits || m.flat; if(m.near2) [m.x,m.y,m.z] = m.near2; else{ m.x = x; m.y = y; m.z = z; } m.yaw = a.yaw+turnTo(a.yaw,b.yaw)*q; m.tip = a.tip+(b.tip-a.tip)*q; if(!dt) continue;
     m.low += ((seat ? 1 : 0)-m.low)*Math.min(1,dt*7); m.swing += ((seat ? 0 : Math.min(1,v*.2))-m.swing)*(1-.6**ticks); m.stride += m.swing*ticks;          // the faster, the wider the steps
     // the trunk turns to where the feet go, or to where the eyes look when building; the head runs ahead of it by at most 50 degrees
     let to = m.body; if(!seat && v>1){ const way = Math.atan2(-dx,-dz); to = Math.abs(turnTo(m.yaw,way))>95*RAD ? way+Math.PI : way; } if(now-m.hit<300) to = m.yaw; if(m.rides) m.body = m.rideYaw; else m.body += turnTo(m.body,to)*(1-.7**ticks);
@@ -243,9 +244,9 @@ function poseMates(){
     const t = Math.min(1,(now-m.hit)/300), waist = t<1 ? -Math.sin(Math.sqrt(t)*2*Math.PI)*.2 : 0, blow = Math.sin(t*Math.PI); if(t<1){ right += Math.sin((1-(1-t)**4)*Math.PI)*1.2+blow*(.7+m.tip)*.75; left += waist; }
     POSE[0] = m.x-view.x; POSE[1] = m.y-view.y-(m.rides ? 0 : low*.586)-edgeDrop(m); POSE[2] = m.z-view.z; POSE[3] = !head ? MATE_SIZE : inGarden() && !yard.big ? 10 : 2.45;
     POSE[4] = head ? m.yaw : m.body; POSE[5] = 0; POSE[6] = head ? 0 : turnTo(m.body,m.yaw); POSE[7] = m.tip; POSE[8] = left+lift; POSE[9] = right-lift; POSE[10] = step*1.4+1.4137*low; POSE[11] = -step*1.4+1.4137*low;
-    POSE[15] = 0; POSE[16] = van.on ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
+    POSE[15] = 0; POSE[16] = levels9() ? head ? 240 : lumAt(m.x,m.y+.6,m.z) : head || room ? 1 : shadeOf(m); POSE[17] = 1; POSE[18] = 0; POSE[19] = head ? 0 : 1;
     POSE[20] = waist; POSE[21] = -bob; POSE[22] = waist*3; POSE[23] = bob-(t<1 ? blow*.4 : 0); POSE[24] = head ? 0 : waist; POSE[25] = .3142*low; POSE[26] = .0785*low;
-    const bed = m.sleeps && !head && bedOf(m); if(bed){ const [a,b] = E.SIDES4[bed.way]; POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = bed.x+.5-a*1.46-view.x; POSE[1] = bed.y+.6875-view.y; POSE[2] = bed.z+.5-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }           // on the back, the head on the pillow
+    const at = m.sleeps && !head ? bedOf(m) : null, bed = at ? [at.x+.5,at.y+.5625,at.z+.5,...E.SIDES4[at.way]] : m.flat && !head ? [m.x,m.y,m.z,Math.sin(m.lay),Math.cos(m.lay)] : null; if(bed){ const [x,y,z,a,b] = bed; POSE.fill(0,4,16); POSE.fill(0,20,28); POSE[0] = x-a*1.46-view.x; POSE[1] = y+.125-view.y; POSE[2] = z-b*1.46-view.z; POSE[4] = Math.atan2(a,b); POSE[5] = 10; }           // on the back: in bed, the head on the pillow, or wherever they lie
     const [skin,body] = looksLike(m); layer(body, skin, head ? 'head' : 'mate', PLAIN); if(m.held && !head && !bed){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); } }
 }
 function skinned(name, id){ if(!G.skins[name]){ const s = handSkin(id); if(s) G.skins[name] = {tex:skinTexture(s), high:64*s.h/s.w}; } return !!G.skins[name]; }

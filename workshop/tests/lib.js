@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 exports.open=async(opt={},file=process.env.PAGE||'index.html')=>{
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-  const ctx=await b.newContext({viewport:{width:900,height:420},...opt}); const p=await ctx.newPage();
+  const ctx=await b.newContext({viewport:{width:900,height:420},...opt}); const p=await ctx.newPage(); await p.addInitScript(()=>{ try{ if(localStorage['cbvr-weather']===undefined) localStorage['cbvr-weather']='1'; }catch(e){} });        // dry, or the weather of the clock gets into the pictures
   p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); p.on('console',m=>['error','warning'].includes(m.type())&&p.errs.push(m.text().slice(0,400)));
   await p.route('**/three.min.js',r=>r.fulfill({path:'node_modules/three/build/three.min.js',contentType:'application/javascript'}));
   const home=opt.https?'https://game.test/':'http://game.test/'; await p.route(home,r=>r.fulfill({path:file,contentType:'text/html'}));

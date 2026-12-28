@@ -1,5 +1,130 @@
 [
  {
+  "v": "261228050847",
+  "name": "Wet ground and puddles",
+  "how": [
+   "When it rains, the ground gets wet in the Cinematic look: darker, shining, and with puddles that mirror the sky. It takes a minute to dry.",
+   "Cauldrons under the open sky fill up with rain, in snowfall with powder snow. Take it out with an empty bucket.",
+   "Cinematic is less work for the phone than an hour ago."
+  ]
+ },
+ {
+  "v": "261228050246",
+  "name": "Nights in Cinematic",
+  "how": [
+   "The Cinematic look has nights now, with a bright moon, stars, blue light and moon shadows. Torches look best then.",
+   "Time of day has the same steps there as in Vanilla: Changes, Day, Sunset, Night.",
+   "Monsters come out at night in this look too, and you can sleep in a bed until morning."
+  ]
+ },
+ {
+  "v": "261228045740",
+  "name": "Torches shine in Cinematic",
+  "how": [
+   "In the Cinematic look torches, lava, glowstone and all other lamps give warm light now, and they flicker a little.",
+   "Caves and closed rooms are really dark there, so take torches along."
+  ]
+ },
+ {
+  "v": "261228044049",
+  "name": "Rain, snow and thunderstorms",
+  "how": [
+   "The weather changes by itself now, like in Java Edition: dry for a while, then five to eleven minutes of rain, sometimes with a thunderstorm. Everybody who plays together has the same.",
+   "In the cold lands and on white mountain tops it snows. Deserts and red rock stay dry, and under a roof you do, too.",
+   "Lightning strikes the highest spot, or a lightning rod nearby. It never burns or hurts anything.",
+   "Rain waters your fields and puts out fire sooner. In a thunderstorm monsters come out by day, and you may sleep.",
+   "You choose it under Settings, Picture, Weather. With friends the choice of the first player counts.",
+   "Rain and snow pictures from Java texture packs fit. It is drawn as single drops, so your phone stays cool."
+  ]
+ },
+ {
+  "v": "261228042018",
+  "name": "Real shadows in Cinematic",
+  "how": [
+   "In the Cinematic look everything that moves throws a real shadow, as in your video: animals, monsters, friends, boats and minecarts.",
+   "You have one too: put the sun behind you and look down. It walks, sits and lies like you do, also in Cardboard.",
+   "The edges of all shadows are smoother now."
+  ]
+ },
+ {
+  "v": "261228040428",
+  "name": "Cinematic shaders",
+  "how": [
+   "A third look next to Artwork and Vanilla: Settings, Picture, Cinematic. Made after the light of your video.",
+   "One strong warm sun: sand and stone in the light melt into cream, what lies in the shade is dark and cool, and shadows have soft edges.",
+   "The sky is mint, the sea is teal and smooth, with waves that mirror the bright sky in white patches.",
+   "It has a clear day, a soft day and a warm sunset, works with texture packs and in Cardboard, and is about as much work for the phone as Artwork."
+  ]
+ },
+ {
+  "v": "261228040348",
+  "name": "Signs under cherry trees",
+  "how": [
+   "A sign with words on it could freeze the picture in the cherry blossom lands. That is repaired."
+  ]
+ },
+ {
+  "v": "261228033106",
+  "name": "Chests that open",
+  "how": [
+   "Tap a chest: its lid goes up and you see 27 places. One tap moves a thing between the chest and your bar. Everything stays in there with your world.",
+   "Barrels, copper chests, trapped chests and all 17 shulker boxes do the same. An ender chest holds the same things in every world on this phone.",
+   "In Cardboard the chest opens as a board in front of you: look at a thing and press. With a controller: cross to open and take, circle to close.",
+   "Friends see the lid move and find what you put in. A trapped chest gives redstone power while somebody looks into it.",
+   "Chests and shulker boxes from Java texture packs fit, old and new ones."
+  ]
+ },
+ {
+  "v": "261228031753",
+  "name": "Boats",
+  "how": [
+   "Nine wooden boats and a bamboo raft, in the inventory under Tools. Tap on water to put one in, tap the boat to sit in it.",
+   "Forwards rows, left and right turn. They float, speed up and glide like in Java Edition: eight blocks a second on water, slow on land, very fast on ice. The current takes them along.",
+   "In Cardboard the boat turns to where you look. Your view is never turned for you.",
+   "Two friends fit into one boat: one rows, the other sits behind.",
+   "Animals climb into an empty boat, so you can take them for a ride. One blow takes a boat away.",
+   "Boats from Java texture packs fit too."
+  ]
+ },
+ {
+  "v": "261228030025",
+  "name": "Cooler Cardboard",
+  "how": [
+   "While you stand, sit or lie still, the world is drawn 60 times a second, and in between only your view turns on. That is about half the work for the phone, and you should not see a difference.",
+   "As soon as you move, everything runs at full speed again.",
+   "You can switch it off under Settings, Picture.",
+   "In a dark room the camera for your steps takes longer breaks."
+  ]
+ },
+ {
+  "v": "261228025925",
+  "name": "Smoother view in Cardboard",
+  "how": [
+   "The phone tells only about 60 times a second where you look. The game now fills in the steps in between, so turning your head is much smoother on a 120 Hz screen.",
+   "The dot and the strip with your blocks are sharper.",
+   "With Show frame rate on, the strip now also says how many milliseconds the game and the graphics chip need for a picture."
+  ]
+ },
+ {
+  "v": "261228022009",
+  "name": "Lie down in Cardboard",
+  "how": [
+   "Press circle once to sit, again to lie on your back, and once more to get up. This works in the dark, too.",
+   "By day, tap a bed in Cardboard and you lie on it, your head on the pillow. Look at your ceiling, and you see the sky.",
+   "Friends see you lying there."
+  ]
+ },
+ {
+  "v": "261228021859",
+  "name": "Your steps say what is wrong",
+  "how": [
+   "Walking with your own feet needs light: the phone sees your steps through the camera on its back. When it is too dark, or the viewer covers the camera, the game now says so.",
+   "Messages in Cardboard are much larger, so you can read them in the viewer.",
+   "In the dark the camera takes breaks, so the phone stays cooler. Options makes it look again at once.",
+   "Walking and ducking also work when you start while lying down."
+  ]
+ },
+ {
   "v": "261227225910",
   "name": "Minecarts to ride",
   "how": [

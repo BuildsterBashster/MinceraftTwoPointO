@@ -42,6 +42,9 @@ const MOVES = (() => {
       if(r>0){ const k = .5*sin(now*.5); X('hindR',-k); X('hindL',k); X('foreR',k); X('foreL',-k); bend(2.05,r); } },
     snack:() => { const e = sin(now*.6); go('snack',0,-.2*e,.6*e); Y('snack',.5); X('snack',.25); },
     llama:p => { look(p); four(p); }, goat:p => { look(p); four(p); down(p,6,-2); const r = follow(p,'horns',p.ram>0 ? 1 : 0,4.5); if(r>.01){ const i = has.head; rot[i*3] *= 1-r; rot[i*3+1] *= 1-r; pose('head',37*r,0,0,0,-2*r,-1.2*r); } },
+    // a chest: the lid goes up quickly and then ever more slowly; a shulker box lifts its lid by half a block and turns it
+    trunk:p => { X('lid',-(1-(1-p.open)**3)*PI/2); }, shell:p => { go('lid',0,-8*p.open,0); Y('lid',PI*1.5*p.open); },
+    boat:p => { for(const [n,i] of [['oarL',0],['oarR',1]]){ const f = p.oars ? p.oars[i] : 0, y = PI/4*sin(1-f); X(n,-PI/3+PI/8*(1-sin(f))); Y(n,i ? PI-y : y); } },          // the oars: down and back through the water, up and forwards through the air
     camel:p => { const calf = has.hump===undefined && has.tail2===undefined && has.reinL===undefined, k = calf ? .54 : 1, t = p.poseT??9, D = PI/180, own = (now/20+(p.phase||0))%4, a = p.stride*.419, w = min(1,p.swing*2.5); look(p); if(has.reinL!==undefined && p!==riding && !p.led){ hide('reinL'); hide('reinR'); }
       // at rest: ears up, now and then a double flick, the tail hangs and sways
       const flick = own>2.5 && own<3 ? sin((own-2.5)*4*PI)**2 : 0, ear = (45-66*flick-22*w*sin(a)**2)*D; Z('earL',-ear); Z('earR',ear); X('tail',.09); Z('tail',sin(own*PI/2)*.07);
@@ -137,7 +140,7 @@ const MOVES = (() => {
     slime:() => {}, magma_cube:p => { const s = max(0,p.squish||0); for(let i=0;i<8;i++) go('s'+i,0,-(4-i)*s*1.7,0); },
     silverfish:p => { for(let i=0;i<7;i++){ const a = now*.9+i*.15*PI, k = abs(i-2); Y('s'+i,cos(a)*PI*.05*(1+k)); go('s'+i,sin(a)*PI*.2*k,0,0); if(i===2) Y('c0',cos(a)*PI*.05); if(i===4){ Y('c1',cos(a)*PI*.15); go('c1',sin(a)*PI*.4,0,0); } if(i===1){ Y('c2',cos(a)*PI*.1); go('c2',sin(a)*PI*.2,0,0); } } },
   };
-  for(const [k,v] of Object.entries({lambWool:'lamb',donkey:'horse',horseSaddle:'horse',donkeyOld:'horseOld',horseOldSaddle:'horseOld',camelSaddle:'camel',camelCalf:'camel',pandaCub:'panda',armadillito:'armadillo',drowned:'zombie',pufferBig:'puffer',strayCoat:'skeleton',bow:'skeleton',drownedCoat:'zombie',zombieKid:'zombie',kidCoat:'zombie',magmaOld:'magma_cube'})) M[k] = M[v];
+  for(const [k,v] of Object.entries({raft:'boat',trunkOld:'trunk',lambWool:'lamb',donkey:'horse',horseSaddle:'horse',donkeyOld:'horseOld',horseOldSaddle:'horseOld',camelSaddle:'camel',camelCalf:'camel',pandaCub:'panda',armadillito:'armadillo',drowned:'zombie',pufferBig:'puffer',strayCoat:'skeleton',bow:'skeleton',drownedCoat:'zombie',zombieKid:'zombie',kidCoat:'zombie',magmaOld:'magma_cube'})) M[k] = M[v];
   const moves = (shape, p, t) => { const plan = PLANS[shape]; has = plan.has; now = t; plan.parts.forEach((q,i) => { rot[i*3] = q.turn[0]; rot[i*3+1] = q.turn[1]; rot[i*3+2] = q.turn[2]; off[i*3] = q.at[0]; off[i*3+1] = q.at[1]; off[i*3+2] = q.at[2]; big[i*3] = big[i*3+1] = big[i*3+2] = 1; });
     M[shape]?.(p); if(!small(p) || YOUNG_SHAPES.has(shape)) return; const L = LEGGY[shape]; if(L){ for(const n of ['foreR','foreL','hindR','hindL']){ big[has[n]*3+1] = L[0]; off[has[n]*3+1] += L[1]; } for(const n of ['body','tail']) if(plan.parts[has[n]].up<0) off[has[n]*3+1] += L[2]; } const k = L ? L[3] : ANIMALS[p.kind].head, i = has.head; if(k && i!==undefined){ size('head',k[0]); if(plan.parts[i].up<0){ off[i*3] = plan.parts[i].at[0]*k[0]+off[i*3]-plan.parts[i].at[0]; off[i*3+1] += k[1]-plan.parts[i].at[1]; off[i*3+2] += k[2]-plan.parts[i].at[2]; } } };
   moves.sunk = p => { const t = p.poseT??9; return p.sit ? bow(DOWN.sink,min(t,KNEEL))/16 : t<RISE ? bow(UP.sink,t)/16 : 0; }; return moves;
@@ -163,6 +166,7 @@ function wears(p){
     case 'donkey': case 'mule': case 'camel': { const c = p.kind==='camel', s = p.kind+'0', out = [[formOf(s,c ? 'camel' : 'donkey'),s,PLAIN]], g = c ? 'camelSaddle' : p.kind+'Saddle'; if(p.saddle) out.push([formOf(g,c ? 'camelSaddle' : 'horseSaddle'),g,PLAIN]); return out; }
     case 'wolf': return p.tame ? [['wolf',art.skins['tameWolf'+l] ? 'tameWolf'+l : 'wolf'+l,PLAIN],['wolf','collar',PLAIN]] : [['wolf','wolf'+l,PLAIN]];
     case 'tropical_fish': { const s = l&1 ? 'tropicalB' : 'tropicalA', k = l&1 ? 'tropB' : 'tropA'; return [[s,k,DYED[l>>4&15]],[s,k+(l>>1&7)%6,DYED[l>>8&15]]]; }
+    case 'boat': return l===9 ? [['raft','boat9',PLAIN]] : [['boat','boat'+l,PLAIN],['boatPatch','boat0',PLAIN]];
     case 'bee': return [['bee',p.puff>0 ? 'bee1' : 'bee0',PLAIN]]; case 'bat': return [[formOf('bat0','bat'),'bat0',PLAIN]];
     case 'pufferfish': return [[p.puff>0 ? 'pufferBig' : 'puffer','puffer0',PLAIN]]; case 'glow_squid': return [['squid','glow_squid0',GLOWS]]; case 'panda': return p.beg>0 && (p.sitAmt||0)>.6 ? [['panda','panda'+l,PLAIN],['snack','snack',PLAIN]] : [['panda','panda'+l,PLAIN]];
     case 'drowned': return [['drowned','drowned0',PLAIN],['drownedCoat','drownedCoat',PLAIN]]; case 'stray': return [['skeleton','stray0',PLAIN],['strayCoat','strayCoat',PLAIN],['bow','bow',PLAIN]]; case 'skeleton': return [['skeleton','skeleton0',PLAIN],['bow','bow',PLAIN]]; case 'magma_cube': return [[formOf('magma_cube0','magma_cube'),'magma_cube0',PLAIN]];
@@ -185,7 +189,7 @@ void jointed(out vec3 rel, out vec3 n){
 }`;
 const BEAST_VS = PIG_VS.replace(JOINTED,BONED), beastHeaps = new Map(); let beastOrder = [];                           // coats first, then what lies over them: markings, saddles, collars
 function beastLayer(shape, skin, tint, hurt, bones, dim, over){
-  const id = shape+' '+skin; let h = beastHeaps.get(id); if(!h || h.of!==G){ beastHeaps.set(id, h = Object.assign(heapOf(BODIES[shape], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,2]), {skin, of:G, over, clear:shape==='slimeCoat'})); beastOrder = [...beastHeaps.values()].filter(h => h.of===G).sort((a,b) => a.over-b.over); }
+  const id = shape+' '+skin; let h = beastHeaps.get(id); if(!h || h.of!==G){ beastHeaps.set(id, h = Object.assign(heapOf(BODIES[shape], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,2]), {skin, of:G, over, clear:shape==='slimeCoat', lid:shape==='boatPatch'})); beastOrder = [...beastHeaps.values()].filter(h => h.of===G).sort((a,b) => a.over-b.over); }
   onHeap(h, [tint[0],tint[1],tint[2],hurt,bones,dim]);
 }
 function skinOf(name){                                                   // on the graphics chip, made when it is wanted: the pack's, or the game's own
@@ -206,13 +210,18 @@ function drawBeast(p){                                                   // puts
   if(a.cart && roll){ const m = BONES.mat, o = ROOT*12, s = .375*Math.sin(roll); m[o+3] += Math.cos(p.yaw)*s; m[o+7] += .375*(1-Math.cos(roll)); m[o+11] -= Math.sin(p.yaw)*s; }          // on a slope it turns about its own middle
   if(middle && tip){ const m = BONES.mat, o = ROOT*12, h = middle/(k*(a.size||1))*16; m[o+3] -= m[o+1]*h; m[o+7] += middle-m[o+5]*h; m[o+11] -= m[o+9]*h; }          // it tips around its middle
   if(lay){ const m = BONES.mat, o = ROOT*12, h = lay[2]/(k*(a.size||1))*16; m[o+3] -= m[o+1]*h; m[o+7] += lay[1]-m[o+5]*h; m[o+11] -= m[o+9]*h; }
-  const hurt = p.hurt>0 || p.dying ? .45 : 0, dim = a.glows ? van.on ? 255 : 1.25 : shadeOf(p); let shape = '', bones = 0, over = 0; for(const [s,skin,tint] of wears(p)){ if(s!==shape){ MOVES(s,p,t); bones = layBones(PLANS[s]); shape = s; } beastLayer(s,skin,tint,hurt,bones,tint===GLOWS ? van.on ? 255 : 1.2 : dim,over++); }
+  const hurt = p.hurt>0 || p.dying ? .45 : 0, dim = a.glows ? levels9() ? 255 : 1.25 : shadeOf(p); let shape = '', bones = 0, over = 0; for(const [s,skin,tint] of wears(p)){ if(s!==shape){ MOVES(s,p,t); bones = layBones(PLANS[s]); shape = s; } beastLayer(s,skin,tint,hurt,bones,tint===GLOWS ? levels9() ? 255 : 1.2 : dim,over++); }
 }
 function drawBeasts(again){
   if(!beastOrder.some(h => h.of===G && (again ? h.last : h.n))){ if(!again) BONES.n = 0; return; } if(!again) sendBones();
   const u = use(prog('beast')); shiftOf(u,again); gl.activeTexture(gl.TEXTURE5); gl.disable(gl.CULL_FACE);
-  const list = clear => { for(const h of beastOrder) if(h.of===G && (again ? h.last : h.n) && !!h.clear===clear){ const s = skinOf(h.skin); if(!s){ h.n = h.last = 0; continue; } gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,s.wide,s.high); drawHeap(u,h,again); } }; gl.uniform1f(u.uSee,0); const some = beastOrder.some(h => h.of===G && h.clear && (again ? h.last : h.n)); list(false); if(!again) BONES.n = 0; gl.enable(gl.CULL_FACE);
-  if(some){ gl.uniform1f(u.uSee,1); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); list(true); gl.disable(gl.BLEND); }          // slimes, last of all
+  const list = clear => { for(const h of beastOrder) if(h.of===G && (again ? h.last : h.n) && !!h.clear===clear && !h.lid){ const s = skinOf(h.skin); if(!s){ h.n = h.last = 0; continue; } gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,s.wide,s.high); drawHeap(u,h,again); } }; gl.uniform1f(u.uSee,0); const some = beastOrder.some(h => h.of===G && h.clear && (again ? h.last : h.n)); list(false); if(!again) BONES.n = 0; gl.enable(gl.CULL_FACE);
+  if(some && !casting.now){ gl.uniform1f(u.uSee,1); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); list(true); gl.disable(gl.BLEND); }          // slimes, last of all
+}
+// no water inside the boats: their lids are written into the depth and not into the picture, after everything solid and before the water
+function drawLids(){
+  const h = beastHeaps.get('boatPatch boat0'), again = herd.again; if(!h || h.of!==G || !(again ? h.last : h.n)) return; if(view.under){ h.n = 0; return; } const u = use(prog('beast')), s = skinOf(h.skin); shiftOf(u,again); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,s.wide,s.high); gl.uniform1f(u.uSee,0);
+  gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.colorMask(false,false,false,false); drawHeap(u,h,again); gl.colorMask(true,true,true,true); gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND);
 }
 function sendBones(){
   const rows = Math.ceil(BONES.n/256); gl.activeTexture(gl.TEXTURE10); if(!G.bones || G.boneRows<rows){ if(G.bones) gl.deleteTexture(G.bones); G.boneRows = Math.max(4,rows*2); gl.bindTexture(gl.TEXTURE_2D, G.bones = gl.createTexture()); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,768,G.boneRows); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v); }
@@ -224,7 +233,7 @@ const inked = new Map(); let inkedOf = null;
 function skinCanvas(name, tint){ if(inkedOf!==art){ inked.clear(); inkedOf = art; } const id = name+tint.join(); let c = inked.get(id); if(c) return c; const s = art.skins[name] || hideOf(name); if(!s) return null; c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const px = new Uint8ClampedArray(s.px); if(tint!==PLAIN) for(let i=0;i<px.length;i+=4) for(let k=0;k<3;k++) px[i+k] *= tint[k]; c.getContext('2d').putImageData(new ImageData(px,s.w,s.h),0,0); inked.set(id,c); return c; }
 function drawBeastIcon(g, kind, look){
   const p = {kind, look, stride:0, swing:0, headYaw:0, headPitch:0, head:0, yaw:0, age:0, ground:true, wet:ANIMALS[kind].move==='swim', big:1, arms:.35}, all = [], A = -.62, B = .36, ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B); BONES.mat.set([1,0,0,0, 0,1,0,0, 0,0,1,0],ROOT*12);
-  for(const [shape,skin,tint] of wears(p)){ const plan = PLANS[shape], pic = skinCanvas(skin,tint); if(!pic) continue; MOVES(shape,p,3); plan.parts.forEach((q,i) => boneRow(q.up<0 ? ROOT : q.up,i,i));
+  for(const [shape,skin,tint] of wears(p)){ const plan = PLANS[shape], pic = skinCanvas(skin,tint); if(!pic || shape==='boatPatch') continue; MOVES(shape,p,3); plan.parts.forEach((q,i) => boneRow(q.up<0 ? ROOT : q.up,i,i));
     plan.parts.forEach((q,i) => { const m = BONES.mat, o = i*12, see = ([x,y,z]) => { const X = m[o]*x+m[o+1]*y+m[o+2]*z+m[o+3], Y = m[o+4]*x+m[o+5]*y+m[o+6]*z+m[o+7], Z = m[o+8]*x+m[o+9]*y+m[o+10]*z+m[o+11], u = -X*ca+Z*sa, d = -X*sa-Z*ca; return [u,-(Y*cb+d*-sb),d*cb+Y*sb]; };       // seen from the front, a little from the side and from above
       for(const box of q.boxes) for(const s of sidesOf(box,box.grow)){ const [U,V,W,H2] = s.rect, c = s.corners.map(see), l = c[0], r = c[1], h = c[3]; if(U<0 || V<0) continue; const turn = (r[0]-l[0])*(h[1]-l[1])-(r[1]-l[1])*(h[0]-l[0]); if((s.back ? -turn : turn)>=0) continue; all.push({far:(c[0][2]+c[1][2]+c[2][2]+c[3][2])/4+(box.grow ? .3 : 0), c, U, V, W, H2, pic, k:pic.width/plan.w}); } }); }
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for(const f of all) for(const [x,y] of f.c){ x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y); } const k = Math.min(60/(x1-x0),60/(y1-y0),6), ox = 32-(x0+x1)/2*k, oy = 32-(y0+y1)/2*k; g.imageSmoothingEnabled = false;

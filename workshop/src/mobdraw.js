@@ -7,11 +7,16 @@ out highp vec2 vTex; out mediump vec4 vLight, vCoat; out mediump vec3 vSky;
 #ifdef BLOOM
 uniform vec3 uBeast[3], uAirs[8]; uniform vec2 uMist[8], uFar;${BLOOM_AIR}
 #endif
+#ifdef CINE${CINE_SIDE}${CINE_LAMP}
+#endif
 void main(){
   vec3 rel, n; jointed(rel, n); rel += uShift; float dim = iMore.x;
   vec3 s = (uShade*vec4(rel + n*.12, 1.)).xyz; vec2 c = s.xy*uClose.xy + uClose.zw, m = abs(c - .5); bool near = max(m.x,m.y) < .49;
   float sunny = texture(uMap, vec4(near ? c : s.xy, near ? 0. : 1., s.z)), far = length(rel), q = far*uReach; q *= q;
   vLight = vec4((uAmbient*(.80 + .20*n.y) + uSunlight*sunny*max(0., dot(n,uSun))*(1.15 + .35*uLow))*dim, exp2(-q*(q*5.5 + uHaze)));
+#ifdef CINE
+  vec2 l9 = vec2(mod(dim, 16.), floor(dim/16.))/15.; vLight.rgb = dim>254.5 ? vec3(1.5) : uAmbient*sideOf(n)*skyLight(l9.y) + uSunlight*(sunny*min(1., l9.y*3.)*max(0., dot(n,uSun))) + lampLight(l9.x)*(.75 + .25*n.y);
+#endif
   vTex = aTex/uSheet; vCoat = iCoat; vSky = sky(rel/far); gl_Position = uVP*vec4(rel,1.);
 #ifdef BLOOM
   vLight.rgb = mix(vLight.rgb, (uBeast[0]*(.86 + .14*n.y) + uBeast[1]*max(0., n.y)*.5 + uBeast[2]*sunny*max(0., dot(n, uSun)))*dim, uBloom); float k0 = vLight.a, k2 = k0*mistOf(uMist[7], q*uFar.x);
@@ -19,8 +24,13 @@ void main(){
 #endif
 }`;
 const PIG_FS = `
-precision mediump float; in highp vec2 vTex; in vec4 vLight, vCoat; in vec3 vSky; uniform sampler2D uSkin; uniform float uSee; out vec4 color;              // uSee: 1 for what one can see through
-void main(){ vec4 c = texture(uSkin,vTex); if(c.a<.5-uSee*.46) discard; c.rgb *= vCoat.rgb; color = vec4(mix(vSky, mix(c.rgb*vLight.rgb, vCoat.a<0. ? vec3(1.) : vec3(.86,.12,.10), abs(vCoat.a)), vLight.a), mix(1.,c.a,uSee)); }`;
+precision mediump float; in highp vec2 vTex; in vec4 vLight, vCoat; in vec3 vSky; uniform sampler2D uSkin; uniform float uSee; out vec4 color;              // uSee: 1 for what one can see through${FILM}
+#ifdef CINE
+#define SHINE(c,l) film(c*c*l)
+#else
+#define SHINE(c,l) (c*l)
+#endif
+void main(){ vec4 c = texture(uSkin,vTex); if(c.a<.5-uSee*.46) discard; c.rgb *= vCoat.rgb; color = vec4(mix(vSky, mix(SHINE(c.rgb,vLight.rgb), vCoat.a<0. ? vec3(1.) : vec3(.86,.12,.10), abs(vCoat.a)), vLight.a), mix(1.,c.a,uSee)); }`;
 // flat pictures: the soft shadow under an animal, hearts and dust. Also all in one go
 const SIGN_VS = SHARED + `
 layout(location=0) in vec2 aPos; layout(location=1) in vec4 iAt; layout(location=2) in vec4 iA; layout(location=3) in vec3 iB; layout(location=4) in vec4 iCut; layout(location=5) in vec3 iTint;
@@ -51,7 +61,7 @@ function skinTexture({w,h,px}){ const t = gl.createTexture(); gl.activeTexture(g
 function uploadSkins(skins){ for(const t of Object.values(G.skins||{})) gl.deleteTexture(t.tex); G.skins = Object.fromEntries(Object.entries(skins).filter(([k]) => !SKIN_SHAPE[k]).map(([k,s]) => [k, {tex:skinTexture(s), high:64*s.h/s.w}])); }
 
 const POSE = new Float32Array(28), PLAIN = [1,1,1];                      // the 28 numbers, in the order of the shader (JOINTED in mobart.js)
-function layer(body, skin, hinge, tint){ const id = body+skin+hinge; let h = G.heaps.get(id); if(!h) G.heaps.set(id, h = Object.assign(heapOf(BODIES[body], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,4,4,4,4,4]), {skin, hinge:HINGES[hinge]})); POSE[12] = tint[0]; POSE[13] = tint[1]; POSE[14] = tint[2]; onHeap(h, POSE); }
+function layer(body, skin, hinge, tint, ghost){ const id = body+skin+hinge+(ghost ? '*' : ''); let h = G.heaps.get(id); if(!h) G.heaps.set(id, h = Object.assign(heapOf(BODIES[body], 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,4,4,4,4,4]), {skin, hinge:HINGES[hinge], ghost:!!ghost})); POSE[12] = tint[0]; POSE[13] = tint[1]; POSE[14] = tint[2]; onHeap(h, POSE); }
 // far animals move 20 times a second; in between they are drawn on the way from the last place to this one
 const SPOT = [0,0,0]; function standsAt(p){ const e = p.span ? Math.max(0,1-p.due/p.span) : 0; SPOT[0] = p.x; SPOT[1] = p.y; SPOT[2] = p.z; if(e){ SPOT[0] -= (p.x-p.ox)*e; SPOT[1] -= (p.y-p.oy)*e; SPOT[2] -= (p.z-p.oz)*e; } }
 function posePig(p){
@@ -63,34 +73,34 @@ function posePig(p){
 }
 const pigsSeen = []; let pigsDrawn = 0;
 function findPigs(){
-  pigsSeen.length = 0; if(room || !world.pigs) return; const m = screens[vr?1:0].vp, far = Math.min(72,view.reach*.95);
-  for(const p of nearby()){ const x = p.x-view.x, y = p.y+.5-view.y, z = p.z-view.z; if(Math.abs(x)>far || Math.abs(z)>far) continue; const d = Math.hypot(x,y,z); if(d>far) continue; const w = m[3]*x+m[7]*y+m[11]*z; if(d>2 && (w<-1 || Math.abs(m[0]*x+m[4]*y+m[8]*z)>w+2.5 || Math.abs(m[1]*x+m[5]*y+m[9]*z)>w+2.5)) continue; pigsSeen.push(p); }
+  pigsSeen.length = 0; if(room || !world.pigs) return; const m = screens[vr?1:0].vp, far = Math.min(72,view.reach*.95), casts = castsNow();         // casts: their shadows can be seen even when they cannot
+  for(const p of nearby()){ const x = p.x-view.x, y = p.y+.5-view.y, z = p.z-view.z; if(Math.abs(x)>far || Math.abs(z)>far) continue; const d = Math.hypot(x,y,z); if(d>far) continue; const w = m[3]*x+m[7]*y+m[11]*z; if(d>(casts ? 18 : 2) && (w<-1 || Math.abs(m[0]*x+m[4]*y+m[8]*z)>w+2.5 || Math.abs(m[1]*x+m[5]*y+m[9]*z)>w+2.5)) continue; pigsSeen.push(p); }
 }
-function shadeOf(p){ if(van.on) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
+function shadeOf(p){ if(levels9()) return lumAt(p.x,p.y+.6,p.z);                                                    // darker under rock; looked up two or three times a second
   if(p.dimAt>view.time && p.dimAt<view.time+1) return p.dim; p.dimAt = view.time+dice(.3,.5); let y = Math.floor(p.y+1); for(let i=0;i<24 && y<H;i++,y++){ const b = blockAt(Math.floor(p.x),y,Math.floor(p.z)); if(b===3||b===2||b>=33&&b<=35||isWet(b)) return p.dim = .55; } return p.dim = 1;
 }
 /* On a screen that shows 120 pictures a second the animals are posed for every second one: they move 60 times a second at most anyway. In between the same poses are drawn once more, from where you are now */
 const herd = {at:[0,0,0], when:-9, key:''};
-function drawHerd(){                                                     // animals and players
-  const key = (vr ? 1 : 0)+(van.on ? 2 : 0)+(room ? 4 : 0)+(title.on ? 8 : 0)+(lost ? 16 : 0), again = !riding && !title.on && herd.g===G && herd.key===key && view.time>=herd.when && view.time-herd.when<.0105;
-  if(again) return drawHerdAgain(); herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
+function drawHerd(){ if(poseHerd()){ drawBodies(false); drawBeasts(false); } else drawHerdAgain(); }                 // animals and players
+function poseHerd(){                                                     // false: the poses of the last picture still hold
+  const key = (vr ? 1 : 0)+(van.on ? 2 : cine.on ? 32 : 0)+(room ? 4 : 0)+(title.on ? 8 : 0)+(lost ? 16 : 0), again = !riding && !title.on && herd.g===G && herd.key===key && view.time>=herd.when && view.time-herd.when<.0105;
+  herd.again = again; if(again) return false; herd.g = G; herd.key = key; herd.when = view.time; herd.at[0] = view.x; herd.at[1] = view.y; herd.at[2] = view.z; for(const h of G.heaps.values()) h.last = 0; for(const h of beastOrder) h.last = 0;
   findPigs(); pigsDrawn = pigsSeen.length; POSE.fill(0);
   for(const p of pigsSeen){ const wool = p.kind==='sheep'; if(!wool && p.kind!=='pig' || small(p) && ownBody(p)){ drawBeast(p); continue; } posePig(p); layer(p.kind, wool ? 'sheep' : 'pig'+p.look, p.kind, PLAIN); if(wool && !p.shorn) layer('coat','coat','sheep',FLEECE[p.look][2]); if(p.saddle) layer('saddle','saddle','pig',PLAIN); }
-  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseBeams(); titleFolk(); gl.activeTexture(gl.TEXTURE5);
-  drawBodies(false); drawBeasts(false);
+  poseMates(); poseBells(); poseSlides(); poseFalls(); posePrimed(); poseLids(); poseBeams(); titleFolk(); if(castsNow()) poseMe(); gl.activeTexture(gl.TEXTURE5); return true;
 }
 function drawHerdAgain(){ gl.activeTexture(gl.TEXTURE5); drawBodies(true); drawBeasts(true); }
 const shiftOf = (u, again) => again ? gl.uniform3f(u.uShift,herd.at[0]-view.x,herd.at[1]-view.y,herd.at[2]-view.z) : gl.uniform3f(u.uShift,0,0,0);
 function drawBodies(again){
-  let u = null; const all = clear => { for(const h of G.heaps.values()) if((again ? h.last : h.n) && !!h.clear===clear){ if(!u){ u = use(prog('pig')); shiftOf(u,again); } gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h,again); } }; all(false);
-  if(beaming.length){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); if(u) gl.uniform1f(u.uSee,0); }
+  let u = null; const all = clear => { for(const h of G.heaps.values()) if((again ? h.last : h.n) && !!h.clear===clear && (!h.ghost || casting.now)){ if(!u){ u = use(prog('pig')); shiftOf(u,again); } gl.uniform1f(u.uSee,clear ? 1 : 0); const s = G.skins[h.skin]; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,s.tex); gl.uniform2f(u.uSheet,64,s.high); gl.uniform3fv(u['uHinge[0]'],h.hinge); drawHeap(u,h,again); } }; all(false);
+  if(beaming.length && !casting.now){ gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); all(true); gl.depthMask(true); gl.disable(gl.BLEND); if(u) gl.uniform1f(u.uSee,0); }
 }
 // the surface below a place, at most five blocks down; -1 if there is none
 function floorAt(x, y, z){ const a = Math.floor(x), b = Math.floor(z); for(let h=Math.floor(y+.05), i=0;i<6 && h>=0;h--,i++){ const k = blockAt(a,h,b); if(!k || isWet(k)) continue; const top = h+(isBit(k) ? Math.max(0,...shapeAt(k,a,h,b).filter(q => x-a>=q[0]/16 && x-a<=q[3]/16 && z-b>=q[2]/16 && z-b<=q[5]/16).map(q => q[4]))/16 : 1); if(top<=y+.1 && top>h) return top; } return -1; }
 function drawSigns(){                                                    // see-through things, after everything solid
   if(!pigsSeen.length && !sparks.length && !net.mates.size && !title.on) return; const h = G.square; drawNames(h); if(room) return smallShadows(h);
   for(const p of [...pigsSeen,...net.mates.values(),...titleFeet()]){ standsAt(p); const [px,py,pz] = SPOT; if(p.fx!==px || p.fy!==py || p.fz!==pz || view.time>p.ft){ p.fg = floorAt(px,py,pz); p.fx = px; p.fy = py; p.fz = pz; p.ft = view.time+.6; } const y = p.fg, lift = py-y; if(y<0 || lift>4 || ['swim','jet','fly'].includes(ANIMALS[p.kind]?.move) && p.wet) continue;
-    const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,1-lift*.22, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
+    const r = (ANIMALS[p.kind] ? bodyOf(p).half*1.38 : .62)*sizeOf(p)*(1-lift*.12), c = Math.cos(p.yaw), s = Math.sin(p.yaw); const faint = casting.any && castsNow() && Math.hypot(px-view.x,pz-view.z)<CAST-1 ? .38+.62*clime.rain : 1; onHeap(h, [px-view.x,y+.02-view.y,pz-view.z,(1-lift*.22)*faint, c*r,0,-s*r,1, s*r*1.35,0,c*r*1.35, 0,0,0,0, 1,1,1]); }
   const right = new V3(1,0,0).applyQuaternion(view.q), up = new V3(0,1,0).applyQuaternion(view.q);
   for(const q of sparks){ const k = q.s*.5*Math.min(1,q.t*4), c = q.tint || (q.kind===2 ? FLEECE[q.look][2] : PLAIN); onHeap(h, [q.x-view.x,q.y-view.y,q.z-view.z,0, right.x*k,right.y*k,right.z*k,1, up.x*k,up.y*k,up.z*k, q.kind ? .5 : 0,0,.5,1, ...c]); }
   if(!h.n) return; const u = use(G.sign); gl.disable(gl.CULL_FACE); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.signs); drawHeap(u,h); gl.enable(gl.CULL_FACE);

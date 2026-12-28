@@ -37,7 +37,7 @@ function cartStep(p, rider){                                             // ride
   if(r[0]===3 && r[2]){ if(p===riding){ getOff(); tell('This rail lets you off',1800); } if(p.cargo) hopOut(p); }
 }
 // where it is drawn, and how it lies: seen from a little before and a little behind it
-function showCart(p, dt=0){
+function showCart(p, dt=0){ if(bodyOf(p).boat) return showBoat(p,dt);
   const m = onTrack(p.x,p.y,p.z); if(!m){ p.headPitch *= .8; const v = Math.hypot(p.vx,p.vz); if(v>.6){ let d = turnTo(p.yaw,Math.atan2(-p.vz,p.vx)); if(Math.abs(d)>Math.PI/2) d -= Math.sign(d)*Math.PI; p.yaw += d*Math.min(1,dt*10); } return; }
   const a = alongTrack(p.x,p.y,p.z,.3) || m, b = alongTrack(p.x,p.y,p.z,-.3) || m, d = [a[0]-b[0],a[1]-b[1],a[2]-b[2]], h = Math.hypot(d[0],d[2]); p.y = (a[1]+b[1])/2; if(h<.01) return; let yaw = Math.atan2(-d[2],d[0]), tilt = Math.atan2(d[1],h);
   if(Math.abs(turnTo(p.yaw,yaw))>Math.PI/2){ yaw += Math.PI; tilt = -tilt; } p.yaw += turnTo(p.yaw,yaw); p.headPitch = tilt;
@@ -50,30 +50,30 @@ function rollCart(p, dt){
 }
 const settled9 = (p, dt) => { showCart(p,dt); p.seenX = p.x; p.seenY = p.y; p.seenZ = p.z; const q = p.cargo; if(q){ if(q.gone || q.dying || q.inside!==p){ p.cargo = null; return; } q.x = p.x; q.y = p.y+.19; q.z = p.z; } };
 // somebody else sits in it: it is where they are, and its speed is theirs
-function cartWith(p, m, dt){ const x = p.x, z = p.z; p.x = m.x; p.y = m.y-seatOf(p); p.z = m.z; if(dt){ p.vx = p.gaveX = (p.x-x)/dt; p.vz = p.gaveZ = (p.z-z)/dt; } p.at = {x:p.x, y:p.y, z:p.z, vx:limit9(p.vx/20), vy:0, vz:limit9(p.vz/20), ground:true}; p.was = {...p.at}; p.beat9 = 0; settled9(p,dt); }
+function cartWith(p, m, dt){ if(bodyOf(p).boat) return boatWith(p,m,dt); const x = p.x, z = p.z; p.x = m.x; p.y = m.y-seatOf(p); p.z = m.z; if(dt){ p.vx = p.gaveX = (p.x-x)/dt; p.vz = p.gaveZ = (p.z-z)/dt; } p.at = {x:p.x, y:p.y, z:p.z, vx:limit9(p.vx/20), vy:0, vz:limit9(p.vz/20), ground:true}; p.was = {...p.at}; p.beat9 = 0; settled9(p,dt); }
 /* Whoever walks into a cart pushes it, and carts push each other. One that rolls along empty takes along the animal it runs into */
 function nudged(p){
   const c = p.at, moves = Math.hypot(c.vx,c.vz); if(p!==riding) for(const f of [playing && !riding && !bodiless() ? player.pos : null,...(net.on && net.mode==='w' ? net.mates.values() : [])]){ if(!f || f.rides || f.y-c.y>.7 || c.y-f.y>1.8) continue; const x = c.x-f.x, z = c.z-f.z; if(Math.abs(x)>.79 || Math.abs(z)>.79) continue; const d = Math.hypot(x,z); if(d<.01) continue; const k = Math.min(1,1/d)*.05; c.vx += x/d*k; c.vz += z/d*k; }
   for(const q of herded() ? [] : close.all){ if(q===p || q.gone || q.dying || Math.abs(q.x-c.x)>1.6 || Math.abs(q.z-c.z)>1.6) continue;
-    if(bodyOf(q).cart){ const o = q.at; if(!o) continue; const x = o.x-c.x, z = o.z-c.z, d = Math.hypot(x,z); if(Math.abs(x)>1.18 || Math.abs(z)>1.18 || d<.01 || Math.abs(o.y-c.y)>.7 || Math.abs(x*Math.cos(p.yaw)-z*Math.sin(p.yaw))/d<.8) continue; const k = Math.min(1,1/d)*.05, mx = (c.vx+o.vx)/2, mz = (c.vz+o.vz)/2; c.vx = c.vx*.2+mx-x/d*k; c.vz = c.vz*.2+mz-z/d*k; o.vx = o.vx*.2+mx+x/d*k; o.vz = o.vz*.2+mz+z/d*k; continue; }
+    if(bodyOf(q).cart){ const o = q.at; if(!o || bodyOf(q).boat) continue; const x = o.x-c.x, z = o.z-c.z, d = Math.hypot(x,z); if(Math.abs(x)>1.18 || Math.abs(z)>1.18 || d<.01 || Math.abs(o.y-c.y)>.7 || Math.abs(x*Math.cos(p.yaw)-z*Math.sin(p.yaw))/d<.8) continue; const k = Math.min(1,1/d)*.05, mx = (c.vx+o.vx)/2, mz = (c.vz+o.vz)/2; c.vx = c.vx*.2+mx-x/d*k; c.vz = c.vz*.2+mz-z/d*k; o.vx = o.vx*.2+mx+x/d*k; o.vz = o.vz*.2+mz+z/d*k; continue; }
     const r = roomOf2(q)+.6; if(q.inside || q===riding || q.led || q.perch>0 || Math.abs(q.x-c.x)>r || Math.abs(q.z-c.z)>r || Math.abs(q.y-c.y)>.7) continue; if(moves>.1 && !p.cargo && p!==riding && !p.led && roomOf2(q)<.75 && !q.wet){ calmDown(q); p.cargo = q; q.inside = p; q.vx = q.vy = q.vz = 0; continue; } const x = c.x-q.x, z = c.z-q.z, d = Math.hypot(x,z); if(d<.01) continue; const k = Math.min(1,1/d)*.0125; c.vx += x/d*k; c.vz += z/d*k; }
 }
 // an animal in a cart: it only looks around. True while it sits there
 function insideCart(p, dt){ const c = p.inside; if(!c) return false; if(c.gone || c.cargo!==p || !pigs().includes(c)){ p.inside = null; return false; } p.vx = p.vy = p.vz = 0; p.ground = true; p.swing *= .8; p.way = null; return true; }
-function hopOut(c){ const q = c.cargo; if(!q) return; c.cargo = null; q.inside = null; for(const [a,b] of [[0,1],[0,-1],[1,0],[-1,0]]){ const C = Math.cos(c.yaw), S = Math.sin(c.yaw), d = .55+roomOf2(q), x = c.x+(a*C+b*S)*d, z = c.z+(-a*S+b*C)*d; for(const y of [c.y+.05,c.y+1.05]) if(!bumps(x,y,z,roomOf2(q)-.02,bodyOf(q).tall*sizeOf(q)-.02)){ q.x = x; q.y = y; q.z = z; return; } } q.y = c.y+.8; }
+function hopOut(c){ const q = c.cargo; if(!q) return; c.cargo = null; q.inside = null; for(const [a,b] of [[0,1],[0,-1],[1,0],[-1,0]]){ const C = Math.cos(c.yaw), S = Math.sin(c.yaw), d = (bodyOf(c).boat ? .75 : .55)+roomOf2(q), x = c.x+(a*C+b*S)*d, z = c.z+(-a*S+b*C)*d; for(const y of [c.y+.05,c.y+1.05]) if(!bumps(x,y,z,roomOf2(q)-.02,bodyOf(q).tall*sizeOf(q)-.02)){ q.x = x; q.y = y; q.z = z; return; } } q.y = c.y+.8; }
 // where you sit in one: a little lower than you stand, softly at first
-function inSeat(p){ const y = p.y+seatOf(p); player.pos.x = p.x; player.pos.z = p.z; player.pos.y = y+(p.soft||0); player.vy = 0; }
+function inSeat(p){ const y = p.y+seatOf(p); if(bodyOf(p).boat) [player.pos.x,player.pos.z] = aboard(p,seatOn(p)); else{ player.pos.x = p.x; player.pos.z = p.z; } player.pos.y = y+(p.soft||0); player.vy = 0; }
 
 /* a detector rail feels a cart that stands on it, and lets go a second after the last one. The first phone feels for all */
 const felt = new Map(); let feltAt = 0;
 function feelRails(){
   const now = performance.now(); if(now-feltAt<100 || lookOnly() || busy() || herded()) return; feltAt = now; const list = [];
-  for(const p of nearby()) if(bodyOf(p).cart && !p.gone){ const q = cartRail(p.x,p.y,p.z); if(!q || q.r[0]!==2) continue; felt.set(wireKey(q.i,q.j,q.k),{x:q.i, y:q.j, z:q.k, t:now, of:edits}); if(!q.r[2]) list.push([q.i,q.j,q.k,RAILID9[2][q.r[1]][1]]); }
+  for(const p of nearby()) if(p.kind==='minecart' && !p.gone){ const q = cartRail(p.x,p.y,p.z); if(!q || q.r[0]!==2) continue; felt.set(wireKey(q.i,q.j,q.k),{x:q.i, y:q.j, z:q.k, t:now, of:edits}); if(!q.r[2]) list.push([q.i,q.j,q.k,RAILID9[2][q.r[1]][1]]); }
   for(const [n,f] of felt){ if(f.of!==edits){ felt.delete(n); continue; } if(now-f.t<1000) continue; felt.delete(n); const r = railAt(f.x,f.y,f.z); if(r && r[0]===2 && r[2]) list.push([f.x,f.y,f.z,RAILID9[2][r[1]][0]]); } if(list.length){ changeMany(list); stirWires(list.flatMap(([x,y,z]) => [[x,y,z],[x,y-1,z]])); }
 }
 function putCart(){                                                      // a minecart in the hand: onto the rail you point at
-  const q = target && target.plant; if(!q || !RAILNO9.has(plantId(q.kind))) return tell('A minecart stands on rails', 2400); const at = onTrack(q.x+.5,q.y+.1,q.z+.5); if(nearby().some(p => bodyOf(p).cart && !p.gone && Math.hypot(p.x-at[0],p.z-at[2])<.6 && Math.abs(p.y-at[1])<.8)) return;
+  const q = target && target.plant; if(!q || !RAILNO9.has(plantId(q.kind))) return tell('A minecart stands on rails', 2400); const at = onTrack(q.x+.5,q.y+.1,q.z+.5); if(nearby().some(p => p.kind==='minecart' && !p.gone && Math.hypot(p.x-at[0],p.z-at[2])<.6 && Math.abs(p.y-at[1])<.8)) return;
   buzz(); if(herded()) return askLead('egg',{x:at[0],y:at[1],z:at[2]},MINECART); showCart(addPig(at[0],at[1],at[2],{kind:'minecart', yaw:Math.PI/2})); save();
 }
 // a tap on one: get in. If an animal sits in it, that gets out first
-function useCart(p){ if(acting){ if(p.cargo){ hopOut(p); save(); } return; } if(riding) return; if(p.led || p.taken) return tell('Somebody sits in it'); if(p.cargo){ hopOut(p); buzz(); return; } if(herded() && nearby().some(q => q!==p && !bodyOf(q).cart && Math.abs(q.x-p.x)<.1 && Math.abs(q.z-p.z)<.1)) return askLead('use',p,0); p.kick = vr && !padOn ? 2.5 : 0; p.soft = player.pos.y-p.y-seatOf(p); getOn(p); }
+function useCart(p){ if(acting){ if(p.cargo){ hopOut(p); save(); } return; } if(riding) return; if(behind.boat) return; if(p.led || p.taken || p.id && rowerOf(p)) return bodyOf(p).boat ? hopIn(p) : tell('Somebody sits in it'); const boat = bodyOf(p).boat; if(p.cargo && !boat){ hopOut(p); buzz(); return; } if(!boat && herded() && nearby().some(q => q!==p && !bodyOf(q).cart && Math.abs(q.x-p.x)<.1 && Math.abs(q.z-p.z)<.1)) return askLead('use',p,0); p.kick = vr && !padOn ? boat ? 1e9 : 2.5 : 0; p.soft = player.pos.y-p.y-seatOf(p); getOn(p); }

@@ -123,14 +123,16 @@ STYLE
     </nav>
   </section>
   <section class="page" id="p-picture" data-title="Picture">
-    <div class="pick"><button id="look-artwork">Artwork</button><button id="look-vanilla" class="alt">Vanilla</button></div>
+    <div class="pick"><button id="look-artwork">Artwork</button><button id="look-vanilla" class="alt">Vanilla</button><button id="look-cinematic" class="alt">Cinematic</button></div>
     <div class="slide"><label for="sky">Time of day</label><output id="skyOut" for="sky"></output><input id="sky" type="range" min="0" max="3" step="1" value="0"></div>
+    <div class="slide"><label for="weather">Weather</label><output id="weatherOut" for="weather"></output><input id="weather" type="range" min="0" max="3" step="1" value="0"></div>
     <div class="slide"><label for="gfx">Graphics</label><output id="gfxOut" for="gfx"></output><input id="gfx" type="range" min="0" max="3" step="1" value="0"></div>
     <div class="slide"><label for="dist">Render distance</label><output id="distOut" for="dist"></output><input id="dist" type="range" min="0" max="12" step="1" value="0"></div>
     <div class="slide"><label for="sim">Simulation distance</label><output id="simOut" for="sim"></output><input id="sim" type="range" min="0" max="7" step="1" value="0"></div>
     <div class="slide"><label for="cap">Frame rate</label><output id="capOut" for="cap"></output><input id="cap" type="range" min="0" max="2" step="1" value="0"></div>
     <label class="tick"><input id="fiends" type="checkbox" checked> Monsters by night and in caves (they never hurt you)</label>
     <label class="tick"><input id="boomOn" type="checkbox" checked> TNT breaks blocks</label>
+    <label class="tick"><input id="cool" type="checkbox" checked> Cooler Cardboard: less work while you stand still</label>
     <label class="tick"><input id="showFps" type="checkbox"> Show frame rate</label>
   </section>
   <section class="page" id="p-controls" data-title="Controls">
@@ -138,7 +140,7 @@ STYLE
     <button id="hid" class="alt">Connect DualSense motion</button>
     <label class="tick"><input id="autoJump" type="checkbox" checked> Auto-jump: walk up a block without pressing jump</label>
     <label class="tick"><input id="gyroLook" type="checkbox"> Flat screen: also look around by moving the phone</label>
-    <div id="feetRow" hidden><label class="tick"><input id="ownFeet" type="checkbox" checked> Cardboard: walk with your own feet. The camera follows your steps</label><p class="note">Runs on <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> (ARCore), which is provided by Google and governed by the Google Privacy Policy. What the camera sees is neither shown nor kept.</p></div>
+    <div id="feetRow" hidden><label class="tick"><input id="ownFeet" type="checkbox" checked> Cardboard: walk with your own feet. The camera follows your steps</label><p class="note">Runs on <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> (ARCore), which is provided by Google and governed by the Google Privacy Policy. What the camera sees is neither shown nor kept. It needs light, and the viewer must leave the camera on the back free.</p><p class="note" id="feetNow" hidden></p></div>
     <p class="note"><span class="forApp">Pair the controller with the phone by Bluetooth and press a button on it. Its motion comes in by itself.</span><span class="notApp">On an Android phone the app of this game reads the motion by itself. Tap the button, and the way to it appears.</span> Press the touchpad to put the dot in the middle. Try all the buttons here; hold ○ to go back.</p>
   </section>
   <section class="page" id="p-buttons" data-title="Buttons">
@@ -151,7 +153,7 @@ STYLE
       <tr><td>D-pad down</td><td>Empty hand, and back again</td></tr>
       <tr><td>D-pad up</td><td>Take the block you aim at</td></tr>
       <tr><td>✕</td><td>Jump (hold in water to swim up)</td></tr>
-      <tr><td>○</td><td>In Cardboard: sit down (press again, jump or walk to get up). In water: dive</td></tr>
+      <tr><td>○</td><td>In Cardboard: sit down, press again to lie down, once more to get up (or walk). In water: dive</td></tr>
       <tr><td>□</td><td>Aim with head or controller</td></tr>
       <tr><td>Touchpad, pressed</td><td>Puts the controller’s dot in the middle, and holds it there until you let go (in AR: saves the statue)</td></tr>
       <tr><td>Options</td><td>Straightens the view and the aim. Held for a second: quick save to slot 1</td></tr>
@@ -263,6 +265,7 @@ STYLE
 <div id="bag">
   <div id="bagTop"><div id="tabs"></div><b id="bagName"></b><input id="find" class="field" placeholder="Search" aria-label="Search the inventory" maxlength="24" autocomplete="off" spellcheck="false" hidden><button id="bagDone" class="alt">Done</button></div>
   <div id="goods"></div>
+  <div id="cells"></div><p id="cellHint"></p>
 </div>
 <button id="open" class="alt">Menu</button>
 <div id="fault" role="alertdialog" hidden><b>The picture stopped</b><p>That is a mistake in this version of the game. Your world is safe. Send Claude a picture of this:</p><code id="faultText"></code><div><button id="faultAgain">Try again</button><button id="faultBefore" class="alt">Play the version before</button></div></div>

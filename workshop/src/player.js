@@ -1,8 +1,19 @@
 /* ---------- player ---------- */
-const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, low:0, hop:false, rise:0, bed:null};          // rise: how much of a step up your eyes still have to follow
-/* sitting down: circle in Cardboard. You sink to the ground and stay there until you press it again, jump or walk off. low: how far down you are */
-const eyeHigh = () => bigNow() ? 0 : player.bed ? .32 : 1.6-.68*player.low-player.rise+feet.h;                 // big in the garden the place is that of the eyes
-function sitDown(on){ if(player.sit===on) return; player.sit = on; if(on){ walking = false; tell('Sitting. Press circle or walk to get up', 2600); } buzz(); }
+const player = {pos:new V3(), vy:0, yaw:0, pitch:0, ground:false, sit:false, flat:false, lay:0, low:0, hop:false, rise:0, bed:null};          // rise: how much of a step up your eyes still have to follow
+/* Sitting and lying down: circle in Cardboard. Once and you sit, twice and you lie on your back, once more and you stand; or walk off. low: how far down you are (1: sitting, LYING: eyes a hand above
+   the ground), lay: where your feet lie, for the others to see. How high your eyes are at that moment counts as the height for it, so whoever lies in bed can lie down here, too */
+const LYING = 1.88, eyeHigh = () => bigNow() ? 0 : player.bed ? .32 : Math.max(.2, 1.6-.68*player.low-player.rise+feet.h);                 // big in the garden the place is that of the eyes
+const wentDown = () => player.flat ? LYING : player.sit ? 1 : 0;
+function sitDown(on, flat=false){
+  flat = on && flat; if(player.sit===on && player.flat===flat) return; player.sit = on; player.flat = flat; if(flat) player.lay = yawOf(headQ); strollLevel(); feet.debt = [0,0];
+  if(on){ walking = false; tell(flat ? 'Lying down. Circle gets you up' : 'Sitting. Circle again: lie down', 2600); } buzz();
+}
+// whoever plays in bed gets told about it once
+const recline = {t:0, said:false};
+function lieHint(dt){
+  if(recline.said || !padOn || player.sit || riding || behind.boat || feet.h<-.5) return; const q = headQ, up = 2*(q.w*q.x-q.y*q.z), side = 2*(q.x*q.y+q.w*q.z); recline.t = up>.82 || Math.abs(side)>.87 ? recline.t+dt : 0;
+  if(recline.t>6){ recline.said = true; tell('Lying in bed? Press circle twice, and you lie down in the game too', 6000); }
+}
 const filled = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isWet(b); }, solid = (x,y,z) => { const b = blockAt(x,y,z); return b!==0 && !isFluid(b); };
 /* What stands in the way. A full block fills its cell; slabs, stairs and fences are boxes in it, and a fence stops you up to half a block above itself. */
 const shapeAt = (b,x,y,z) => E.shape(b, k => k<4 ? blockAt(x+E.SIDES4[k][0],y,z+E.SIDES4[k][1]) : blockAt(x,k===5 ? y-1 : y+1,z));

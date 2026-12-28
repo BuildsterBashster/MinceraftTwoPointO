@@ -17,7 +17,7 @@ function looseSkin(kind){                                                // six 
 function cube(kind, x, y, z, w, h, d, q, light=1, tint=PLAIN){           // the middle of it in the world, its size, how it is turned, how light it is there
   const name = 'loose'+kind; let s = G.loose.get(name); if(!s) G.loose.set(name, s = heapOf(BODIES.cube, 24, [[3,gl.FLOAT,0],[2,gl.FLOAT,12],[1,gl.FLOAT,20]], [4,4,3,3])); s.kind = kind;
   if((s.n+1)*14>s.data.length){ const more = new Float32Array(s.data.length*2); more.set(s.data); s.data = more; } const o = s.n++*14, a = s.data;
-  a[o] = x-view.x; a[o+1] = y-view.y; a[o+2] = z-view.z; a[o+3] = van.on ? 255 : light; a[o+4] = q.x; a[o+5] = q.y; a[o+6] = q.z; a[o+7] = q.w; a[o+8] = w; a[o+9] = h; a[o+10] = d; a[o+11] = tint[0]; a[o+12] = tint[1]; a[o+13] = tint[2];
+  a[o] = x-view.x; a[o+1] = y-view.y; a[o+2] = z-view.z; a[o+3] = van.on ? 255 : cine.on ? 240 : light; a[o+4] = q.x; a[o+5] = q.y; a[o+6] = q.z; a[o+7] = q.w; a[o+8] = w; a[o+9] = h; a[o+10] = d; a[o+11] = tint[0]; a[o+12] = tint[1]; a[o+13] = tint[2];
 }
 function drawLoose(){
   if(titleShows()) looseThings(); let u = null; gl.activeTexture(gl.TEXTURE5);

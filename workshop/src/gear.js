@@ -1,15 +1,21 @@
 /* ---------- beds ----------
    You can lie down when it gets dark and no monster is about. The picture fades, and when everybody who plays in this world lies in bed, it is morning. The time of day is
    the same on every phone (ROUND in gfx.js); `ahead` says by how much the nights that were slept through have put it forward: the first of a group tells the others. */
-const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => van.on ? van.T>12500 && van.T<23500 : dusk>.6;
+const MORNING = 11.6*60e3, sleeper = {t:0, dark:0, shown:0, from:null, said:0}, bedtime = () => clime.storm>.5 || (levels9() ? van.T>12500 && van.T<23500 : dusk>.6);
 const bedOf = p => { const x = Math.floor(p.x), y = Math.floor(p.y-.3), z = Math.floor(p.z), b = blockAt(x,y,z); return WAY[b]==='bed' ? {x, y, z, way:KIN.get(itemOf(b)).indexOf(b)>>1} : null; };       // the bed somebody lies in, by the place of the pillow
 const abed = () => { const all = net.on && net.mode==='w' ? [...net.mates.values()] : []; return [all.filter(m => m.sleeps).length+(player.bed ? 1 : 0), all.length+1]; };          // how many are in bed, and how many there are
 function lieDown(c){
   const b = blockAt(c.x,c.y,c.z), i = KIN.get(itemOf(b)).indexOf(b), [a,e] = E.SIDES4[i>>1], h = i&1 ? c : {x:c.x+a, y:c.y, z:c.z+e}, p = player.pos, no = (t, ms=2800) => { tell(t,ms); return true; }; if(plotOnly() || !twin(b,c.x,c.y,c.z)) return false;
-  if(Number($('sky').value)) return no('It is always the same time of day here. Choose Changes under Settings, Picture', 4200); if(!bedtime()) return no('You can sleep when it gets dark'); if(riding) return no('Get off first');
+  if(vr && !(bedtime() && !Number($('sky').value)) && !riding) return restOn(h,a,e) || no('Something is in the way');
+  if(Number($('sky').value)) return no('It is always the same time of day here. Choose Changes under Settings, Picture', 4200); if(!bedtime()) return no('You can sleep when it gets dark'); if(riding || behind.boat) return no('Get off first');
   if(pigs().some(m => FIEND(m.kind) && !m.dying && Math.abs(m.x-p.x)<8 && Math.abs(m.z-p.z)<8 && Math.abs(m.y-p.y)<5)) return no('Not now, a monster is near'); if(net.on && [...net.mates.values()].some(m => m.sleeps && Math.hypot(m.x-h.x-.5,m.z-h.z-.5)<.6)) return no('Somebody lies in this bed');
   if(player.sit) sitDown(false); walking = false; Object.assign(sleeper, {t:0, said:0, done:false, from:p.clone()}); player.bed = {x:h.x, y:h.y, z:h.z, way:i>>1}; p.set(h.x+.5,h.y+.5625,h.z+.5); player.vy = 0; player.rise = 0; if(!vr && !sensing()){ player.yaw = Math.atan2(a,e); player.pitch = .25; }
   tell(abed()[1]>1 ? 'Good night. When everybody is in bed, it gets morning' : 'Good night', 3000); return true;
+}
+// by day you can lie on it all the same, in Cardboard: the head on the pillow, the feet where the foot of the bed is
+function restOn(h, a, e){
+  const p = player.pos, to = new V3(h.x+.5,h.y+.5625,h.z+.5); if(overlaps(to)) return false; if(player.flat && p.distanceTo(to)<.4){ sitDown(false); return true; }
+  p.copy(to); player.vy = 0; player.rise = 0; player.yaw += turnTo(yawOf(headQ),Math.atan2(a,e)); updateHead(); player.sit = player.flat = false; sitDown(true,true); return true;
 }
 function getUp(say){ const b = player.bed; if(!b) return; player.bed = null; player.vy = 0; player.hop = true; if(sleeper.from) player.pos.copy(sleeper.from); if(say) tell(say, 2400); }
 function setAhead(ms){ if(ms===ahead) return; ahead = ms; keep('cbvr-ahead', String(ms)); }
@@ -59,7 +65,7 @@ function swinging(x, y, z, id){ const n = key(x,y,z), l = KIN.get(BELL.id), i = 
 function poseBells(){
   if(!ringing.size || lookOnly()) return; const now = performance.now(); if(!BODIES.bell) BODIES.bell = looseMesh(BELL.id, KINDS.models[BELL.part], [8,12,8]); if(!skinned('bell',BELL.id)) return;
   for(const [n,r] of ringing){ const t = (now-r.t)/1000; if(t>SWING+4){ ringing.delete(n); continue; } if(Math.hypot(r.x-view.x,r.z-view.z)>view.reach) continue; const a = t<SWING ? .30*Math.exp(-t*.6)*Math.sin(t*6.4)*(1-t/SWING) : 0;
-    POSE.fill(0); POSE[0] = r.x+.5-view.x; POSE[1] = r.y+.75-view.y; POSE[2] = r.z+.5-view.z; POSE[3] = 1; POSE[4] = bellWay(r.i) ? 0 : Math.PI/2; POSE[5] = a; POSE[16] = van.on ? lumAt(r.x+.5,r.y+.5,r.z+.5) : shadeOf({x:r.x+.5,y:r.y,z:r.z+.5}); POSE[17] = POSE[19] = 1; layer('bell','bell','head',PLAIN); }
+    POSE.fill(0); POSE[0] = r.x+.5-view.x; POSE[1] = r.y+.75-view.y; POSE[2] = r.z+.5-view.z; POSE[3] = 1; POSE[4] = bellWay(r.i) ? 0 : Math.PI/2; POSE[5] = a; POSE[16] = levels9() ? lumAt(r.x+.5,r.y+.5,r.z+.5) : shadeOf({x:r.x+.5,y:r.y,z:r.z+.5}); POSE[17] = POSE[19] = 1; layer('bell','bell','head',PLAIN); }
 }
 // what was pressed, trodden down or swinging when a world was saved is at rest when it is opened again
 const REST = new Map(); for(const o of KINDS.list) if(o.on && (o.way==='button' || o.way==='plate')) REST.set(o.id, KIN.get(o.item)[KIN.get(o.item).indexOf(o.id)-1]); else if(o.on && o.way==='sensor'){ const l = KIN.get(o.item); REST.set(o.id, l[l.indexOf(o.id)-l.length/2]); } else if(o.rings) REST.set(o.id, o.id-9); else if(o.bent===1 || o.bent===2) REST.set(o.id, o.item+(o.id-o.item&3));
@@ -121,6 +127,6 @@ function poseBeams(){
   for(const s of all.values()){ if(s.id!==LIGHTS || Math.hypot(s.x-view.x,s.z-view.z)>view.reach*1.6) continue; if(!(s.look>now)){ s.look = now+700; s.beam = beamOf(s); } if(s.beam) beaming.push(s); }
   if(!beaming.length) return; if(!BODIES.beam){ const tall = (w,h,u) => { const out = []; [[-w,w,w,w],[w,w,w,-w],[w,-w,-w,-w],[-w,-w,-w,w]].forEach(([a,b,c,d],i) => { for(const [x,z,y,s,t] of [[a,b,0,0,1],[c,d,0,1,1],[c,d,h,1,0],[a,b,h,0,0]]) out.push(x,y,z,u+s*16,t*16,[5,1,4,0][i]); }); return new Float32Array(out); }; BODIES.beam = tall(.2,1,0); BODIES.beamSky = tall(.2,240,0); BODIES.beamOuter = tall(.25,1,16); BODIES.beamOuterSky = tall(.25,240,16); }
   if(!G.skins.beam){ const px = new Uint8Array(64*16*4); for(let y=0;y<16;y++) for(let x=0;x<64;x++){ const i = (y*64+x)*4, v = x<16 ? 243+((x*7+y*3)%4)*4 : 255; px[i] = px[i+1] = px[i+2] = v; px[i+3] = x<16 ? 255 : 44; } G.skins.beam = {tex:skinTexture({w:64,h:16,px}), high:16}; G.skins.beam2 = G.skins.beam; }
-  for(const s of beaming) s.beam.forEach((q,k) => { const next = s.beam[k+1], h = next ? next.y-q.y : 0; if(next && h<=0) return; const at = (name, skin, turn) => { POSE.fill(0); POSE[0] = s.x+.5-view.x; POSE[1] = q.y-view.y; POSE[2] = s.z+.5-view.z; POSE[3] = 1; POSE[4] = turn; POSE[16] = van.on ? 255 : 1.42; POSE[17] = POSE[19] = 1; layer(name,skin,'head',q.hue); if(/Outer/.test(name)) for(const g of G.heaps.values()) if(g.skin==='beam2') g.clear = true; };
+  for(const s of beaming) s.beam.forEach((q,k) => { const next = s.beam[k+1], h = next ? next.y-q.y : 0; if(next && h<=0) return; const at = (name, skin, turn) => { POSE.fill(0); POSE[0] = s.x+.5-view.x; POSE[1] = q.y-view.y; POSE[2] = s.z+.5-view.z; POSE[3] = 1; POSE[4] = turn; POSE[16] = levels9() ? 255 : 1.42; POSE[17] = POSE[19] = 1; layer(name,skin,'head',q.hue); if(/Outer/.test(name)) for(const g of G.heaps.values()) if(g.skin==='beam2') g.clear = true; };
     if(!next){ at('beamSky','beam',view.time*.8); at('beamOuterSky','beam2',.785); } else for(let j=0;j<h;j++){ POSE.fill(0); const y = q.y; q.y = y+j; at('beam','beam',view.time*.8); at('beamOuter','beam2',.785); q.y = y; } });
 }

@@ -11,7 +11,7 @@ const torchHold = id => { const i = TORCHES.indexOf(id)%5; return i ? GRIPS4[i-1
 const linksAt = (x,y,z) => E.links((a,b,c) => whatIs(x+a,y+b,z+c)), carries = id => id<E.N && !!E.CONDUCT[id];
 // what the thing at x,y,z gives to its neighbour in the direction a,b,c; hard: only what goes right through a whole block
 function gives(x, y, z, a, b, c, hard){
-  const id = whatIs(x,y,z), k = KIND9[id]; if(!k) return 0;
+  const id = whatIs(x,y,z), k = KIND9[id]; if(!k) return id && itemOf(id)===TRAPS && (!hard || b<0) ? lookedInto(x,y,z) : 0;
   if(k===1){ if(!hard) return 15; const h = WAY[id]==='plate' || WAY[id]==='sensor' || isPlant(id) ? SIX[0] : GRIP[id]; return h && h[0]===a && h[1]===b && h[2]===c ? 15 : 0; }
   if(k===2){ if(hard) return b>0 ? 15 : 0; const h = torchHold(id); return h[0]===a && h[1]===b && h[2]===c ? 0 : 15; }
   if(k===6){ const d = DIR6[watchOf(id)]; return d[0]===-a && d[1]===-b && d[2]===-c ? 15 : 0; }

@@ -872,7 +872,7 @@ function makeEngine(T){                                                    // T:
     for(const o of T.list) if(o.way==='gate') JOINS[o.id]=(o.id-o.item>>1)&1?5:10; }
   const SIDE=FACES[0], TOP=FACES[3], BOTTOM=FACES[2];
   const bufs=[new Uint8Array(1<<16),new Uint8Array(1<<13)], pos=[0,0,0], FULL=3|3<<5|3<<10|3<<15;
-  function mesh(raw,tones,plants){
+  function mesh(raw,tones,plants,skip){                                    // skip: cells that are drawn by somebody else just now
     const deep=3;
     // V: 1 = solid, 16 = open but under a roof or tree. W: how deep under water. Both have a spare layer below and above.
     // Everything that is no full block and no calm water is made apart: things made of boxes, and water and lava that slope. S: these cells of water are skipped here
@@ -954,7 +954,7 @@ function makeEngine(T){                                                    // T:
     const verts=new Uint8Array((count[0]+count[1])*48);
     verts.set(bufs[0].subarray(0,count[0]*48)); verts.set(bufs[1].subarray(0,count[1]*48),count[0]*48);
     let leafs=null; if(plants) for(let i=0;i<plants.length;i+=4){ const k=plants[i+3]&8191; if(k===20||k===21||k===22||k>31){ (leafs||(leafs=[])).push(plants[i],plants[i+1],plants[i+2],k); if(plants[i+1]>=top) top=Math.min(H,plants[i+1]+2); } }
-    const lists=[null,null,null]; if(seas||molten||bits||leafs) partMesh(raw,bits,seas,molten,leafs,lists);
+    const lists=[null,null,null]; if(skip&&bits) bits=bits.filter(i=>!skip.includes(i)); if(seas||molten||bits||leafs) partMesh(raw,bits,seas,molten,leafs,lists);
     return {verts, at, solid:count[0], water:count[1], y0:lo[1], y1:top, parts:lists[0], sea:lists[1], glass:lists[2]};
   }
   /* ---- water and lava with their slopes ----

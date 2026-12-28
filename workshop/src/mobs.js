@@ -71,7 +71,7 @@ function bear(p, q){ p.love = q.love = 0; p.rest = q.rest = PIGGY.rest; const ki
 
 /* one pig, one moment */
 function live(p, dt, all){
-  if(bodyOf(p).cart) return rollCart(p,dt);
+  if(bodyOf(p).cart) return (bodyOf(p).boat ? rowBoat : rollCart)(p,dt);
   p.hurt = Math.max(0,p.hurt-dt); if(p.age<0 && !bodyOf(p).fiend) p.age = Math.min(0,p.age+dt); p.rest = Math.max(0,p.rest-dt);
   if(p.dying){ p.dying += dt; p.vy -= 20*dt; p.vx *= .9; p.vz *= .9; shift(p,p.vx*dt,Math.max(-.4,p.vy*dt),p.vz*dt); if(p.dying>1.1){ puff(1,p,10); p.gone = true; burst(p); } return; }
   const inBlock = blockAt(Math.floor(p.x),Math.floor(p.y+(bodyOf(p).move==='swim' || bodyOf(p).move==='jet' ? .15 : .35)*sizeOf(p)),Math.floor(p.z)); p.wet = isWet(inBlock); if(p.wet) p.sails = false; else if(p.soaked && p.ground && p.kind==='wolf') p.shake = 1.8; p.soaked = p.wet; if(p.shake>0 && (p.shake -= dt)<1.4 && chance(dt*14)) puff(1,p,1); if(p.rear>0) p.rear -= dt; if(isHot(inBlock) && p.kind!=='magma_cube') harm(p,4); if(p.dying) return;
@@ -95,7 +95,7 @@ function stride(p, v, dt){ const to = Math.min(1,v/20*4*sizeOf(p)**-.5); p.swing
 
 /* riding: with a saddle on it you can sit on a pig, and a carrot on a stick makes it go where you look */
 function ridden(p, dt){
-  if(bodyOf(p).cart) return rollCart(p,dt);
+  if(bodyOf(p).cart) return (bodyOf(p).boat ? rowBoat : rollCart)(p,dt);
   if(mountable(p) && p.kind!=='pig') return canter(p,dt);
   const lead = held()===STICK && playing; let v = 0;
   if(lead){ if(p.boost>0){ p.boost -= dt; v = PIGGY.ride*(1+1.15*Math.sin(Math.PI*Math.max(0,p.boost)/p.boostFor)); } else v = PIGGY.ride; const to = yawOf(headQ); p.yaw += turnTo(p.yaw,to)*Math.min(1,dt*6); p.way = null; }
@@ -103,10 +103,11 @@ function ridden(p, dt){
   const go = lead ? [-Math.sin(p.yaw),-Math.cos(p.yaw)] : follow(p,dt); walk(p, go, lead ? v : speedOf(p,1), dt); p.headYaw *= .9; p.headPitch *= .9; p.headAt = p.yaw+p.headYaw;
   if(p.wet && isWet(blockAt(Math.floor(p.x),Math.floor(p.y+1.1),Math.floor(p.z)))) getOff();
 }
-function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; const lies = p.sit && p.kind==='camel' && p.saddle; calmDown(p); p.sit = lies; const a = bodyOf(p); tell(a.cart ? (p.kick ? 'Off you go, the way you look. ' : 'Push forwards to roll. ')+OFF() : p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
+function getOn(p){ riding = p; letGo = false; walking = false; player.vy = 0; const lies = p.sit && p.kind==='camel' && p.saddle; calmDown(p); p.sit = lies; const a = bodyOf(p); tell(a.boat ? (p.kick ? 'It rows where you look. Look down to stop. ' : vr ? 'Push forwards: it rows where you look. ' : 'Forwards rows, left and right turn. ')+OFF() : a.cart ? (p.kick ? 'Off you go, the way you look. ' : 'Push forwards to roll. ')+OFF() : p.kind==='pig' ? (held()===STICK ? 'It goes where you look. ' : 'Hold a carrot on a stick to steer. ')+OFF() : a.tames && !p.tame ? 'Hold on! It does not know you yet' : a.steer && p.saddle ? (p.kind==='camel' ? 'Hold jump, then let go: a dash. ' : 'Hold jump, then let go: a leap. ')+OFF() : a.steer ? 'It needs a saddle to go where you want. '+OFF() : 'It goes where it likes. '+OFF(), 4500); buzz(); }
 const OFF = () => vr && !padOn ? 'Look down and tap to get off' : padOn ? 'Circle to get off' : riding && riding.kind!=='pig' ? 'Tap Get off to get off' : 'Jump to get off';
 function getOff(){
-  const p = riding; if(!p) return; riding = null; player.vy = 0; if(herded()){ p.path = []; p.left = performance.now()+2500; }              // it waits here until the phone that leads the animals knows
+  const p = riding || behind.boat; if(!p) return; riding = behind.boat = null; player.vy = 0; if(herded()){ p.path = []; p.left = performance.now()+2500; }              // it waits here until the phone that leads the animals knows
+  if(bodyOf(p).boat && stepAshore(p)) return;
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[0,0]]) for(const up of [.02,1.02]){ const c = Math.cos(p.yaw), s = Math.sin(p.yaw), to = new V3(p.x+(a*c+b*s)*1.1, p.y+up, p.z+(-a*s+b*c)*1.1); if(!overlaps(to) && (a||b||up>1 || true)){ player.pos.copy(to); return; } }
   player.pos.set(p.x,p.y+1,p.z);
 }
@@ -156,7 +157,7 @@ function sow(id){
 }
 function useThing(id){                                                   // things that are not blocks; true if it was one
   if(id===STICK && riding){ if(riding.boost<=0){ riding.boost = riding.boostFor = dice(7,20); tell('Faster!', 1200); buzz(); } return true; }
-  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT){ strikeFire(); return true; } if(id===BONEMEAL){ boneMeal(); return true; } if(id>=HOE && id<=AXE){ useTool(id); return true; } if(id===MINECART){ putCart(); return true; }
+  if(id>=BUCKET && id<=FULL_LAVA) return useBucket(id); if(id===FLINT){ strikeFire(); return true; } if(id===BONEMEAL){ boneMeal(); return true; } if(id>=HOE && id<=AXE){ useTool(id); return true; } if(id===MINECART){ putCart(); return true; } if(id>=BOAT && id<BOAT+10){ putBoat(id); return true; }
   if(!isUse(id)) return false; if(GROWS[id]){ sow(id); return true; } const c = EGGS[id] && target && target.place; if(!c || c.y>=H) return true;
   if(blockAt(c.x,c.y,c.z)){ return true; } if(herded()){ askLead('egg',{x:c.x+.5,y:c.y+.01,z:c.z+.5},id); return true; } addPig(c.x+.5,c.y+.01,c.z+.5,{kind:EGGS[id], ...(chance(.05) && ANIMALS[EGGS[id]].kid!==0 ? {age:-PIGGY.grow} : {})}); buzz(); save(); return true;
 }

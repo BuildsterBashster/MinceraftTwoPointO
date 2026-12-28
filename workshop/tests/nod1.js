@@ -1,0 +1,16 @@
+// the head between two messages of the phone: smoother and nearer to the truth than the plain messages? node nod1.js
+const {open}=require('./lib'); let bad=0; const ok=(n,c,x='')=>{ if(!c) bad++; console.log((c?'ok   ':'FAIL ')+n,typeof x==='string'?x:JSON.stringify(x)); };
+(async()=>{ const [b,p]=await open({}); await p.waitForTimeout(600);
+ const r=await p.evaluate(()=>{ window.requestAnimationFrame=()=>1; const deg=180/Math.PI, out={};
+  const heads={ swing:t=>[40*Math.sin(t*Math.PI),10*Math.sin(t*5),3*Math.sin(t*3)], quick:t=>[70*Math.sin(t*4.4),18*Math.sin(t*6),5*Math.sin(t*4)], slow:t=>[2.5*t,.8*t,0], still:t=>[.04*Math.sin(t*9),.04*Math.sin(t*7+1),0], stop:t=>{ const u=t%2, up=t%4<2, k=u<1 ? u-Math.sin(2*Math.PI*u)/2/Math.PI : 1; return [90*(up ? k : 1-k),0,0]; }, turn:t=>[120*t,0,0] };
+  const pose=(a)=>new Q().setYXZ(a[1]/deg,a[0]/deg,a[2]/deg), angle=(a,b)=>2*Math.asin(Math.min(1,Math.hypot(...(()=>{ const q=a.clone().invert().multiply(b); return [q.x,q.y,q.z]; })())))*deg;
+  for(const [name,f] of Object.entries(heads)){ nod.at=-1e9; nod.v.set(0,0,0); let sent=null, sq=new Q(), nextE=3.1, lag=0; const seen=new Q(), o={raw:[0,0],nod:[0,0],n:0,worst:0,rawWorst:0}; let lastTrue=null,lastRaw=null,lastNod=null;
+   for(let i=0;i<120*8;i++){ const t=i*1000/120; while(nextE<=t){ // a message: read up to one period late, rounded to a tenth of a degree, only sent when something changed
+      const read=nextE-(3+5*Math.sin(nextE/900)+5), a=f(read/1000).map(v=>Math.round(v*10)/10); if(!sent||a.some((v,k)=>Math.abs(v-sent[k])>.099)){ sent=a; sq=pose(a); rawQ.copy(sq); nodTo(sq,nextE); } nextE+=16.67+(i%7===0?1.5:0)-(i%7===3?1.5:0); }
+     if(!sent) continue; const now=headAt(t,new Q()), truth=pose(f(t/1000)), ahead=pose(f((t+2)/1000)); if(i>60){ const e=angle(now,ahead), e0=angle(sq,truth); o.nod[0]+=e*e; o.raw[0]+=e0*e0; o.worst=Math.max(o.worst,e); o.rawWorst=Math.max(o.rawWorst,e0);
+       const q=lastTrue.clone().invert().multiply(ahead), s1=lastNod.clone().invert().multiply(now), s0=lastRaw.clone().invert().multiply(sq); const dd=(A,B)=>Math.hypot(A.x-B.x,A.y-B.y,A.z-B.z)*2*deg; o.nod[1]+=dd(s1,q)**2; o.raw[1]+=dd(s0,q)**2; o.n++; } lastTrue=ahead; lastRaw=sq.clone(); lastNod=now.clone(); }
+   out[name]={off:{before:+Math.sqrt(o.raw[0]/o.n).toFixed(3),now:+Math.sqrt(o.nod[0]/o.n).toFixed(3)}, jerk:{before:+Math.sqrt(o.raw[1]/o.n).toFixed(3),now:+Math.sqrt(o.nod[1]/o.n).toFixed(3)}, worst:{before:+o.rawWorst.toFixed(2),now:+o.worst.toFixed(2)}}; }
+  // a single message: exactly there
+  nod.at=-1e9; const q=pose([33,12,4]); rawQ.copy(q); nodTo(q,1000); out.once=[angle(headAt(1000,new Q()),q),angle(headAt(1300,new Q()),q)]; const q2=pose([37,12,4]); rawQ.copy(q2); nodTo(q2,1016); out.later=[+angle(headAt(1016,new Q()),q2).toFixed(2),+angle(headAt(1150,new Q()),q2).toFixed(4)]; return out; });
+ for(const k of ['swing','quick','slow','stop','turn']) ok(k+': nearer to the truth and smoother',r[k].off.now<r[k].off.before&&r[k].jerk.now<r[k].jerk.before*.8,r[k]); ok('still: calm',r.still.jerk.now<=r.still.jerk.before+.005,r.still); ok('one message is taken as it is',r.once[0]<1e-4&&r.once[1]<1e-4,r.once); ok('soon exactly what the phone said last',r.later[1]<.001,r.later);
+ console.log(bad?bad+' BAD':'ALL GOOD'); await b.close(); })().catch(e=>{ console.log('STOP',e.message.slice(0,900)); process.exit(1); });

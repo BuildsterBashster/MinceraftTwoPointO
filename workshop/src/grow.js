@@ -8,6 +8,8 @@ SPROUTS.forEach((o,k) => { if(o.crop===undefined) return; const id = plantId(32+
 for(const [n,w] of [['Oak Sapling','Oak'],['Spruce Sapling','Spruce'],['Birch Sapling','Birch'],['Jungle Sapling','Jungle'],['Acacia Sapling','Acacia'],['Dark Oak Sapling','Dark Oak'],['Cherry Sapling','Cherry'],['Pale Oak Sapling','Pale Oak'],['Poplar Sapling','Poplar'],['Mangrove Propagule','Mangrove'],['Azalea','Azalea'],['Flowering Azalea','Azalea']]) if(number(n)!==undefined){ SAPLING9.set(number(n),w); GROWER9.add(number(n)); }
 for(const [n,most,odds] of [['Sugar Cane',3,1/16],['Cactus',3,1/16],['Bamboo Stalk',14,1/3],['Kelp',24,.14],['Twisting Vines',20,.1]]) if(number(n)!==undefined){ COLUMN9.set(number(n),{most,odds}); GROWER9.add(number(n)); }
 for(const id of KIN.get(number('Cocoa Beans')).slice(0,8)) GROWER9.add(id);
+const POTS9 = KIN.get(number('Cauldron')).filter(id => { const k = KEEPS.get(id); return !k || k.keeps!=='lava' && k.level<3; }); for(const id of POTS9) GROWER9.add(id);          // rain and snow fill them, about a third every minute and a half
+function fillPot(x, y, z, id){ const f = fallsOn(x,y+1,z), has = KEEPS.get(id), to = f===1 ? 'water' : 'snow'; if(!f || has && has.keeps!==to || !chance(.8)) return false; const next = KIN.get(number('Cauldron')).find(q => KEEPS.get(q)?.keeps===to && KEEPS.get(q).level===(has ? has.level+1 : 1)); if(next) changeBlock(x,y,z,next); return !!next; }
 const growing = {of:null, at:new Map(), wait:0}, sprung = new Set();
 function growers(){
   if(growing.of!==edits){ growing.of = edits; growing.at.clear(); sprung.clear(); for(const m of edits.values()) for(const [k,id] of m) if(GROWER9.has(id)) growing.at.set(k,k.split(',').map(Number)); }
@@ -31,7 +33,8 @@ const dirtLike = id => /^(Dirt|Grass Block|Snowy Grass Block|Podzol|Mycelium|Coa
 function unfield(x, y, z){ changeBlock(x,y,z,2); if(cropAt(x,y+1,z)) changeBlock(x,y+1,z,0); }
 /* one step of one plant. meal: somebody helps with Bone Meal, so chance has less of a say. True: it has grown, or the Bone Meal was taken */
 function growOne(x, y, z, id, meal){
-  if(id===FIELD9 || id===WETFIELD9){ if(meal) return false; const wet = waterNear(x,y,z); if(wet){ if(id===FIELD9) changeBlock(x,y,z,WETFIELD9); } else if(id===WETFIELD9){ if(chance(1/7)) changeBlock(x,y,z,FIELD9); } else if(!cropAt(x,y+1,z)) unfield(x,y,z); return true; }
+  if(POTS9.includes(id)) return meal ? false : fillPot(x,y,z,id);
+  if(id===FIELD9 || id===WETFIELD9){ if(meal) return false; const wet = waterNear(x,y,z) || rainsOn(x,y+1,z); if(wet){ if(id===FIELD9) changeBlock(x,y,z,WETFIELD9); } else if(id===WETFIELD9){ if(chance(1/7)) changeBlock(x,y,z,FIELD9); } else if(!cropAt(x,y+1,z)) unfield(x,y,z); return true; }
   const o = CROPOF9.get(id), l = o && CROPS9.get(o.crop);
   if(o){
     const last = l.length-1, c = o.crop, at = o.age, up = n => { changeBlock(x,y,z,l[Math.min(last,at+n)]); return true; };

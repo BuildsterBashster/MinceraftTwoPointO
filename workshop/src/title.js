@@ -76,7 +76,7 @@ function standing(m, extra){                                             // one 
   else if(m.do==='pose'){ la = ra = ll = rl = 0; lz = rz = armsOut(); }
   if(m.held) ra = ra*.5+.3142; if(low){ la += .6283*low; ra += .6283*low; ll = ll*(1-low)+1.4137*low; rl = rl*(1-low)+1.4137*low; y -= .586*low; }
   POSE.fill(0); POSE[0] = x-view.x; POSE[1] = y-view.y; POSE[2] = z-view.z; POSE[3] = MATE_SIZE*size*(m.size||1); POSE[4] = body; POSE[5] = roll; POSE[6] = Math.max(-1.1,Math.min(1.1,turnTo(body,yaw))); POSE[7] = tip; const calm = m.do==='pose' ? 0 : 1; POSE[8] = la+lift*calm; POSE[9] = ra-lift*calm; POSE[10] = ll; POSE[11] = rl;
-  POSE[16] = van.on ? 250 : 1; POSE[17] = POSE[19] = 1; POSE[20] = POSE[24] = waist; POSE[21] = -bob*calm-lz; POSE[22] = waist*3; POSE[23] = bob*calm+rz; POSE[25] = .3142*low; POSE[26] = .0785*low+(m.do==='pose' ? .05 : 0); m.up = y-m.y;
+  POSE[16] = van.on ? 250 : cine.on ? 240 : 1; POSE[17] = POSE[19] = 1; POSE[20] = POSE[24] = waist; POSE[21] = -bob*calm-lz; POSE[22] = waist*3; POSE[23] = bob*calm+rz; POSE[25] = .3142*low; POSE[26] = .0785*low+(m.do==='pose' ? .05 : 0); m.up = y-m.y;
   layer(m.body2||'mate', m.skin, m.hinge||'mate', PLAIN); if(m.held){ const n = inHand(m.held); if(G.skins[n]) layer(n, n, 'mate', PLAIN); }
 }
 const isleFree = (x,z) => Math.hypot(x,z)<12 && z>-3.5 && !(x>2.4 && z<4.6) && Math.hypot(x-title.me.x,z-title.me.z)>1.5 && Math.hypot(x+13,z+3)>2;

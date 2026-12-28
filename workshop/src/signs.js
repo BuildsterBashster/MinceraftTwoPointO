@@ -9,7 +9,7 @@ function packWords(e=edits){ return e.words && e.words.size ? [...e.words].map((
 function unpackWords(l, down=0){ const m = new Map(); if(Array.isArray(l)) for(const q of l.slice(0,20000)){ if(!Array.isArray(q) || ![q[0],q[1],q[2]].every(Number.isInteger)) continue; const w = goodWords(q[3]); if(w && !noWords(w)) m.set(q[0]+','+(q[1]-down)+','+q[2], w); } return m; }
 // in the text a statue is kept as, the words come last, behind a "!"
 const wordTail = l => l && l.length ? ',!'+encodeURIComponent(JSON.stringify(l)) : '', statueWords = (d, down) => { const m = /,!(.+)$/.exec(String(d||'')); try{ return unpackWords(m ? JSON.parse(decodeURIComponent(m[1])) : null, down); }catch(e){ return new Map(); } };
-function keepWords(x, y, z, id){ const m = edits.words; if(m && m.size && m.has(x+','+y+','+z) && !(isPlant(id) && sproutOf(kindOf(id))?.sign)){ m.delete(x+','+y+','+z); written.due = 0; } }        // something else stands there now
+function keepWords(x, y, z, id){ const m = edits.words; if(m && m.size && m.has(x+','+y+','+z) && !(isPlant(id) && sproutOf(kindOf(id))?.sign) && !boxOf(id)){ m.delete(x+','+y+','+z); written.due = 0; } }        // something else stands there now
 function setWords(x, y, z, w){ w = goodWords(w); if(!w) return; journal.whole = true; const m = wordsOf(edits), k = x+','+y+','+z; if(noWords(w)) m.delete(k); else m.set(k,w); written.due = 0; }
 
 /* ---- writing ---- */
@@ -49,7 +49,7 @@ function readSigns(now){                                                 // four
 function drawWords(now){
   const l = readSigns(now); if(!l.length) return; inkSheet(); if(!G.words) G.words = heapOf(new Float32Array([-.5,-.5,.5,-.5,.5,.5,-.5,.5]), 8, [[2,gl.FLOAT,0]], [4,4,4,3]);
   for(const q of l){ const [cy,out,wide,high,px] = ROWS4[q.s.way], back = q.side ? -1 : 1, d = (out+.004)*back, at = inkCell(q.w[q.side],q.w[3]), ink = INKS[q.w[2]].rgb, rx = q.C*wide*back, rz = -q.S*wide*back;
-    onHeap(G.words, [q.x+.5+q.S*d-view.x, q.y+cy-view.y, q.z+.5+q.C*d-view.z, q.w[3] ? van.on ? 255 : 1.42 : shadeOf({x:q.x+.5,y:q.y,z:q.z+.5}), rx,rz,high,0, (at&7)*256+(256-px)/2,(at>>3)*128+8,px,112, ...ink]); }
+    onHeap(G.words, [q.x+.5+q.S*d-view.x, q.y+cy-view.y, q.z+.5+q.C*d-view.z, q.w[3] ? levels9() ? 255 : 1.42 : shadeOf({x:q.x+.5,y:q.y,z:q.z+.5}), rx,rz,high,0, (at&7)*256+(256-px)/2,(at>>3)*128+8,px,112, ...ink]); }
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.letters); if(written.fresh){ gl.generateMipmap(gl.TEXTURE_2D); written.fresh = false; }
   const u = use(prog('word')); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,G.letters); gl.uniform1f(u.uSee,1); gl.uniform2f(u.uSheet,2048,1024); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2,-2); drawHeap(u,G.words); gl.disable(gl.POLYGON_OFFSET_FILL);
 }

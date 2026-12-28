@@ -3,7 +3,8 @@
    every cell has a level of daylight and of lamplight, 0 to 15; a corner takes the mean of the four cells around it and is darker where blocks stand close; tops are
    brighter than sides; and the hour of the day tints it all. No edges, no cast shadows, no glow around things. */
 const van = {want:'artwork', on:false, T:-1, seen:-99, sky:1, fog:[0,0,0], top:[0,0,0], sun:new V3(0,1,0), side:new V3(1,0,0), stars:0, dusk:0, cloud:[1,1,1], shade:null, west:[Math.cos(AIM),Math.sin(AIM)]};
-const LOOKS = ['artwork','vanilla'], HOURS = ['Changes','Day','Sunset','Night'];
+const levels9 = () => van.on || cine.on;                                  // Vanilla lives by them; Cinematic takes the light of the lamps from them, and how dark it is under a roof
+const LOOKS = ['artwork','vanilla','cinematic'], HOURS = ['Changes','Day','Sunset','Night'];
 
 /* ---- the levels, across chunks ---- */
 const LAYER = E.P*E.P, HOP = [-1,1,-LAYER,LAYER,-E.P,E.P], EDGE = new Uint8Array(LAYER), LUMP = new Uint8Array(E.N);      // EDGE: which sides of a chunk a column touches. LUMP: whole blocks, they darken the corners beside them
@@ -92,10 +93,10 @@ function hourNow(){                                                      // the 
 }
 function passHour(dt){
   const to = hourNow(); if(van.T<0 || van.indoors!==!!room){ van.indoors = !!room; van.T = to; } let d = ((to-van.T)%24000+36000)%24000-12000; van.T = (van.T+(Math.abs(d)<400 ? d*Math.min(1,dt*6) : Math.sign(d)*Math.min(Math.abs(d),dt*5200))+24000)%24000;
-  if(Math.abs(van.T-van.seen)<1.5) return; van.seen = van.T;
-  const a = sunTurn(van.T), c = Math.cos(a), clip = v => Math.max(0,Math.min(1,v)), f = clip(c*2+.5), l = clip(c*2+.2)*.8+.2, edge = Math.abs(c)<.4 ? Math.sin((c/.4*.5+.5)*Math.PI)**2 : 0, west = van.west;
+  const air9 = weatherKey(); if(Math.abs(van.T-van.seen)<1.5 && van.air===air9) return; van.seen = van.T; van.air = air9;
+  const a = sunTurn(van.T), c = Math.cos(a), clip = v => Math.max(0,Math.min(1,v)), f = clip(c*2+.5), l = Math.max(clip(c*2+.2)*rainDim(),clime.flash)*.8+.2, edge = Math.abs(c)<.4 ? Math.sin((c/.4*.5+.5)*Math.PI)**2 : 0, west = van.west;
   van.sky = f; van.dusk = edge; van.stars = clip(1-(c*2+.75))**2*.5; van.sun.set(west[0]*Math.sin(a), c, west[1]*Math.sin(a)); van.side.set(-west[1],0,west[0]);
-  van.fog = [.6706*(f*.94+.06), .8235*(f*.94+.06), f*.91+.09]; van.top = [.4706*f, .6549*f, f]; van.cloud = [(f*.9+.1)*(1-.03*edge), (f*.9+.1)*(1-.13*edge), (f*.85+.15)*(1+.08*edge)];
+  van.fog = [.6706*(f*.94+.06), .8235*(f*.94+.06), f*.91+.09]; van.top = [.4706*f, .6549*f, f]; van.cloud = [(f*.9+.1)*(1-.03*edge), (f*.9+.1)*(1-.13*edge), (f*.85+.15)*(1+.08*edge)]; greyVan();
   // the light itself: sky and lamps together, for every pair of levels
   const dim = l*.95+.05, sky = [(l*.65+.35)*(1+.613*edge), (l*.65+.35)*(1+.067*edge), 1-.084*edge], px = van.shade || (van.shade = new Uint8Array(1024));
   for(let s=0;s<16;s++) for(let b=0;b<16;b++){ const k = LAMPLIGHT[b], lamp = [k, k*((k*.6+.4)*.6+.4), k*(k*k*.6+.4)];
@@ -213,7 +214,7 @@ void main(){ vec3 rel = vec3(aPos.xyz)*vec3(CELL.,4.,CELL.) + uOff; int f = int(
 const V_CLOUD_FS = `precision mediump float; in vec4 vColor; out vec4 color; void main(){ if(vColor.a<.01) discard; color = vColor; }`;
 /* The sky: one colour above and another one low down, the sun and the moon as small square pictures, painted here, and the stars, which turn with them. */
 const V_SKY_FS = V_ALL + `
-in vec3 vDir; uniform vec3 uSunny, uAside; uniform float uStars; out vec4 color;
+in vec3 vDir; uniform vec3 uSunny, uAside; uniform float uStars, uClear; out vec4 color;
 float hash(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y)*p.z); }
 void main(){
   vec3 d = normalize(vDir), up = cross(uAside, uSunny); float t = d.y<=0. ? 1. : min(1., .131*sqrt(max(0., 1. - d.y*d.y))/d.y); vec3 c = mix(uHigh, uMist2, t), s = vec3(dot(d, uAside), dot(d, uSunny), dot(d, up));
@@ -221,9 +222,9 @@ void main(){
     vec3 a = abs(s); float m = max(a.x, max(a.y, a.z)), side = m==a.x ? 0. : m==a.y ? 1. : 2.; vec2 q = side==0. ? s.yz : side==1. ? s.xz : s.xy; vec3 own = side==0. ? vec3(s.x, 0., 0.) : side==1. ? vec3(0., s.y, 0.) : vec3(0., 0., s.z);
     q = (q/m*.5 + .5)*15.; vec3 id = vec3(floor(q), side*2. + step(0., own.x + own.y + own.z)); float h = hash(id + 1.7), k = hash(id + 9.1), w = hash(id + 4.3);
     if(w<.8){ vec2 o = fract(q) - .15 - .7*vec2(h, k); float turn = w*7.85, size = .019 + .019*fract(w*37.); o = mat2(cos(turn), sin(turn), -sin(turn), cos(turn))*o; float e = max(abs(o.x), abs(o.y)), soft = max(length(fwidth(vDir))/length(vDir)*6., .002); c += uStars*(.8 + .2*k)*clamp((size - e)/soft + .5, 0., 1.); } }
-  if(s.y>.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0158) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); c += e<3. ? vec3(.784,.655,.373) : e<4. ? vec3(.784,.561,.090) : max(0., 14.5 - r)*vec3(.0156,.0088,.0012); }
+  vec3 sky0 = c; if(s.y>.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0158) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); c += e<3. ? vec3(.784,.655,.373) : e<4. ? vec3(.784,.561,.090) : max(0., 14.5 - r)*vec3(.0156,.0088,.0012); }
   if(s.y<-.5){ vec2 q = floor(vec2(s.x, s.z)/s.y/.0110) + .5; float e = max(abs(q.x), abs(q.y)), r = length(q); bool dark = abs(q.x - .5)<.1 && abs(q.y - 1.5)<1.1 || abs(q.x + 1.5)<1.1 && abs(q.y + 1.5)<.1 || abs(q.x - 2.5)<.1 && abs(q.y + 2.5)<.1 || abs(q.x + 2.5)<.1 && abs(q.y - 1.)<.6; c += e<4. ? vec3(.62,.66,.73)*(dark ? .84 : 1.) : max(0., 11. - r)*vec3(.0045,.0052,.0068); }
-  color = vec4(c, 1.);
+  color = vec4(mix(sky0, c, uClear), 1.);
 }`;
 const V_BEAST = V_ALL + JOINTED + `
 uniform vec2 uSheet; uniform vec3 uShift; out vec2 vTex; out mediump vec4 vCoat; out mediump vec3 vLight; out vec3 vRel;
@@ -239,19 +240,22 @@ const V_RECIPES = () => ({fine:[V_ALL+V_LAND, V_LAND_FS, '#define FINE\n'], plai
 
 /* ---- choosing ---- */
 function chooseLook(name, quiet2){
-  if(!LOOKS.includes(name)) name = 'artwork'; const was = van.want; van.want = name; let on = name==='vanilla';
+  if(!LOOKS.includes(name)) name = 'artwork'; const was = van.want; van.want = name; let on = name==='vanilla', reel = name==='cinematic';
   if(on && gl && !lost && !G.van) try{                                   // made when first asked for: all are started at once, then checked one after the other
     const r = V_RECIPES(), half = Object.entries(r).map(([n,[v,f,d='']]) => [n,startProgram(v,f,d)]); G.van = Object.fromEntries(half.map(([n,p]) => [n,endProgram(p)]));
     for(const u of Object.values(G.van)){ gl.useProgram(u.p); if(u.uLevels) gl.uniform1i(u.uLevels,6); if(u.uShine) gl.uniform1i(u.uShine,7); if(u.uSkin) gl.uniform1i(u.uSkin,5); }
   }catch(e){ console.warn('no vanilla light:', e.message); G.van = null; van.want = name = 'artwork'; on = false; tell('This phone cannot show the Vanilla shaders', 3500); }
-  if(on!==van.on){ van.on = on; if(!on) for(const c of chunks.values()){ c.lum = null; c.lamps = null; } van.seen = -99; plantsDirty = true; }
-  if(!quiet2){ const v = Number($('sky').value); if(was!==name) $('sky').value = name==='vanilla' ? [0,1,1,2][v] : [0,1,3,3][v]; try{ localStorage.setItem('cbvr-look', name); localStorage.setItem('cbvr-sky', $('sky').value); }catch(e){} }
+  if(reel && gl && !lost && !brewCine()){ van.want = name = 'artwork'; reel = false; tell('This phone cannot show the Cinematic shaders', 3500); }
+  if(cine.on!==(reel && !!gl && !lost)){ cine.on = !cine.on; shadow.full = true; }
+  if(on!==van.on){ van.on = on; van.seen = -99; plantsDirty = true; }
+  if(!levels9()) for(const c of chunks.values()){ c.lum = null; c.lamps = null; }
+  if(!quiet2){ const v = Number($('sky').value); if(was!==name && (was==='artwork' || name==='artwork')) $('sky').value = name==='artwork' ? [0,1,3,3][v] : [0,1,1,2][v]; try{ localStorage.setItem('cbvr-look', name); localStorage.setItem('cbvr-sky', $('sky').value); }catch(e){} }
   for(const l of LOOKS){ const b = $('look-'+l); b.classList.toggle('alt', l!==name); b.setAttribute('aria-pressed', l===name); } showSlider('sky'); if(ar.on) ar.fresh = true;
 }
 function vanInto(u){                                                     // what every one of these programs shares
   const w = view.under, k = w ? parts2(lumAt(view.x,view.y,view.z)) : null, mist = w===2 ? [.95,.36,.05] : w ? [.10*k,.33*k,.66*k] : van.fog;
   gl.uniform3fv(u.uMist2, mist); if(u.uHigh) gl.uniform3fv(u.uHigh, w ? mist : van.top); if(u.uRoomy) gl.uniform3fv(u.uRoomy, room ? room.light : [1,1,1]); if(u.uWrap) gl.uniform2i(u.uWrap, box.wide, box.wide);
-  if(u.uVeil2){ const band = title.on ? .35 : Math.min(64,Math.max(4,view.reach*.1))/view.reach; gl.uniform2f(u.uVeil2, w ? 0 : 1-band, w ? 1 : 1/band); }          // the haze begins shortly before the end, as in Java Edition
+  if(u.uVeil2){ const band = title.on ? .35 : Math.min(64,Math.max(4,view.reach*.1))/view.reach; const near = w ? 0 : (1-band)*(1-.55*(title.on || room ? 0 : clime.rain)); gl.uniform2f(u.uVeil2, near, w ? 1 : 1/(1-near)); }          // the haze begins shortly before the end, as in Java Edition
   if(u.uSunny) gl.uniform3f(u.uSunny, van.sun.x, van.sun.y, van.sun.z); if(u.uAside) gl.uniform3f(u.uAside, van.side.x, van.side.y, van.side.z);
   if(u.uStars) gl.uniform1f(u.uStars, w ? 0 : van.stars); if(u.uPuff) gl.uniform3fv(u.uPuff, van.cloud);
 }

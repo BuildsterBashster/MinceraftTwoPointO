@@ -49,7 +49,7 @@ function stepAside(x, y, z){
 function poseSlides(){
   if(!sliding.length || lookOnly()) return; const now = performance.now(); for(const s of sliding){ const t = Math.min(1,(now-s.t0)/SLIDE); for(const g of s.go) poseLoose(g.id, g.x+s.dir[0]*t*g.s, g.y+s.dir[1]*t*g.s, g.z+s.dir[2]*t*g.s, brightAt(g.x,g.y,g.z)); }
 }
-const lumAt9 = (x,y,z) => van.on ? lumAt(x+.5,y+.5,z+.5) : 240;
+const lumAt9 = (x,y,z) => levels9() ? lumAt(x+.5,y+.5,z+.5) : 240;
 
 /* ---------- observers ---------- they look at one place; when something changes there, they give a short push out of their back */
 function watched(x, y, z){ for(const [a,b,c] of DIR6){ const i = x-a, j = y-b, k = z-c, id = blockAt(i,j,k); if(PART9[id]!==7) continue; const d = DIR6[watchOf(id)]; if(d[0]===a && d[1]===b && d[2]===c && !KIND9[id]) later(i,j,k,TICK9); } }

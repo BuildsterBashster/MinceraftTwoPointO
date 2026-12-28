@@ -41,18 +41,18 @@ function uploadTile(t, g){                                // distant land: a new
 }
 function upload(c, g){
   const fresh = !c.vao; c.slot = store(G.land, c.slot, g.verts, g.solid+g.water); c.vao = true;
-  c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
+  c.topsOld = true; c.solid = g.solid; c.water = g.water; c.y0 = g.y0; c.y1 = g.y1; c.at = g.at;
   const part = c.part || (c.part = []); [c.bits,c.sea,c.glass] = [g.parts,g.sea,g.glass].map((v,k) => {              // what is no full block, sloping water, and glass lie in lists of their own
     const n = v ? v.length/80 : 0; part[k] = store(G.bits, part[k], v, n); return n; });
   coverStale = true;
   if(fresh) shadow.fresh.push(c); else shadow.full = true;
   plantsDirty = true;
 }
-function job(c){ return {cx:c.cx, cz:c.cz, rev:c.rev, epoch, seed:world.seed, gen:world.gen, flat:flatLand(), edits:editsFor(c.cx,c.cz), lit:van.on}; }
+function job(c){ return {cx:c.cx, cz:c.cz, rev:c.rev, epoch, seed:world.seed, gen:world.gen, flat:flatLand(), edits:editsFor(c.cx,c.cz), lit:levels9()}; }
 function buildNow(c){
   E.setSeed(world.seed, world.gen);
   const g = E.generate(c.cx,c.cz,flatLand(),editsFor(c.cx,c.cz));
-  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones, c.plants)); if(van.on) lightChunk(c); stirChunk(c); rouse(c);
+  c.data = g.data; c.tones = g.tones; c.plants = g.plants; upload(c, E.mesh(c.data, c.tones, c.plants, c.hid)); if(levels9()) lightChunk(c); stirChunk(c); rouse(c);
 }
 function stream(budget){
   const pcx = Math.floor(player.pos.x/CS), pcz = Math.floor(player.pos.z/CS);
@@ -70,7 +70,7 @@ function stream(budget){
     if(r.n){ const t = tiles.get(ck(r.cx,r.cz)); if(t && t.asked===r.n){ t.asked = 0; t.n = r.n; uploadTile(t, r.g); budget -= 2; } continue; }
     const c = chunks.get(ck(r.cx,r.cz));
     if(!c || r.rev!==c.rev) continue;
-    c.data = r.data; c.tones = r.tones; c.plants = r.plants; upload(c, r.g); if(van.on) lightChunk(c, r.lum); stirChunk(c); rouse(c); budget--;
+    c.data = r.data; c.tones = r.tones; c.plants = r.plants; upload(c, r.g); if(levels9()) lightChunk(c, r.lum); stirChunk(c); rouse(c); budget--;
   }
   const add = (cx,cz) => { const c = {cx,cz,data:null,plants:null,vao:null,solid:0,water:0,rev:0}; chunks.set(ck(cx,cz), c); lastChunk = null; return c; };
   if(workers.length){
@@ -194,11 +194,11 @@ function putBlock(x,y,z,id){                                             // into
     }
     c.stale = true;
   }
-  if(van.on) relight(x,y,z);
+  if(levels9()) relight(x,y,z);
 }
 let inBulk = 0;                                                          // while many things change at once, they are drawn anew only at the end
 function reshape(all){ if(inBulk) return;                                                  // draws anew what has changed; after a flood only as much at a time as fits
-  const t0 = performance.now(); for(const c of chunks.values()) if(c.stale && c.data){ c.stale = false; upload(c, E.mesh(c.data, c.tones, c.plants)); if(!all && performance.now()-t0>5) return; }
+  const t0 = performance.now(); for(const c of chunks.values()) if(c.stale && c.data){ c.stale = false; upload(c, E.mesh(c.data, c.tones, c.plants, c.hid)); if(!all && performance.now()-t0>5) return; }
 }
 function changeBlock(x,y,z,id){
   const was = quiet ? 0 : whatIs(x,y,z); noteChange(x,y,z,id); setEdit(x,y,z,id); tides.dry.delete(key(x,y,z)); putBlock(x,y,z,id); wake(x,y,z);

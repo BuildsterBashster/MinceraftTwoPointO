@@ -35,7 +35,7 @@ function stepFalls(dt){
 /* One block that is not in the grid just now: on a piston's way, or falling. x, y, z: its lower corner; grown: how large; white: how much it glares */
 function poseLoose(id, x, y, z, light, grown=1, white=0){
   const name = 'mv'+id; if(!BODIES[name]) BODIES[name] = looseMesh(id, E.shape(id, () => 0), [8,8,8]); if(!skinned(name,id)) return;
-  POSE.fill(0); POSE[0] = x+.5-view.x; POSE[1] = y+.5-view.y; POSE[2] = z+.5-view.z; POSE[3] = grown; POSE[15] = -white; POSE[16] = van.on ? light : 1; POSE[17] = POSE[19] = 1; layer(name,name,'head',PLAIN);
+  POSE.fill(0); POSE[0] = x+.5-view.x; POSE[1] = y+.5-view.y; POSE[2] = z+.5-view.z; POSE[3] = grown; POSE[15] = -white; POSE[16] = levels9() ? light : 1; POSE[17] = POSE[19] = 1; layer(name,name,'head',PLAIN);
 }
 function poseFalls(){ if(!falling.length || lookOnly()) return; const e = falls.last/.05; for(const f of falling){ const y = f.was+(f.y-f.was)*e, c = Math.floor(y+.5); poseLoose(f.id, f.x, y, f.z, brightAt(f.x,c,f.z)); } }
-const brightAt = (x, y, z) => van.on ? [[0,0,0],...SIX].map(([a,b,c]) => lumAt9(x+a,y+b,z+c)).reduce((a,v) => Math.max(a>>4,v>>4)*16+Math.max(a&15,v&15), 0) : 1;
+const brightAt = (x, y, z) => levels9() ? [[0,0,0],...SIX].map(([a,b,c]) => lumAt9(x+a,y+b,z+c)).reduce((a,v) => Math.max(a>>4,v>>4)*16+Math.max(a&15,v&15), 0) : 1;

@@ -43,11 +43,11 @@ function passBloom(dt){
   const day = Number($('sky').value)===1 ? 0 : 1; if(fresh){ b.epoch = epoch; b.here = b.to; b.day = day; }       // a clear day that you picked yourself stays clear
   if(!ready) b.here = 0; b.here = go(b.here,b.to,dt*.4); b.day = go(b.day,day,dt*.4);
 }
-const bloomNow = () => { const b = bloom, h = van.on || room || view.under || !G.warm || dusk<0 ? 0 : b.here*(b.day+(1-b.day)*dusk); return h*h*(3-2*h); };
+const bloomNow = () => { const b = bloom, h = van.on || cine.on || room || view.under || !G.warm || dusk<0 ? 0 : b.here*(b.day+(1-b.day)*dusk); return h*h*(3-2*h); };
 /* The programs with this light in them. They are made while you are still in the menu, one after the other, so that nothing stops when you walk into a blossom land.
    Should a phone refuse one, the game goes on with the light it has everywhere else. */
 function brew(){
-  if(G.warm) return true; if(van.on || !G.recipes || G.wait-->0) return false;
+  if(G.warm) return true; if(van.on || cine.on || !G.recipes || G.wait-->0) return false;
   const next = Object.keys(G.recipes).find(n => !G.pot[n].u), fast = gl.getExtension('KHR_parallel_shader_compile');
   try{
     if(!next){ G.warm = Object.fromEntries(Object.entries(G.pot).map(([n,q]) => [n,q.u])); for(const u of [G.warm.pig,G.warm.cube]){ gl.useProgram(u.p); gl.uniform1i(u.uSkin,5); } return true; }
@@ -57,7 +57,7 @@ function brew(){
   return false;
 }
 // the program for this moment: the plain light of Vanilla (vanilla.js), with the light of the blossom lands, or without
-const prog = n => van.on ? G.van[n] : bloom.on>0 ? G.warm[n] : G[n], blockProg = () => van.on ? G.van[G.block===G.plain ? 'plain' : 'fine'] : bloom.on>0 ? G.warm[G.block===G.plain ? 'plain' : 'fine'] : G.block;
+const prog = n => van.on ? G.van[n] : cine.on ? G.cine[n] : bloom.on>0 ? G.warm[n] : G[n], blockProg = () => van.on || cine.on ? (van.on ? G.van : G.cine)[G.block===G.plain ? 'plain' : 'fine'] : bloom.on>0 ? G.warm[G.block===G.plain ? 'plain' : 'fine'] : G.block;
 function bloomInto(u){
   const t = BLOOM.tables(SKY.low||0), own = art===OWN; gl.uniform1f(u.uBloom, bloom.on);
   if(u['uPics[0]']) gl.uniform4fv(u['uPics[0]'], BLOOM.kinds(art)); if(u.uInfo && !G.info) infoTexture(); if(u['uAirs[0]']) gl.uniform3fv(u['uAirs[0]'], BLOOM.airs); if(u['uMist[0]']) gl.uniform2fv(u['uMist[0]'], t.mist);

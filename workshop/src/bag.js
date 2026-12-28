@@ -6,7 +6,7 @@ const held = () => away ? 0 : bar[slot];
 
 let tipTimer = 0, flashText = '', flashUntil = 0;
 function tell(text, ms=1500){ if(acting) return;                                          // a line of text that goes by itself
-  flashText = text; flashUntil = performance.now()+ms; if(vr) return;
+  flashText = text; flashUntil = performance.now()+(vr ? Math.max(ms,1200+text.length*62) : ms); if(vr) return;          // in Cardboard one reads slower
   const t = $('tip'); t.textContent = text; t.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(() => t.classList.remove('on'), ms);
 }
 const slots = bar.map((_,n) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; b.append(c); b.onpointerdown = () => tapSlot(n); $('bar').insertBefore(b, $('more')); return b; });
@@ -15,22 +15,22 @@ function markBar(){
     b.title = NAMES[bar[n]]; b.setAttribute('aria-label', NAMES[bar[n]]); b.classList.toggle('on', n===slot && !away); });
   $('bPlace').classList.toggle('idle', !held());
 }
-function changed(){ markBar(); if(playing) tell(NAMES[held()]); if(bag.open) markGoods(); try{ localStorage.setItem('cbvr-bar', JSON.stringify({bar, slot})); }catch(e){} }
-function tapSlot(n){ if(n===slot && !bag.open) away = !away; else { slot = n; away = false; } breaking = false; changed(); }       // a second tap empties the hand
+function changed(){ markBar(); if(playing) tell(NAMES[held()]); if(bag.open && !bag.box) markGoods(); try{ localStorage.setItem('cbvr-bar', JSON.stringify({bar, slot})); }catch(e){} }
+function tapSlot(n){ if(bag.box) return moveOver(ROOMS+n); if(n===slot && !bag.open) away = !away; else { slot = n; away = false; } breaking = false; changed(); }       // a second tap empties the hand
 function turnBar(d){ slot = (slot+9+d)%9; away = false; breaking = false; changed(); }
 function take(id){                                                      // into the place in use, unless the bar has it already
   const n = bar.indexOf(id); if(n>=0) slot = n; else bar[slot] = id;
   away = false; breaking = false; changed();
 }
 function pickAimed(){                                                   // the block you look at
-  if(target && target.pig) return take(bodyOf(target.pig).cart ? MINECART : eggOf(target.pig.kind));
+  if(target && target.pig) return take(target.pig.kind==='boat' ? BOAT+target.pig.look : bodyOf(target.pig).cart ? MINECART : eggOf(target.pig.kind));
   const p = target && target.plant, k = p ? p.kind : 0, h = target && target.hit;
   const id = p ? plantId(k===VINE ? TIP : k===RAIL+1 ? RAIL : k<4 ? 1 : k<8 ? 7 : k) : h ? blockAt(h.x,h.y,h.z) : 0, one = E.ITEM[id] || id;
   if(one && NAMES[one]) take(one);
 }
 
 /* the inventory: a sheet of buttons on the flat screen, a board in front of you in Cardboard. Both show one category at a time (CATS in items.js) */
-const bag = {open:false, cat:0, at:0, top:0, point:-1, wait:0, held:false, yaw:0, paint:'', pic:null, find:''}, SEEK = CATS.length-1;
+const bag = {open:false, box:null, cat:0, at:0, top:0, point:-1, wait:0, held:false, yaw:0, paint:'', pic:null, find:''}, SEEK = CATS.length-1;
 let goods = [], shown = CATS[0].list;                                   // the buttons on the sheet, and what they stand for
 const goodOf = new Map(), good = id => { let b = goodOf.get(id); if(!b){ b = document.createElement('button'); b.append(iconSoon(id)); b.title = NAMES[id]; b.setAttribute('aria-label', NAMES[id]); b.onclick = () => { bag.at = shown.indexOf(id); take(id); }; goodOf.set(id,b); } return b; };
 const tabs = CATS.map(({name,icon},k) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; b.className = 'tab alt'; b.append(c); b.title = name; b.setAttribute('aria-label', name); b.onclick = () => { openCat(k); $('bagName').textContent = name; }; $('tabs').append(b); return b; });
@@ -44,18 +44,18 @@ function openCat(k, id){                                              // one cat
 $('find').oninput = () => { bag.find = $('find').value; openCat(SEEK); }; $('find').onkeydown = e => { if(e.key==='Enter') $('find').blur(); };
 function markGoods(){ goods.forEach((b,i) => { b.classList.toggle('on', padOn && i===bag.at); b.classList.toggle('mine', shown[i]===held()); }); $('bagName').textContent = NAMES[padOn ? shown[bag.at] : held()] || ''; }
 function openBag(){
-  if(lookOnly()) return; releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true;
+  if(lookOnly()) return; if(bag.box) closeBag(); releaseTouch(); walking = false; bag.open = true; bag.point = -1; bag.wait = .3; bag.held = true;
   const id = held(), here = CATS[bag.cat].list.includes(id) ? bag.cat : CATS.findIndex(c => c.list.includes(id)); openCat(id ? here : bag.cat, id);          // opens where the thing in your hand belongs
   if(vr){ bag.yaw = yawOf(headQ); bag.low = bigNow() || ar.eyes ? -.4 : -.1;             // before a plate one looks down anyway
     bag.paint = ''; return; }
   paintTabs(); document.body.classList.add('bagging'); $('tip').classList.remove('on'); markGoods();
 }
-function closeBag(){ if(!bag.open) return; bag.open = false; document.body.classList.remove('bagging'); if(document.activeElement===$('find')) $('find').blur(); }
-$('more').onclick = () => bag.open ? closeBag() : openBag();
+function closeBag(){ if(!bag.open) return; bag.open = false; if(bag.box){ bag.box = null; bag.paint = ''; slots.forEach(b => b.classList.remove('aim')); soon9(); } document.body.classList.remove('bagging','boxing'); if(document.activeElement===$('find')) $('find').blur(); }
+$('more').onclick = () => bag.open && !bag.box ? closeBag() : openBag();
 $('bagDone').onclick = closeBag;
 
 // controller: stick or arrows move the mark, cross takes, L1 and R1 turn to another category, L2 and R2 choose the place in the bar, triangle or circle closes
-function bagStep(b, hit, axes, dt){
+function bagStep(b, hit, axes, dt){ if(bag.box) return boxStep(b, hit, axes, dt);
   const lean = v => Math.abs(v)>.5 ? Math.sign(v) : 0, x = (b[15]?1:0)-(b[14]?1:0) || lean(axes[0]||0), y = (b[13]?1:0)-(b[12]?1:0) || lean(axes[1]||0);
   if(hit(4)) return openCat(bag.cat-1); if(hit(5)) return openCat(bag.cat+1);
   if(hit(6)) turnBar(-1); if(hit(7)) turnBar(1);
@@ -72,7 +72,7 @@ function bagStep(b, hit, axes, dt){
 /* the board in Cardboard: a row of categories, below it rows of twelve fields, and at the bottom the nine places of the bar and, without a controller, the tool to break blocks */
 const BOARD = {w:1128, h:76+92+90*6+18+90+16, rows:6, cell:90, x:24, y:168, tabs:72, tab:108, wide:2, away:1.5};
 const BAR0 = 2000, BREAKS = 2009, TAB0 = 2100, UPWARD = 2200, DOWNWARD = 2201, TO_MENU = 2202, TO_TABLE = 2203, rowsOf = () => Math.ceil(shown.length/12);
-function boardAt(px, py){                                              // which field: first the goods, from BAR0 on the bar, BREAKS, from TAB0 on the categories, UPWARD and DOWNWARD, -1 none
+function boardAt(px, py){ if(bag.box) return boxAt(px,py);                                              // which field: first the goods, from BAR0 on the bar, BREAKS, from TAB0 on the categories, UPWARD and DOWNWARD, -1 none
   const {cell,x,y,tab} = BOARD, i = Math.floor((px-x)/cell), j = Math.floor((py-y)/cell), low = y+cell*BOARD.rows+18, n = i+(j+bag.top)*12;
   if(py<BOARD.tabs) return px>=BOARD.w-x-172 ? TO_MENU : px>=BOARD.w-x-352 && inGarden() && !yard.big ? TO_TABLE : -1;
   if(py<y){ const k = Math.floor((px-x)/tab); return k<0 || px>=x+cell*12 ? -1 : k<CATS.length ? TAB0+k : rowsOf()>BOARD.rows ? k===CATS.length ? UPWARD : DOWNWARD : -1; }
@@ -86,7 +86,7 @@ function boardLook(o, d){                                              // where 
   const t = mid.clone().sub(o).dot(f)/along, p = o.clone().addScaledVector(d,t).sub(mid);
   return {code:boardAt((p.dot(right)/BOARD.wide+.5)*BOARD.w, (.5-p.y/high)*BOARD.h), dist:t};
 }
-function bagPress(code){
+function bagPress(code){ if(bag.box) return boxPress(code);
   if(code<0) return closeBag();
   if(code===TO_MENU){ closeBag(); return openMenu(); } if(code===TO_TABLE) return changeStature();
   if(code===BREAKS){ breaking = true; closeBag(); tell('Break'); return; }
@@ -95,7 +95,7 @@ function bagPress(code){
   if(code>=BAR0){ slot = code-BAR0; away = false; breaking = false; return changed(); }
   take(shown[code]); if(!padOn) closeBag();
 }
-function paintBoard(){
+function paintBoard(){ if(bag.box) return paintBox();
   const key = [bag.at,bag.cat,bag.top,slot,away,bar,padOn,breaking,art.blocks.size,inGarden() && !yard.big].join(); if(G.bag && key===bag.paint) return; bag.paint = key;
   if(!bag.pic){ bag.pic = document.createElement('canvas'); bag.pic.width = BOARD.w; bag.pic.height = BOARD.h; }
   const g = bag.pic.getContext('2d'), {w,h,cell,x,y,tab} = BOARD, low = y+cell*BOARD.rows+18; g.clearRect(0,0,w,h);
@@ -127,13 +127,15 @@ function picture(tex, from){                                           // a draw
 const hudCanvas = document.createElement('canvas'); hudCanvas.width = 640; hudCanvas.height = 144;
 let hudText = ''; const inTwo = t => { if(t.length<30) return t; const w = t.split(' '); let a = ''; while(w.length && (a+w[0]).length<t.length/2) a += (a ? ' ' : '')+w.shift(); return a+'\n'+w.join(' '); };
 document.fonts?.load('36px Stepcut').then(()=>{ hudText = bag.paint = ''; }).catch(()=>{});
+let hudTall = 0; const inLines = (g, text, wide) => { const out = ['']; for(const w of text.split(' ')){ const t = out[out.length-1], n = t ? t+' '+w : w; if(t && g.measureText(n).width>wide) out.push(w); else out[out.length-1] = n; } return out; };
 function drawHud(){
-  const text = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : '')+($('showFps').checked?'  '+fps+' fps':''), key = [text,slot,away,breaking,bar,lens.on].join();
+  const said = performance.now()<flashUntil ? flashText : ar.eyes && ar.hint ? inTwo(ar.hint) : '', text = said || (breaking ? 'Break' : NAMES[held()])+(walking ? inGarden() && yard.fly ? '  · flying' : '  · walking' : ''), rate = !said && $('showFps').checked ? fps+' fps · '+eachMs.toFixed(0)+' + '+load.toFixed(0)+' ms' : '', key = [text,rate,slot,away,breaking,bar,lens.on].join();          // rate: pictures a second, and how long the game and the graphics chip work on one
   if(key===hudText) return; hudText = key;
-  const g = hudCanvas.getContext('2d'), news = text.split('\n'); g.clearRect(0,0,640,144);
-  g.fillStyle = 'rgba(8,22,34,.62)'; g.beginPath(); g.roundRect ? g.roundRect(0,0,640,144,20) : g.rect(0,0,640,144); g.fill();
-  g.fillStyle = '#fff'; g.font = '36px Stepcut, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; if(news[1]){ g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; g.font = '46px Stepcut, sans-serif'; g.fillText(news[0],320,46,604); } else g.fillText(text,320,lens.on ? 74 : 32,600);
-  if(!lookOnly() && !news[1] && !lens.on) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
+  // a longer message gets a bigger sign of its own, in as many lines as it needs; hudTall is how high the sign is, measured by its width, or 0 for the small strip with the blocks
+  const g = hudCanvas.getContext('2d'), news = text.split('\n'), font = n => { g.font = n+'px Stepcut, sans-serif'; }, sheet = high => { hudCanvas.height = high; g.fillStyle = 'rgba(8,22,34,'+(hudTall ? '.78)' : '.62)'); g.beginPath(); g.roundRect ? g.roundRect(0,0,640,high,20) : g.rect(0,0,640,high); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; };
+  font(44); let lines = news[1] ? null : said ? inLines(g, text, 590) : [text]; if(lines && lines.length>1) for(let w=560;w>250;w-=30){ const l = inLines(g, text, w); if(l.length>lines.length) break; lines = l; } hudTall = news[1] ? .225 : lines.length>1 ? (26+lines.length*50)/640 : 0; sheet(hudTall ? Math.round(hudTall*640) : 144);
+  if(news[1]){ font(36); g.fillText(news[1],320,104,600); g.fillStyle = '#ffd35c'; font(46); g.fillText(news[0],320,46,604); } else if(hudTall){ font(44); lines.forEach((t,n) => g.fillText(t,320,40+n*50,604)); } else if(rate && !lens.on){ g.textAlign = 'left'; font(34); g.fillText(text,22,32,330); g.textAlign = 'right'; g.fillStyle = '#a9d8ff'; font(28); g.fillText(rate,618,33,256); } else{ font(36); g.fillText(text,320,lens.on ? 74 : 32,600); }
+  if(!lookOnly() && !hudTall && !lens.on) bar.forEach((id,n) => { const x = 23+n*66, on = n===slot && !away && !breaking; g.fillStyle = on ? '#2b6790' : 'rgba(43,103,144,.3)'; g.fillRect(x+2,66,62,66); if(on){ g.strokeStyle = '#ffd05f'; g.lineWidth = 4; g.strokeRect(x+2,66,62,66); } if(id) g.drawImage(iconOf(id),x+7,73,52,52); });
   picture(G.hud, hudCanvas);
 }
 markBar();

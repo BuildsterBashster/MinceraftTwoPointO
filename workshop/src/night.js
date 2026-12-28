@@ -2,7 +2,7 @@
    The well-known monsters of old tales. By night and in dark caves they come out by themselves; put down from the inventory they stay. They come up to you, lift their arms and aim at you,
    but nobody can hurt anybody here. A slime that is beaten falls apart into smaller ones. The switch "Monsters" in the menu keeps them away. */
 const UNDEAD = new Set(['zombie','husk','drowned','skeleton','stray']), CRAWLERS = new Set(['spider','cave_spider']), BLOBS = new Set(['slime','magma_cube']), FIEND = k => UNDEAD.has(k) || CRAWLERS.has(k) || BLOBS.has(k) || k==='silverfish';
-const isNight = () => van.on && van.T>13200 && van.T<22600, monstersOn = () => $('fiends').checked;
+const isNight = () => levels9() && (van.T>13200 && van.T<22600 || clime.storm>.9), monstersOn = () => $('fiends').checked;
 const prey = (m, far) => { if(!monstersOn()) return null; let best = null, d = far; for(const f of folkNear()){ const e = Math.hypot(f.x-m.x,(f.y-m.y)*1.5,f.z-m.z); if(e<d){ d = e; best = f; } } return best; };
 const eyesOf = f => ({x:f.x, y:f.y+1.5, z:f.z});
 
@@ -15,7 +15,7 @@ Object.assign(GOALS, {
   aim:(by, far) => ({uses:MOVE|LOOK, can(m){ const f = prey(m,far); if(!f || !sees(m,eyesOf(f))) return false; m.after = f; return true; }, start(m){ m.pace = by; m.side = chance(.5) ? 1 : -1; m.unseen = 0; m.draws = 0; }, stay(m){ const f = m.after = prey(m,far*1.2); if(!f) return false; m.unseen = sees(m,eyesOf(f)) ? 0 : m.unseen+1; return m.unseen<60; },
     tick(m){ const f = m.after; if(!f) return; m.eye = eyesOf(f); m.draws++; m.ram = m.draws%70>22 ? 1 : 0; if(m.clock%12) return; const a = Math.atan2(m.x-f.x,m.z-f.z), d = Math.hypot(m.x-f.x,m.z-f.z); if(chance(.12)) m.side *= -1; const r = d<6 ? d+3 : d>11 ? d-3 : d, b = a+m.side*.35, x = f.x+Math.sin(b)*r, z = f.z+Math.cos(b)*r, X = Math.floor(x), Z = Math.floor(z); let y = Math.floor(m.y+.5)+1; while(y>1 && airy(X,y-1,Z)) y--; if(Math.abs(y-m.y)<2.5) goThere(m,{x:X+.5,y,z:Z+.5}); }, end(m){ m.after = null; m.ram = 0; m.way = null; }}),
 });
-const byNight = m => !van.on || van.T>12600 || (m.y<landTop(m)-4), landTop = m => { let y = H-1; const x = Math.floor(m.x), z = Math.floor(m.z); while(y>0 && !blockAt(x,y,z)) y--; return y; };
+const byNight = m => !levels9() || van.T>12600 || clime.storm>.9 || (m.y<landTop(m)-4), landTop = m => { let y = H-1; const x = Math.floor(m.x), z = Math.floor(m.z); while(y>0 && !blockAt(x,y,z)) y--; return y; };
 
 /* Slimes and magma cubes: a hop, a pause, the next hop. In the air they stretch, on landing they go flat */
 MOVERS.bounce = (p, go, speed, dt) => {

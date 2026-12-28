@@ -25,18 +25,19 @@ $('flat').onclick = () => { enter(false); if(packHint) setTimeout(() => tell(pac
 $('hid').onclick = connectHID;
 $('open').onclick = () => lens.on ? lensOff() : openMenu(true);           // a finger on the button means that the phone is out of the viewer
 $('reset').onclick = () => twice($('reset'), true, () => { atHome(() => { edits = new Map(); unpackPigs({}); clearChunks(); spawn(); save(); }); $('reset').textContent = 'Start over'; say('The same land again, with nothing built on it'); if(title.on) surveyWorld(home.world, home.pos[0], home.pos[2], home.edits); });
-const KEPT_AS = {dist:'cbvr-chunks', sim:'cbvr-sim', cap:'cbvr-cap', gfx:'cbvr-gfx', sky:'cbvr-sky'};
+const KEPT_AS = {dist:'cbvr-chunks', sim:'cbvr-sim', cap:'cbvr-cap', gfx:'cbvr-gfx', sky:'cbvr-sky', weather:'cbvr-weather'};
 function showSlider(id){
-  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='vanilla' ? HOURS : DAYTIME)[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
+  const e = $(id), v = Number(e.value), text = id==='sky' ? (van.want==='artwork' ? DAYTIME : HOURS)[v] : id==='weather' ? WEATHERS[v] : id==='gfx' ? ['Auto','Low','Medium','High'][v] : id==='cap' ? ['Unlimited','60, cooler','30, coolest'][v] : (n => n ? n+(n>1 ? ' chunks' : ' chunk') : 'Auto')((id==='sim' ? SIM_STEPS : FAR_STEPS)[v]);
   e.style.setProperty('--p', (v-e.min)/(e.max-e.min)); e.style.setProperty('--n', e.max-e.min);
   e.setAttribute('aria-valuetext', text); $(id+'Out').textContent = text;
 }
 $('ownFeet').onchange = () => { try{ localStorage.setItem('cbvr-feet', $('ownFeet').checked ? '1' : '0'); }catch(e){} };
 $('boomOn').onchange = () => { try{ localStorage.setItem('cbvr-boom', $('boomOn').checked ? '1' : '0'); }catch(e){} };
 $('fiends').onchange = () => { try{ localStorage.setItem('cbvr-fiends', $('fiends').checked ? '1' : '0'); }catch(e){} };
+$('cool').onchange = () => { try{ localStorage.setItem('cbvr-cool', $('cool').checked ? '1' : '0'); }catch(e){} };
 $('autoJump').onchange = () => { try{ localStorage.setItem('cbvr-autojump', $('autoJump').checked ? '1' : '0'); }catch(e){} };
 for(const l of LOOKS) $('look-'+l).onclick = () => chooseLook(l);
-for(const id of ['dist','sim','cap','gfx','sky']){
+for(const id of ['dist','sim','cap','gfx','sky','weather']){
   $(id).oninput = () => showSlider(id);
   $(id).onchange = () => { try{ localStorage.setItem(KEPT_AS[id], id==='gfx' ? GFX[$(id).value] : id==='dist' ? farWish() : id==='sim' ? SIM_STEPS[$(id).value] : $(id).value); }catch(e){} };
 }
@@ -78,7 +79,7 @@ function vrTap(){
   const up = new V3(0,0,-1).applyQuaternion(headQ).y;
   if(lookOnly()){ if(!padOn){ if(up>.82) openMenu(); else walking = !walking; } return; } if(bigNow() && yard.at>=0) return deskPress(yard.at);
   if(padOn) return place();
-  if(up < -.88 && !bigNow()){ const now = performance.now(); if(riding) getOff(); else if(inGarden() && now-yard.look<420){ yard.look = 0; setFlying(!yard.fly); walking = yard.fly; } else { yard.look = now; walking = !walking; } return; }
+  if(up < -.88 && !bigNow()){ const now = performance.now(); if(riding || behind.boat) getOff(); else if(inGarden() && now-yard.look<420){ yard.look = 0; setFlying(!yard.fly); walking = yard.fly; } else { yard.look = now; walking = !walking; } return; }
   if(up > .82) return openBag();
   breaking ? destroy() : place();
 }
@@ -117,7 +118,7 @@ function joyEnd(){ joyId = null; touch.x = touch.y = 0; $('knob').style.transfor
 $('joy').addEventListener('pointerdown', e => { joyId = e.pointerId; $('joy').setPointerCapture(joyId); joyMove(e); });
 $('joy').addEventListener('pointermove', e => { if(e.pointerId===joyId) joyMove(e); });
 for(const type of ['pointerup','pointercancel','lostpointercapture']) $('joy').addEventListener(type, joyEnd);
-$('bOff').onclick = () => { if(riding) getOff(); };
+$('bOff').onclick = () => { if(riding || behind.boat) getOff(); };
 for(const [id,name] of [['bJump','jump'],['bPlace','place'],['bBreak','break']]){
   const btn = $(id);
   btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); btn.classList.add('down'); touch[name] = true; touch.repeat = .35;

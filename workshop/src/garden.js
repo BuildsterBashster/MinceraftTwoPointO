@@ -33,7 +33,7 @@ function fly(dt, mx, mz, up, down){
 /* ---- big ---- the same garden, but as a model on a table: you stand before it with the plot in reach, build on it by looking at it, and walk around it. In here a metre is yard.big blocks
    long (0 while you are as small as a builder). Everything that belongs to your head (the distance of your eyes, boards, the dot) grows by as much, which is what makes the garden look small. */
 const bigNow = () => yard.big>0 && inGarden(), bodiless = () => ar.on || bigNow(), perMetre = () => bigNow() ? yard.big : 1;
-function atTable(){ yard.big = work.n/.76; const b = yard.big; player.pos.set(8, 1+.40*b, 8+work.n/2+.31*b); player.yaw = 0; player.pitch = -.5; player.vy = yard.vx = yard.vy = yard.vz = 0; yard.fly = false; player.sit = false; player.low = 0; }
+function atTable(){ yard.big = work.n/.76; const b = yard.big; player.pos.set(8, 1+.40*b, 8+work.n/2+.31*b); player.yaw = 0; player.pitch = -.5; player.vy = yard.vx = yard.vy = yard.vz = 0; yard.fly = false; player.sit = player.flat = false; player.low = 0; }
 function toTable(){                                                      // from the menu: a plate to build on, in Cardboard, all by yourself
   if(yard.busy) return; yard.busy = true; askMotion(); lens.going = lens.on; fogUp(); setTimeout(() => { yard.busy = lens.going = false; enterGarden(false, true); enter(true); fogUntilThere(); }, 340); }
 $('desk').onclick = toTable;

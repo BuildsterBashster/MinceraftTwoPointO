@@ -7,7 +7,7 @@ const PHONE = matchMedia('(pointer:coarse)').matches;
 let level = PHONE ? 3 : 2, best = 0, calm = 0, slow = 0, settle = 2, full = 60, retry = 0;          // full: the pictures a second it aims for
 /* The render distance in chunks, as in Java Edition: so far one sees, and there the haze closes. 0: as far as the phone can. The nearest chunks are there with everything, those behind them in plain blocks */
 const FAR_STEPS = [0,2,3,4,5,6,8,10,12,16,20,24,32], SIM_STEPS = [0,1,2,3,4,5,6,8], RATES = [0,60,30], hz = {now:60, gaps:[]}, farWish = () => FAR_STEPS[$('dist').value]||0;
-let fps = 60, frames = 0, since = performance.now();
+let fps = 60, eachMs = 0, frames = 0, since = performance.now();
 /* How long the graphics chip works on one picture, asked now and then. With time to spare the game goes straight to the
    sharpest step that still fits, instead of feeling its way up. */
 let load = 0, asked = 0, asking = false; const ping = new MessageChannel(), cost = l => STEPS[l][0]**2*(1+.05*STEPS[l][1])+STEPS[l][4]/900;
@@ -28,7 +28,7 @@ const lively = now => titleShows() && (now-title.awake<40000 || title.fly || tit
 function tune(now){
   if(!playing && !lens.on && !lively(now)){ frames = 0; since = now; return; } frames++;
   if(now-since < 2000) return;
-  fps = Math.round(frames*1000/(now-since)); const each = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; const seen = shell && shell.screen ? shell.screen().split(' ') : [hz.now]; $('rate').textContent = $('showFps').checked ? fps+' fps · screen '+seen[0]+(seen[1]>seen[0] ? ' of '+seen[1] : '')+' Hz\n'+each.toFixed(1)+' ms game · '+load.toFixed(1)+' ms graphics\n'+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'% sharp' : '';          // three short lines, so that nothing lies under the Menu button
+  fps = Math.round(frames*1000/(now-since)); eachMs = work2.sum/Math.max(1,frames); work2.sum = 0; frames = 0; since = now; const seen = shell && shell.screen ? shell.screen().split(' ') : [hz.now]; $('rate').textContent = $('showFps').checked ? fps+' fps · screen '+seen[0]+(seen[1]>seen[0] ? ' of '+seen[1] : '')+' Hz\n'+eachMs.toFixed(1)+' ms game · '+load.toFixed(1)+' ms graphics\n'+stats.draws+' draws · '+close.live+' of '+nearby().length+' animals · '+Math.round(quality*100)+'% sharp' : '';          // three short lines, so that nothing lies under the Menu button
   const top = RATES[$('cap').value]||999, aim = Math.min(top, hz.now); if(full!==30 || aim>=60 && fps>45) full = level<5 ? aim : Math.min(60,aim);          // on a fast screen the picture gets a little softer for more pictures a second, but only a little
   if(GFX[$('gfx').value] || !playing && !title.on && !lens.on || $('fog').classList.contains('on') || queue.length || done.length || settle-- > 0) return;
   if(fps < full*.82){
@@ -68,28 +68,37 @@ function trouble(e){
   if(art!==OWN && !faults.bare){ faults.bare = true; try{ showArt(OWN); drawIcons(); markBar(); $('packMsg').textContent = 'This pack does not work with this version ('+String(e?.message||e).slice(0,90)+'). The game shows its own look for now.'; tell('Your texture pack does not work with this version yet', 9000); return; }catch(x){ e = x; } }
   if(faults.n>=12 && $('fault').hidden){ $('faultText').textContent = 'Version '+BUILD+': '+String(e?.message||e).slice(0,200)+' '+(String(e?.stack||'').match(/at [^\n]{1,60}/g)||[]).slice(0,3).join(' ').replace(/https?:\S*?(\d+:\d+)/g,'$1'); $('fault').hidden = false; }
 }
+/* Cardboard draws everything twice, and in the viewer the phone cannot get rid of its heat. While you stand still, sit or lie, nothing changes from one picture to the next but the way you look. So on a fast screen
+   the world is drawn 60 times a second then, and for the pictures in between the last one is turned on with the head (throughLenses). As soon as you move, every picture is drawn anew. With a lower frame rate chosen, or
+   when the phone got hot, the head still turns with every picture of the screen */
+const rest = {still:false, x:0, y:0, z:0, yaw:0};
+function restNow(dt){ const r = rest, d = Math.abs(view.x-r.x)+Math.abs(view.y-r.y)+Math.abs(view.z-r.z)+Math.abs(player.yaw-r.yaw); r.still = d<.1*dt*Math.max(1,scene.per); r.x = view.x; r.y = view.y; r.z = view.z; r.yaw = player.yaw; }
+function turnOn(now){
+  updateHead(now); frames++; const a = headQ, b = visor.q; if(Math.abs(a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w)<.99999998) throughLenses(scene, headQ); work2.sum += performance.now()-now;          // nothing to do while the head does not move either
+}
 function frame(now){ requestAnimationFrame(frame); try{ oneFrame(now); }catch(e){ trouble(e); } }
 function oneFrame(now){
   if(document.hidden || lost || opening) return;
   const gap = now-lastRaf; refresh += (Math.min(50, gap)-refresh)*.05; lastRaf = now; if(gap>3 && gap<50 && hz.gaps.push(gap)>=90){ const g = hz.gaps.sort((a,b) => a-b)[22]; hz.now = [60,72,80,90,96,120,144,165].reduce((a,b) => Math.abs(1000/g-b)<Math.abs(1000/g-a) ? b : a); hz.gaps.length = 0; }          // how fast this screen is
   if(ar.on){ moveMates(Math.min(.1,(now-last)/1000)); if(net.mates.size && now-ar.drawn>30) ar.fresh = true; last = now; return arFrame(now); }
   // as many as the screen can show, unless somebody wants fewer. The menu needs far fewer: there the phone can cool down
-  const most = RATES[$('cap').value] || (inApp.hot ? 60 : 0); if(most && now-last<1000/most-2.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 14 : 30)) return;
+  const most = RATES[$('cap').value] || (inApp.hot ? 60 : 0); if(vr && eyes && eyes.done && (playing || lens.on) && $('cool').checked && now-last<(most ? 1000/most-2.5 : rest.still ? 10 : 0)) return turnOn(now);
+  if(most && now-last<1000/most-2.5 || !playing && !lens.on && now-last<(!titleShows() ? 48 : lively(now) ? 14 : 30)) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  tick(now, dt); work2.sum += performance.now()-now;
+  tick(now, dt); if(vr) restNow(dt); work2.sum += performance.now()-now;
 }
 const work2 = {sum:0};                                                 // how long the pictures take to work out
 function tick(now, dt){
-  tune(now); applyQuality(); passTime(dt); passBloom(dt);
+  tune(now); applyQuality(); passTime(dt); passWeather(dt); passBloom(dt);
   stream($('fog').classList.contains('on') ? 40 : playing || lens.on ? 2 : 6);                    // behind the white nobody sees it stutter
-  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); feelRails(); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); stepGrowth(dt); reshape();
+  title.dt = dt; step(dt); moveMates(dt); stepPigs(dt); feelRails(); treadPlates(dt); bendLeaves(); crackIce(dt); feelSteps(dt); stepWires(); slideOn(); stepFalls(dt); stepBoom(dt); stepTides(dt); stepGrowth(dt); stepLids(dt); reshape();
   const inside = bigNow() ? 0 : blockAt(Math.floor(player.pos.x), Math.floor(player.pos.y+eyeHigh()), Math.floor(player.pos.z)); view.under = isFluid(inside) && player.pos.y+eyeHigh()<depthIn(E.FORM[inside],Math.floor(player.pos.x),player.pos.y+eyeHigh(),Math.floor(player.pos.z)) ? isWet(inside) ? 1 : 2 : 0;
   coverFar();                                            // the haze closes where the loaded land ends, and opens as more arrives
   const open = Math.min(farWish() && !title.on ? farWish()*CS : 1e9, Math.max(radius*CS-3, vista&&workers.length ? clearTo : 0)); haze += (open-haze)*(haze>open ? .2 : Math.min(1, dt*2));
   view.reach = title.on ? 190 : view.under===2 ? 1.6 : view.under ? (van.on ? 44 : 22) : haze;
   if(allWhite()){ if(title.on){ title.t += dt; stepIsles(dt); } return; }                                 // nothing to see: all the time goes into getting the land ready
   draw(now/1000);
-  if((playing || lens.on || title.on && lively(now)) && !GFX[$('gfx').value] && !lost) askLoad(now);
+  if((playing || lens.on || title.on && lively(now)) && (!GFX[$('gfx').value] || $('showFps').checked) && !lost) askLoad(now);
 }
 addEventListener('resize', resize);
 

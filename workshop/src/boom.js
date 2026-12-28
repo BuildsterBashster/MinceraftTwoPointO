@@ -15,7 +15,7 @@ function strikeFire(){                                                   // Flin
   if(!c || c.y<1 || c.y>=H || blockAt(c.x,c.y,c.z)) return; const p = planted(c.x,c.y,c.z); if(p>=0 && !SOFT9.has(plantId(p))) return; const id = fireFor(c.x,c.y,c.z); if(!id) return tell('Fire burns on firm ground, or on wood beside it', 2200); changeBlock(c.x,c.y,c.z,id); buzz();
 }
 function kindle(x, y, z, loaded){                                        // a fire has come up here: when does it go out, and does it light anything?
-  const n = wireKey(x,y,z), now = performance.now(); if(!EVER9.has(blockAt(x,y-1,z)) || blockAt(x,y,z)) embers.set(n, {x,y,z, until:now+([...SIX].some(([a,b,c]) => burnsWell(blockAt(x+a,y+b,z+c))) ? 12e3 : 4500)*dice(.7,1.4)}); if(loaded) return;
+  const n = wireKey(x,y,z), now = performance.now(); if(!EVER9.has(blockAt(x,y-1,z)) || blockAt(x,y,z)) embers.set(n, {x,y,z, until:now+([...SIX].some(([a,b,c]) => burnsWell(blockAt(x+a,y+b,z+c))) ? 12e3 : 4500)*dice(.7,1.4)*(rainsOn(x,y,z) ? .3 : 1)}); if(loaded) return;
   for(const [a,b,c] of SIX) if(blockAt(x+a,y+b,z+c)===TNT9){ const w = world; setTimeout(() => { if(world===w && isFire(whatIs(x,y,z))) lightTnt(x+a,y+b,z+c,80); }, dice(500,1100)); }
 }
 function touched(x, y, z){ const id = whatIs(x,y,z); if(isFire(id)) kindle(x,y,z); else if(id===TNT9){ const f = SIX.find(([a,b,c]) => isFire(whatIs(x+a,y+b,z+c))); if(f) kindle(x+f[0],y+f[1],z+f[2]); } }

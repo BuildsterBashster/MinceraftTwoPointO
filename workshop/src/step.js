@@ -27,7 +27,7 @@ function step(dt){
       if(b[9]){ const was = optHeld; optHeld += dt; if(was<1 && optHeld>=1){ if(inGarden()) keepStatue(); else tell(saveSlot(1) ? 'Saved to slot 1' : 'Could not save'); buzz(); } } else optHeld = 0;          // Options held down for a second: a quick save
       if(hit(3)) openBag();
       }
-      if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && riding) getOff(); else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.sit);
+      if(riding || behind.boat){ if(hit(1)) getOff(); } else if(inGarden() && (yard.fly || yard.big) || player.wet) sink = b[1]; else if(hit(1) && player.bed) getUp(); else if(hit(1) && vr) sitDown(!player.flat, player.sit);
       if(hit(10) && inGarden() && vr) changeStature();
       if(hit(2)) aimController = !aimController;
       if(hit(9)||hit(11)){ recenter(); aimHere(); strollLevel(); }
@@ -39,21 +39,21 @@ function step(dt){
   padOn = !!pad;
   const showTouch = playing && !vr && isTouch && !padOn, showBar = playing && !vr && (ar.on || !lookOnly());
   if(showTouch!==touchShown){ touchShown = showTouch; $('touch').style.display = showTouch ? 'block' : 'none'; }
-  const off = showTouch && !!riding && riding.kind!=='pig'; if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
+  const off = showTouch && (!!riding && riding.kind!=='pig' || !!behind.boat); if(off!==offShown){ offShown = off; $('bOff').style.display = off ? 'block' : 'none'; }
   if(showBar!==barShown){ barShown = showBar; $('hold').style.display = showBar ? 'block' : 'none'; }
-  nightShade(dt); if(!playing){ if(!lens.on){ player.sit = false; player.low = 0; } getUp(); return; }
+  nightShade(dt); if(!playing){ if(!lens.on){ player.sit = player.flat = false; player.low = 0; } getUp(); return; }
   if(showTouch){
     mx += touch.x; mz += touch.y; jump = jump || touch.jump;
     touch.repeat -= dt;
     if(touch.repeat<=0 && (touch.place||touch.break)){ touch.place ? place() : destroy(); touch.repeat = .28; }
   }
   if(vr && walking && !padOn) mz = -1;
-  if(player.sit && (!vr || riding || jump || Math.hypot(mx,mz)>.5)){ player.hop = jump; sitDown(false); } if(player.sit) mx = mz = 0;
+  if(player.sit && (!vr || riding || behind.boat || jump || Math.hypot(mx,mz)>.5)){ player.hop = jump; sitDown(false); } if(player.sit) mx = mz = 0;
   if(player.bed){ if(jump || Math.hypot(mx,mz)>.5) getUp(); else return sleepOn(dt); }
   if(player.hop){ if(!jump) player.hop = false; jump = false; }           // the press that got you up does not make you jump as well
-  player.low += ((player.sit ? 1 : 0)-player.low)*Math.min(1,dt*7); if(Math.abs(player.low-(player.sit ? 1 : 0))<.004) player.low = player.sit ? 1 : 0;
+  { const to = wentDown(); player.low += (to-player.low)*Math.min(1,dt*(player.flat ? 4 : 7)); if(Math.abs(player.low-to)<.004) player.low = to; } if(vr) lieHint(dt);
   player.rise = player.rise>.002 ? player.rise*Math.exp(-dt*13) : 0; const p = player.pos;
-  if(riding && rideAlong(jump, dt, mx, mz)) return;
+  if(riding && rideAlong(jump, dt, mx, mz) || behind.boat && rideBehind(jump, dt)) return;
   if(!blockReady()) return;                                   // wait for the ground to exist
   if(feet.on) strollMove(dt); if(inGarden() && (bigNow() ? bigMove(dt, mx, mz, jump, sink) : yardMove(dt, mx, mz, jump, sink))) return;
   const wet = depthIn(2,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, hot = depthIn(3,Math.floor(p.x),p.y,Math.floor(p.z))-p.y, swimming = wet>.4 || hot>.4; player.wet = swimming; if(swimming && player.sit) sitDown(false);
